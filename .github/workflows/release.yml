@@ -19,43 +19,63 @@ jobs:
       - name: Create tags and GitHub releases
         run: |
           set -uo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          STATUS=/tmp/release-status.txt
+          : > "$STATUS"
           V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
           V9_SHA=$(git log --grep='^release: v0.9.0' -1 --format=%H)
           V10_SHA=$(git log --grep='^release: v0.10.0' -1 --format=%H)
-          echo "v8=$V8_SHA v9=$V9_SHA v10=$V10_SHA head=$(git rev-parse HEAD) tokenlen=${#GH_TOKEN} repo=$REPO"
+          echo "v8=$V8_SHA v9=$V9_SHA v10=$V10_SHA head=$(git rev-parse HEAD) tokenlen=${#GH_TOKEN} repo=$REPO" | tee -a "$STATUS"
           FAIL=0
           make_release() {
             TAG="$1"; TARGET="$2"; TITLE="$3"; BODY="$4"
-            if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-              git tag -f "$TAG" "$TARGET" || true
+            echo "--- $TAG target=$TARGET ---" | tee -a "$STATUS"
+            python3 - "$TAG" "$TARGET" <<'PY' > /tmp/tag_req.json
+          import json, sys
+          tag, sha = sys.argv[1:3]
+          print(json.dumps({"ref": "refs/tags/" + tag, "sha": sha}))
+          PY
+            TAGCODE=$(curl -sS --http1.1 --retry 3 --retry-delay 3 -o "/tmp/tag_${TAG}.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/tag_req.json "https://api.github.com/repos/$REPO/git/refs")
+            echo "tag_create $TAG http=$TAGCODE body=$(tr '\n' ' ' < "/tmp/tag_${TAG}.json" | head -c 260)" | tee -a "$STATUS"
+            if [ "$TAGCODE" != "201" ] && ! grep -q 'already_exists' "/tmp/tag_${TAG}.json"; then
+              echo "::error title=TAGFAIL-$TAG::$TAG http=$TAGCODE"
+              FAIL=1
             fi
-            OUT=$(git push -f origin "refs/tags/$TAG" 2>&1) || true
-            echo "tag_push $TAG: $(echo "$OUT" | tr '\n' ' ' | head -c 300)"
-            python3 - "$TAG" "$TARGET" "$TITLE" "$BODY" > "/tmp/rel_${TAG}.json" <<'PY'
+            python3 - "$TAG" "$TARGET" "$TITLE" "$BODY" <<'PY' > "/tmp/rel_${TAG}.json"
           import json, sys
           tag, target, title, body = sys.argv[1:5]
           print(json.dumps({"tag_name": tag, "target_commitish": target, "name": title, "body": body, "draft": False, "prerelease": False}, ensure_ascii=False))
           PY
             GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o "/tmp/rel_get_${TAG}.json" -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/$TAG")
+            echo "release_get $TAG http=$GETCODE" | tee -a "$STATUS"
             if [ "$GETCODE" != "200" ]; then
               POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o "/tmp/rel_make_${TAG}.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary "@/tmp/rel_${TAG}.json" "https://api.github.com/repos/$REPO/releases")
-              MSG=$(tr '\n' ' ' < "/tmp/rel_make_${TAG}.json" | head -c 420)
-              echo "release_create $TAG get=$GETCODE post=$POSTCODE body=$MSG"
+              echo "release_create $TAG post=$POSTCODE body=$(tr '\n' ' ' < "/tmp/rel_make_${TAG}.json" | head -c 360)" | tee -a "$STATUS"
               if [ "$POSTCODE" != "201" ]; then
-                echo "::error title=RELFAIL-$TAG::$TAG post=$POSTCODE body=$MSG"
+                echo "::error title=RELFAIL-$TAG::$TAG post=$POSTCODE"
                 FAIL=1
               fi
             else
-              echo "release_exists $TAG"
+              echo "release_exists $TAG" | tee -a "$STATUS"
             fi
           }
-          make_release "v0.8.0" "$V8_SHA" "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群" "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report."
-          make_release "v0.9.0" "$V9_SHA" "v0.9.0 — 战役导演 · 开放战区 · 歼-20 空战 · 11 类主武器" "v0.9.0: automatic campaign director with linear unlock and 5 gradual difficulty tiers; OP-07 Broken Sky finale; open-world patrol; 4 friendly bases (F1-F4) and 3 enemy strongholds (E1-E3); J-20 stealth fighter with 30mm cannon, PL-15, PL-10 and flares; F-35A stealth jets with countermeasure flares; 11 primary weapons including QBZ-191 and QBU-10; cloud QA passed, 13 v9 screenshots, README and QA report included; v0.8.0 frozen at tag v0.8.0."
-          make_release "v0.10.0" "$V10_SHA" "v0.10.0 — 联合作战指挥中心 · 联合作战指挥台 · 实时战区态势" "v0.10.0: AEGIS-7 Joint Theater Command main menu with live 3D battlefield panorama, real-time theater sand-table, joint force posture, command chain and CIC feed; Joint Theater hub with telemetry ribbon, sector control cards, CIC feed and dual maps (mission route + theater map); 4-step deploy flow; Tab Joint Fires & Tactical Command console with map-click targeting and four callable assets (ISR satellite 1CP/20s, 155mm artillery battalion 2CP/30s, J-20 precision strike 3CP/42s, AEGIS-7 naval gunfire 2CP/34s), direct 1-6 squad orders and member-mode AI commander orders; HUD C2 telemetry strip and CIC feed; new src/js/13_command.js (14 modules); cloud QA passed with 0 errors across 1366/1600/1920 layouts, 8 v10 screenshots, README and QA report. Single-file BREACH_PROTOCOL.html (1,746,326 bytes, sha256 d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867)."
-          echo "FAIL=$FAIL"
+          if [ -n "$V10_SHA" ]; then
+            make_release "v0.10.0" "$V10_SHA" "v0.10.0 — 联合作战指挥中心 · 联合作战指挥台 · 实时战区态势" "v0.10.0: AEGIS-7 Joint Theater Command main menu with live 3D battlefield panorama, real-time theater sand-table, joint force posture, command chain and CIC feed; Joint Theater hub with telemetry ribbon, sector control cards, CIC feed and dual maps (mission route + theater map); 4-step deploy flow; Tab Joint Fires & Tactical Command console with map-click targeting and four callable assets (ISR satellite 1CP/20s, 155mm artillery battalion 2CP/30s, J-20 precision strike 3CP/42s, AEGIS-7 naval gunfire 2CP/34s), direct 1-6 squad orders and member-mode AI commander orders; HUD C2 telemetry strip and CIC feed; new src/js/13_command.js (14 modules); cloud QA passed with 0 errors across 1366/1600/1920 layouts, 8 v10 screenshots, README and QA report. Single-file BREACH_PROTOCOL.html (1,746,326 bytes, sha256 d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867)."
+          else
+            echo "V10_SHA empty!" | tee -a "$STATUS"
+            FAIL=1
+          fi
+          echo "FAIL=$FAIL" | tee -a "$STATUS"
           exit $FAIL
+      - name: Record release status
+        if: always()
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp /tmp/release-status.txt ./release-status.txt || true
+          git add -f release-status.txt || true
+          git commit -m "chore: record v0.10.0 release status" || true
+          git push || true
       - name: Clean release trigger
         if: always()
         run: |
