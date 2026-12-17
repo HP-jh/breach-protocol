@@ -23,7 +23,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
           V9_SHA=$(git log --grep='^release: v0.9.0' -1 --format=%H)
-          echo "v8=$V8_SHA v9=$V9_SHA head=$(git rev-parse HEAD) tokenlen=${#GH_TOKEN} repo=$REPO"
+          V10_SHA=$(git log --grep='^release: v0.10.0' -1 --format=%H)
+          echo "v8=$V8_SHA v9=$V9_SHA v10=$V10_SHA head=$(git rev-parse HEAD) tokenlen=${#GH_TOKEN} repo=$REPO"
           FAIL=0
           make_release() {
             TAG="$1"; TARGET="$2"; TITLE="$3"; BODY="$4"
@@ -52,6 +53,7 @@ jobs:
           }
           make_release "v0.8.0" "$V8_SHA" "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群" "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report."
           make_release "v0.9.0" "$V9_SHA" "v0.9.0 — 战役导演 · 开放战区 · 歼-20 空战 · 11 类主武器" "v0.9.0: automatic campaign director with linear unlock and 5 gradual difficulty tiers; OP-07 Broken Sky finale; open-world patrol; 4 friendly bases (F1-F4) and 3 enemy strongholds (E1-E3); J-20 stealth fighter with 30mm cannon, PL-15, PL-10 and flares; F-35A stealth jets with countermeasure flares; 11 primary weapons including QBZ-191 and QBU-10; cloud QA passed, 13 v9 screenshots, README and QA report included; v0.8.0 frozen at tag v0.8.0."
+          make_release "v0.10.0" "$V10_SHA" "v0.10.0 — 联合作战指挥中心 · 联合作战指挥台 · 实时战区态势" "v0.10.0: AEGIS-7 Joint Theater Command main menu with live 3D battlefield panorama, real-time theater sand-table, joint force posture, command chain and CIC feed; Joint Theater hub with telemetry ribbon, sector control cards, CIC feed and dual maps (mission route + theater map); 4-step deploy flow; Tab Joint Fires & Tactical Command console with map-click targeting and four callable assets (ISR satellite 1CP/20s, 155mm artillery battalion 2CP/30s, J-20 precision strike 3CP/42s, AEGIS-7 naval gunfire 2CP/34s), direct 1-6 squad orders and member-mode AI commander orders; HUD C2 telemetry strip and CIC feed; new src/js/13_command.js (14 modules); cloud QA passed with 0 errors across 1366/1600/1920 layouts, 8 v10 screenshots, README and QA report. Single-file BREACH_PROTOCOL.html (1,746,326 bytes, sha256 d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867)."
           echo "FAIL=$FAIL"
           exit $FAIL
       - name: Clean release trigger
