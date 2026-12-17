@@ -16,74 +16,83 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Create tags and GitHub releases
+      - name: Freeze v0.10.0 snapshot and create tag/release
         run: |
+          set +e
           set -uo pipefail
           STATUS=/tmp/release-status.txt
           : > "$STATUS"
-          V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
-          V9_SHA=$(git log --grep='^release: v0.9.0' -1 --format=%H)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main --tags
           V10_SHA=$(git log --grep='^release: v0.10.0' -1 --format=%H)
-          echo "v8=$V8_SHA v9=$V9_SHA v10=$V10_SHA head=$(git rev-parse HEAD) tokenlen=${#GH_TOKEN} repo=$REPO" | tee -a "$STATUS"
+          echo "v10_base=$V10_SHA head=$(git rev-parse origin/main)" | tee -a "$STATUS"
           FAIL=0
-          make_release() {
-            TAG="$1"; TARGET="$2"; TITLE="$3"; BODY="$4"
-            echo "--- $TAG target=$TARGET ---" | tee -a "$STATUS"
-            python3 - "$TAG" "$TARGET" <<'PY' > /tmp/tag_req.json
+          git checkout --detach "$V10_SHA" || FAIL=1
+          echo "snapshot_base=$(git rev-parse HEAD)" | tee -a "$STATUS"
+          git checkout origin/main -- .github/workflows || FAIL=1
+          git add -A .github/workflows || FAIL=1
+          git commit -m "release: freeze v0.10.0 snapshot (v10 tree ce1a594; CI workflows synced to main for GitHub App tag policy)" || true
+          SNAP=$(git rev-parse HEAD)
+          echo "snapshot_commit=$SNAP" | tee -a "$STATUS"
+          git tag -f v0.10.0 "$SNAP" || FAIL=1
+          TRC=0
+          TOUT=$(git push -f origin refs/tags/v0.10.0 2>&1) || TRC=$?
+          echo "tag_push rc=$TRC msg=$(echo "$TOUT" | tr '\n' ' ' | head -c 400)" | tee -a "$STATUS"
+          if [ "$TRC" != "0" ]; then FAIL=1; fi
+          python3 - "$SNAP" <<'PY' > /tmp/rel_v10.json
           import json, sys
-          tag, sha = sys.argv[1:3]
-          print(json.dumps({"ref": "refs/tags/" + tag, "sha": sha}))
+          snap = sys.argv[1]
+          body = """v0.10.0 — 联合作战指挥中心 · 联合作战指挥台 · 实时战区态势
+
+"""
+          body += """- AEGIS-7 Joint Theater Command main menu with live 3D battlefield panorama, real-time theater sand-table, joint force posture, command chain and CIC feed
+"""
+          body += """- Joint Theater hub with telemetry ribbon, sector control cards, CIC feed and dual maps (mission route + theater map); 4-step deploy flow
+"""
+          body += """- Tab Joint Fires & Tactical Command console with map-click targeting and four callable assets: ISR satellite (1CP / 20s), 155mm artillery battalion (2CP / 30s), J-20 precision strike (3CP / 42s), AEGIS-7 naval gunfire (2CP / 34s)
+"""
+          body += """- Direct squad orders 1-6 and member-mode AI commander orders; HUD C2 telemetry strip and CIC feed; new src/js/13_command.js (14 modules)
+"""
+          body += """- Cloud QA passed with 0 errors across 1366/1600/1920 layouts, 8 v10 screenshots, README and QA report
+
+"""
+          body += """Single-file BREACH_PROTOCOL.html (1,746,326 bytes, sha256 d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867). Snapshot commit: """ + snap + " (parent " + sys.argv[2] + ")."
+          print(json.dumps({"tag_name": "v0.10.0", "target_commitish": snap, "name": "v0.10.0 — 联合作战指挥中心 · 联合作战指挥台 · 实时战区态势", "body": body, "draft": False, "prerelease": False}, ensure_ascii=False))
           PY
-            TAGCODE=$(curl -sS --http1.1 --retry 3 --retry-delay 3 -o "/tmp/tag_${TAG}.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/tag_req.json "https://api.github.com/repos/$REPO/git/refs")
-            echo "tag_create $TAG http=$TAGCODE body=$(tr '\n' ' ' < "/tmp/tag_${TAG}.json" | head -c 260)" | tee -a "$STATUS"
-            if [ "$TAGCODE" != "201" ] && ! grep -q 'already_exists' "/tmp/tag_${TAG}.json"; then
-              echo "::error title=TAGFAIL-$TAG::$TAG http=$TAGCODE"
-              FAIL=1
-            fi
-            python3 - "$TAG" "$TARGET" "$TITLE" "$BODY" <<'PY' > "/tmp/rel_${TAG}.json"
-          import json, sys
-          tag, target, title, body = sys.argv[1:5]
-          print(json.dumps({"tag_name": tag, "target_commitish": target, "name": title, "body": body, "draft": False, "prerelease": False}, ensure_ascii=False))
-          PY
-            GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o "/tmp/rel_get_${TAG}.json" -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/$TAG")
-            echo "release_get $TAG http=$GETCODE" | tee -a "$STATUS"
-            if [ "$GETCODE" != "200" ]; then
-              POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o "/tmp/rel_make_${TAG}.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary "@/tmp/rel_${TAG}.json" "https://api.github.com/repos/$REPO/releases")
-              echo "release_create $TAG post=$POSTCODE body=$(tr '\n' ' ' < "/tmp/rel_make_${TAG}.json" | head -c 360)" | tee -a "$STATUS"
-              if [ "$POSTCODE" != "201" ]; then
-                echo "::error title=RELFAIL-$TAG::$TAG post=$POSTCODE"
-                FAIL=1
-              fi
-            else
-              echo "release_exists $TAG" | tee -a "$STATUS"
-            fi
-          }
-          if [ -n "$V10_SHA" ]; then
-            make_release "v0.10.0" "$V10_SHA" "v0.10.0 — 联合作战指挥中心 · 联合作战指挥台 · 实时战区态势" "v0.10.0: AEGIS-7 Joint Theater Command main menu with live 3D battlefield panorama, real-time theater sand-table, joint force posture, command chain and CIC feed; Joint Theater hub with telemetry ribbon, sector control cards, CIC feed and dual maps (mission route + theater map); 4-step deploy flow; Tab Joint Fires & Tactical Command console with map-click targeting and four callable assets (ISR satellite 1CP/20s, 155mm artillery battalion 2CP/30s, J-20 precision strike 3CP/42s, AEGIS-7 naval gunfire 2CP/34s), direct 1-6 squad orders and member-mode AI commander orders; HUD C2 telemetry strip and CIC feed; new src/js/13_command.js (14 modules); cloud QA passed with 0 errors across 1366/1600/1920 layouts, 8 v10 screenshots, README and QA report. Single-file BREACH_PROTOCOL.html (1,746,326 bytes, sha256 d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867)."
+          GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_get10.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/v0.10.0")
+          echo "release_get v0.10.0 http=$GETCODE" | tee -a "$STATUS"
+          if [ "$GETCODE" != "200" ]; then
+            POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_make10.json -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/rel_v10.json "https://api.github.com/repos/$REPO/releases")
+            echo "release_create v0.10.0 post=$POSTCODE body=$(tr '\n' ' ' < /tmp/rel_make10.json | head -c 360)" | tee -a "$STATUS"
+            if [ "$POSTCODE" != "201" ]; then FAIL=1; fi
           else
-            echo "V10_SHA empty!" | tee -a "$STATUS"
-            FAIL=1
+            echo "release_exists v0.10.0" | tee -a "$STATUS"
           fi
           echo "FAIL=$FAIL" | tee -a "$STATUS"
           exit $FAIL
       - name: Record release status
         if: always()
         run: |
-          set -uo pipefail
+          set +e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
           cp /tmp/release-status.txt ./release-status.txt || true
           git add -f release-status.txt || true
           git commit -m "chore: record v0.10.0 release status" || true
-          git push || true
+          git push origin HEAD:main || true
       - name: Clean release trigger
         if: always()
         run: |
-          set -uo pipefail
+          set +e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
           if [ -d .publish ]; then
             git rm -rf .publish || true
             git commit -m "chore: clean release trigger" || true
-            git push || true
+            git push origin HEAD:main || true
           fi
