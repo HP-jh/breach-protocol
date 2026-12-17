@@ -1,75 +1,73 @@
-# BREACH PROTOCOL / 破阵协议 — v0.9.0 QA 实测记录
+# BREACH PROTOCOL / 破阵协议 — v0.10.0 QA 实测记录
 
-产物：`BREACH_PROTOCOL.html`，**1,668,841 bytes**，sha256 `00215faef258be5fda60d4cf86c0553716390e8977c4aebe0ff0a68cd188be92`（单文件内联 13 个 JS 模块 + Three.js r158 + CSS + DOM）。
-测试环境（云端，用户要求本轮在云端测试）：Linux 容器，Chromium headless（SwiftShader 软件 WebGL，`--disable-gpu`），Playwright 1600×1000。目标机 i7-13620H 核显的真实帧率未在云端实测。
+产物：`BREACH_PROTOCOL.html`，**1,746,326 bytes**，sha256 `d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867`（单文件内联 14 个 JS 模块 + Three.js r158 + CSS + DOM）。
+测试环境（云端，用户要求在云端测试）：Linux 容器，Chromium headless（SwiftShader 软件 WebGL，`--disable-gpu`），Playwright 1600×1000 主测，另做 1366×768 / 1920×1080 布局检查。目标机 i7-13620H 核显的真实帧率未在云端实测。
 
-## 一、离线与构建
+## 一、构建与离线
 
 | 项目 | 结果 |
 | --- | --- |
-| 单文件构建 | `node tools/build.mjs` 成功，13 模块，1,668,841 bytes，sha256 `00215fae…188be92` |
-| 启动加载 | 无头 Chromium 直接加载 `file://` 构建：启动零 console error / page error，`BP.VERSION = '0.9.0'`，`__BP.errors = []` |
-| 模块语法 | 修改模块逐个 `node --check` 通过 |
-| 零外部依赖 | 内置 Three.js r158，无外网资源请求 |
+| 单文件构建 | `node tools/build.mjs` 成功，14 模块（新增 `13_command.js`），1,746,326 bytes，sha256 `d9067595…18867` |
+| 启动加载 | 无头 Chromium 直接加载 `file://` 构建：启动 0 console error / 0 page error，`BP.VERSION = '0.10.0'`，`__BP.errors = []` |
+| 零外部依赖 | 内置 Three.js r158，无外网资源请求；主菜单/行动中心 3D 全景与全部图片均为运行时生成或内联 |
 
-## 二、v0.9.0 功能实测
+## 二、v0.10.0 功能实测（脚本 `qa/v10_final_check.py`，输出 `qa/v10_final_qa.txt`）
 
 | 项目 | 实测结果 |
 | --- | --- |
-| 武器系统 | `BP.PRIMARY_IDS` 共 11 项（ar / smg / shotgun / dmr / sniper / lmg / gl / at / swarm / bullpup / amr）；军械库展示 QBZ-191「龙骧」与 QBU-10「穿云」3D 模型；`setPrimary('bullpup'/'amr')` 可用 |
-| 战役导演 | 新档 `getCampaignState()`：`nextMissionId='silent'`、stage 0「新兵」、`autoDirector` 自动插入路线 0；`hubMission` 强制由导演决定，`.mission-card` 为不可点自动卡 |
-| 线性推进与难度 | 依次通关 `silent→harbor→blackout→tidal→tempest→fortress→skies`：难度标签 新兵→标准→老兵→精英→极限；每步 `autoDirector` 给出自动插入；低评分（D）触发低风险路线 idx2，`skies` 终局首次自动选择 AEGIS 空军基地 idx0 |
-| 自动指派理由 | 结算页显示下一行动「苍穹断链 // BROKEN SKY」、下一档难度、自动路线与理由「终局首战 · 自动选择 AEGIS 空军基地，直接登歼-20」；继续按钮进入部署页时显示单个不可选 `.ins-card.active`（AUTO · J-20 AIRBASE） |
-| 全部通关后 | `getNextMissionId()='patrol'`、`allMainCleared=true`，可进入开放战区 |
-| OP-07 六阶段 | reach → airclear（4 架 F-35A）→ kill `skyRadar` → capture E2（须离机站圈）→ kill `skyWarlord` → extract，全流程走到 results 页；玩家若仍在歼-20 机内 capture 不推进（符合设计） |
-| 歼-20 起飞与机动 | `qaBoardType('jet')` 进入歼-20：加力速度 ~95–98 m/s、高度 18–21m；航向/俯仰/滚转/追赶相机正常 |
-| 歼-20 武器 | 30mm 机炮连射 0.25s：ammo 480→476，生成 light 弹道；PL-15 6 发、PL-10 4 发、flares 8；PL-15 在 58m 对 F-35A 13 步（0.52s）一击击落（`stats.playerJetKills=1`） |
-| 歼-20 干扰弹 | C 键：flares 8→7、`flareT≈2.48`，释放视觉闪光并打断导弹锁定 |
-| 歼-20 降落离机 | 在 AEGIS 基地上空按 F 成功降落离机，歼-20 归位 (-26, 0, -33.5) |
-| 敌方 F-35A 干扰弹 | open world 86m 发射 PL-15：`enemyFlares=1`、目标 `flareT=2.2`、玩家导弹 `homing=false,lostLock=true`，toast「F-35A「魅影」长机释放干扰弹！导弹已丢失锁定 — 切 Q PL-10 或机炮追尾」 |
-| 7 个固定基地 | `G.world.bases` 含 F1–F4、E1–E3；F1–F4 为友军、E1–E3 为敌军；战术地图与小地图绘制基地菱形与编号 |
-| 友方基地补给 | 站入 F1 圈触发 `baseResupplies=1`，banner「F1 · 苍鹭前进基地 友军基地 · 自动补给 / 装甲与载具维修中」 |
-| 敌方据点占领 | 传送至 E1 清敌后站圈：2.6s 时 banner「据点占领中 2.6 / 4.0s (66%)」；满 5.2s 后 `ownerOf('enemy_cmd')='friendly'`、`capturedBases={enemy_cmd:true}`、`stats.captures=1`、CP+1；暂停退出回 hub 后仍保留 `capturedCount=1` |
-| 开放战区巡逻 | `BP.launchPatrol(0)` 进入 playing：stage `stay`、`openWorld true`、初始 9 敌；17s 后刷出巡逻队（修复 `rand` 未定义后实测 UCAV 生成），场上有 6 敌以下会补刷；权重覆盖步兵班 / 坦克 / UCAV / 快艇 |
-| 10 人小队与指挥 | 延续 v8：10 岗位均可生成，真实后坐力、队长指挥 / 队员受令与 AI 分工全部保留，无回归 |
-| 性能（无头软件渲染） | `qaStep(2.0)` 约 121ms（≈60ms/模拟秒），无长卡顿与报错；基地静态模型走合并批次 |
-| 截图 | `screenshots/v9_01 … v9_13`（同时复制到 `qa/`）共 13 张，1600×1000 |
+| 主菜单指挥中心 | `.jt-menu` 正常渲染：3D 战区全景（Port Azure 港区/栈桥/灯塔/雨林岛，黄昏低雾航拍）、`#menuTheaterCanvas` 实时沙盘、6 张联合兵力卡、指挥链路、CIC 信息流、底部 `THEATER FEED` 滚动条；`viewport 1600×1000` 无溢出滚动 |
+| 3D 背景修复 | 初版相机 `(74,29,104)` 贴近港区高层建筑导致画面被挡；改为 `(36,65,150)` 看向 `(78,1,34)`，降低菜单雾密度至 0.0026 并加 2 盏仅挂在 ambient 组的补光灯，实拍确认港区、快艇、栈桥、灯塔光束与雨林岛清晰可见 |
+| 行动中心 HUB | 顶栏遥测条（制空 34% / 制海 29% / 陆控 21% / 战备 46% / ISR 36%）、3 张扇区卡（港区 28% / 外海航道 24% / 雨林岛 12%）、CIC 信息流卡、双联地图（任务路线 canvas + 战区沙盘 canvas 共 2 个）、战役进度链与自动指派卡均存在且可读 |
+| HUB 页签兼容 | 依次切换 `armory`（3D 军械库）/ `barracks`（兵营）/ `intel`（情报室）/ `map`（战区指挥），4 个页签 0 报错；军械库 11 类主武器与 3D 预览正常 |
+| 部署页 | `.deploy-shell.cinematic` 半透明实景背景；`.deploy-stepbar` 4 步流程条（情报接收→联合兵力编组→自动路线确认→进入战区）；自动路线、11 类主武器、岗位选择均正常 |
+| 战场 HUD | 开局 `mode=playing`；HUD 显示 `.hud-c2` 罗盘遥测条（`C2 AEGIS-7 · 空优 34% · 制海 29% · 陆控 21% · 黄昏 · 能见度 400m`）与 `#hudCic` 两行 CIC 信息流；原有小队指挥卡、目标卡、血条、弹药、10 人名单正常 |
+| 联合作战指挥台 | `qaOpenTactical()` → `mode=tactical`；`#tacCanvas` 1184×? 全屏地图 + 右侧 4 张火力卡 + 6 个命令按钮 + 9 名 AI 队友列表（加玩家共 10 人）；在 `tacCanvas` 中心 `(50%,50%)` 点击后 `target={x:50,z:23.9}`，证明屏幕→世界坐标换算正确；点击「压制」后 `G.command='suppress'` 且当前命令高亮 |
+| 指挥台关闭与遮罩 | 点击「返回战斗」/ `Tab` 后 `mode=playing`；指挥台打开期间 `#radio` 设为 hidden，关闭后恢复；初版 1366×768 截图发现开局无线电浮层遮住指挥台标题，已修复并复测 |
+| 联合作战火力 4 类 | 玩家 CP=20 时 `canCall('sat'/'arty'/'air'/'naval')` 全部 `{ok:true}`；`qaJointCall` 依次调用 4 类全部返回 `true`，CD 分别记为 `sat≈20s / arty≈30s / air≈42s / naval≈34s`，`cpSpent=8`、`jointFires=4` |
+| 弹着与伤害结算 | 分步推进 `G.runTime` 后 `pending` 12 发→0，`stats.jointShells=12`（炮兵 5 + 舰炮 4 + 歼-20 3），`JointOps.zones` 冲击圈随时间清理；攻击目标为港区敌军集群时 `aliveEnemies` 由 9 降至 4，实拍可见 155mm 爆炸网格球与冲击环 |
+| 电子干扰条件修复 | 初版用 `G.world.jammer.solid === false` 判断干扰，而干扰车默认 `solid=false`、`active=undefined`，导致未进入干扰阶段也拒绝卫星/歼-20；改为仅依据 `G.jammerActive || BP.Warfare.jamActive`，复测正常阶段 4 类均可呼叫 |
+| 队员模式受令 | 部署页选择 02 重武器手（`[data-slot="2"]`）进入战场：`G.playerIsLeader=false`；指挥台右侧显示 `.tac-order-ro`「队长命令：集火【突击兵】 22s · 0%」；顶部说明自动改为「右侧实时显示 AI 队长下达给你的战术命令」；`X` 打开 `.order-shell` 受令面板（服从度 100、岗位技能、支援资产、9 名队友）正常 |
+| 暂停与返回菜单 | `qaPause()` → 点击返回主菜单：`mode=menu`、`sceneKind=cinematic`、ambient 组重新可见，3D 背景与 CIC 信息流恢复，0 报错 |
 
-## 三、本轮发现并修复的问题
+## 三、布局回归（1366×768 / 1600×1000 / 1920×1080）
 
-1. **开放战区巡逻刷怪抛出 `rand is not defined`**：`12_warfare.js` 中直接调用 `rand`，修正为 `BP.rand`，重测 17s 后正常生成巡逻队。
-2. **开放战区刷怪过慢且步兵权重不足**：原 22s 间隔只刷 1 个高威胁单位；改为 17s 间隔、场上 <6 敌时双刷，并调整为以 2–3 人步兵班为主、坦克/UCAV/快艇混编的权重表。
-3. **OP-07 空战阶段交互与 HUD 识别**：`airclear` 支持 `st.fighter` 在停机坪生成歼-20；HUD 与提示动态识别歼-20 武器状态；玩家导弹命中空中目标判定半径在 homing 时扩大到 5.2m。
-4. **PL-15 无法稳定击落 F-35**：导弹制导改为远距预测提前量 + 近距纯追踪，对空倍率 PL-15 ×4.2 / PL-10 ×2.5；调参后 PL-15 对 415 HP 级 F-35A 可一击击落（含破片擦伤场景），PL-10 2 发击落。
-5. **敌方干扰弹触发门槛**：F-35 仅在 70m<d<95m 且导弹锁定自己时释放干扰（9.5s CD、2.3s 窗口），70m 内不可逃逸区不反应；增强干扰弹视觉（闪光 + 冲击环 + 火花），避免在 86m 外看不出释放。
-6. **行动中心进度链行内元素重叠**：进度链行改为内联三列 `grid-template-columns:48px 104px minmax(0,1fr)`，7 主线 + OPEN 行在 1600×1000 下无重叠。
-7. **结算页 Playwright 点击稳定性**：`results-continue` 通过 `elementFromPoint` 命中且 `button.click()` 生效，计算样式可见可点；Playwright locator 的 stable 检查在这枚按钮上超时，记录为自动化工具现象，真机点击在 P 本机验收时复核。
-8. **QA 截图中的击杀栏污染**：重拍敌机干扰弹截图时移除测试用 `qaKillAll` 步骤，击杀栏不再出现 QA 击杀记录。
+| 触达页面 | 1366×768 | 1600×1000 | 1920×1080 |
+| --- | --- | --- | --- |
+| 主菜单 | 隐藏指挥链路卡避免纵向溢出；标题 58px，右侧面板 520px，底部 ticker 不溢出 | 完整显示；左 600px + 右 585px，中缝露出港区与灯塔 | 内容居中留白，右侧 585px 面板不变形 |
+| 行动中心 | `hub-main` 正常纵向滚动，双联地图高 126px | 双联地图高 152px，所有扇区卡/进度链可见 | 双联地图与战况卡完整，内容区可滚动至底部 |
+| 部署页 | `.deploy-shell` 正常纵向滚动，4 步流程条不换行 | 完整一屏显示 | 内容居中，左右留白对称 |
+| 联合作战指挥台 | 右侧栏 310px，地图 1000px；火力卡改用短名「炮兵营 / 舰炮支援 / 歼-20 空袭」后不再截断；编成列表可滚动 | 侧栏 338px，9 名队友列表一屏可见 | 侧栏 338px，地图 1526px，布局平衡 |
+| 控制台错误 | 0 | 0 | 0 |
 
-## 四、截图清单（1600×1000，均在最终或同轮构建拍摄）
+## 四、本轮发现并修复的问题
+
+1. **菜单 3D 背景几乎全黑**：原相机位于港区建筑之间且雾密度 0.0095；调整相机为高空航拍、`activateAmbient` 时降低雾密度并挂载补光 Hemisphere/Directional 灯后，战区全景正常显示。
+2. **电子干扰判定误伤**：`jammer.solid === false` 恒真；改按 `G.jammerActive / Warfare.jamActive` 判断，卫星与歼-20 在正常阶段可呼叫、干扰阶段才受限。
+3. **音效调用对象错误**：`13_command.js` 中 `BP.AudioSys` 改为 `window.AudioSys`，联合火力呼叫/开火音效走真实音效系统（静默失败已消除）。
+4. **指挥台与无线电浮层重叠**：`openTactical()` 增加隐藏 `#radio` 与清空 `#toast`，`closeTransient()` 原有逻辑恢复 `#radio`。
+5. **火力卡名称截断**：联合作战指挥台卡片标题由全名改为短名（侦察卫星 / 炮兵营 / 歼-20 空袭 / 舰炮支援），全名仍保留在描述与提示中。
+6. **队员模式文案错误**：指挥台顶部说明原先固定写「右侧可直接向小队下达战术命令」，现按 `G.playerIsLeader` 动态切换。
+7. **qaJointCall 未同步 lastKind**：调试接口调用后卡片与目标圈仍显示上一次火力类型；现调用前同步 `BP.JointOps.lastKind`，使 QA 截图与状态一致。
+
+## 五、v0.10.0 截图清单（1600×1000，最终构建或仅差无关文案的同一轮构建）
 
 | 文件 | 内容 |
 | --- | --- |
-| `v9_01_hub_director.png` | 行动中心战役导演自动指派（5 任务已通关后自动指向 OP-06，进度链与评级） |
-| `v9_02_deploy_auto_route.png` | OP-07 部署页：自动路线 AEGIS 空军基地、11 类主武器 |
-| `v9_03_armory_11_weapons.png` | 军械库 QBU-10「穿云」3D 模型与 11 主武器卡 |
-| `v9_04_fob_heron_dusk.png` | 黄昏 F1 苍鹭前进基地、旗杆/掩体/补给环与基地状态栏 |
-| `v9_05_aegis_airbase_j20.png` | F4 AEGIS 空军基地停机坪歼-20、旗杆、10 人小队 |
-| `v9_06_j20_lock_formation.png` | OP-07 黄昏歼-20 追赶视角：F-35 编队、HUD 锁定长机、PL-15/PL-10/干扰弹 |
-| `v9_07_j20_pl15_launch.png` | 歼-20 发射 PL-15 瞬间 |
-| `v9_08_j20_airkill.png` | PL-15 击落 F-35A 爆炸火球、击落提示与击杀栏 |
-| `v9_09_j20_enemy_flares.png` | 开放战区 F-35A 释放干扰弹、导弹丢失锁定提示（最终构建重拍） |
-| `v9_10_enemy_radar_base_e2.png` | 敌方 E2 北港雷达基地红旗、守军、红圈状态栏 |
-| `v9_11_openworld_capture_progress.png` | 开放战区 E1 占领中 66% 状态栏 |
-| `v9_12_tactical_map_bases.png` | 战术地图：7 个基地 F1–F4 / E1–E3、目标环与友军标记 |
-| `v9_13_results_auto_next_op07.png` | OP-06 结算页：S 661、自动下一战「苍穹断链 // BROKEN SKY」与 AEGIS 理由 |
+| `screenshots/v10_01_menu_command_center.png` | 主菜单「AEGIS-7 联合作战指挥中心」：3D 战区全景、实时沙盘、6 张联合兵力卡、指挥链路、THEATER FEED |
+| `screenshots/v10_02_hub_theater.png` | 联合作战中心：遥测条、3 张战况扇区卡、CIC 信息流、双联地图、7 行动进度链 |
+| `screenshots/v10_03_deploy_stepbar.png` | 部署页：四步流程条、战区实景背景、自动路线与 10 人岗位 |
+| `screenshots/v10_04_combat_hud_c2.png` | 战斗 HUD：C2 罗盘遥测条、CIC 信息流、小队指挥卡与 10 人状态 |
+| `screenshots/v10_05_tactical_console.png` | 联合作战指挥台：全屏战区地图、目标圈、4 张联合火力卡、6 个队命令、9 人编成 |
+| `screenshots/v10_06_joint_strike_fx.png` | 155mm 炮兵营弹着：敌军集群爆炸、冲击环与 C2 HUD |
+| `screenshots/v10_07_tactical_member_mode.png` | 队员模式指挥台：右侧 AI 队长命令卡与顶部动态说明 |
+| `screenshots/v10_08_order_chain.png` | 队员受令面板：当前命令、指挥链、服从度、岗位技能与支援资产 |
 
-> 说明：`v9_09` 使用最终构建（含干扰弹视觉增强）重拍；`v9_01–08、v9_10–13` 拍摄于同轮功能已冻结的测试构建，与最终构建仅差敌机干扰弹视觉特效参数（`06_ai.js` 中 `FX.flash/shockwave/sparkBurst` 参数），UI、数值与流程一致。
+> 另保留 `qa/v10_hub_armory.png`、`qa/v10_menu_1366.png`、`qa/v10_hub_1920.png`、`qa/v10_tac_1366.png` 等布局回归截图。
 
-## 五、未验证 / 已知限制（如实记录）
+## 六、未验证 / 已知限制（如实记录）
 
-- **i7-13620H Intel 核显 1080p 实际帧率未在云端验证**。云端只有 SwiftShader 软件渲染；本轮新增的基地、巡逻、F-35、歼-20 逻辑均在 CPU 侧节流/分桶执行，静态模型进入合批，不新增动态灯光；真实帧率与延迟需在 Windows 本机 Chrome 中确认。
-- 指针锁定、真实鼠标 input 与键盘长按在 headless 中用 `__BP.qa*` 驱动验证；真实桌面 Chrome 的 pointer lock 时序在本机验收中复核。
-- 音频仅验证 `AudioSys` 代码路径未人工听感验收。
-- 开放战区巡逻与据点占领做了 20–40 秒级观测与多轮刷怪验证，未做 10 分钟以上长时平衡统计。
-- 截图分辨率 1600×1000（软件渲染），与目标 1920×1080 真机画面在抗锯齿/帧率上可能不同。
+- **i7-13620H 核显真机帧率未在云端验证**：云端仅 SwiftShader 软件渲染（本轮 headless 下游戏时间推进约 0.15× 实时）。v0.10 新增逻辑全部挂在 CPU 侧且菜单沙盘 0.11s 节流、环境全景仅 9 个动态对象，不新增后处理与动态阴影；真实帧率与延迟需在 P 本机 Chrome 验收。
+- **指针锁定与真实键鼠连招**未在 headless 中做完整人工操作；本机验收时复核 `Tab`/`X`/`7–0` 快捷键、鼠标锁定与点击地图手感。
+- **音频**只验证了调用路径（`window.AudioSys.radio/ui/explosion/spatial`），未做人工听感验收。
+- **主菜单 3D 背景在无头 SwiftShader 中较暗**，系确保文字对比度而加的深色渐晕；真机 GPU 亮度/抗锯齿可能更清晰。若需更明亮，可下调 `.jt-menu` 覆盖层透明度或提高补光强度。
+- 旧版 v0.9.0 详细 QA 记录归档在 `qa/QA_REPORT_v0.9.md`。

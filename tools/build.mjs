@@ -24,7 +24,7 @@ if (/<\/script/i.test(three)) throw new Error('three.min.js contains a closing s
 
 const jsDir = path.join(root, 'src/js');
 const files = fs.readdirSync(jsDir).filter(f => /^\d\d_.+\.js$/.test(f)).sort();
-const expected = ['00_core.js', '01_audio.js', '02_weapons.js', '03_level.js', '04_fx.js', '05_player.js', '06_ai.js', '07_strategy.js', '08_ui.js', '09_main.js', '10_vehicles.js', '11_jungle.js', '12_warfare.js'];
+const expected = ['00_core.js', '01_audio.js', '02_weapons.js', '03_level.js', '04_fx.js', '05_player.js', '06_ai.js', '07_strategy.js', '08_ui.js', '09_main.js', '10_vehicles.js', '11_jungle.js', '12_warfare.js', '13_command.js'];
 if (files.join(',') !== expected.join(',')) throw new Error('Unexpected module list: ' + files.join(','));
 let scripts = '';
 for (const f of files) {

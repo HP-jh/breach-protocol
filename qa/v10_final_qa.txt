@@ -1,0 +1,16 @@
+[1] booted True errors 0 version 0.10.0
+[2] menu surfaces {'theater': True, 'cic': True, 'ticker': 1, 'force': 6}
+[3] hub {'mode': 'hub', 'sectors': 3, 'dual': 2, 'ribbon': True}
+[4] hub tabs errors 0
+[5] deploy {'mode': 'deploy', 'steps': 4, 'cine': True}
+[6] play {'mode': 'playing', 'c2': True, 'cic': True}
+[7] tactical {'mode': 'tactical', 'target': {'x': 50, 'z': 23.902794653705953}, 'cmd': 'suppress', 'roster': 9, 'radioHidden': 'hidden'}
+[8] canCall {'sat': True, 'arty': True, 'air': True, 'naval': True}
+   call sat True
+   call arty True
+   call air True
+   call naval True
+[9] resolved {'pending': 0, 'shells': 12, 'fires': 4, 'cpSpent': 8}
+[10] return menu {'mode': 'menu', 'scene': 'cinematic', 'amb': True}
+[11] console errors 0 dbg errors 0
+[12] member mode {'orderRO': '队长命令：集火【突击兵】 22s · 0% 瞄准并射击该目标，将其打至 72% 血以下或击毙', 'orderPanel': True, 'errors': 0}

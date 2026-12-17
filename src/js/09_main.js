@@ -91,6 +91,7 @@
   }
   function startPlaying() {
     G.mode = 'playing'; G.timeScale = 1; G.pausedFrom = null;
+    if (BP.JointOps && BP.JointOps.resetForMission) BP.JointOps.resetForMission();
     view.lockGrace = performance.now() + 1500; view.ratioT = 0; view.warmT = 1.2;
     Input.clear();
     showLockPrompt(false); BP.uiScope && BP.uiScope(false);
@@ -100,6 +101,14 @@
     const rd = document.getElementById('radio'); if (rd) rd.classList.remove('show');
     BP.hideOverlay(); BP.setHudVisible(true);
     if ((settings().quality || 'auto') === 'auto') { view.ratio = Math.min(window.devicePixelRatio || 1, 0.66); view.warmT = 1.2; }
+    try {
+      setTimeout(() => {
+        if (G.mode === 'playing' && G.player && !G.player.dead && !(G.stats && G.stats._cicIntro)) {
+          if (G.stats) G.stats._cicIntro = true;
+          BP.radio('AEGIS-7 CIC', '联合指挥链路已接通。按 Tab 打开联合作战指挥台：选点后呼叫卫星侦察、155mm 炮兵营、歼-20 空袭或舰炮支援。', 4200);
+        }
+      }, 1600);
+    } catch (e) { }
   }
   function launchFromDeploy() {
     const missionId = G.deployMission || G.mission || (G.save && G.save.progress.lastMission) || 'silent';
@@ -140,6 +149,7 @@
     exitLock(); showLockPrompt(false); Input.clear(); G.timeScale = 1;
     BP.uiScope && BP.uiScope(false); BP.setHudVisible(false);
     try { BP.Director.reset(); } catch (e) { recordError(e); }
+    if (BP.JointOps && BP.JointOps.resetForMission) BP.JointOps.resetForMission();
     G.result = null; G.boss = null; G.objectivePos = null; G.runTime = 0;
   }
   function quitToHub() { leaveMission(); G.mode = 'hub'; BP.renderHub('map'); }
@@ -237,8 +247,14 @@
   function renderWorld() {
     if (!G.renderer || !G.world || !G.camera) return;
     ensureAspect(G.camera);
+    if (BP.Theater && BP.Theater.hideAmbient) BP.Theater.hideAmbient();
     G.sceneKind = 'world';
     G.renderer.render(G.world.scene, G.camera);
+  }
+  function renderCinematic() {
+    if (!G.renderer || !G.world || !BP.Theater || !BP.Theater._amb) return;
+    G.sceneKind = 'cinematic';
+    BP.Theater.renderAmbient();
   }
   function renderShow() {
     if (!G.renderer || !G.showScene || !G.showCamera) return;
@@ -308,6 +324,7 @@
       G.runTime += dtReal;
       if (G.player) G.player.update(dtReal);
       BP.Director.update(dtReal);
+      if (BP.JointOps && BP.JointOps.update) BP.JointOps.update(dtReal);
       FX.update(dtReal);
       if (G.mode !== 'playing') { renderWorld(); Input.endFrame(); return; }
       BP.updateHUD(dtReal);
@@ -322,6 +339,7 @@
       const dt = dtReal * 0.15; G.runTime += dt;
       if (G.player) G.player.update(dt);
       BP.Director.update(dt);
+      if (BP.JointOps && BP.JointOps.update) BP.JointOps.update(dt);
       FX.update(dt);
       if (G.mode !== 'tactical' && G.mode !== 'command') { renderWorld(); Input.endFrame(); return; }
       if (G.mode === 'tactical') BP.drawTactical();
@@ -335,6 +353,11 @@
     }
     if (G.mode === 'results') { renderWorld(); return; }
     if (G.mode === 'menu' || G.mode === 'hub' || G.mode === 'deploy') {
+      if (G.sceneKind === 'cinematic' && BP.Theater && BP.Theater._amb) {
+        BP.Theater.updateAmbient(dtReal, G.time);
+        if (G.mode === 'menu' && BP.Theater.updateMenu) BP.Theater.updateMenu(dtReal);
+        renderCinematic(); return;
+      }
       if (BP.updateShowcase) BP.updateShowcase(dtReal, G.time);
       renderShow(); return;
     }
@@ -495,6 +518,9 @@
     qaUnlockAll() { BP.unlockAll(); return true; },
     qaGrant(res) { Object.assign(G.save.progress.resources, res || {}); BP.saveNow(); return { ...G.save.progress.resources }; },
     qaOpenTactical() { return BP.openTactical(); },
+    qaJointCall(kind, x, z) { if (kind && BP.JointOps.def(kind)) BP.JointOps.lastKind = kind; const t = (x != null && z != null) ? { x, z } : BP.JointOps.ensureTarget(); if (x == null && z == null) BP.JointOps.setTarget(t.x, t.z); return BP.JointOps.call(kind, t.x, t.z); },
+    qaJointState() { return { cds: { ...BP.JointOps.cds }, pending: BP.JointOps.pending.length, target: BP.JointOps.tacTarget ? { ...BP.JointOps.tacTarget } : null, info: BP.JointOps.targetInfo(BP.JointOps.lastKind) }; },
+    qaTheater() { return { metrics: BP.Theater.metrics(), sectors: BP.Theater.sectors(), feed: BP.Theater.feedLines() }; },
     qaOpenCommand() { return BP.openCommandWheel(); },
     qaCloseTransient() { BP.closeTransient(); return G.mode; },
     qaPause() { return openPause('qa'); },
@@ -536,6 +562,7 @@
       BP.buildWorld();
       if (window.FX && window.FX.init) window.FX.init(G.world.scene);
       BP.buildShowScene();
+      if (BP.Theater && BP.Theater.init) BP.Theater.init();
       BP.initUI();
       BP.Director.init();
       BP.onResizeUI = function () { };
@@ -543,7 +570,7 @@
       BP.applySettings();
       try { window.dispatchEvent(new Event('resize')); } catch (e) { }
       BP.renderMenu();
-      G.sceneKind = 'show';
+      if (G.sceneKind !== 'cinematic') G.sceneKind = 'show';
       G.ready = true; view.last = performance.now();
       requestAnimationFrame(frame);
       DBG.booted = true;

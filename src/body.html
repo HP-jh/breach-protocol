@@ -30,6 +30,10 @@
     <div class="hud-top-center">
       <canvas id="compassCanvas" width="620" height="50"></canvas>
       <div class="compass-heading" id="hudHeading">000°</div>
+      <div class="hud-c2" aria-label="联合战区态势">
+        <span class="c2-tag"><i></i>C2 AEGIS-7</span>
+        <span id="hsAir">空优 34%</span><span id="hsSea">制海 29%</span><span id="hsLand">陆控 21%</span><span id="hsWeather">黄昏 · 能见度 400m</span>
+      </div>
     </div>
 
     <div class="hud-top-right">
@@ -38,6 +42,7 @@
         <div class="mini-top"><span>PORT AZURE</span><span id="miniSector">SECTOR 07</span></div>
         <div class="mini-bottom"><span id="miniThreat">威胁 0</span><span id="miniRoute">中线 · 北闸门</span></div>
       </div>
+      <div id="hudCic"><b>CIC</b><span id="hudCicText">联合战区链路已建立</span></div>
       <div id="killfeed"></div>
     </div>
 
@@ -93,7 +98,7 @@
           <div class="ally-row" data-ally="8" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
         </div>
         <div class="supports-row" id="hudSupports"></div>
-        <div class="hud-tiny"><span><kbd>Tab</kbd> 战术地图</span><span id="hudCmdHint"><kbd>X</kbd> 指挥轮</span><span><kbd>Z</kbd> 岗位技能</span><span id="hudFps"></span></div>
+        <div class="hud-tiny"><span><kbd>Tab</kbd> 联合作战指挥台</span><span id="hudCmdHint"><kbd>X</kbd> 指挥轮</span><span><kbd>Z</kbd> 岗位技能</span><span id="hudFps"></span></div>
       </div>
     </div>
 
