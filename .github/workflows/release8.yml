@@ -18,17 +18,19 @@ jobs:
           fetch-depth: 0
       - name: Tag and release v0.8.0
         run: |
+          set +e
           set -uo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
           echo "main=$(git rev-parse origin/main) v8=$V8_SHA"
-          git cat-file -t "$V8_SHA" || echo "v8 object missing"
+          git cat-file -t "$V8_SHA"
           git merge-base --is-ancestor "$V8_SHA" origin/main; echo "ancestor_rc=$?"
-          git tag -f v0.8.0 "$V8_SHA" 2>&1 || echo "tag_create_rc=$?"
+          git tag -f v0.8.0 "$V8_SHA" 2>&1; echo "tag_create_rc=$?"
           git show-ref --tags | tr '\n' ' '; echo
-          TOUT=$(git push -f origin refs/tags/v0.8.0 2>&1); TRC=$?
-          TMSG=$(echo "$TOUT" | tr '\n' ' ' | head -c 300)
+          TRC=0
+          TOUT=$(git push -f origin refs/tags/v0.8.0 2>&1) || TRC=$?
+          TMSG=$(echo "$TOUT" | tr '\n' ' ' | head -c 400)
           echo "tag_push rc=$TRC msg=$TMSG"
           if [ "$TRC" != "0" ]; then
             echo "::error title=TAG8FAIL::rc=$TRC msg=$TMSG"
@@ -58,7 +60,7 @@ jobs:
       - name: Clean release trigger
         if: always()
         run: |
-          set -uo pipefail
+          set +e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -d .publish ]; then
