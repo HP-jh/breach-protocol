@@ -9,32 +9,77 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Freeze v0.8.0 snapshot
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
+          if ! git rev-parse -q --verify refs/tags/v0.8.0 >/dev/null; then
+            git tag -a v0.8.0 "$V8_SHA" -m "v0.8.0 frozen snapshot: 6 missions, recoil, 10-squad command chain, swarm"
+            git push origin refs/tags/v0.8.0
+          fi
+          if ! gh release view v0.8.0 -R "$REPO" >/dev/null 2>&1; then
+            gh release create v0.8.0 -R "$REPO" --verify-tag --title "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群" --notes "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report."
+          fi
       - name: Fetch deliverables
         run: |
           set -euo pipefail
           mkdir -p screenshots qa
           for attempt in 1 2 3 4 5; do
-            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 180 "https://aka.doubaocdn.com/s/WfYBXoQwMg" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/gH9HekoZQx" -o /tmp/v8_repo_bundle.tar.bz2; then break; fi
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/efzz2H9eid" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/eZ5Eq3R6ea" -o /tmp/v9_repo_bundle.tar.bz2; then break; fi
             echo "download attempt $attempt failed, retrying..."; sleep 5
           done
           test -s BREACH_PROTOCOL.html
-          test -s /tmp/v8_repo_bundle.tar.bz2
-          tar -xjf /tmp/v8_repo_bundle.tar.bz2 -C .
-          echo "1e0e938ae280146408cc5179fe3af3fefeaa40b1557559cb0fecb5b7b6abf9e6  BREACH_PROTOCOL.html" | sha256sum -c -
+          test -s /tmp/v9_repo_bundle.tar.bz2
+          tar -xjf /tmp/v9_repo_bundle.tar.bz2 -C .
+          echo "00215faef258be5fda60d4cf86c0553716390e8977c4aebe0ff0a68cd188be92  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
           test -s qa/QA_REPORT.md
           test -s src/js/03_level.js
-          test -s screenshots/v8_01_deploy_10slots.png
-          test -s screenshots/v8_11_intel_6missions.png
-          grep -q "v8 六大战役" README.md
+          test -s src/js/12_warfare.js
+          test -s tools/build.mjs
+          test -s screenshots/v9_01_hub_director.png
+          test -s screenshots/v9_09_j20_enemy_flares.png
+          test -s screenshots/v9_13_results_auto_next_op07.png
+          test -s qa/v9_06_j20_lock_formation.png
+          grep -q "v0.9.0 战役导演" README.md
+          grep -q "00215faef258be5fda60d4cf86c0553716390e8977c4aebe0ff0a68cd188be92" README.md
+          grep -q "苍穹断链" README.md
+          grep -q "QBZ-191" README.md
+          grep -q "歼-20" qa/QA_REPORT.md
           rm -f .push-check
           rm -rf .publish
       - name: Commit
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "release: v8 六大战役、真实后坐力、10人双向指挥链与多轴蜂群（单文件、README、11张截图、QA、源码）"
-          git push
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "release: v0.9.0 战役导演、OP-07 苍穹断链、开放战区、7 个固定基地、歼-20 空战与 11 类主武器（单文件、README、13张截图、QA、源码）"
+            git push
+          fi
+      - name: Tag and release v0.9.0
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main --tags
+          HEAD_SHA=$(git rev-parse HEAD)
+          if ! git rev-parse -q --verify refs/tags/v0.9.0 >/dev/null; then
+            git tag -a v0.9.0 "$HEAD_SHA" -m "v0.9.0: campaign director, OP-07 Broken Sky, open world, 7 bases, J-20 air combat, 11 primary weapons"
+            git push origin refs/tags/v0.9.0
+          fi
+          if ! gh release view v0.9.0 -R "$REPO" >/dev/null 2>&1; then
+            gh release create v0.9.0 -R "$REPO" --verify-tag --title "v0.9.0 — 战役导演 · 开放战区 · 歼-20 空战 · 11 类主武器" --notes "v0.9.0: automatic campaign director with linear unlock and 5 gradual difficulty tiers; OP-07 Broken Sky finale; open-world patrol; 4 friendly bases (F1-F4) and 3 enemy strongholds (E1-E3); J-20 stealth fighter with 30mm cannon, PL-15, PL-10 and flares; F-35A stealth jets with countermeasure flares; 11 primary weapons including QBZ-191 and QBU-10; cloud QA passed, 13 v9 screenshots, README and QA report included; v0.8.0 frozen at tag v0.8.0."
+          fi
