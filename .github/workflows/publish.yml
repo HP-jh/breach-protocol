@@ -1,0 +1,43 @@
+name: publish
+on:
+  push:
+    branches: [main]
+    paths: ['.publish/READY']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch deliverables
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots
+          curl -fsSL "https://aka.doubaocdn.com/s/ZVUFXf9Kzj" -o BREACH_PROTOCOL.html
+          curl -fsSL "https://aka.doubaocdn.com/s/Oxkv2nMUn0" -o README.md
+          curl -fsSL "https://aka.doubaocdn.com/s/N4l7p5VGUo" -o screenshots/01_deploy_op04.png
+          curl -fsSL "https://aka.doubaocdn.com/s/p7egpRryFs" -o screenshots/02_tactical_map_jungle.png
+          curl -fsSL "https://aka.doubaocdn.com/s/O6ODwMKvrJ" -o screenshots/03_beach_landing.png
+          curl -fsSL "https://aka.doubaocdn.com/s/uJ38mXrkuW" -o screenshots/04_ied_defuse.png
+          curl -fsSL "https://aka.doubaocdn.com/s/CUs9EktStc" -o screenshots/05_outpost_terminal.png
+          curl -fsSL "https://aka.doubaocdn.com/s/1hmLvhwemW" -o screenshots/06_jungle_helipad.png
+          curl -fsSL "https://aka.doubaocdn.com/s/ycbGQUQC3T" -o screenshots/07_helibattle.png
+          curl -fsSL "https://aka.doubaocdn.com/s/wbvjnOu2HI" -o screenshots/08_jungle_boss.png
+          curl -fsSL "https://aka.doubaocdn.com/s/jJUKFJBCsy" -o screenshots/09_lz_extract.png
+          curl -fsSL "https://aka.doubaocdn.com/s/TLWQ65Ipnt" -o screenshots/10_island_aerial.png
+          curl -fsSL "https://aka.doubaocdn.com/s/nADsxYbPaQ" -o screenshots/11_command_roster.png
+          curl -fsSL "https://aka.doubaocdn.com/s/osUmSKV5Ar" -o screenshots/12_squad_drone.png
+          curl -fsSL "https://aka.doubaocdn.com/s/vHG0F7UwzI" -o /tmp/src_only.tar.bz2
+          tar -xjf /tmp/src_only.tar.bz2
+          echo "2dc888a480b44b751a26be3e4a6a671f858d342d7eaeab654294a1f79d95fa67  BREACH_PROTOCOL.html" | sha256sum -c -
+          rm -f .push-check
+          rm -rf .publish
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: v6 丛林战区 + OP-04 潮汐夺岛（最终单文件、README、12 张截图与源码）"
+          git push
