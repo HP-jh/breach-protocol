@@ -15,8 +15,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p screenshots qa
-          curl -fsSL "https://aka.doubaocdn.com/s/WfYBXoQwMg" -o BREACH_PROTOCOL.html
-          curl -fsSL "https://aka.doubaocdn.com/s/gH9HekoZQx" -o /tmp/v8_repo_bundle.tar.bz2
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 180 "https://aka.doubaocdn.com/s/WfYBXoQwMg" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/gH9HekoZQx" -o /tmp/v8_repo_bundle.tar.bz2; then break; fi
+            echo "download attempt $attempt failed, retrying..."; sleep 5
+          done
+          test -s BREACH_PROTOCOL.html
+          test -s /tmp/v8_repo_bundle.tar.bz2
           tar -xjf /tmp/v8_repo_bundle.tar.bz2 -C .
           echo "1e0e938ae280146408cc5179fe3af3fefeaa40b1557559cb0fecb5b7b6abf9e6  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
