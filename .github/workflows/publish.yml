@@ -16,27 +16,29 @@ jobs:
           set -euo pipefail
           mkdir -p screenshots qa
           for attempt in 1 2 3 4 5; do
-            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/efzz2H9eid" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/eZ5Eq3R6ea" -o /tmp/v9_repo_bundle.tar.bz2; then break; fi
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/KlFUu9YqzT" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/oHsZZgluWK" -o /tmp/v10_repo_bundle.tar.bz2; then break; fi
             echo "download attempt $attempt failed, retrying..."; sleep 5
           done
           test -s BREACH_PROTOCOL.html
-          test -s /tmp/v9_repo_bundle.tar.bz2
-          tar -xjf /tmp/v9_repo_bundle.tar.bz2 -C .
-          echo "00215faef258be5fda60d4cf86c0553716390e8977c4aebe0ff0a68cd188be92  BREACH_PROTOCOL.html" | sha256sum -c -
+          test -s /tmp/v10_repo_bundle.tar.bz2
+          tar -xjf /tmp/v10_repo_bundle.tar.bz2 -C .
+          echo "d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
           test -s qa/QA_REPORT.md
           test -s src/js/03_level.js
-          test -s src/js/12_warfare.js
+          test -s src/js/08_ui.js
+          test -s src/js/13_command.js
           test -s tools/build.mjs
-          test -s screenshots/v9_01_hub_director.png
-          test -s screenshots/v9_09_j20_enemy_flares.png
-          test -s screenshots/v9_13_results_auto_next_op07.png
-          test -s qa/v9_06_j20_lock_formation.png
-          grep -q "v0.9.0 战役导演" README.md
-          grep -q "00215faef258be5fda60d4cf86c0553716390e8977c4aebe0ff0a68cd188be92" README.md
-          grep -q "苍穹断链" README.md
-          grep -q "QBZ-191" README.md
-          grep -q "歼-20" qa/QA_REPORT.md
+          test -s screenshots/v10_01_menu_command_center.png
+          test -s screenshots/v10_05_tactical_console.png
+          test -s screenshots/v10_08_order_chain.png
+          test -s qa/v10_05_tactical_console.png
+          grep -q "v0.10.0 联合作战指挥中心" README.md
+          grep -q "d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867" README.md
+          grep -q "联合作战指挥台" README.md
+          grep -q "13_command.js" README.md
+          grep -q "联合作战指挥台" qa/QA_REPORT.md
+          grep -q "v0.10.0" qa/QA_REPORT.md
           rm -f .push-check
           rm -rf .publish
       - name: Commit
@@ -48,6 +50,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
-            git commit -m "release: v0.9.0 战役导演、OP-07 苍穹断链、开放战区、7 个固定基地、歼-20 空战与 11 类主武器（单文件、README、13张截图、QA、源码）"
+            git commit -m "release: v0.10.0 联合作战指挥中心、联合作战指挥台、实时战区态势与联合火力 UI（单文件、README、8张截图、QA、源码）"
             git push
           fi
