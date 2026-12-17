@@ -1,0 +1,68 @@
+name: release8
+on:
+  push:
+    branches: [main]
+    paths: ['.publish/RELEASE8']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release8:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag and release v0.8.0
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
+          echo "main=$(git rev-parse origin/main) v8=$V8_SHA"
+          git cat-file -t "$V8_SHA" || echo "v8 object missing"
+          git merge-base --is-ancestor "$V8_SHA" origin/main; echo "ancestor_rc=$?"
+          git tag -f v0.8.0 "$V8_SHA" 2>&1 || echo "tag_create_rc=$?"
+          git show-ref --tags | tr '\n' ' '; echo
+          TOUT=$(git push -f origin refs/tags/v0.8.0 2>&1); TRC=$?
+          TMSG=$(echo "$TOUT" | tr '\n' ' ' | head -c 300)
+          echo "tag_push rc=$TRC msg=$TMSG"
+          if [ "$TRC" != "0" ]; then
+            echo "::error title=TAG8FAIL::rc=$TRC msg=$TMSG"
+          fi
+          python3 - <<'PY' > /tmp/rel_v8.json
+          import json
+          print(json.dumps({
+            "tag_name": "v0.8.0",
+            "target_commitish": "c3bc2e01ddce9543052b5fef1a96a37caa59afcf",
+            "name": "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群",
+            "body": "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report.",
+            "draft": False,
+            "prerelease": False
+          }, ensure_ascii=False))
+          PY
+          GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_get8.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/v0.8.0")
+          echo "get8=$GETCODE"
+          if [ "$GETCODE" != "200" ]; then
+            POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_make8.json -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/rel_v8.json "https://api.github.com/repos/$REPO/releases")
+            MSG=$(tr '\n' ' ' < /tmp/rel_make8.json | head -c 420)
+            echo "post8=$POSTCODE body=$MSG"
+            if [ "$POSTCODE" != "201" ]; then
+              echo "::error title=REL8FAIL::get=$GETCODE post=$POSTCODE body=$MSG"
+              exit 1
+            fi
+          fi
+      - name: Clean release trigger
+        if: always()
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d .publish ]; then
+            git rm -rf .publish || true
+            git commit -m "chore: clean release8 trigger" || true
+            git push || true
+          fi
