@@ -1,0 +1,67 @@
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ['.publish/RELEASE']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create tags and GitHub releases
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
+          V9_SHA=$(git log --grep='^release: v0.9.0' -1 --format=%H)
+          echo "v8=$V8_SHA v9=$V9_SHA head=$(git rev-parse HEAD) tokenlen=${#GH_TOKEN} repo=$REPO"
+          FAIL=0
+          make_release() {
+            TAG="$1"; TARGET="$2"; TITLE="$3"; BODY="$4"
+            if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git tag -f "$TAG" "$TARGET" || true
+            fi
+            OUT=$(git push -f origin "refs/tags/$TAG" 2>&1) || true
+            echo "tag_push $TAG: $(echo "$OUT" | tr '\n' ' ' | head -c 300)"
+            python3 - "$TAG" "$TARGET" "$TITLE" "$BODY" > "/tmp/rel_${TAG}.json" <<'PY'
+          import json, sys
+          tag, target, title, body = sys.argv[1:5]
+          print(json.dumps({"tag_name": tag, "target_commitish": target, "name": title, "body": body, "draft": False, "prerelease": False}, ensure_ascii=False))
+          PY
+            GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o "/tmp/rel_get_${TAG}.json" -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/$TAG")
+            if [ "$GETCODE" != "200" ]; then
+              POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o "/tmp/rel_make_${TAG}.json" -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary "@/tmp/rel_${TAG}.json" "https://api.github.com/repos/$REPO/releases")
+              MSG=$(tr '\n' ' ' < "/tmp/rel_make_${TAG}.json" | head -c 420)
+              echo "release_create $TAG get=$GETCODE post=$POSTCODE body=$MSG"
+              if [ "$POSTCODE" != "201" ]; then
+                echo "::error title=RELFAIL-$TAG::$TAG post=$POSTCODE body=$MSG"
+                FAIL=1
+              fi
+            else
+              echo "release_exists $TAG"
+            fi
+          }
+          make_release "v0.8.0" "$V8_SHA" "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群" "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report."
+          make_release "v0.9.0" "$V9_SHA" "v0.9.0 — 战役导演 · 开放战区 · 歼-20 空战 · 11 类主武器" "v0.9.0: automatic campaign director with linear unlock and 5 gradual difficulty tiers; OP-07 Broken Sky finale; open-world patrol; 4 friendly bases (F1-F4) and 3 enemy strongholds (E1-E3); J-20 stealth fighter with 30mm cannon, PL-15, PL-10 and flares; F-35A stealth jets with countermeasure flares; 11 primary weapons including QBZ-191 and QBU-10; cloud QA passed, 13 v9 screenshots, README and QA report included; v0.8.0 frozen at tag v0.8.0."
+          echo "FAIL=$FAIL"
+          exit $FAIL
+      - name: Clean release trigger
+        if: always()
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d .publish ]; then
+            git rm -rf .publish || true
+            git commit -m "chore: clean release trigger" || true
+            git push || true
+          fi
