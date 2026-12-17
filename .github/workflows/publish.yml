@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
@@ -18,13 +19,27 @@ jobs:
           fetch-depth: 0
       - name: Freeze v0.8.0 snapshot
         run: |
-          set -euo pipefail
+          set -uo pipefail
           V8_SHA="c3bc2e01ddce9543052b5fef1a96a37caa59afcf"
-          echo "v0.8.0 target: $V8_SHA"
-          if ! gh release view v0.8.0 -R "$REPO" >/dev/null 2>&1; then
-            gh release create v0.8.0 -R "$REPO" --target "$V8_SHA" --title "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群" --notes "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report."
-          else
-            echo "release v0.8.0 already exists"
+          echo "repo=$REPO tokenlen=${#GH_TOKEN} gh=$(command -v gh || echo missing)"
+          mkdir -p /tmp/rel
+          python3 - <<'PY' > /tmp/rel/v8_body.json
+          import json
+          print(json.dumps({
+            "tag_name": "v0.8.0",
+            "target_commitish": "c3bc2e01ddce9543052b5fef1a96a37caa59afcf",
+            "name": "v0.8.0 — 六大战役 · 真实后坐力 · 10 人双向指挥链 · 多轴蜂群",
+            "body": "Frozen v0.8.0 snapshot (commit c3bc2e0): 6 missions, storm/dusk themes, 10-person bidirectional command chain, realistic recoil, multi-axis drone swarm, single-file BREACH_PROTOCOL.html, README, 11 v8 screenshots and QA report.",
+            "draft": False,
+            "prerelease": False
+          }, ensure_ascii=False))
+          PY
+          CODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel/v8_get.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/v0.8.0")
+          echo "check v0.8.0 http=$CODE"
+          if [ "$CODE" != "200" ]; then
+            CODE2=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel/v8_make.json -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/rel/v8_body.json "https://api.github.com/repos/$REPO/releases")
+            echo "create v0.8.0 http=$CODE2 body=$(head -c 400 /tmp/rel/v8_make.json)"
+            if [ "$CODE2" != "201" ]; then echo "::error title=v0.8.0 release failed::$CODE2 $(head -c 300 /tmp/rel/v8_make.json)"; exit 1; fi
           fi
       - name: Fetch deliverables
         run: |
@@ -68,11 +83,25 @@ jobs:
           fi
       - name: Tag and release v0.9.0
         run: |
-          set -euo pipefail
-          HEAD_SHA=$(git rev-parse HEAD)
-          echo "v0.9.0 target: $HEAD_SHA"
-          if ! gh release view v0.9.0 -R "$REPO" >/dev/null 2>&1; then
-            gh release create v0.9.0 -R "$REPO" --target "$HEAD_SHA" --title "v0.9.0 — 战役导演 · 开放战区 · 歼-20 空战 · 11 类主武器" --notes "v0.9.0: automatic campaign director with linear unlock and 5 gradual difficulty tiers; OP-07 Broken Sky finale; open-world patrol; 4 friendly bases (F1-F4) and 3 enemy strongholds (E1-E3); J-20 stealth fighter with 30mm cannon, PL-15, PL-10 and flares; F-35A stealth jets with countermeasure flares; 11 primary weapons including QBZ-191 and QBU-10; cloud QA passed, 13 v9 screenshots, README and QA report included; v0.8.0 frozen at tag v0.8.0."
-          else
-            echo "release v0.9.0 already exists"
+          set -uo pipefail
+          export HEAD_SHA=$(git rev-parse HEAD)
+          echo "v0.9.0 target=$HEAD_SHA"
+          mkdir -p /tmp/rel
+          python3 - <<'PY' > /tmp/rel/v9_body.json
+          import json, os
+          print(json.dumps({
+            "tag_name": "v0.9.0",
+            "target_commitish": os.environ["HEAD_SHA"],
+            "name": "v0.9.0 — 战役导演 · 开放战区 · 歼-20 空战 · 11 类主武器",
+            "body": "v0.9.0: automatic campaign director with linear unlock and 5 gradual difficulty tiers; OP-07 Broken Sky finale; open-world patrol; 4 friendly bases (F1-F4) and 3 enemy strongholds (E1-E3); J-20 stealth fighter with 30mm cannon, PL-15, PL-10 and flares; F-35A stealth jets with countermeasure flares; 11 primary weapons including QBZ-191 and QBU-10; cloud QA passed, 13 v9 screenshots, README and QA report included; v0.8.0 frozen at tag v0.8.0.",
+            "draft": False,
+            "prerelease": False
+          }, ensure_ascii=False))
+          PY
+          CODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel/v9_get.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/v0.9.0")
+          echo "check v0.9.0 http=$CODE"
+          if [ "$CODE" != "200" ]; then
+            CODE2=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel/v9_make.json -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/rel/v9_body.json "https://api.github.com/repos/$REPO/releases")
+            echo "create v0.9.0 http=$CODE2 body=$(head -c 400 /tmp/rel/v9_make.json)"
+            if [ "$CODE2" != "201" ]; then echo "::error title=v0.9.0 release failed::$CODE2 $(head -c 300 /tmp/rel/v9_make.json)"; exit 1; fi
           fi
