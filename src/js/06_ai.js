@@ -36,6 +36,8 @@
     // v5: air & naval combat units
     heli: { key: 'heli', name: '「秃鹫」武装直升机', hp: 270, armor: 0.24, speed: 16, radius: 3.0, view: 88, fov: 3.2, dmg: 5, rpm: 360, burst: [4, 5], pause: [2.2, 3.2], spread: 3.0, range: 78, pref: [20, 44], score: 430, gun: 'heli', fly: true, heli: true, armorClass: 'air', noRetreat: true },
     jet: { key: 'jet', name: '「海东青」攻击机', hp: 220, armor: 0.16, speed: 32, radius: 3.2, view: 110, fov: 3.3, dmg: 28, rpm: 20, burst: [1, 1], pause: [9.0, 12.0], spread: 3.2, range: 92, pref: [30, 60], score: 470, gun: 'jet', fly: true, jet: true, armorClass: 'air', noRetreat: true },
+    // v0.9 stealth fighter for the finale / open-world air war
+    stealthJet: { key: 'stealthJet', name: 'F-35A「魅影」隐身战机', hp: 340, armor: 0.24, speed: 46, radius: 3.2, view: 150, fov: 3.5, dmg: 30, rpm: 20, burst: [1, 1], pause: [11.0, 14.0], spread: 3.0, range: 130, pref: [34, 70], score: 680, gun: 'jet', fly: true, jet: true, stealth: true, armorClass: 'air', noRetreat: true },
     boat: { key: 'boat', name: '「水蛭」突击快艇', hp: 340, armor: 0.34, speed: 11.5, radius: 2.6, view: 82, fov: 3.0, dmg: 18, rpm: 42, burst: [1, 1], pause: [2.4, 3.4], spread: 2.2, range: 84, pref: [24, 52], score: 390, gun: 'boat', boat: true, armorClass: 'boat', noRetreat: true }
   };
   const STYLES = {
@@ -54,6 +56,7 @@
     loiter: { cloth: 0x2a2320, armor: 0x171311, accent: 0xff5c33, visor: 0xff6b3d, gunAccent: 0xff5c33 },
     heli: { cloth: 0x333b3a, armor: 0x151b1c, accent: 0xd87035, visor: 0xff8f4d, gunAccent: 0xd87035 },
     jet: { cloth: 0x2e383d, armor: 0x121a1e, accent: 0xd85535, visor: 0xff7a4d, gunAccent: 0xd85535 },
+    stealthJet: { cloth: 0x242c31, armor: 0x0b1013, accent: 0xff7d45, visor: 0xff9257, gunAccent: 0xff7d45, stealth: true },
     boat: { cloth: 0x2f3b40, armor: 0x131a1e, accent: 0xe1963d, visor: 0xffb35e, gunAccent: 0xe1963d }
   };
 
@@ -366,7 +369,8 @@
       }
       this.home = this.pos.clone();
       this.yaw = opts.yaw !== undefined ? opts.yaw : rand(-Math.PI, Math.PI);
-      const hpMul = (opts.hpMul || 1) * 1.12 * (1 + (G.threat || 0) * 0.045) * ((G.mods && G.mods.enemyHpMul) || 1);
+      const _diff = Math.max(0, Math.min(4, G.threat || 0));
+      const hpMul = (opts.hpMul || 1) * (1.0 + _diff * 0.055) * ((G.mods && G.mods.enemyHpMul) || 1);
       this.maxHp = Math.round(this.def.hp * hpMul); this.hp = this.maxHp;
       this.alive = true; this.state = 'idle'; this.tactic = 'idle';
       this.target = new THREE.Vector3().copy(G.player.pos);
@@ -401,7 +405,7 @@
         // dedicated air/sea hunters are always in the fight once spawned
         this.state = 'combat'; this.alertedAt = G.runTime; this.spotted = true; this.reaction = opts.alerted ? 0.5 : 1.1; this.revealT = G.runTime + 30;
         if (this.isHeli) { this.missileCd = rand(3.5, 5.5); this.airBurstPause = rand(0.4, 1.0); }
-        if (this.isJet) { this.missileCd = rand(4.5, 7.0); }
+        if (this.isJet) { this.missileCd = this.def.stealth ? rand(3.2, 4.8) : rand(4.5, 7.0); this.flareCd = 0; this.flareT = 0; this._flareToastT = 0; }
         if (this.isBoat) { this.turretCd = rand(0.6, 1.4); }
       }
       if (opts.alerted) { this.state = 'combat'; this.alertedAt = G.runTime; this.spotted = true; }
@@ -493,7 +497,7 @@
       const p = G.player; const e = this.eyePos();
       const tx = p.pos.x, ty = p.pos.y + (p.crouched ? 0.88 : 1.28), tz = p.pos.z;
       const dx = tx - e.x, dy = ty - e.y, dz = tz - e.z; const d = Math.hypot(dx, dy, dz);
-      let range = this.def.view * 1.05 * ((G.mods && G.mods.enemyViewMul) || 1);
+      let range = this.def.view * 0.94 * (1 + Math.min(4, Math.max(0, G.threat || 0)) * 0.018) * ((G.mods && G.mods.enemyViewMul) || 1);
       if (p.crouched) range *= 0.72; if (p.sliding) range *= 0.8;
       if (G.runTime - p.lastFireAt < 0.5) range *= 1.35;
       if (this.state === 'idle' && !this.spotted) {
@@ -902,34 +906,68 @@
     }
     updateJet(dt, sees) {
       const p = G.player; if (!p || p.dead) return;
+      const vr = p.vehicleRef;
+      const inJet = !!(vr && vr.type === 'jet' && vr.alive);
+      const stealth = !!this.def.stealth;
+      const jetNm = this.displayName || this.def.name;
+      // v0.9: stealth fighters deploy flares against incoming player missiles (PL-15/PL-10).
+      this.flareCd = Math.max(0, (this.flareCd || 0) - dt); this.flareT = Math.max(0, (this.flareT || 0) - dt);
+      if (stealth) {
+        let threat = null;
+        for (const r of (G.rockets || [])) {
+          if (r.owner !== 'player' || !r.homing || r.life <= 0) continue;
+          if (r.target !== this) continue;
+          const d = Math.hypot(r.pos.x - this.pos.x, r.pos.y - this.pos.y, r.pos.z - this.pos.z);
+          // v0.9: no-escape zone — stealth jets cannot react to missiles already inside ~70m (or reacting after launch < 0.35s)
+          if (d < 95 && d > 70) { threat = r; break; }
+        }
+        if (threat && this.flareCd <= 0) {
+          this.flareCd = 9.5; this.flareT = 2.3;
+          let broken = 0;
+          for (const r of (G.rockets || [])) {
+            if (r.owner !== 'player' || !r.homing) continue;
+            if (r.target !== this) continue;
+            if (Math.hypot(r.pos.x - this.pos.x, r.pos.y - this.pos.y, r.pos.z - this.pos.z) < 120) { r.homing = false; r.lostLock = true; broken++; }
+          }
+          FX.flash(this.pos, 150, 0.24, 0xfff0b0);
+          FX.shockwave(this.pos, 0.8, 5.6, 0.34, 0xfff2c0);
+          FX.sparkBurst(this.pos, { x: 0, y: 1, z: 0 }, 38, 0xffe2a0, 17, 0.14, 12, 0.95);
+          if (G.stats) G.stats.enemyFlares = (G.stats.enemyFlares || 0) + 1;
+          if (G.runTime - (this._flareToastT || -99) > 8) { this._flareToastT = G.runTime; BP.toast && BP.toast(`${jetNm}释放干扰弹！${broken ? '导弹已丢失锁定 — 切 Q PL-10 或机炮追尾' : '注意重新锁定'}`, 'warn', 2600); }
+        }
+      }
       if (!this._orbitInit) { this._orbitInit = true; this.orbitAng = Math.atan2(this.pos.z - p.pos.z, this.pos.x - p.pos.x); }
       this.tactic = 'air_strike';
-      this.orbitAng += this.orbitDir * dt * 0.52;
-      const R = 52 + Math.sin(G.runTime * 0.17 + this.seed) * 8;
+      this.orbitAng += this.orbitDir * dt * (inJet ? 0.86 : (stealth ? 0.62 : 0.54));
+      const R = inJet ? 72 + Math.sin(G.runTime * 0.21 + this.seed) * 10 : (stealth ? 64 : 54) + Math.sin(G.runTime * 0.17 + this.seed) * 8;
       const tx = p.pos.x + Math.cos(this.orbitAng) * R, tz = p.pos.z + Math.sin(this.orbitAng) * R;
       const prevX = this.pos.x, prevZ = this.pos.z;
-      this.pos.x = damp(this.pos.x, tx, 1.6, dt); this.pos.z = damp(this.pos.z, tz, 1.6, dt);
-      const tAlt = clamp(p.pos.y + 25 + Math.sin(G.runTime * 0.41 + this.seed) * 3, 20, 52);
-      this.pos.y = damp(this.pos.y, tAlt, 1.2, dt);
-      const vx = this.pos.x - prevX, vz = this.pos.z - prevZ; if (Math.hypot(vx, vz) > 0.01) this.turnTo(Math.atan2(vx, vz), dt, 3.2);
+      const dampK = inJet ? 2.35 : 1.65;
+      this.pos.x = damp(this.pos.x, tx, dampK, dt); this.pos.z = damp(this.pos.z, tz, dampK, dt);
+      const tAlt = inJet ? clamp(p.pos.y + (stealth ? 5 : 10) + Math.sin(G.runTime * 0.41 + this.seed) * 4, 18, 80)
+        : clamp(p.pos.y + 25 + Math.sin(G.runTime * 0.41 + this.seed) * 3, 20, 52);
+      this.pos.y = damp(this.pos.y, tAlt, inJet ? 1.9 : 1.2, dt);
+      const vx = this.pos.x - prevX, vz = this.pos.z - prevZ; if (Math.hypot(vx, vz) > 0.01) this.turnTo(Math.atan2(vx, vz), dt, inJet ? 4.4 : 3.2);
       this.moving = true;
       const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z; const dist3 = Math.hypot(dx, p.pos.y - this.pos.y, dz);
-      if (dist3 < 42 && this.reaction <= 0) {
+      if (dist3 < (inJet ? 58 : 42) && this.reaction <= 0) {
         this.cannonT -= dt;
         if (this.cannonT <= 0) {
-          this.cannonT = 0.14; const m = this.muzzlePos();
-          this.damagePlayerBullet(6, THREE.MathUtils.degToRad(3.2), m, 'jet');
+          this.cannonT = stealth ? 0.11 : 0.14; const m = this.muzzlePos();
+          this.damagePlayerBullet(stealth ? 8 : 6, THREE.MathUtils.degToRad(stealth ? 2.6 : 3.2), m, 'jet');
           if (Math.random() < 0.35) { const sp = AudioSys.spatial(this.pos); AudioSys.enemyShot('jet', sp.pan, sp.dist); }
         }
       }
       this.missileCd -= dt;
-      if (this.missileCd <= 0 && dist3 < 96 && this.reaction <= 0) {
+      if (this.missileCd <= 0 && dist3 < (stealth ? 132 : 100) && this.reaction <= 0) {
         this.missileCd = rand(this.def.pause[0], this.def.pause[1]);
-        const m = this.muzzlePos(); const speed = 36;
-        let mx = p.pos.x - m.x, my = (p.pos.y + 1.0) - m.y, mz = p.pos.z - m.z; const ml = Math.hypot(mx, my, mz) || 1; mx /= ml; my /= ml; mz /= ml;
-        BP.Director.fireRocket(m, { x: mx * speed, y: my * speed, z: mz * speed }, { kind: 'jet', owner: 'enemy', dmg: 28, radius: 3.6, pen: 0.45, gravity: 0.5, speed, homing: true, turnRate: 0.58, life: 7.5, vehicleMul: 1 });
+        const m = this.muzzlePos(); const speed = stealth ? 62 : 40;
+        let px = p.pos.x, py = p.pos.y + 1.0, pz = p.pos.z;
+        if (inJet && vr) { px += (vr.velX || 0) * 0.32; pz += (vr.velZ || 0) * 0.32; py += (vr.velY || 0) * 0.32; }
+        let mx = px - m.x, my = py - m.y, mz = pz - m.z; const ml = Math.hypot(mx, my, mz) || 1; mx /= ml; my /= ml; mz /= ml;
+        BP.Director.fireRocket(m, { x: mx * speed, y: my * speed, z: mz * speed }, { kind: 'jet', owner: 'enemy', dmg: stealth ? 44 : 28, radius: 3.8, pen: 0.45, gravity: 0.5, speed, homing: true, turnRate: stealth ? 0.8 : 0.58, life: 8.5, vehicleMul: 1 });
         FX.flash(m, 60, 0.08, 0xffa25c); const sp = AudioSys.spatial(this.pos); AudioSys.enemyShot('jet', sp.pan, sp.dist);
-        if (G.runTime - (G._airThreatToastT || -99) > 3.5) { G._airThreatToastT = G.runTime; BP.toast && BP.toast('「海东青」攻击机释放空地导弹！烟幕或建筑可断锁', 'danger', 2200); }
+        if (G.runTime - (G._airThreatToastT || -99) > 3.5) { G._airThreatToastT = G.runTime; BP.toast && BP.toast(`${jetNm}发射空空导弹！${inJet ? '按 C 放干扰弹' : '烟幕或建筑可断锁'}`, 'danger', 2300); }
         if (G.stats) G.stats.jetMissiles = (G.stats.jetMissiles || 0) + 1;
       }
       this.shouldFire = false; this.aimKnown = false;
@@ -1252,7 +1290,7 @@
       let end;
       if (hit) {
         end = { x: p.pos.x, y: hitHead ? headY : bodyY, z: p.pos.z };
-        let dmg = this.def.dmg * 1.08 * (hitHead ? 1.32 : 1) * (1 + (G.threat || 0) * 0.025) * ((G.mods && G.mods.enemyDmgMul) || 1);
+        let dmg = this.def.dmg * (0.9 + Math.min(4, Math.max(0, G.threat || 0)) * 0.026) * (hitHead ? 1.32 : 1) * ((G.mods && G.mods.enemyDmgMul) || 1);
         if (this.aimKnown) dmg *= 0.65;
         p.takeDamage(dmg, this.pos, { zone: hitHead ? 'head' : 'body' });
         FX.sparkBurst(end, { x: -dirx, y: 0.3, z: -dirz }, 3, 0xffb06a, 2.5, 0.03, 8, 0.25);
@@ -2110,6 +2148,7 @@
       if (BP.Jungle) BP.Jungle.reset();
       if (BP.Warfare) BP.Warfare.reset();
       G.jammerActive = false;
+      if (BP.Bases) BP.Bases.hideBanner();
       this.airTargets = []; this.prompt = ''; this.detail = '';
       this.droneStrikeCd = 0;
     },
@@ -2264,7 +2303,7 @@
       this.reset();
       G.missionDef = missionDef; G.mission = missionDef.id;
       G.stats = G.stats || {};
-      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.stats.swarmWaves = 0; G.stats.swarmCoordinated = 0; G.stats.swarmEvasions = 0; G.stats.ordersIssued = 0; G.stats.ordersCompleted = 0; G.stats.ordersFailed = 0; G.jammerActive = false;
+      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.stats.swarmWaves = 0; G.stats.swarmCoordinated = 0; G.stats.swarmEvasions = 0; G.stats.ordersIssued = 0; G.stats.ordersCompleted = 0; G.stats.ordersFailed = 0; G.stats.enemyFlares = 0; G.stats.captures = 0; G.stats.baseResupplies = 0; G.stats.playerJetShots = 0; G.stats.playerJetMissiles = 0; G.stats.playerJetKills = 0; G.jammerActive = false;
       G.focusTarget = null; G.boss = null; G.command = 'advance';
       G.smokes = [];
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
@@ -2284,6 +2323,7 @@
       G.player.supports = sup;
       // v5: spawn player-operable vehicles (tank / attack helicopter / patrol boat) after the player exists
       if (BP.VehicleSys) BP.VehicleSys.reset();
+      if (BP.Bases) BP.Bases.begin(missionDef);
       // Allies: v5 10-man special-forces squad (player + 9), A/B teams of five.
       // Roles mirror a fireteam: A/B teams alternate bounding overwatch; surplus slots are riflemen (ROOK).
       const ss = (G.save && G.save.progress && G.save.progress.squadSize) || 10;
@@ -2335,7 +2375,7 @@
     beginStage(i) {
       const def = G.missionDef; this.stageIndex = i; this.stage = def.stages[i]; this.progress = 0; this.stageDelay = 0; this.stageActive = true; this.defendElapsed = 0; this.wavesDone = [];
       const st = this.stage; this.prompt = ''; this.detail = ''; this.airTargets = [];
-      if (st.point) G.objectivePos = new THREE.Vector3(st.point[0], BP.spawnFloorAt ? BP.spawnFloorAt(st.point[0], st.point[1]) : BP.floorAt(st.point[0], st.point[1], 0.3), st.point[1]); else G.objectivePos = null;
+      if (st.point && !(def && def.openWorld)) G.objectivePos = new THREE.Vector3(st.point[0], BP.spawnFloorAt ? BP.spawnFloorAt(st.point[0], st.point[1]) : BP.floorAt(st.point[0], st.point[1], 0.3), st.point[1]); else G.objectivePos = null;
       // spawn group
       const preIdx = G.enemies.length;
       this.spawnWave(st.spawn || [], st.alerted);
@@ -2343,7 +2383,13 @@
         // v6/v8: friendly heli waits on the stage pad (jungle pad by default, harbor SE pad for OP-05)
         this.airTargets = G.enemies.slice(preIdx).filter(e => e.alive && (e.isHeli || e.isJet));
         const pad = st.pad || (st.point && st.point[0] > 64 ? [128, 76] : [40, 34]);
-        if (BP.VehicleSys) BP.VehicleSys.addVehicle('heli', { x: pad[0], y: 0.12, z: pad[1], yaw: pad[0] > 64 ? Math.PI * 0.5 : -Math.PI * 0.5, name: st.heliName || (pad[0] > 64 ? '直-9「雨林」武装直升机' : '直-9「风暴」武装直升机') });
+        if (st.fighter) {
+          // v0.9 finale: the J-20 sits hot on AEGIS airbase pad; do not add a helicopter.
+          const hasJet = (G.vehicles || []).some(v => v.alive && v.type === 'jet');
+          if (!hasJet && BP.VehicleSys) BP.VehicleSys.addVehicle('jet', { x: pad[0], y: 0, z: pad[1], yaw: st.padYaw != null ? st.padYaw : 0.65, name: st.heliName || '歼-20「威龙」隐身战斗机' });
+        } else if (BP.VehicleSys) {
+          BP.VehicleSys.addVehicle('heli', { x: pad[0], y: 0.12, z: pad[1], yaw: pad[0] > 64 ? Math.PI * 0.5 : -Math.PI * 0.5, name: st.heliName || (pad[0] > 64 ? '直-9「雨林」武装直升机' : '直-9「风暴」武装直升机') });
+        }
         G.allies.forEach((a, k) => {
           if (!a.alive || a.downed) return;
           const ang = k * 0.72 + 0.4, rr = 8.0;
@@ -2371,7 +2417,7 @@
       AudioSys.objective();
     },
     spawnWave(list, allAlerted = false) {
-      const extra = Math.min(5, Math.max(0, Math.round((G.threat || 0) * 0.9)));
+      const extra = Math.min(3, Math.max(0, Math.round((G.threat || 0) * 0.55)));
       const spawned = [];
       const th = G.missionDef ? G.missionDef.threatBase || 0 : 0;
       list.forEach((sp, idx) => {
@@ -2447,6 +2493,7 @@
       if (G.world && G.world.updateEnvironment) G.world.updateEnvironment(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
       if (BP.Warfare) BP.Warfare.update(dt);
+      if (BP.Bases) BP.Bases.update(dt);
       // update enemies & keep per-frame movement for animation
       for (const e of G.enemies) {
         if (e.alive) { const before = e.lastPos; const bx = e.pos.x, bz = e.pos.z; before.copy(e.pos); e.update(dt); e._vx = e.moving ? Math.sin(e.yaw) * e.def.speed : 0; e._vz = e.moving ? Math.cos(e.yaw) * e.def.speed : 0; updateEnemyMovementVisuals(e, dt); e.lastPos.set(bx, e.pos.y, bz); }
@@ -2490,8 +2537,12 @@
         this.progress = 1 - alive / total;
         if (alive <= 0) { complete = true; }
         else {
-          this.detail = `${this.missionDef && this.missionDef.id === 'tempest' ? '港区上空' : '雨林上空'}：剩余敌机 ${alive} / ${total} · 登乘停机坪直-9迎战`;
-          this.prompt = p.vehicleRef && p.vehicleRef.type === 'heli' ? '空战进行中 · 击落全部来袭敌机' : '';
+          const fighter = !!st.fighter;
+          const inAir = p.vehicleRef && (p.vehicleRef.type === 'heli' || p.vehicleRef.type === 'jet');
+          this.detail = fighter ? `空域：剩余隐身敌机 ${alive} / ${total} · 登乘歼-20升空迎战（右键 PL-15 · Q PL-10 · 左键机炮 · C 干扰弹）`
+            : `${this.missionDef && this.missionDef.id === 'tempest' ? '港区上空' : '雨林上空'}：剩余敌机 ${alive} / ${total} · 登乘停机坪直-9迎战`;
+          this.prompt = inAir ? (fighter ? '空战进行中 · 锁定敌机发射 PL-15 / PL-10' : '空战进行中 · 击落全部来袭敌机')
+            : (fighter ? '前往 AEGIS 空军基地 · 靠近歼-20 按 F 登机升空' : '');
         }
       } else if (st.type === 'capture') {
         const pt = st.point, r = st.radius || 5; const d = Math.hypot(p.pos.x - pt[0], p.pos.z - pt[1]);
@@ -2539,7 +2590,15 @@
         } else { this.progress = Math.max(0, this.progress - dt * 0.3); this._extractWarned = false; this.detail = st.detail || '前往撤离点'; }
         if (!this.detail) this.detail = `撤离准备 ${Math.round(this.progress * 100)}%`;
       } else if (st.type === 'stay') {
-        this.progress = clamp(this.progress + dt / (st.duration || 3), 0, 1); this.detail = '等待信道确认…'; if (this.progress >= 1) complete = true;
+        const ow = !!(this.missionDef && this.missionDef.openWorld);
+        if (ow) {
+          this.progress = 0; this.detail = '开放战区 · 自由巡逻 · 进入我方基地补给修复 · 清空敌据点圈内敌军并驻守 4 秒占领';
+          const cp = (G.save && G.save.progress && G.save.progress.capturedBases) || {};
+          const captured = Object.keys(cp).filter(k => cp[k]).length;
+          this.prompt = `开放世界 · 已占领敌据点 ${captured}/3 · 当前难度阶级 ${(G.threat || 2) + 1}/5 · Esc 暂停可返回行动中心`;
+        } else {
+          this.progress = clamp(this.progress + dt / (st.duration || 3), 0, 1); this.detail = '等待信道确认…'; if (this.progress >= 1) complete = true;
+        }
       }
       // Mid-stage FRAGO from the commander once progress crosses 50%.
       if (st.fragoMid && !this.fragoFlags.has(this.stageIndex) && this.progress >= 0.5) { this.fragoFlags.add(this.stageIndex); this.hq(st.fragoMid, 4400); AudioSys.radio(); }
@@ -2689,12 +2748,18 @@
         return;
       }
       if (enemy.isHeli || enemy.isJet) {
-        FX.explosion({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, 6.8); FX.sparkBurst({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, { x: 0, y: 0.6, z: 0 }, 26, 0xffa25c, 10, 0.08, 5, 0.7);
+        FX.explosion({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, enemy.def.stealth ? 8.2 : 6.8); FX.sparkBurst({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, { x: 0, y: 0.6, z: 0 }, 26, 0xffa25c, 10, 0.08, 5, 0.7);
         const sndAir = AudioSys.spatial(enemy.pos); AudioSys.explosion(sndAir.pan, sndAir.dist);
         if (G.player) { const dd = Math.hypot(G.player.pos.x - enemy.pos.x, G.player.pos.z - enemy.pos.z); if (dd < 30) G.player.shake = Math.min(1, G.player.shake + 0.35 * ((G.settings && G.settings.screenShake) ?? 1)); }
         G.stats.airKills = (G.stats.airKills || 0) + 1; if (G.squadStats) G.squadStats.airKills = (G.squadStats.airKills || 0) + 1;
-        this.hq(enemy.isJet ? 'FRAGO：敌方「海东青」攻击机被击落！空域威胁下降，保持警戒。' : 'FRAGO：敌方「秃鹫」武装直升机被击落！干得漂亮，继续推进。', 3600);
-        BP.toast && BP.toast((enemy.isJet ? '「海东青」攻击机' : '「秃鹫」武装直升机') + ' 击落', 'good', 2400);
+        if (enemy.isJet && G.player && G.player.vehicleRef && G.player.vehicleRef.type === 'jet') G.stats.playerJetKills = (G.stats.playerJetKills || 0) + 1;
+        if (enemy.def.stealth) {
+          this.hq(`FRAGO：${enemy.displayName}被击落！隐身空情正在瓦解，继续锁定剩余敌机。`, 3600);
+          BP.toast && BP.toast(`${enemy.displayName} 击落 · 隐身编队减员`, 'good', 2600);
+        } else {
+          this.hq(enemy.isJet ? `FRAGO：${enemy.displayName}被击落！空域威胁下降，保持警戒。` : `FRAGO：${enemy.displayName}被击落！干得漂亮，继续推进。`, 3600);
+          BP.toast && BP.toast(`${enemy.displayName} 击落`, 'good', 2400);
+        }
         return;
       }
       if (enemy.isBoat) {
@@ -2755,6 +2820,11 @@
       } else if (kind === 'tank' || kind === 'boatHeavy') {
         part(g, GEO_CYL, cMat(0x77705a, 0.6, 0.35), kind === 'boatHeavy' ? 0.16 : 0.125, kind === 'boatHeavy' ? 1.5 : 1.15, 0.125, 0, 0, 0, Math.PI / 2, 0, 0);
         part(g, GEO_SPH, glow, 0.17, 0.17, 0.22, 0, 0, 0.6); part(g, GEO_SPH, glow, 0.09, 0.09, 0.12, 0, 0, -0.6);
+      } else if (kind === 'pl15' || kind === 'pl10') {
+        part(g, GEO_CYL, cMat(0x4f5b63, 0.55, 0.4), 0.085, kind === 'pl15' ? 1.35 : 1.0, 0.085, 0, 0, 0, Math.PI / 2, 0, 0);
+        part(g, GEO_CONE, cMat(0x8f9ba2, 0.5, 0.35), 0.1, 0.34, 0.1, 0, 0, kind === 'pl15' ? 0.84 : 0.67, Math.PI / 2, 0, 0);
+        part(g, GEO_BOX, cMat(0x263035, 0.4, 0.5), 0.58, 0.04, 0.22, 0, 0, -0.12); part(g, GEO_BOX, cMat(0x263035, 0.4, 0.5), 0.04, 0.36, 0.22, 0, 0, -0.42);
+        part(g, GEO_SPH, glow, 0.08, 0.08, 0.15, 0, 0, -0.62);
       } else if (kind === 'heliRocket') {
         part(g, GEO_CYL, cMat(0x4d5a44, 0.5, 0.4), 0.12, 1.05, 0.12, 0, 0, 0, Math.PI / 2, 0, 0);
         part(g, GEO_SPH, cMat(0xd08d3a, 0.45, 0.4, 0xd08d3a, 0.25), 0.17, 0.17, 0.28, 0, 0, 0.6);
@@ -2774,7 +2844,7 @@
       mesh.position.set(pos.x, pos.y, pos.z);
       G.world.scene.add(mesh);
       const r = { pos: new THREE.Vector3(pos.x, pos.y, pos.z), prev: new THREE.Vector3(pos.x, pos.y, pos.z), vel: new THREE.Vector3(vel.x, vel.y, vel.z), spec, mesh,
-        kind: spec.kind || 'at', owner: spec.owner || 'player', life: spec.life || 7, fuse: spec.fuse || 7, grav: spec.gravity || 0, homing: !!spec.homing, trailT: 0 };
+        kind: spec.kind || 'at', owner: spec.owner || 'player', life: spec.life || 7, fuse: spec.fuse || 7, grav: spec.gravity || 0, homing: !!spec.homing, trailT: 0, target: spec.target || null, lostLock: false };
       G.rockets.push(r);
       return r;
     },
@@ -2784,9 +2854,28 @@
       for (let i = G.rockets.length - 1; i >= 0; i--) {
         const r = G.rockets[i]; const sp = r.spec; r.life -= dt; r.fuse -= dt;
         // UCAV missile: steer toward player with limited turn rate; smoke screen or loss of sight breaks lock
+        if (r.homing && r.owner === 'player') {
+          const t = r.target;
+          if (!t || !t.alive || t.dead) { r.homing = false; r.lostLock = true; }
+          else if ((t.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+          else {
+            const cur = r.vel.length() || sp.speed || 70;
+            // v0.9: lead pursuit — predict target motion from its heading/speed so PL-15/PL-10 can intercept orbiting fighters
+            const dl0 = Math.hypot(t.pos.x - r.pos.x, t.pos.y - r.pos.y, t.pos.z - r.pos.z) || 1;
+            let tx = t.pos.x, ty = t.pos.y, tz = t.pos.z;
+            if (dl0 > 26 && t.isJet && t.def && t.def.speed) {
+              const lead = Math.min(1.05, dl0 / Math.max(cur, 50)) * 0.9; const es = t.def.speed;
+              tx += Math.sin(t.yaw || 0) * es * lead; tz += Math.cos(t.yaw || 0) * es * lead;
+            }
+            let dx = tx - r.pos.x, dy = ty - r.pos.y, dz = tz - r.pos.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+            const vx = r.vel.x / cur, vy = r.vel.y / cur, vz = r.vel.z / cur; const k = clamp((sp.turnRate || 2.2) * dt * 2.4, 0, 0.9);
+            let nx = vx + (dx - vx) * k, ny = vy + (dy - vy) * k, nz = vz + (dz - vz) * k; const nl = Math.hypot(nx, ny, nz) || 1;
+            r.vel.set(nx / nl * cur, ny / nl * cur, nz / nl * cur);
+          }
+        }
         if (r.homing && r.owner === 'enemy' && p && !p.dead) {
           const tx = p.pos.x, ty = p.pos.y + 0.95, tz = p.pos.z;
-          if (p.vehicleRef && p.vehicleRef.type === 'heli' && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+          if (p.vehicleRef && (p.vehicleRef.type === 'heli' || p.vehicleRef.type === 'jet') && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
           else if (BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
           else {
             const cur = r.vel.length() || sp.speed || 26;
@@ -2820,7 +2909,7 @@
               if (!e.alive) continue;
               if (e.isVehicle) { if (Math.abs(sy - (e.pos.y + 1.5)) < 2.0 && Math.hypot(sx - e.pos.x, sz - e.pos.z) < 2.35) { hitEnt = e; break; } }
               else if (e.isBoat) { if (Math.abs(sy - (e.pos.y + 1.3)) < 2.3 && Math.hypot(sx - e.pos.x, sz - e.pos.z) < 2.9) { hitEnt = e; break; } }
-              else if (e.isHeli || e.isJet) { if (Math.hypot(sx - e.pos.x, sy - e.pos.y, sz - e.pos.z) < 3.2) { hitEnt = e; break; } }
+              else if (e.isHeli || e.isJet) { if (Math.hypot(sx - e.pos.x, sy - e.pos.y, sz - e.pos.z) < (e.isJet && r.homing ? 5.2 : 3.4)) { hitEnt = e; break; } }
               else if (Math.hypot(sx - e.pos.x, sy - e.pos.y, sz - e.pos.z) < (e.isUCAV ? 2.0 : 0.85)) { hitEnt = e; break; }
             }
           }
@@ -2867,6 +2956,9 @@
         if (opts.extraDmg && d < directR) dmg += opts.extraDmg; // direct hit bonus
         if (dmg <= 0) continue;
         if ((e.isVehicle || e.isBoat) && opts.vehicleMul) dmg *= opts.vehicleMul;
+        // v0.9: air-to-air warheads are optimised against aircraft (continuous-rod / proximity fragmentation)
+        if ((e.isJet || e.isHeli) && opts.kind === 'pl15') dmg *= 4.2;
+        else if ((e.isJet || e.isHeli) && opts.kind === 'pl10') dmg *= 2.5;
         let zone = 'chest';
         if (e.isVehicle) {
           zone = 'hull';
@@ -2896,7 +2988,7 @@
         if (r.owner === 'player') {
           this.applyExplosionDamage(pos, radius, sp.dmg, { owner: 'player', pen: sp.pen ?? 0.55, weaponName: sp.weapon ? sp.weapon.name : '30mm 机炮', kind: sp.kind, vehicleMul: 1.0, dir, weapon: sp.weapon, extraDmg: sp.extraDmg || 0 });
         } else if (p && !p.dead) {
-          const veh = p.vehicleRef; const dyv = (veh && veh.type === 'heli') ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.0) : 0;
+          const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.0) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);
           if (d < radius + (veh ? 1.6 : 0.5)) { if (!BP.lineBlocked(pos.x, pos.y, pos.z, p.pos.x, p.pos.y + 1, p.pos.z, 0)) p.takeDamage(sp.dmg, pos, { zone: 'body' }); }
         }
@@ -2908,9 +3000,9 @@
         if (d < 28) p.shake = Math.min(1, p.shake + clamp(1 - d / 28, 0, 1) * 0.55 * ((G.settings && G.settings.screenShake) ?? 1));
       }
       if (r.owner === 'player') {
-        const wnMap = { gl: 'Mk-19 榴弹', tank: '125mm 滑膛炮', heliRocket: 'AKD-9 空对地火箭', boatHeavy: '76mm 舰炮', heliMG: '30mm 机炮', boatMG: '30mm 甲板炮' };
+        const wnMap = { gl: 'Mk-19 榴弹', tank: '125mm 滑膛炮', heliRocket: 'AKD-9 空对地火箭', boatHeavy: '76mm 舰炮', heliMG: '30mm 机炮', boatMG: '30mm 甲板炮', pl15: 'PL-15 中距空空导弹', pl10: 'PL-10 近距空空导弹' };
         const weaponName = sp.weapon ? sp.weapon.name : (wnMap[sp.kind] || 'AT-9 破甲弹');
-        const extraMap = { at: 60, gl: 26, tank: 170, heliRocket: 55, boatHeavy: 70 };
+        const extraMap = { at: 60, gl: 26, tank: 170, heliRocket: 55, boatHeavy: 70, pl15: 140, pl10: 85 };
         this.applyExplosionDamage(pos, radius, sp.dmg, { owner: 'player', pen: sp.pen ?? 0.6, weaponName, kind: sp.kind, vehicleMul: sp.vehicleMul || 1.4, dir, weapon: sp.weapon, extraDmg: extraMap[sp.kind] || 0 });
         // self / ally splash kept mild to reward smart spacing but punish point-blank rocket fire (ally-fired rockets: no friendly splash)
         if (!sp.allyOwned) {
@@ -2924,7 +3016,7 @@
         }
       } else {
         if (p && !p.dead) {
-          const veh = p.vehicleRef; const dyv = (veh && veh.type === 'heli') ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
+          const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);
           if (d < radius) {
             let dmg = sp.dmg * (1 - clamp((d - 1.0) / Math.max(0.6, radius - 1.0), 0, 1) * 0.85) + 4;

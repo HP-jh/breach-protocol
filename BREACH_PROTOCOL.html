@@ -1123,7 +1123,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const BP = window.BP = window.BP || {};
   const SAVE_KEY = 'breach_protocol_save_v1';
-  const VERSION = '4.0.0';
+  const VERSION = '0.9.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -1623,6 +1623,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       special: 'swarm', swarmCount: 6, swarmDmg: 74, swarmRadius: 2.7, speed: 12,
       color: 0x24362f, accent: 0x6ff0a8, tagline: '一次释放 6 架巡飞微无人机，自动分配目标俯冲攻击', model: 'swarm'
     },
+    bullpup: {
+      id: 'bullpup', slot: 'primary', name: 'QBZ-191「龙骧」', short: 'QBZ-191', cls: '模块化步枪', code: 'AR-10', auto: true, bolt: false, pellets: 1,
+      dmg: 31, rpm: 680, mag: 30, reserve: 180, reload: 2.05, emptyReload: 2.45, spreadHip: 1.15, spreadAds: 0.16,
+      moveSpread: 0.45, recoilPitch: 0.021, recoilYaw: 0.0092, recoilRecover: 7.8, spreadBloom: 2.2, bloomCap: 1.3, adsFov: 55, adsTime: 0.21,
+      rangeStart: 38, rangeEnd: 70, minMult: 0.66, pen: 0.3, noise: 35, kick: 0.05, inspectTime: 2.2, zoom: 1,
+      color: 0x28332f, accent: 0x6fe0b0, tagline: 'v0.9 新世代模块化步枪：更高单发伤害与远距保持', model: 'bullpup'
+    },
+    amr: {
+      id: 'amr', slot: 'primary', name: 'QBU-10「穿云」', short: 'QBU-10', cls: '反器材步枪', code: 'AMR-11', auto: false, bolt: false, pellets: 1,
+      dmg: 118, rpm: 72, mag: 5, reserve: 30, reload: 2.9, emptyReload: 3.35, spreadHip: 3.4, spreadAds: 0.03,
+      moveSpread: 0.95, recoilPitch: 0.078, recoilYaw: 0.02, recoilRecover: 5.5, spreadBloom: 3.4, bloomCap: 2.4, adsFov: 32, adsTime: 0.3,
+      rangeStart: 100, rangeEnd: 170, minMult: 0.86, pen: 0.92, noise: 55, kick: 0.115, inspectTime: 2.7, zoom: 2,
+      color: 0x2b302c, accent: 0xe7b34a, tagline: 'v0.9 大口径反器材步枪：半自动点杀重装兵、载具与远距目标', model: 'amr'
+    },
     pistol: {
       id: 'pistol', slot: 'sidearm', name: 'P9「袖刺」', short: 'P9', cls: '副武器 · 手枪', code: 'PST-07', auto: false, bolt: false, pellets: 1,
       dmg: 27, rpm: 320, mag: 15, reserve: 90, reload: 1.5, emptyReload: 1.85, spreadHip: 1.3, spreadAds: 0.3,
@@ -1631,7 +1645,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       color: 0x252c31, accent: 0x9aa8b1, tagline: '快速切换的贴身副武器', model: 'pistol'
     }
   };
-  const PRIMARY_IDS = ['ar', 'smg', 'shotgun', 'dmr', 'sniper', 'lmg', 'gl', 'at', 'swarm'];
+  const PRIMARY_IDS = ['ar', 'smg', 'shotgun', 'dmr', 'sniper', 'lmg', 'gl', 'at', 'swarm', 'bullpup', 'amr'];
   const WEAPON_LIST = [...PRIMARY_IDS, 'pistol'].map(id => WEAPONS[id]);
 
   const PRESETS = [
@@ -1715,10 +1729,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // Builds a 3D model pointing toward -Z. Returns group + muzzle/eject hooks.
   function buildWeaponModel(id, atts = {}, opts = {}) {
     const w = WEAPONS[id] || WEAPONS.ar;
-    const style = { ar: [0x303b43, 0x53c5cb, 0x171c20, 0x697782], smg: [0x20262b, 0xe8a63a, 0x101417, 0x57616a], shotgun: [0x34352f, 0xc68445, 0x161713, 0x7b5a3b], dmr: [0x303a2f, 0xa5b271, 0x151913, 0x667061], sniper: [0x182026, 0x54d4da, 0x0c1013, 0x50616d], lmg: [0x2d2c28, 0xf0a72e, 0x121210, 0x66645d], gl: [0x2f332c, 0xf2a63c, 0x141613, 0x676a5c], at: [0x3c4634, 0xff9a3c, 0x171a14, 0x6c7564], swarm: [0x24362f, 0x6ff0a8, 0x101915, 0x5f8072], pistol: [0x262e34, 0xa6b4bd, 0x111518, 0x677782] }[w.model];
+    const style = { ar: [0x303b43, 0x53c5cb, 0x171c20, 0x697782], smg: [0x20262b, 0xe8a63a, 0x101417, 0x57616a], shotgun: [0x34352f, 0xc68445, 0x161713, 0x7b5a3b], dmr: [0x303a2f, 0xa5b271, 0x151913, 0x667061], sniper: [0x182026, 0x54d4da, 0x0c1013, 0x50616d], lmg: [0x2d2c28, 0xf0a72e, 0x121210, 0x66645d], gl: [0x2f332c, 0xf2a63c, 0x141613, 0x676a5c], at: [0x3c4634, 0xff9a3c, 0x171a14, 0x6c7564], swarm: [0x24362f, 0x6ff0a8, 0x101915, 0x5f8072], bullpup: [0x28332f, 0x6fe0b0, 0x121715, 0x63746e], amr: [0x2b302c, 0xe7b34a, 0x121412, 0x6f7166], pistol: [0x262e34, 0xa6b4bd, 0x111518, 0x677782] }[w.model];
     const body = wMat(style[0], 0.62, 0.38), accent = wMat(style[1], 0.45, 0.4), dark = wMat(style[2], 0.25, 0.72), steel = wMat(style[3], 0.85, 0.26);
     const g = new THREE.Group();
-    const baseTip = { ar: -0.86, smg: -0.54, shotgun: -0.9, dmr: -1.0, sniper: -1.15, lmg: -0.98, gl: -0.78, at: -1.12, swarm: -0.62, pistol: -0.34 }[w.model];
+    const baseTip = { ar: -0.86, smg: -0.54, shotgun: -0.9, dmr: -1.0, sniper: -1.15, lmg: -0.98, gl: -0.78, at: -1.12, swarm: -0.62, bullpup: -0.9, amr: -1.22, pistol: -0.34 }[w.model];
     const m = w.model;
     let tipZ = baseTip;
 
@@ -1733,6 +1747,29 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       box(g, 0.085, 0.035, 0.09, 0, -0.238, -0.055, accent, 0.16);
       box(g, 0.02, 0.02, 0.35, 0.079, 0.075, 0.02, accent);
       box(g, 0.035, 0.05, 0.06, 0, 0.145, 0.29, steel);
+    } else if (m === 'bullpup') {
+      // QBZ-191 / bullpup modular rifle: thick handguard, long top rail, rear magazine, compact stock
+      box(g, 0.12, 0.14, 0.48, 0, 0.0, 0.04, body); box(g, 0.11, 0.07, 0.56, 0, 0.105, -0.05, dark);
+      box(g, 0.1, 0.095, 0.4, 0, 0.01, -0.45, body); box(g, 0.082, 0.028, 0.62, 0, 0.15, -0.22, steel);
+      for (let k = 0; k < 4; k++) box(g, 0.104, 0.022, 0.055, 0, -0.055, -0.3 - k * 0.085, dark);
+      cyl(g, 0.021, 0.021, 0.48, 0, 0.025, -0.82, steel); cyl(g, 0.032, 0.032, 0.14, 0, 0.025, -0.56, dark); cyl(g, 0.03, 0.03, 0.12, 0, 0.025, -1.02, accent);
+      box(g, 0.09, 0.11, 0.24, 0, 0.015, 0.36, body); box(g, 0.085, 0.13, 0.06, 0, 0.01, 0.5, dark);
+      box(g, 0.07, 0.17, 0.095, 0, -0.145, 0.12, dark, -0.26); box(g, 0.06, 0.05, 0.12, 0, -0.075, -0.02, steel);
+      // rear-mounted magazine (bullpup silhouette)
+      box(g, 0.072, 0.24, 0.105, 0, -0.17, 0.24, wMat(0x1a2220, 0.3, 0.55), 0.13); box(g, 0.08, 0.035, 0.09, 0, -0.29, 0.22, accent, 0.13);
+      box(g, 0.02, 0.02, 0.42, 0.08, 0.07, 0.02, accent); box(g, 0.04, 0.045, 0.07, 0, 0.145, 0.3, steel);
+    } else if (m === 'amr') {
+      // QBU-10 anti-materiel rifle: massive long receiver, huge muzzle brake, bipod, optic rail, large magazine
+      box(g, 0.145, 0.17, 0.62, 0, 0.0, 0.0, body); box(g, 0.12, 0.08, 0.5, 0, 0.125, 0.02, dark);
+      box(g, 0.11, 0.12, 0.45, 0, 0.0, -0.52, body); box(g, 0.075, 0.035, 0.82, 0, 0.155, -0.32, steel);
+      cyl(g, 0.034, 0.034, 0.92, 0, 0.025, -1.1, steel); cyl(g, 0.052, 0.052, 0.26, 0, 0.025, -1.12, dark);
+      box(g, 0.115, 0.09, 0.22, 0, 0.025, -1.38, steel); box(g, 0.09, 0.06, 0.04, 0, 0.025, -1.5, dark);
+      box(g, 0.11, 0.13, 0.3, 0, 0.0, 0.42, body); box(g, 0.095, 0.15, 0.07, 0, -0.015, 0.6, dark);
+      box(g, 0.075, 0.22, 0.11, 0, -0.16, 0.11, dark, -0.24);
+      box(g, 0.085, 0.26, 0.14, 0, -0.19, -0.07, wMat(0x1b1f1c, 0.3, 0.55), 0.1); box(g, 0.098, 0.04, 0.11, 0, -0.325, -0.09, accent, 0.1);
+      // folded bipod & carry handle
+      box(g, 0.035, 0.035, 0.55, 0.095, -0.09, -0.75, steel, 0.2); box(g, 0.035, 0.035, 0.55, -0.095, -0.09, -0.75, steel, 0.2);
+      box(g, 0.04, 0.05, 0.4, 0, 0.2, -0.2, accent); box(g, 0.02, 0.025, 0.5, 0.082, 0.085, 0.05, accent);
     } else if (m === 'smg') {
       box(g, 0.105, 0.13, 0.36, 0, 0.01, 0.02, body); box(g, 0.09, 0.055, 0.3, 0, 0.1, -0.02, dark);
       box(g, 0.085, 0.085, 0.2, 0, 0.005, -0.24, body); cyl(g, 0.019, 0.019, 0.23, 0, 0.025, -0.42, steel);
@@ -3344,6 +3381,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       addSign(scene, 'VILLAGE', '村落 · 检查站', '#f0ad2f', '#0b1215', 122.6, 2.4, 85.6, 2.8, 0.8, -0.4);
     })();
 
+    if (BP.buildBasesStatic) BP.buildBasesStatic(world);
     buildJungleIsland(world);
     buildColliderIndex(world);
     mergeStaticWorld(world);
@@ -4860,6 +4898,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // v5: air & naval combat units
     heli: { key: 'heli', name: '「秃鹫」武装直升机', hp: 270, armor: 0.24, speed: 16, radius: 3.0, view: 88, fov: 3.2, dmg: 5, rpm: 360, burst: [4, 5], pause: [2.2, 3.2], spread: 3.0, range: 78, pref: [20, 44], score: 430, gun: 'heli', fly: true, heli: true, armorClass: 'air', noRetreat: true },
     jet: { key: 'jet', name: '「海东青」攻击机', hp: 220, armor: 0.16, speed: 32, radius: 3.2, view: 110, fov: 3.3, dmg: 28, rpm: 20, burst: [1, 1], pause: [9.0, 12.0], spread: 3.2, range: 92, pref: [30, 60], score: 470, gun: 'jet', fly: true, jet: true, armorClass: 'air', noRetreat: true },
+    // v0.9 stealth fighter for the finale / open-world air war
+    stealthJet: { key: 'stealthJet', name: 'F-35A「魅影」隐身战机', hp: 340, armor: 0.24, speed: 46, radius: 3.2, view: 150, fov: 3.5, dmg: 30, rpm: 20, burst: [1, 1], pause: [11.0, 14.0], spread: 3.0, range: 130, pref: [34, 70], score: 680, gun: 'jet', fly: true, jet: true, stealth: true, armorClass: 'air', noRetreat: true },
     boat: { key: 'boat', name: '「水蛭」突击快艇', hp: 340, armor: 0.34, speed: 11.5, radius: 2.6, view: 82, fov: 3.0, dmg: 18, rpm: 42, burst: [1, 1], pause: [2.4, 3.4], spread: 2.2, range: 84, pref: [24, 52], score: 390, gun: 'boat', boat: true, armorClass: 'boat', noRetreat: true }
   };
   const STYLES = {
@@ -4878,6 +4918,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     loiter: { cloth: 0x2a2320, armor: 0x171311, accent: 0xff5c33, visor: 0xff6b3d, gunAccent: 0xff5c33 },
     heli: { cloth: 0x333b3a, armor: 0x151b1c, accent: 0xd87035, visor: 0xff8f4d, gunAccent: 0xd87035 },
     jet: { cloth: 0x2e383d, armor: 0x121a1e, accent: 0xd85535, visor: 0xff7a4d, gunAccent: 0xd85535 },
+    stealthJet: { cloth: 0x242c31, armor: 0x0b1013, accent: 0xff7d45, visor: 0xff9257, gunAccent: 0xff7d45, stealth: true },
     boat: { cloth: 0x2f3b40, armor: 0x131a1e, accent: 0xe1963d, visor: 0xffb35e, gunAccent: 0xe1963d }
   };
 
@@ -5190,7 +5231,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       this.home = this.pos.clone();
       this.yaw = opts.yaw !== undefined ? opts.yaw : rand(-Math.PI, Math.PI);
-      const hpMul = (opts.hpMul || 1) * 1.12 * (1 + (G.threat || 0) * 0.045) * ((G.mods && G.mods.enemyHpMul) || 1);
+      const _diff = Math.max(0, Math.min(4, G.threat || 0));
+      const hpMul = (opts.hpMul || 1) * (1.0 + _diff * 0.055) * ((G.mods && G.mods.enemyHpMul) || 1);
       this.maxHp = Math.round(this.def.hp * hpMul); this.hp = this.maxHp;
       this.alive = true; this.state = 'idle'; this.tactic = 'idle';
       this.target = new THREE.Vector3().copy(G.player.pos);
@@ -5225,7 +5267,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // dedicated air/sea hunters are always in the fight once spawned
         this.state = 'combat'; this.alertedAt = G.runTime; this.spotted = true; this.reaction = opts.alerted ? 0.5 : 1.1; this.revealT = G.runTime + 30;
         if (this.isHeli) { this.missileCd = rand(3.5, 5.5); this.airBurstPause = rand(0.4, 1.0); }
-        if (this.isJet) { this.missileCd = rand(4.5, 7.0); }
+        if (this.isJet) { this.missileCd = this.def.stealth ? rand(3.2, 4.8) : rand(4.5, 7.0); this.flareCd = 0; this.flareT = 0; this._flareToastT = 0; }
         if (this.isBoat) { this.turretCd = rand(0.6, 1.4); }
       }
       if (opts.alerted) { this.state = 'combat'; this.alertedAt = G.runTime; this.spotted = true; }
@@ -5317,7 +5359,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const p = G.player; const e = this.eyePos();
       const tx = p.pos.x, ty = p.pos.y + (p.crouched ? 0.88 : 1.28), tz = p.pos.z;
       const dx = tx - e.x, dy = ty - e.y, dz = tz - e.z; const d = Math.hypot(dx, dy, dz);
-      let range = this.def.view * 1.05 * ((G.mods && G.mods.enemyViewMul) || 1);
+      let range = this.def.view * 0.94 * (1 + Math.min(4, Math.max(0, G.threat || 0)) * 0.018) * ((G.mods && G.mods.enemyViewMul) || 1);
       if (p.crouched) range *= 0.72; if (p.sliding) range *= 0.8;
       if (G.runTime - p.lastFireAt < 0.5) range *= 1.35;
       if (this.state === 'idle' && !this.spotted) {
@@ -5726,34 +5768,68 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     updateJet(dt, sees) {
       const p = G.player; if (!p || p.dead) return;
+      const vr = p.vehicleRef;
+      const inJet = !!(vr && vr.type === 'jet' && vr.alive);
+      const stealth = !!this.def.stealth;
+      const jetNm = this.displayName || this.def.name;
+      // v0.9: stealth fighters deploy flares against incoming player missiles (PL-15/PL-10).
+      this.flareCd = Math.max(0, (this.flareCd || 0) - dt); this.flareT = Math.max(0, (this.flareT || 0) - dt);
+      if (stealth) {
+        let threat = null;
+        for (const r of (G.rockets || [])) {
+          if (r.owner !== 'player' || !r.homing || r.life <= 0) continue;
+          if (r.target !== this) continue;
+          const d = Math.hypot(r.pos.x - this.pos.x, r.pos.y - this.pos.y, r.pos.z - this.pos.z);
+          // v0.9: no-escape zone — stealth jets cannot react to missiles already inside ~70m (or reacting after launch < 0.35s)
+          if (d < 95 && d > 70) { threat = r; break; }
+        }
+        if (threat && this.flareCd <= 0) {
+          this.flareCd = 9.5; this.flareT = 2.3;
+          let broken = 0;
+          for (const r of (G.rockets || [])) {
+            if (r.owner !== 'player' || !r.homing) continue;
+            if (r.target !== this) continue;
+            if (Math.hypot(r.pos.x - this.pos.x, r.pos.y - this.pos.y, r.pos.z - this.pos.z) < 120) { r.homing = false; r.lostLock = true; broken++; }
+          }
+          FX.flash(this.pos, 150, 0.24, 0xfff0b0);
+          FX.shockwave(this.pos, 0.8, 5.6, 0.34, 0xfff2c0);
+          FX.sparkBurst(this.pos, { x: 0, y: 1, z: 0 }, 38, 0xffe2a0, 17, 0.14, 12, 0.95);
+          if (G.stats) G.stats.enemyFlares = (G.stats.enemyFlares || 0) + 1;
+          if (G.runTime - (this._flareToastT || -99) > 8) { this._flareToastT = G.runTime; BP.toast && BP.toast(`${jetNm}释放干扰弹！${broken ? '导弹已丢失锁定 — 切 Q PL-10 或机炮追尾' : '注意重新锁定'}`, 'warn', 2600); }
+        }
+      }
       if (!this._orbitInit) { this._orbitInit = true; this.orbitAng = Math.atan2(this.pos.z - p.pos.z, this.pos.x - p.pos.x); }
       this.tactic = 'air_strike';
-      this.orbitAng += this.orbitDir * dt * 0.52;
-      const R = 52 + Math.sin(G.runTime * 0.17 + this.seed) * 8;
+      this.orbitAng += this.orbitDir * dt * (inJet ? 0.86 : (stealth ? 0.62 : 0.54));
+      const R = inJet ? 72 + Math.sin(G.runTime * 0.21 + this.seed) * 10 : (stealth ? 64 : 54) + Math.sin(G.runTime * 0.17 + this.seed) * 8;
       const tx = p.pos.x + Math.cos(this.orbitAng) * R, tz = p.pos.z + Math.sin(this.orbitAng) * R;
       const prevX = this.pos.x, prevZ = this.pos.z;
-      this.pos.x = damp(this.pos.x, tx, 1.6, dt); this.pos.z = damp(this.pos.z, tz, 1.6, dt);
-      const tAlt = clamp(p.pos.y + 25 + Math.sin(G.runTime * 0.41 + this.seed) * 3, 20, 52);
-      this.pos.y = damp(this.pos.y, tAlt, 1.2, dt);
-      const vx = this.pos.x - prevX, vz = this.pos.z - prevZ; if (Math.hypot(vx, vz) > 0.01) this.turnTo(Math.atan2(vx, vz), dt, 3.2);
+      const dampK = inJet ? 2.35 : 1.65;
+      this.pos.x = damp(this.pos.x, tx, dampK, dt); this.pos.z = damp(this.pos.z, tz, dampK, dt);
+      const tAlt = inJet ? clamp(p.pos.y + (stealth ? 5 : 10) + Math.sin(G.runTime * 0.41 + this.seed) * 4, 18, 80)
+        : clamp(p.pos.y + 25 + Math.sin(G.runTime * 0.41 + this.seed) * 3, 20, 52);
+      this.pos.y = damp(this.pos.y, tAlt, inJet ? 1.9 : 1.2, dt);
+      const vx = this.pos.x - prevX, vz = this.pos.z - prevZ; if (Math.hypot(vx, vz) > 0.01) this.turnTo(Math.atan2(vx, vz), dt, inJet ? 4.4 : 3.2);
       this.moving = true;
       const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z; const dist3 = Math.hypot(dx, p.pos.y - this.pos.y, dz);
-      if (dist3 < 42 && this.reaction <= 0) {
+      if (dist3 < (inJet ? 58 : 42) && this.reaction <= 0) {
         this.cannonT -= dt;
         if (this.cannonT <= 0) {
-          this.cannonT = 0.14; const m = this.muzzlePos();
-          this.damagePlayerBullet(6, THREE.MathUtils.degToRad(3.2), m, 'jet');
+          this.cannonT = stealth ? 0.11 : 0.14; const m = this.muzzlePos();
+          this.damagePlayerBullet(stealth ? 8 : 6, THREE.MathUtils.degToRad(stealth ? 2.6 : 3.2), m, 'jet');
           if (Math.random() < 0.35) { const sp = AudioSys.spatial(this.pos); AudioSys.enemyShot('jet', sp.pan, sp.dist); }
         }
       }
       this.missileCd -= dt;
-      if (this.missileCd <= 0 && dist3 < 96 && this.reaction <= 0) {
+      if (this.missileCd <= 0 && dist3 < (stealth ? 132 : 100) && this.reaction <= 0) {
         this.missileCd = rand(this.def.pause[0], this.def.pause[1]);
-        const m = this.muzzlePos(); const speed = 36;
-        let mx = p.pos.x - m.x, my = (p.pos.y + 1.0) - m.y, mz = p.pos.z - m.z; const ml = Math.hypot(mx, my, mz) || 1; mx /= ml; my /= ml; mz /= ml;
-        BP.Director.fireRocket(m, { x: mx * speed, y: my * speed, z: mz * speed }, { kind: 'jet', owner: 'enemy', dmg: 28, radius: 3.6, pen: 0.45, gravity: 0.5, speed, homing: true, turnRate: 0.58, life: 7.5, vehicleMul: 1 });
+        const m = this.muzzlePos(); const speed = stealth ? 62 : 40;
+        let px = p.pos.x, py = p.pos.y + 1.0, pz = p.pos.z;
+        if (inJet && vr) { px += (vr.velX || 0) * 0.32; pz += (vr.velZ || 0) * 0.32; py += (vr.velY || 0) * 0.32; }
+        let mx = px - m.x, my = py - m.y, mz = pz - m.z; const ml = Math.hypot(mx, my, mz) || 1; mx /= ml; my /= ml; mz /= ml;
+        BP.Director.fireRocket(m, { x: mx * speed, y: my * speed, z: mz * speed }, { kind: 'jet', owner: 'enemy', dmg: stealth ? 44 : 28, radius: 3.8, pen: 0.45, gravity: 0.5, speed, homing: true, turnRate: stealth ? 0.8 : 0.58, life: 8.5, vehicleMul: 1 });
         FX.flash(m, 60, 0.08, 0xffa25c); const sp = AudioSys.spatial(this.pos); AudioSys.enemyShot('jet', sp.pan, sp.dist);
-        if (G.runTime - (G._airThreatToastT || -99) > 3.5) { G._airThreatToastT = G.runTime; BP.toast && BP.toast('「海东青」攻击机释放空地导弹！烟幕或建筑可断锁', 'danger', 2200); }
+        if (G.runTime - (G._airThreatToastT || -99) > 3.5) { G._airThreatToastT = G.runTime; BP.toast && BP.toast(`${jetNm}发射空空导弹！${inJet ? '按 C 放干扰弹' : '烟幕或建筑可断锁'}`, 'danger', 2300); }
         if (G.stats) G.stats.jetMissiles = (G.stats.jetMissiles || 0) + 1;
       }
       this.shouldFire = false; this.aimKnown = false;
@@ -6076,7 +6152,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let end;
       if (hit) {
         end = { x: p.pos.x, y: hitHead ? headY : bodyY, z: p.pos.z };
-        let dmg = this.def.dmg * 1.08 * (hitHead ? 1.32 : 1) * (1 + (G.threat || 0) * 0.025) * ((G.mods && G.mods.enemyDmgMul) || 1);
+        let dmg = this.def.dmg * (0.9 + Math.min(4, Math.max(0, G.threat || 0)) * 0.026) * (hitHead ? 1.32 : 1) * ((G.mods && G.mods.enemyDmgMul) || 1);
         if (this.aimKnown) dmg *= 0.65;
         p.takeDamage(dmg, this.pos, { zone: hitHead ? 'head' : 'body' });
         FX.sparkBurst(end, { x: -dirx, y: 0.3, z: -dirz }, 3, 0xffb06a, 2.5, 0.03, 8, 0.25);
@@ -6934,6 +7010,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (BP.Jungle) BP.Jungle.reset();
       if (BP.Warfare) BP.Warfare.reset();
       G.jammerActive = false;
+      if (BP.Bases) BP.Bases.hideBanner();
       this.airTargets = []; this.prompt = ''; this.detail = '';
       this.droneStrikeCd = 0;
     },
@@ -7088,7 +7165,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.reset();
       G.missionDef = missionDef; G.mission = missionDef.id;
       G.stats = G.stats || {};
-      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.stats.swarmWaves = 0; G.stats.swarmCoordinated = 0; G.stats.swarmEvasions = 0; G.stats.ordersIssued = 0; G.stats.ordersCompleted = 0; G.stats.ordersFailed = 0; G.jammerActive = false;
+      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.stats.swarmWaves = 0; G.stats.swarmCoordinated = 0; G.stats.swarmEvasions = 0; G.stats.ordersIssued = 0; G.stats.ordersCompleted = 0; G.stats.ordersFailed = 0; G.stats.enemyFlares = 0; G.stats.captures = 0; G.stats.baseResupplies = 0; G.stats.playerJetShots = 0; G.stats.playerJetMissiles = 0; G.stats.playerJetKills = 0; G.jammerActive = false;
       G.focusTarget = null; G.boss = null; G.command = 'advance';
       G.smokes = [];
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
@@ -7108,6 +7185,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       G.player.supports = sup;
       // v5: spawn player-operable vehicles (tank / attack helicopter / patrol boat) after the player exists
       if (BP.VehicleSys) BP.VehicleSys.reset();
+      if (BP.Bases) BP.Bases.begin(missionDef);
       // Allies: v5 10-man special-forces squad (player + 9), A/B teams of five.
       // Roles mirror a fireteam: A/B teams alternate bounding overwatch; surplus slots are riflemen (ROOK).
       const ss = (G.save && G.save.progress && G.save.progress.squadSize) || 10;
@@ -7159,7 +7237,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     beginStage(i) {
       const def = G.missionDef; this.stageIndex = i; this.stage = def.stages[i]; this.progress = 0; this.stageDelay = 0; this.stageActive = true; this.defendElapsed = 0; this.wavesDone = [];
       const st = this.stage; this.prompt = ''; this.detail = ''; this.airTargets = [];
-      if (st.point) G.objectivePos = new THREE.Vector3(st.point[0], BP.spawnFloorAt ? BP.spawnFloorAt(st.point[0], st.point[1]) : BP.floorAt(st.point[0], st.point[1], 0.3), st.point[1]); else G.objectivePos = null;
+      if (st.point && !(def && def.openWorld)) G.objectivePos = new THREE.Vector3(st.point[0], BP.spawnFloorAt ? BP.spawnFloorAt(st.point[0], st.point[1]) : BP.floorAt(st.point[0], st.point[1], 0.3), st.point[1]); else G.objectivePos = null;
       // spawn group
       const preIdx = G.enemies.length;
       this.spawnWave(st.spawn || [], st.alerted);
@@ -7167,7 +7245,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // v6/v8: friendly heli waits on the stage pad (jungle pad by default, harbor SE pad for OP-05)
         this.airTargets = G.enemies.slice(preIdx).filter(e => e.alive && (e.isHeli || e.isJet));
         const pad = st.pad || (st.point && st.point[0] > 64 ? [128, 76] : [40, 34]);
-        if (BP.VehicleSys) BP.VehicleSys.addVehicle('heli', { x: pad[0], y: 0.12, z: pad[1], yaw: pad[0] > 64 ? Math.PI * 0.5 : -Math.PI * 0.5, name: st.heliName || (pad[0] > 64 ? '直-9「雨林」武装直升机' : '直-9「风暴」武装直升机') });
+        if (st.fighter) {
+          // v0.9 finale: the J-20 sits hot on AEGIS airbase pad; do not add a helicopter.
+          const hasJet = (G.vehicles || []).some(v => v.alive && v.type === 'jet');
+          if (!hasJet && BP.VehicleSys) BP.VehicleSys.addVehicle('jet', { x: pad[0], y: 0, z: pad[1], yaw: st.padYaw != null ? st.padYaw : 0.65, name: st.heliName || '歼-20「威龙」隐身战斗机' });
+        } else if (BP.VehicleSys) {
+          BP.VehicleSys.addVehicle('heli', { x: pad[0], y: 0.12, z: pad[1], yaw: pad[0] > 64 ? Math.PI * 0.5 : -Math.PI * 0.5, name: st.heliName || (pad[0] > 64 ? '直-9「雨林」武装直升机' : '直-9「风暴」武装直升机') });
+        }
         G.allies.forEach((a, k) => {
           if (!a.alive || a.downed) return;
           const ang = k * 0.72 + 0.4, rr = 8.0;
@@ -7195,7 +7279,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       AudioSys.objective();
     },
     spawnWave(list, allAlerted = false) {
-      const extra = Math.min(5, Math.max(0, Math.round((G.threat || 0) * 0.9)));
+      const extra = Math.min(3, Math.max(0, Math.round((G.threat || 0) * 0.55)));
       const spawned = [];
       const th = G.missionDef ? G.missionDef.threatBase || 0 : 0;
       list.forEach((sp, idx) => {
@@ -7271,6 +7355,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (G.world && G.world.updateEnvironment) G.world.updateEnvironment(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
       if (BP.Warfare) BP.Warfare.update(dt);
+      if (BP.Bases) BP.Bases.update(dt);
       // update enemies & keep per-frame movement for animation
       for (const e of G.enemies) {
         if (e.alive) { const before = e.lastPos; const bx = e.pos.x, bz = e.pos.z; before.copy(e.pos); e.update(dt); e._vx = e.moving ? Math.sin(e.yaw) * e.def.speed : 0; e._vz = e.moving ? Math.cos(e.yaw) * e.def.speed : 0; updateEnemyMovementVisuals(e, dt); e.lastPos.set(bx, e.pos.y, bz); }
@@ -7314,8 +7399,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.progress = 1 - alive / total;
         if (alive <= 0) { complete = true; }
         else {
-          this.detail = `${this.missionDef && this.missionDef.id === 'tempest' ? '港区上空' : '雨林上空'}：剩余敌机 ${alive} / ${total} · 登乘停机坪直-9迎战`;
-          this.prompt = p.vehicleRef && p.vehicleRef.type === 'heli' ? '空战进行中 · 击落全部来袭敌机' : '';
+          const fighter = !!st.fighter;
+          const inAir = p.vehicleRef && (p.vehicleRef.type === 'heli' || p.vehicleRef.type === 'jet');
+          this.detail = fighter ? `空域：剩余隐身敌机 ${alive} / ${total} · 登乘歼-20升空迎战（右键 PL-15 · Q PL-10 · 左键机炮 · C 干扰弹）`
+            : `${this.missionDef && this.missionDef.id === 'tempest' ? '港区上空' : '雨林上空'}：剩余敌机 ${alive} / ${total} · 登乘停机坪直-9迎战`;
+          this.prompt = inAir ? (fighter ? '空战进行中 · 锁定敌机发射 PL-15 / PL-10' : '空战进行中 · 击落全部来袭敌机')
+            : (fighter ? '前往 AEGIS 空军基地 · 靠近歼-20 按 F 登机升空' : '');
         }
       } else if (st.type === 'capture') {
         const pt = st.point, r = st.radius || 5; const d = Math.hypot(p.pos.x - pt[0], p.pos.z - pt[1]);
@@ -7363,7 +7452,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } else { this.progress = Math.max(0, this.progress - dt * 0.3); this._extractWarned = false; this.detail = st.detail || '前往撤离点'; }
         if (!this.detail) this.detail = `撤离准备 ${Math.round(this.progress * 100)}%`;
       } else if (st.type === 'stay') {
-        this.progress = clamp(this.progress + dt / (st.duration || 3), 0, 1); this.detail = '等待信道确认…'; if (this.progress >= 1) complete = true;
+        const ow = !!(this.missionDef && this.missionDef.openWorld);
+        if (ow) {
+          this.progress = 0; this.detail = '开放战区 · 自由巡逻 · 进入我方基地补给修复 · 清空敌据点圈内敌军并驻守 4 秒占领';
+          const cp = (G.save && G.save.progress && G.save.progress.capturedBases) || {};
+          const captured = Object.keys(cp).filter(k => cp[k]).length;
+          this.prompt = `开放世界 · 已占领敌据点 ${captured}/3 · 当前难度阶级 ${(G.threat || 2) + 1}/5 · Esc 暂停可返回行动中心`;
+        } else {
+          this.progress = clamp(this.progress + dt / (st.duration || 3), 0, 1); this.detail = '等待信道确认…'; if (this.progress >= 1) complete = true;
+        }
       }
       // Mid-stage FRAGO from the commander once progress crosses 50%.
       if (st.fragoMid && !this.fragoFlags.has(this.stageIndex) && this.progress >= 0.5) { this.fragoFlags.add(this.stageIndex); this.hq(st.fragoMid, 4400); AudioSys.radio(); }
@@ -7513,12 +7610,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         return;
       }
       if (enemy.isHeli || enemy.isJet) {
-        FX.explosion({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, 6.8); FX.sparkBurst({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, { x: 0, y: 0.6, z: 0 }, 26, 0xffa25c, 10, 0.08, 5, 0.7);
+        FX.explosion({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, enemy.def.stealth ? 8.2 : 6.8); FX.sparkBurst({ x: enemy.pos.x, y: enemy.pos.y, z: enemy.pos.z }, { x: 0, y: 0.6, z: 0 }, 26, 0xffa25c, 10, 0.08, 5, 0.7);
         const sndAir = AudioSys.spatial(enemy.pos); AudioSys.explosion(sndAir.pan, sndAir.dist);
         if (G.player) { const dd = Math.hypot(G.player.pos.x - enemy.pos.x, G.player.pos.z - enemy.pos.z); if (dd < 30) G.player.shake = Math.min(1, G.player.shake + 0.35 * ((G.settings && G.settings.screenShake) ?? 1)); }
         G.stats.airKills = (G.stats.airKills || 0) + 1; if (G.squadStats) G.squadStats.airKills = (G.squadStats.airKills || 0) + 1;
-        this.hq(enemy.isJet ? 'FRAGO：敌方「海东青」攻击机被击落！空域威胁下降，保持警戒。' : 'FRAGO：敌方「秃鹫」武装直升机被击落！干得漂亮，继续推进。', 3600);
-        BP.toast && BP.toast((enemy.isJet ? '「海东青」攻击机' : '「秃鹫」武装直升机') + ' 击落', 'good', 2400);
+        if (enemy.isJet && G.player && G.player.vehicleRef && G.player.vehicleRef.type === 'jet') G.stats.playerJetKills = (G.stats.playerJetKills || 0) + 1;
+        if (enemy.def.stealth) {
+          this.hq(`FRAGO：${enemy.displayName}被击落！隐身空情正在瓦解，继续锁定剩余敌机。`, 3600);
+          BP.toast && BP.toast(`${enemy.displayName} 击落 · 隐身编队减员`, 'good', 2600);
+        } else {
+          this.hq(enemy.isJet ? `FRAGO：${enemy.displayName}被击落！空域威胁下降，保持警戒。` : `FRAGO：${enemy.displayName}被击落！干得漂亮，继续推进。`, 3600);
+          BP.toast && BP.toast(`${enemy.displayName} 击落`, 'good', 2400);
+        }
         return;
       }
       if (enemy.isBoat) {
@@ -7579,6 +7682,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       } else if (kind === 'tank' || kind === 'boatHeavy') {
         part(g, GEO_CYL, cMat(0x77705a, 0.6, 0.35), kind === 'boatHeavy' ? 0.16 : 0.125, kind === 'boatHeavy' ? 1.5 : 1.15, 0.125, 0, 0, 0, Math.PI / 2, 0, 0);
         part(g, GEO_SPH, glow, 0.17, 0.17, 0.22, 0, 0, 0.6); part(g, GEO_SPH, glow, 0.09, 0.09, 0.12, 0, 0, -0.6);
+      } else if (kind === 'pl15' || kind === 'pl10') {
+        part(g, GEO_CYL, cMat(0x4f5b63, 0.55, 0.4), 0.085, kind === 'pl15' ? 1.35 : 1.0, 0.085, 0, 0, 0, Math.PI / 2, 0, 0);
+        part(g, GEO_CONE, cMat(0x8f9ba2, 0.5, 0.35), 0.1, 0.34, 0.1, 0, 0, kind === 'pl15' ? 0.84 : 0.67, Math.PI / 2, 0, 0);
+        part(g, GEO_BOX, cMat(0x263035, 0.4, 0.5), 0.58, 0.04, 0.22, 0, 0, -0.12); part(g, GEO_BOX, cMat(0x263035, 0.4, 0.5), 0.04, 0.36, 0.22, 0, 0, -0.42);
+        part(g, GEO_SPH, glow, 0.08, 0.08, 0.15, 0, 0, -0.62);
       } else if (kind === 'heliRocket') {
         part(g, GEO_CYL, cMat(0x4d5a44, 0.5, 0.4), 0.12, 1.05, 0.12, 0, 0, 0, Math.PI / 2, 0, 0);
         part(g, GEO_SPH, cMat(0xd08d3a, 0.45, 0.4, 0xd08d3a, 0.25), 0.17, 0.17, 0.28, 0, 0, 0.6);
@@ -7598,7 +7706,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       mesh.position.set(pos.x, pos.y, pos.z);
       G.world.scene.add(mesh);
       const r = { pos: new THREE.Vector3(pos.x, pos.y, pos.z), prev: new THREE.Vector3(pos.x, pos.y, pos.z), vel: new THREE.Vector3(vel.x, vel.y, vel.z), spec, mesh,
-        kind: spec.kind || 'at', owner: spec.owner || 'player', life: spec.life || 7, fuse: spec.fuse || 7, grav: spec.gravity || 0, homing: !!spec.homing, trailT: 0 };
+        kind: spec.kind || 'at', owner: spec.owner || 'player', life: spec.life || 7, fuse: spec.fuse || 7, grav: spec.gravity || 0, homing: !!spec.homing, trailT: 0, target: spec.target || null, lostLock: false };
       G.rockets.push(r);
       return r;
     },
@@ -7608,9 +7716,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (let i = G.rockets.length - 1; i >= 0; i--) {
         const r = G.rockets[i]; const sp = r.spec; r.life -= dt; r.fuse -= dt;
         // UCAV missile: steer toward player with limited turn rate; smoke screen or loss of sight breaks lock
+        if (r.homing && r.owner === 'player') {
+          const t = r.target;
+          if (!t || !t.alive || t.dead) { r.homing = false; r.lostLock = true; }
+          else if ((t.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+          else {
+            const cur = r.vel.length() || sp.speed || 70;
+            // v0.9: lead pursuit — predict target motion from its heading/speed so PL-15/PL-10 can intercept orbiting fighters
+            const dl0 = Math.hypot(t.pos.x - r.pos.x, t.pos.y - r.pos.y, t.pos.z - r.pos.z) || 1;
+            let tx = t.pos.x, ty = t.pos.y, tz = t.pos.z;
+            if (dl0 > 26 && t.isJet && t.def && t.def.speed) {
+              const lead = Math.min(1.05, dl0 / Math.max(cur, 50)) * 0.9; const es = t.def.speed;
+              tx += Math.sin(t.yaw || 0) * es * lead; tz += Math.cos(t.yaw || 0) * es * lead;
+            }
+            let dx = tx - r.pos.x, dy = ty - r.pos.y, dz = tz - r.pos.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+            const vx = r.vel.x / cur, vy = r.vel.y / cur, vz = r.vel.z / cur; const k = clamp((sp.turnRate || 2.2) * dt * 2.4, 0, 0.9);
+            let nx = vx + (dx - vx) * k, ny = vy + (dy - vy) * k, nz = vz + (dz - vz) * k; const nl = Math.hypot(nx, ny, nz) || 1;
+            r.vel.set(nx / nl * cur, ny / nl * cur, nz / nl * cur);
+          }
+        }
         if (r.homing && r.owner === 'enemy' && p && !p.dead) {
           const tx = p.pos.x, ty = p.pos.y + 0.95, tz = p.pos.z;
-          if (p.vehicleRef && p.vehicleRef.type === 'heli' && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+          if (p.vehicleRef && (p.vehicleRef.type === 'heli' || p.vehicleRef.type === 'jet') && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
           else if (BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
           else {
             const cur = r.vel.length() || sp.speed || 26;
@@ -7644,7 +7771,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               if (!e.alive) continue;
               if (e.isVehicle) { if (Math.abs(sy - (e.pos.y + 1.5)) < 2.0 && Math.hypot(sx - e.pos.x, sz - e.pos.z) < 2.35) { hitEnt = e; break; } }
               else if (e.isBoat) { if (Math.abs(sy - (e.pos.y + 1.3)) < 2.3 && Math.hypot(sx - e.pos.x, sz - e.pos.z) < 2.9) { hitEnt = e; break; } }
-              else if (e.isHeli || e.isJet) { if (Math.hypot(sx - e.pos.x, sy - e.pos.y, sz - e.pos.z) < 3.2) { hitEnt = e; break; } }
+              else if (e.isHeli || e.isJet) { if (Math.hypot(sx - e.pos.x, sy - e.pos.y, sz - e.pos.z) < (e.isJet && r.homing ? 5.2 : 3.4)) { hitEnt = e; break; } }
               else if (Math.hypot(sx - e.pos.x, sy - e.pos.y, sz - e.pos.z) < (e.isUCAV ? 2.0 : 0.85)) { hitEnt = e; break; }
             }
           }
@@ -7691,6 +7818,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (opts.extraDmg && d < directR) dmg += opts.extraDmg; // direct hit bonus
         if (dmg <= 0) continue;
         if ((e.isVehicle || e.isBoat) && opts.vehicleMul) dmg *= opts.vehicleMul;
+        // v0.9: air-to-air warheads are optimised against aircraft (continuous-rod / proximity fragmentation)
+        if ((e.isJet || e.isHeli) && opts.kind === 'pl15') dmg *= 4.2;
+        else if ((e.isJet || e.isHeli) && opts.kind === 'pl10') dmg *= 2.5;
         let zone = 'chest';
         if (e.isVehicle) {
           zone = 'hull';
@@ -7720,7 +7850,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (r.owner === 'player') {
           this.applyExplosionDamage(pos, radius, sp.dmg, { owner: 'player', pen: sp.pen ?? 0.55, weaponName: sp.weapon ? sp.weapon.name : '30mm 机炮', kind: sp.kind, vehicleMul: 1.0, dir, weapon: sp.weapon, extraDmg: sp.extraDmg || 0 });
         } else if (p && !p.dead) {
-          const veh = p.vehicleRef; const dyv = (veh && veh.type === 'heli') ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.0) : 0;
+          const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.0) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);
           if (d < radius + (veh ? 1.6 : 0.5)) { if (!BP.lineBlocked(pos.x, pos.y, pos.z, p.pos.x, p.pos.y + 1, p.pos.z, 0)) p.takeDamage(sp.dmg, pos, { zone: 'body' }); }
         }
@@ -7732,9 +7862,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (d < 28) p.shake = Math.min(1, p.shake + clamp(1 - d / 28, 0, 1) * 0.55 * ((G.settings && G.settings.screenShake) ?? 1));
       }
       if (r.owner === 'player') {
-        const wnMap = { gl: 'Mk-19 榴弹', tank: '125mm 滑膛炮', heliRocket: 'AKD-9 空对地火箭', boatHeavy: '76mm 舰炮', heliMG: '30mm 机炮', boatMG: '30mm 甲板炮' };
+        const wnMap = { gl: 'Mk-19 榴弹', tank: '125mm 滑膛炮', heliRocket: 'AKD-9 空对地火箭', boatHeavy: '76mm 舰炮', heliMG: '30mm 机炮', boatMG: '30mm 甲板炮', pl15: 'PL-15 中距空空导弹', pl10: 'PL-10 近距空空导弹' };
         const weaponName = sp.weapon ? sp.weapon.name : (wnMap[sp.kind] || 'AT-9 破甲弹');
-        const extraMap = { at: 60, gl: 26, tank: 170, heliRocket: 55, boatHeavy: 70 };
+        const extraMap = { at: 60, gl: 26, tank: 170, heliRocket: 55, boatHeavy: 70, pl15: 140, pl10: 85 };
         this.applyExplosionDamage(pos, radius, sp.dmg, { owner: 'player', pen: sp.pen ?? 0.6, weaponName, kind: sp.kind, vehicleMul: sp.vehicleMul || 1.4, dir, weapon: sp.weapon, extraDmg: extraMap[sp.kind] || 0 });
         // self / ally splash kept mild to reward smart spacing but punish point-blank rocket fire (ally-fired rockets: no friendly splash)
         if (!sp.allyOwned) {
@@ -7748,7 +7878,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       } else {
         if (p && !p.dead) {
-          const veh = p.vehicleRef; const dyv = (veh && veh.type === 'heli') ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
+          const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);
           if (d < radius) {
             let dmg = sp.dmg * (1 - clamp((d - 1.0) / Math.max(0.6, radius - 1.0), 0, 1) * 0.85) + 4;
@@ -8332,10 +8462,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       ]
     },
     {
-      id: 'tidal', num: '04', name: '潮汐夺岛', en: 'TIDAL ASSAULT', tag: '海战 / 抢滩 / 空战 / 丛林战', difficulty: '极高威胁 · 三栖纵深突击',
+      id: 'tidal', num: '04', name: '潮汐夺岛', en: 'TIDAL ASSAULT', tag: '海战 / 抢滩 / 空战 / 丛林战', difficulty: '高威胁 · 三栖纵深突击',
       desc: 'OP-04：击沉旗舰「黑鲨」→ 驾艇抢滩东岸丛林岛 → 渗透夺取东岸前哨终端 → 登机迎战敌机夺回雨林上空 → 徒步进入丛林（战地补给三选一 / 隐藏情报 / 红圈迫击炮弹幕 / 敌方无线电干扰站）→ 击毙头目「蝮蛇」→ 林间 LZ 撤离。',
       longDesc: '按 F 登乘/离开载具。坦克：W/S 行驶、A/D 转向、鼠标操炮、左键 125mm 主炮。直升机：鼠标控制航向与俯仰，W/S/A/D 机动，空格上升 / Ctrl 下降，左键 30mm 机炮，右键 AKD-9 火箭。快艇：鼠标控制航向，W 加速，左键甲板炮，右键 76mm 舰炮。丛林内按住 F 拆除非触发诡雷；滩头/前哨/村落有 3 个补给箱，按住 F 开箱三选一战地强化（穿甲弹芯/防弹插板/急救包/指挥链路/肾上腺素/爆破手背包）；林间藏有 3 份情报物，按 F 拾取可 +1 指挥点并标记周边敌情。第 5-6 阶段进入迫击炮观察哨覆盖区，红圈落点约 2.3 秒后落地，必须持续移动或借茅屋/岩石遮挡；头目战开始敌方会启动干扰站让无人机打击离线，先摧毁村东干扰天线拖车。直升机按 C 释放热诱弹可诱骗来袭跟踪导弹。',
-      threatDelta: 2, rewardMult: 1.55, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3,
+      threatDelta: 2, rewardMult: 1.55, req: 'complete:blackout', reqText: '完成「断线」解锁', threatBase: 3,
       reward: { xp: 1520, supply: 440, intel: 140, parts: 70, reputation: 240 },
       enemySummary: '港区守军 ·「秃鹫」武直 ×4 ·「海东青」攻击机 ×4 ·「水蛭」快艇 ×5 · 旗舰「黑鲨」×1 · 丛林武装分子 ×5 · 头目「蝮蛇」×1 · 自爆无人机×2（二阶段）· 无线电干扰站 ×1 · 迫击炮观察哨 · 诡雷 ×7',
       enemyComp: [
@@ -8391,10 +8521,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       ]
     },
     {
-      id: 'tempest', num: '05', name: '铁幕风暴', en: 'IRON TEMPEST', tag: '风暴夜战 / 海空联合 / 饱和蜂群', difficulty: '极高威胁 · 夜战三栖',
+      id: 'tempest', num: '05', name: '铁幕风暴', en: 'IRON TEMPEST', tag: '风暴夜战 / 海空联合 / 饱和蜂群', difficulty: '很高威胁 · 夜战三栖',
       desc: 'OP-05：风暴夜，敌方雇佣舰队「赤潮」突入 Port Azure。东栈桥固守 30 秒 → 驶艇出海击沉旗舰「风暴先锋」→ 港区停机坪重夺雨林般制空权 → 击毙督战官「雷锤」→ 东栈桥登艇撤离。',
       longDesc: '风暴夜降低能见度：远距离肉眼识别更困难，但闪电会短暂照亮战场。海战可登乘巡逻艇 76mm、坦克 125mm 或直升机火箭；空战使用港区东南停机坪的直-9，按 C 释放热诱弹对抗跟踪导弹。第 3、5、6 阶段会出现 5–9 架规模的协调蜂群：领航机高空标定、诱饵机佯动、主攻与左右两翼错时俯冲——听无线电判断来袭方向，别让它们贴脸。',
-      threatDelta: 2, rewardMult: 1.5, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3, theme: 'storm',
+      threatDelta: 2, rewardMult: 1.5, req: 'complete:tidal', reqText: '完成「潮汐夺岛」解锁', threatBase: 3, theme: 'storm',
       reward: { xp: 1460, supply: 420, intel: 130, parts: 62, reputation: 230 },
       enemySummary: '突击队 · 重装兵 · 主战坦克 ×1 ·「水蛭」快艇 ×5 · 旗舰「风暴先锋」×1 ·「秃鹫」武直 ×3 ·「海东青」攻击机 ×3 · 协调蜂群 ×22（分 5 波）· 督战官「雷锤」×1',
       enemyComp: [
@@ -8448,7 +8578,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       id: 'fortress', num: '06', name: '赤潮要塞', en: 'CRIMSON FORTRESS', tag: '丛林登陆 / 要塞攻坚 / 蜂群防空', difficulty: '极高威胁 · 终局攻坚',
       desc: 'OP-06：趁黄昏强攻「赤潮」要塞所在的雨林岛。滩头渗透 → 夺取东岸前哨终端 → 固守 34 秒顶住多轴蜂群 → 夺回雨林上空 → 攻入村落击毙要塞指挥官「赤鲨」→ LZ 撤离。',
       longDesc: '三条插入路线（西岸滩头 / 雨林停机坪 / 林间 LZ）任选。第 3 阶段是 v8 蜂群战术的集中展示：5–10 架规模的蜂群分两到三个轴向先后压入，每群都有领航机、诱饵机与两翼主攻组；优先击落领航机会让诱饵与主攻失去标定节奏。第 4 阶段可登直-9进行空战，第 5 阶段村落要塞有重兵、狙击手与第二波蜂群，黄昏光照让远距离目标更难辨认。',
-      threatDelta: 2, rewardMult: 1.7, req: null, reqText: '常设行动 · 随时可部署', threatBase: 4, theme: 'dusk',
+      threatDelta: 2, rewardMult: 1.7, req: 'complete:tempest', reqText: '完成「铁幕风暴」解锁', threatBase: 4, theme: 'dusk',
       reward: { xp: 1750, supply: 500, intel: 160, parts: 82, reputation: 280 },
       enemySummary: '丛林守军 ×20+ · 多轴协调蜂群 ×32（4 波）· 察打无人机 ×1 ·「秃鹫」武直 ×2 ·「海东青」攻击机 ×2 · 指挥官「赤鲨」×1',
       enemyComp: [
@@ -8495,8 +8625,87 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         { type: 'extract', title: '林间 LZ 登机撤离', detail: '进入 LZ 撤离圈并坚守 2 秒', radio: '「赤鲨」被击毙了！「赤潮」的指挥链断了，残部正在溃散。进 LZ 圈，守 2 秒，我们回家。',
           point: [121.5, 89.5], radius: 5.2, hold: 2.0, forbidSpawn: true }
       ]
+    },
+    {
+      id: 'skies', num: '07', name: '苍穹断链', en: 'BROKEN SKY', tag: '终局 / 隐身空战 / 联合夺点', difficulty: '极限威胁 · 终局总攻',
+      desc: 'OP-07：赤潮残部把最后指挥节点缩进港区。登歼-20「威龙」击落 F-35 隐身编队，摧毁北港雷达站，攻占指挥站击毙司令「铁幕」，返回苍鹭基地撤离。',
+      longDesc: 'v0.9 终局：以港区开放战场为核心，空中与地面目标联动。AEGIS 空军基地的歼-20已热车，可先升空清理隐身敌机，再降落支援地面；也可以从北闸门或东栈桥徒步推进。敌雷达基地、港区指挥站均为可争夺的固定据点。',
+      threatDelta: 2, rewardMult: 1.95, req: 'complete:fortress', reqText: '完成「赤潮要塞」解锁', threatBase: 5, theme: 'dusk',
+      reward: { xp: 2300, supply: 680, intel: 220, parts: 110, reputation: 380 },
+      enemySummary: 'F-35A 隐身敌机 ×4 · 防空指挥车 ×1 · 港区守军 ×12+ · 蜂群 ×6 · 司令「铁幕」×1',
+      enemyComp: [
+        ['F-35A「魅影」隐身编队', 4, '高速盘旋并发射空空导弹；会释放干扰弹诱骗 PL-15，拉近用 PL-10 或机炮'],
+        ['防空指挥车「天幕」', 1, '北港雷达站核心，可被空空导弹、机炮或反装甲武器摧毁'],
+        ['港区守军 / 重装兵 / 狙击手', 12, '分布雷达站与指挥站，进入据点前先用空中火力削弱'],
+        ['蜂群反扑', 6, '指挥站守军释放的巡飞蜂群，优先打领航机'],
+        ['司令「铁幕」', 1, '高血量重甲指挥官，半血后呼叫护卫增援']
+      ],
+      modifier: { name: '风暴终局', desc: '风暴夜战与全港区联动；敌方空情更密、据点守军更硬。', enemyViewMul: 1.02, enemySpreadMul: 0.9, enemyDmgMul: 1.08, allyDmgMul: 1.05 },
+      recommended: '优先在 AEGIS 空军基地登歼-20：右键 PL-15 中距锁定、Q PL-10 近距补射、C 干扰弹、左键 30mm 机炮；落地后利用我方基地补给再推进。',
+      opening: 'OVERSEER → 破阵：赤潮残部把最后指挥节点缩回港区，雷达站还在给外海残舰指路。AEGIS 空军基地的歼-20「威龙」已经完成热车——升空，把天空先拿回来，再拆掉他们的地面指挥链。',
+      opord: {
+        situation: '赤潮残部退守 Port Azure 港区，以北港雷达站与指挥站构成最后防线；外海有隐身战机编队提供空中掩护。',
+        mission: '登上歼-20击落 4 架 F-35A 隐身战机；摧毁北港雷达站防空指挥车并占领 E2 据点；攻入港区指挥站击毙司令「铁幕」；返回苍鹭基地停机坪撤离。',
+        execution: '阶段 1 前往北侧 AEGIS 空军基地按 F 登机；阶段 2 用 PL-15 超视距先手，敌机放干扰弹后切 PL-10 或机炮追尾；阶段 3-4 可对地发射导弹/机炮或返航降落步战；阶段 5 先清重装兵与蜂群领航机。',
+        intent: '目的：切断赤潮残部最后的通信与空中掩护，完成港区战役收口；关键：制空权、北港雷达站、斩首「铁幕」。',
+        support: '苍鹭停机坪、海燕东栈桥、雨林滩头、AEGIS 空军基地为我方固定基地，进入范围自动补给修复；敌据点清空后驻守可占领并转为补给点。',
+        signal: '频道 OPS-1；空中导弹告警会提示按 C 放干扰弹；按 X 在 10 人小队中下令或受令。'
+      },
+      storyTitle: '苍穹断链',
+      epilogue: 'OVERSEER：雷达站熄灭，指挥站升起我们的旗。歼-20 落在 AEGIS 跑道上，风暴云裂开一道口子——Port Azure 的天空，第一次安静下来。',
+      insertions: [
+        { id: 'sky_airbase', name: 'AEGIS 空军基地', sub: 'J-20 AIRBASE', desc: '出生在空军基地旁，步行数米即可登歼-20升空；高评分自动推荐。', x: -21.5, z: -30.0, yaw: 0.65, route: '空战' },
+        { id: 'sky_gate', name: '北闸门', sub: 'NORTH GATE', desc: '从北闸门进入港区，可先占领补给点再前往空军基地或雷达站。', x: 0, z: -37, yaw: Math.PI, route: '中线' },
+        { id: 'sky_pier', name: '东栈桥', sub: 'EAST PIER', desc: '从东栈桥泊位进入，贴近海燕前进站与东侧敌据点。', x: 44.2, z: 17.2, yaw: -Math.PI / 2, route: '东线' }
+      ],
+      stages: [
+        { type: 'reach', title: '登上歼-20「威龙」升空', detail: '前往港区北侧 AEGIS 空军基地，靠近歼-20 按 F 登机', point: [-21.5, -30.0], radius: 6.5,
+          radio: '歼-20就在北侧 AEGIS 空军基地，靠近按 F 登机。升空后右键 PL-15，Q PL-10，C 干扰弹，左键 30mm 机炮。', spawn: [] },
+        { type: 'airclear', fighter: true, title: '苍穹对决：击落隐身敌机编队', detail: '驾驶歼-20击落来袭的 F-35A 隐身编队', radio: 'FRAGO：四架 F-35A 从东北与外海切入！右键 PL-15 中距锁定，敌机放干扰弹后切 Q 近距 PL-10 或机炮追尾。',
+          point: [48, -24], radius: 12, pad: [-22, -31], padYaw: 0.65, heliName: '歼-20「威龙」',
+          spawn: [ { type: 'stealthJet', x: 62, z: -22, name: 'F-35A「魅影」长机', alerted: true, yaw: 1.4 }, { type: 'stealthJet', x: 76, z: -6, name: 'F-35A「魅影」二号', alerted: true, yaw: 1.8 }, { type: 'stealthJet', x: 80, z: 18, name: 'F-35A「魅影」三号', alerted: true, yaw: 2.2 }, { type: 'stealthJet', x: 64, z: 30, name: 'F-35A「魅影」四号', alerted: true, yaw: 2.6 } ] },
+        { type: 'kill', title: '摧毁北港雷达站：击毁防空指挥车', targetId: 'skyRadar', detail: '摧毁北港雷达站的防空指挥车「天幕」', radio: 'FRAGO：空情清空！北港雷达站还在指引外海残舰，指挥车「天幕」停在雷达阵地中央——用导弹或机炮拔掉它。',
+          point: [34, -33.0], radius: 7.5,
+          spawn: [ { type: 'tank', x: 34, z: -33, tag: 'skyRadar', name: '防空指挥车「天幕」', alerted: true, hpMul: 1.15, yaw: 0.7 }, { type: 'heavy', x: 30, z: -31, alerted: true }, { type: 'insurgent', x: 37, z: -30, alerted: true }, { type: 'assault', x: 31, z: -35.5, alerted: true } ] },
+        { type: 'capture', title: '占领北港雷达基地（E2）', zone: 'E2', detail: '肃清雷达基地并站稳 5 秒，将敌据点转为前线补给点', radio: 'FRAGO：指挥车起火！雷达站还有残余守军，清空并站在阵地中央 5 秒，把 E2 改成我们的前线补给点。',
+          point: [34, -33.0], radius: 5.0, hold: 5.0,
+          spawn: [ { type: 'insurgent', x: 35, z: -32, alerted: true }, { type: 'heavy', x: 32, z: -34, alerted: true }, { type: 'sniper', x: 38, z: -34, alerted: true } ] },
+        { type: 'kill', title: '攻入港区指挥站：击毙「铁幕」', targetId: 'skyWarlord', detail: '指挥站中庭，先清重装兵与蜂群领航机', radio: 'FRAGO：北港拿下了！「铁幕」缩进南侧指挥站中庭，重装兵和蜂群正在布防。下机或驾坦克压进去，斩断赤潮最后的指挥链。',
+          point: [24, 28], radius: 8.5, fragoMid: 'FRAGO：「铁幕」重甲半血，蜂群领航机在指挥站上空盘旋——先打领航机，再集火「铁幕」！',
+          spawn: [ { type: 'warlord', x: 24, z: 29, tag: 'skyWarlord', name: '赤潮残部司令「铁幕」', alerted: true, hpMul: 1.45 }, { type: 'heavy', x: 19, z: 29, alerted: true }, { type: 'heavy', x: 30, z: 26, alerted: true }, { type: 'assault', x: 31, z: 33, alerted: true }, { type: 'swarm', x: 31, z: 19, count: 6, alerted: true } ] },
+        { type: 'extract', title: '返回苍鹭基地停机坪撤离', detail: '进入苍鹭基地撤离圈并坚守 2 秒', radio: '「铁幕」倒下了！赤潮残部正在瓦解。返回西南苍鹭基地停机坪，守 2 秒，我们收队。',
+          point: [-27.5, 31.5], radius: 5.5, hold: 2.0, forbidSpawn: true }
+      ]
     }
   ];
+  // v0.9: open-world patrol theater — auto-deployed, no map selection, persistent capture points.
+  const PATROL_MISSION = {
+    id: 'patrol', num: '00', name: '战区巡航', en: 'OPEN THEATER', tag: '开放世界 / 自由巡逻 / 据点争夺', difficulty: '动态威胁 · 自由探索', openWorld: true,
+    desc: '开放战区巡航：在 Port Azure 港区自由行动，进入我方基地补给修复，清空并占领敌方据点，驾驶坦克、直-9、快艇和歼-20。',
+    longDesc: '战区会根据你的位置持续派出巡逻队；已占领的敌方据点会保存到战役进度并转为前线补给点。没有固定路线，按 Esc 暂停后可从行动中心继续战役。',
+    threatDelta: 0, rewardMult: 1.0, req: null, reqText: '随时可进入', threatBase: 2, theme: 'dusk',
+    reward: { xp: 0, supply: 0, intel: 0, parts: 0, reputation: 0 },
+    enemySummary: '动态巡逻队 · 防空与装甲混编 · 据点守军', enemyComp: [
+      ['动态巡逻队', 6, '步枪兵、突击兵、重装兵与狙击手沿港区随机出现'],
+      ['机动支援', 3, '主战坦克、察打无人机与突击快艇持续巡逻'],
+      ['敌方固定据点', 3, '港区指挥站、北港雷达站、雨林村落要塞，可清空后占领']
+    ],
+    modifier: { name: '开放战区', desc: '没有固定目标顺序；所有载具可用，动态巡逻队会持续进入战区。', enemyViewMul: 1.0, enemySpreadMul: 1.0, allyDmgMul: 1.0 },
+    recommended: '先到最近的苍鹭基地 / AEGIS 空军基地补给，再逐个清空据点；歼-20 停在 AEGIS 空军基地北侧。',
+    opening: 'OVERSEER：战区巡航已开放。你可以自由探索港区与离岛，占领敌据点、试用全部载具；如果准备好推进主线，返回行动中心继续自动指派的任务。',
+    opord: { situation: 'Port Azure 战区处于动态对峙。', mission: '自由巡逻、占领据点、熟悉载具与武器。', execution: '无固定顺序；按 Esc 返回行动中心可继续战役。', intent: '为即将到来的终局行动积累战区控制权。', support: '四个我方固定基地提供补给与维修。', signal: '频道 OPS-1 自由调用。' },
+    storyTitle: '战区巡航', epilogue: '',
+    insertions: [
+      { id: 'patrol_airbase', name: 'AEGIS 空军基地', sub: 'AIRBASE', desc: '出生在空军基地与歼-20停机位旁。', x: -21.5, z: -30.0, yaw: 0.65, route: '空军' },
+      { id: 'patrol_gate', name: '北闸门', sub: 'NORTH GATE', desc: '从北闸门进入中央堆场。', x: 0, z: -37, yaw: Math.PI, route: '中线' },
+      { id: 'patrol_pier', name: '东栈桥', sub: 'EAST PIER', desc: '从东栈桥泊位进入，靠近海燕前进站。', x: 44.2, z: 17.2, yaw: -Math.PI / 2, route: '东线' }
+    ],
+    stages: [
+      { type: 'stay', title: '自由战区巡航', detail: '自由探索 · 友军基地补给 · 清空敌据点并驻守占领', duration: 999999, point: [-21.5, -30.0], radius: 10,
+        radio: '战区巡航开始。北侧空军基地停着歼-20，西南苍鹭基地、东栈桥海燕基地和雨林滩头基地可以补给修复。',
+        spawn: [ { type: 'rifleman', x: 12, z: -10, alerted: false }, { type: 'assault', x: 26, z: -7, alerted: false }, { type: 'heavy', x: 34, z: -28, alerted: false }, { type: 'rifleman', x: 24, z: 24, alerted: false }, { type: 'insurgent', x: -10, z: 20, alerted: false }, { type: 'sniper', x: 15, z: 12, alerted: false }, { type: 'tank', x: 14, z: 6, alerted: false, yaw: 1.2 }, { type: 'ucav', x: 66, z: 4, alerted: false }, { type: 'boat', x: 84, z: 22, alerted: false } ] }
+    ]
+  };
   // v8: 10-man special-forces roster. Any slot can be chosen by the player.
   // Slot 0 = commander (issues orders with X); slots 1-9 = team members who receive orders from the AI commander.
   const SQUAD_POSITIONS = [
@@ -8512,6 +8721,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' }
   ];
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+  MISSIONS_BY_ID[PATROL_MISSION.id] = PATROL_MISSION;
   const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
   const START_UNLOCKED_ATTS = ['rds', 'holo', 'compensator', 'angled', 'vertical', 'extended', 'quickdraw', 'light'];
   const DEFAULT_LOADOUTS = {
@@ -8528,7 +8738,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         level: 1, xp: 0, resources: { supply: 260, intel: 45, parts: 18 }, reputation: 0, completed: {}, best: {},
         unlockedAtts: [...START_UNLOCKED_ATTS], unlockedOps: ['assault', 'support'], threat: 0, extraBudget: 0,
         operatorLevels: { assault: 1, recon: 1, support: 1, expert: 1 }, operatorXp: { assault: 0, recon: 0, support: 0, expert: 0 },
-        weaponLevels: {}, weaponXp: {}, lastMission: 'silent', deployCount: 0, totalMissions: 0, fails: 0, picks: {}, squadSize: 10, _v5mig: true
+        weaponLevels: {}, weaponXp: {}, lastMission: 'silent', deployCount: 0, totalMissions: 0, fails: 0, picks: {}, squadSize: 10, _v5mig: true,
+        lastRating: null, lastCompleted: null, lastInsertionIndex: 0, lastScore: 0, capturedBases: {}, missionFails: {}
       },
       loadouts: JSON.parse(JSON.stringify(DEFAULT_LOADOUTS)), selectedOperator: 'assault'
     };
@@ -8540,7 +8751,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (raw.progress) {
       const p = base.progress; for (const k of Object.keys(raw.progress)) {
         const v = raw.progress[k];
-        if (['resources', 'completed', 'best', 'operatorLevels', 'operatorXp', 'weaponLevels', 'weaponXp', 'picks'].includes(k) && v && typeof v === 'object') p[k] = { ...p[k], ...v };
+        if (['resources', 'completed', 'best', 'operatorLevels', 'operatorXp', 'weaponLevels', 'weaponXp', 'picks', 'capturedBases', 'missionFails'].includes(k) && v && typeof v === 'object') p[k] = { ...p[k], ...v };
         else if (v !== undefined) p[k] = v;
       }
       // ensure arrays
@@ -8588,6 +8799,86 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function isOperatorUnlocked(id) { const op = OPERATORS.find(o => o.id === id); if (!op) return false; if (!op.req) return true; if (op.req.startsWith('complete:')) return !!G.save.progress.completed[op.req.slice(9)]; return (G.save.progress.unlockedOps || []).includes(id); }
   function isAttachmentUnlocked(id) { return (G.save.progress.unlockedAtts || []).includes(id); }
   function isMissionUnlocked(id) { const m = MISSIONS_BY_ID[id]; if (!m) return false; if (!m.req) return true; if (m.req.startsWith('complete:')) return !!G.save.progress.completed[m.req.slice(9)]; return true; }
+  // ===== v0.9 Campaign Director: automatic mission assignment, gradual difficulty, score-driven insertion =====
+  const DIFF_TIERS = [
+    { id: 0, label: '新兵 · 轻度接触', brief: '首次接触 · 敌军稀疏、反应慢' },
+    { id: 1, label: '标准 · 逐步加压', brief: '常规警戒 · 开始出现协同小组' },
+    { id: 2, label: '老兵 · 多轴协同', brief: '多轴火力 · 重武器与无人机加入' },
+    { id: 3, label: '精英 · 重装合成', brief: '重装掩护 · 装甲与空地协同' },
+    { id: 4, label: '极限 · 终局总攻', brief: '全战区联动 · 精英与隐身空情' }
+  ];
+  function missionStage(missionId) {
+    if (missionId === 'patrol') return clamp(G.save && G.save.progress ? (G.save.progress.threat || 2) : 2, 1, 4);
+    const idx = MISSIONS.findIndex(m => m.id === missionId);
+    if (idx < 0) return clamp((G.save && G.save.progress && G.save.progress.threat) || 0, 0, 4);
+    return clamp(idx, 0, 4);
+  }
+  function stageTier(stage) { return DIFF_TIERS[clamp(stage | 0, 0, 4)]; }
+  function getCampaignState() {
+    const prog = (G.save && G.save.progress) || defaultSave().progress;
+    const unlocked = MISSIONS.filter(m => isMissionUnlocked(m.id));
+    const doneCount = unlocked.filter(m => prog.completed[m.id]).length;
+    const nextId = getNextMissionId({ forDisplay: true, stateOnly: true, prog });
+    const nextDef = MISSIONS_BY_ID[nextId] || MISSIONS[0];
+    const stage = missionStage(nextId);
+    return {
+      unlockedCount: doneCount, total: MISSIONS.length, nextMissionId: nextId, nextMissionName: nextDef.name,
+      lastRating: prog.lastRating || null, lastCompleted: prog.lastCompleted || null,
+      stage, difficultyLabel: stageTier(stage).label, difficultyBrief: stageTier(stage).brief,
+      allMainCleared: MISSIONS.every(m => !!prog.completed[m.id]),
+      capturedCount: Object.keys(prog.capturedBases || {}).filter(k => prog.capturedBases[k]).length
+    };
+  }
+  function getNextMissionId(opts = {}) {
+    const prog = opts.prog || (G.save && G.save.progress) || defaultSave().progress;
+    const unlocked = MISSIONS.filter(m => isMissionUnlocked(m.id));
+    const fresh = unlocked.find(m => !prog.completed[m.id]);
+    if (fresh) return fresh.id;
+    // Main line cleared: route into the open theater; when returning from patrol, offer the finale replay.
+    if (opts.forDisplay) return prog.lastMission === 'skies' ? 'patrol' : 'skies';
+    return prog.lastMission === 'patrol' ? 'skies' : 'patrol';
+  }
+  function pickAutoInsertion(def, stateOverride) {
+    const prog = (G.save && G.save.progress) || defaultSave().progress;
+    const n = def.insertions ? def.insertions.length : 1;
+    if (n <= 1) return { index: 0, reason: '单一主攻路线 · 自动部署', rating: prog.lastRating || '首战' };
+    const st = stateOverride || getCampaignState();
+    const rating = prog.lastRating || null;
+    const firstTime = !prog.completed[def.id] && !(prog.lastCompleted === def.id);
+    let idx = 0, why = '';
+    const fails = (prog.missionFails || {})[def.id] || 0;
+    if (def.id === 'skies') {
+      if (!rating || firstTime) { idx = fails > 0 ? 1 : 0; why = fails > 0 ? `上一轮 ${rating || 'F'} · 自动改走北闸门稳步推进` : '终局首战 · 自动选择 AEGIS 空军基地，直接登歼-20'; }
+      else if (rating === 'S' || rating === 'A') { idx = 0; why = `上轮评分 ${rating} · 自动选择 AEGIS 空军基地，直取空战主线`; }
+      else if (rating === 'B') { idx = 1; why = '上轮评分 B · 自动选择北闸门，先清地面再夺机'; }
+      else { idx = 2; why = `上轮评分 ${rating} · 自动选择东栈桥侧翼，降低正面压力`; }
+      if (prog.lastCompleted === def.id && prog.lastInsertionIndex === idx && fails > 0) idx = (idx + 1) % n;
+      return { index: idx, reason: why, rating: rating || '首战' };
+    }
+    if (!rating) { idx = 0; why = '战役开场 · 自动选择默认主攻路线'; }
+    else if (rating === 'S' || rating === 'A') { idx = 0; why = `上轮评分 ${rating} · 自动选择高机降主攻路线`; }
+    else if (rating === 'B' || rating === 'C') { idx = Math.min(n - 1, 1); why = `上轮评分 ${rating} · 自动改走侧翼路线`; }
+    else { idx = n - 1; why = `上轮评分 ${rating} · 自动改走低风险绕行路线`; }
+    if (prog.lastCompleted === def.id && (prog.lastInsertionIndex | 0) === idx) { idx = (idx + 1) % n; why += ' · 重玩自动换线'; }
+    return { index: idx, reason: why, rating: rating || '首战' };
+  }
+  function autoDirector(missionId) {
+    const st = getCampaignState();
+    const targetId = missionId || st.nextMissionId;
+    const def = MISSIONS_BY_ID[targetId] || MISSIONS[0];
+    const ins = pickAutoInsertion(def, st);
+    const unlocked = isMissionUnlocked(def.id);
+    return {
+      missionId: def.id, missionName: def.name, missionEn: def.en, num: def.num || '', tag: def.tag || '', difficulty: def.difficulty || '',
+      desc: def.longDesc || def.desc || '', unlocked, stage: missionStage(def.id),
+      difficultyLabel: stageTier(missionStage(def.id)).label, difficultyBrief: stageTier(missionStage(def.id)).brief,
+      insertionIndex: ins.index, insertion: def.insertions[ins.index] || def.insertions[0], insertionReason: ins.reason,
+      rating: ins.rating, lastRating: st.lastRating, lastCompleted: st.lastCompleted || '—', lastCompletedName: (MISSIONS_BY_ID[st.lastCompleted] || {}).name || '—',
+      threatDelta: def.threatDelta || 0, rewardMult: def.rewardMult || 1, openWorld: !!def.openWorld,
+      unlockedCount: st.unlockedCount, total: st.total, allMainCleared: st.allMainCleared, capturedCount: st.capturedCount
+    };
+  }
+  function openPatrol(insertionIndex = 0) { return prepareMission('patrol', insertionIndex, { auto: true }); }
   function getLoadout(opId) { return G.save.loadouts[opId || G.save.selectedOperator]; }
   function setSquadSize(n) { const v = n === 10 ? 10 : n === 5 ? 5 : 3; if (G.save && G.save.progress) { G.save.progress.squadSize = v; G.save.progress._v5mig = true; saveNow(); } return v; }
   function setPrimary(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary = weaponId; saveNow(); } }
@@ -8623,8 +8914,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (p.resources.supply < 120) { BP.toast('军需资源不足（需要 120）', 'warn'); return false; }
     p.resources.supply -= 120; p.extraBudget = (p.extraBudget || 0) + 1; saveNow(); AudioSys.uiBig(); BP.toast(`后勤升级完成：部署预算 +1（当前 ${budgetTotal()}）`, 'good'); return true;
   }
-  function predictedThreat(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 0; return clamp((G.save.progress.threat || 0) + (m.threatDelta || 0), 0, 5); }
-  function predictedRewardMult(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 1; return +(m.rewardMult * (1 + (G.save.progress.threat || 0) * 0.12) * (G.veteran ? 1.35 : 1)).toFixed(2); }
+  function predictedThreat(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 0; if (m.openWorld) return clamp(G.save.progress.threat || 2, 1, 4); return missionStage(missionId); }
+  function predictedRewardMult(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 1; const st = missionStage(missionId); return +(m.rewardMult * (1 + st * 0.12) * (G.veteran ? 1.35 : 1)).toFixed(2); }
   function toggleVeteran() { G.veteran = !G.veteran; return !!G.veteran; }
   function threatPressureText(missionId) {
     const t = G.save.progress.threat || 0, d = MISSIONS_BY_ID[missionId] ? MISSIONS_BY_ID[missionId].threatDelta : 0;
@@ -8632,6 +8923,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function missionRewardPreview(missionId) {
     const m = MISSIONS_BY_ID[missionId]; const mult = predictedRewardMult(missionId);
+    if (!m.reward) return { xp: 0, supply: 0, intel: 0, parts: 0, reputation: 0 };
     return { xp: Math.round(m.reward.xp * mult), supply: Math.round(m.reward.supply * mult), intel: Math.round(m.reward.intel * mult), parts: Math.round(m.reward.parts * mult), reputation: Math.round(m.reward.reputation * mult) };
   }
 
@@ -8651,10 +8943,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     G.missionDef = def; G.mission = def.id; G.insertion = insertionIndex; G.selectedInsertion = ins; G.loadout = JSON.parse(JSON.stringify(lo)); G.loadout.operator = opId; G.loadout.extraStims = 0;
     G.loadout.playerSlot = playerSlot; G.loadout.isLeader = playerSlot === 0; G.loadout.playerRoleId = slotDef.roleId; G.loadout.playerRoleLabel = slotDef.label; G.loadout.playerSquadDef = slotDef;
     if (BP.applyMissionTheme) BP.applyMissionTheme(def.theme || 'night');
-    G.threat = G.save.progress.threat || 0;
+    // v0.9: difficulty is tied to campaign progress (not random threat jumps); stored threat mirrors it for legacy systems.
+    G.threat = def.openWorld ? clamp((G.save.progress.threat || 2), 1, 4) : missionStage(def.id);
+    if (!def.openWorld) G.save.progress.threat = G.threat;
+    G.stage = G.threat;
+    G.campaign = getCampaignState();
     G.mods = { enemyViewMul: 1, enemyHpMul: 1, enemySpreadMul: 1, enemyDmgMul: 1, allyDmgMul: 1, bossRage: false, ...(def.modifier || {}) };
     if (G.veteran) { G.mods.enemyHpMul *= 1.25; G.mods.enemyViewMul *= 1.1; G.mods.enemySpreadMul *= 0.85; G.mods.enemyDmgMul *= 1.2; G.mods.veteran = true; }
-    G.runTime = 0; G.result = null; G.stats = {}; G.missionRuntime = { missionId: def.id, insertionIndex };
+    G.runTime = 0; G.result = null; G.stats = {}; G.missionRuntime = { missionId: def.id, insertionIndex, auto: !!opts.auto };
     const p = BP.Director.begin(def, G.loadout, ins, G.player);
     G.save.progress.deployCount = (G.save.progress.deployCount || 0) + 1; G.save.progress.lastMission = def.id; saveNow();
     return { ok: true, def, insertion: ins, loadout: G.loadout };
@@ -8670,15 +8966,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const time = G.runTime;
     const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 + (gs.ordersCompleted || 0) * 7 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
     const rating = !success ? 'F' : score >= 250 ? 'S' : score >= 190 ? 'A' : score >= 130 ? 'B' : score >= 70 ? 'C' : 'D';
+    const isOpenWorld = !!def.openWorld;
+    prog.lastRating = rating; prog.lastCompleted = def.id; prog.lastScore = Math.max(0, Math.round(score)); prog.lastInsertionIndex = G.insertion | 0;
     const rewardMult = predictedRewardMult(def.id);
     const ratingMult = { S: 1.25, A: 1.12, B: 1.0, C: 0.9, D: 0.82, F: 0 }[rating];
-    const xpGain = success ? Math.round(def.reward.xp * rewardMult * ratingMult) : Math.round(def.reward.xp * 0.12);
+    const rw = def.reward || { xp: 0, supply: 0, intel: 0, parts: 0, reputation: 0 };
+    const xpGain = success ? Math.round(rw.xp * rewardMult * ratingMult) : Math.round(rw.xp * 0.12);
     const resGain = success ? {
-      supply: Math.round(def.reward.supply * rewardMult * ratingMult * (0.82 + acc * 0.28)),
-      intel: Math.round(def.reward.intel * rewardMult * ratingMult),
-      parts: Math.round(def.reward.parts * rewardMult * ratingMult)
+      supply: Math.round(rw.supply * rewardMult * ratingMult * (0.82 + acc * 0.28)),
+      intel: Math.round(rw.intel * rewardMult * ratingMult),
+      parts: Math.round(rw.parts * rewardMult * ratingMult)
     } : { supply: 18, intel: 4, parts: 0 };
-    const repGain = success ? Math.round(def.reward.reputation * ratingMult) : 0;
+    const repGain = success ? Math.round(rw.reputation * ratingMult) : 0;
     const before = { level: prog.level, threat: prog.threat || 0, operatorLevel: prog.operatorLevels[G.loadout.operator] || 1, resources: { ...prog.resources } };
     // ---- apply progression ----
     prog.xp += xpGain; let leveled = false;
@@ -8704,11 +9003,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     prog.challenges.kills = (prog.challenges.kills || 0) + s.kills;
     prog.challenges.headshots = (prog.challenges.headshots || 0) + s.headshots;
     prog.challenges.boss = (prog.challenges.boss || 0) + (gs.bossKills || 0);
-    if (success) {
-      prog.completed[def.id] = true; prog.totalMissions = (prog.totalMissions || 0) + 1;
+    prog.missionFails = prog.missionFails || {};
+    if (isOpenWorld) {
+      // Patrol has no fail state; record its last sortie snapshot without breaking campaign progression.
+      prog.lastEndless = { time: Math.round(time), kills: s.kills, score: Math.max(0, score), rating };
+    } else if (success) {
+      prog.completed[def.id] = true; prog.totalMissions = (prog.totalMissions || 0) + 1; prog.missionFails[def.id] = 0;
       const prev = prog.best[def.id]; if (!prev || score > prev.score) prog.best[def.id] = { rating, score, time: Math.round(time), accuracy: +(acc * 100).toFixed(1) };
-      prog.threat = clamp((prog.threat || 0) + (def.threatDelta || 0), 0, 5);
-    } else { prog.fails = (prog.fails || 0) + 1; prog.threat = Math.max(0, (prog.threat || 0) - 1); }
+      prog.threat = missionStage(def.id);
+    } else { prog.fails = (prog.fails || 0) + 1; prog.missionFails[def.id] = (prog.missionFails[def.id] || 0) + 1; prog.threat = Math.max(0, missionStage(def.id)); }
     // unlock checks
     const unlocks = [];
     const unlockAtt = (id, cond, reason) => { if (cond && !prog.unlockedAtts.includes(id)) { prog.unlockedAtts.push(id); unlocks.push({ kind: 'attachment', id, name: BP.getAttachment(id).name, desc: BP.getAttachment(id).desc, reason }); } };
@@ -8721,14 +9024,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     unlockOp('expert', !!prog.completed.harbor, '完成「港口风暴」');
     const opAfter = prog.operatorLevels[G.loadout.operator] || 1;
     const after = { level: prog.level, threat: prog.threat || 0, operatorLevel: opAfter, resources: { ...prog.resources } };
-    const nextMission = MISSIONS.find(m => m.num > def.num && isMissionUnlocked(m.id)) || MISSIONS.find(m => m.id !== def.id && isMissionUnlocked(m.id) && !prog.completed[m.id]) || def;
+    // v0.9 auto campaign director: the next mission is always assigned, never hand-picked.
+    let nextMissionId = getNextMissionId();
+    if (nextMissionId === def.id && def.openWorld && !MISSIONS.every(m => prog.completed[m.id])) nextMissionId = MISSIONS.find(m => !prog.completed[m.id])?.id || nextMissionId;
+    const nextMission = MISSIONS_BY_ID[nextMissionId] || def;
+    const nextAuto = pickAutoInsertion(nextMission);
     const result = {
       _active: true, success, veteran: !!G.veteran, missionId: def.id, missionName: def.name, missionEn: def.en, rating, score: Math.max(0, score), accuracy: acc, time,
       kills: s.kills, headshots: s.headshots, shots: s.shots, hits: s.hits, damage: Math.round(s.damage), damageTaken: Math.round(s.damageTaken || 0),
       assists: Math.round(gs.allyKills || 0), objectives: gs.objectives || 0, allyDowns: gs.allyDowns || 0, bossKills: gs.bossKills || 0,
       coversDestroyed: gs.coversDestroyed || 0, cpSpent: s.cpSpent || 0, supportsUsed: s.supportsUsed || 0,
       xpGain, opXpGain, resGain, repGain, unlocks, before, after, leveled, opLevelUp, opId: G.loadout.operator, operatorName: (OPERATORS.find(o => o.id === G.loadout.operator) || {}).name,
-      weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id),
+      weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextMissionName: nextMission.name, nextInsertionIndex: nextAuto.index, nextInsertionReason: nextAuto.reason, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id), lastRating: rating, openWorld: isOpenWorld, baseCaptures: prog.capturedBases || {},
       best: prog.best[def.id] || null, timestamp: Date.now(),
       epilogue: success ? (def.epilogue || '') : 'OVERSEER：行动失败。小队重新集结，整理教训后再来一次——Port Azure 还没关灯。',
       squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null, warStats: gs
@@ -8756,6 +9063,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   BP.setPrimary = setPrimary; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
   BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
   BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+  BP.PATROL_MISSION = PATROL_MISSION; BP.DIFF_TIERS = DIFF_TIERS; BP.getCampaignState = getCampaignState; BP.getNextMissionId = getNextMissionId; BP.pickAutoInsertion = pickAutoInsertion; BP.autoDirector = autoDirector; BP.missionStage = missionStage; BP.stageTier = stageTier; BP.openPatrol = openPatrol;
 })();
 
 /* ===== 08_ui.js ===== */
@@ -9063,7 +9371,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function renderHub(tab) {
     if (!HUB_TABS.some(t => t.id === tab)) tab = G.hubTab || 'map';
-    if (tab === 'map' && !G.hubMission) G.hubMission = (prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent';
+    if (tab === 'map') G.hubMission = BP.getCampaignState ? BP.getCampaignState().nextMissionId : ((prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent');
+    if (!G.hubMission) G.hubMission = (prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent';
     G.mode = 'hub'; G.hubTab = tab; G.timeScale = 1;
     setHudVisible(false);
     if (tab === 'armory') { showSceneFor('hub'); } else { showSceneFor('hub'); }
@@ -9108,39 +9417,73 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   function hubMapHTML() {
-    const selected = G.hubMission;
-    const m = missionById(selected);
-    const unlocked = BP.isMissionUnlocked(m.id);
+    // v0.9: no manual map/mission picking — the campaign director assigns the next operation and route.
+    const d = BP.autoDirector();
+    const m = missionById(d.missionId);
+    const unlocked = d.unlocked;
     const best = prog().best[m.id];
     const press = BP.threatPressureText(m.id);
-    const rewards = BP.missionRewardPreview(m.id);
     const comp = (m.enemyComp || []).map(c => `<div class="enemy-row"><b>${esc(c[0])}</b><span class="cnt">×${c[1]}</span><span>${esc(c[2])}</span></div>`).join('');
+    const track = BP.MISSIONS.map((x, i) => {
+      const done = !!prog().completed[x.id]; const next = x.id === d.missionId;
+      const stateTxt = done ? `✓ ${(prog().best[x.id] || {}).rating || '完成'}` : (next ? '▶ 自动指派' : (BP.isMissionUnlocked(x.id) ? '待执行' : '🔒 后续'));
+      const color = next ? 'var(--amber)' : (done ? 'var(--cyan)' : (BP.isMissionUnlocked(x.id) ? 'var(--muted)' : 'var(--dim)'));
+      return `<div class="enemy-row" style="grid-template-columns:48px 104px minmax(0,1fr);opacity:${next ? 1 : (done || BP.isMissionUnlocked(x.id) ? .82 : .5)}"><b style="color:${color}">OP-${x.num}</b><span class="cnt" style="color:${color};text-align:left">${stateTxt}</span><span>${esc(x.name)} <em style="font-style:normal;color:var(--dim)">· ${esc(x.tag)}</em></span></div>`;
+    }).join('');
+    const ins = d.insertion;
+    const card = `<div class="mission-card active auto" style="cursor:default;">
+      <div class="m-thumb-wrap"><canvas data-thumb="${m.id}"></canvas><span class="m-num">OP-${m.num}</span><span class="m-state">${best ? '最佳评级 ' + best.rating : (unlocked ? '自动指派 · 待执行' : '未解锁')}</span></div>
+      <div class="m-info">
+        <div class="m-en">${esc(m.en)} // ${esc(m.tag)}</div>
+        <h3>${esc(m.name)}</h3>
+        <p>${esc(d.desc)}</p>
+        <div class="m-tags"><span class="tag amber">${esc(d.difficultyLabel)}</span><span class="tag">${m.stages.length} 阶段</span><span class="tag cyan">奖励 ×${d.rewardMult.toFixed(2)}</span></div>
+      </div>
+      <div class="m-side">
+        ${best ? `<div class="m-rating">${best.rating}<small>${best.score} 分</small></div>` : `<div class="m-rating" style="color:var(--dim);font-size:20px;font-weight:700">${m.id === 'patrol' ? '∞' : m.stages.length}<small>${m.id === 'patrol' ? '开放世界' : '阶段目标'}</small></div>`}
+        <div class="m-threat">战役难度<br><span class="hl">${d.stage + 1} / 5 阶级</span></div>
+      </div>
+    </div>`;
     return `
     <div class="section-head">
-      <div><div class="kicker">行动地图 // OPERATION MAP</div><h2>Port Azure 行动总览</h2><p>选择任务查看敌情、修正与奖励。完成任务会提高下一战威胁与奖励倍率，也会解锁新的干员与配件。</p></div>
-      <div class="head-right"><div class="kicker cyan">当前威胁等级</div><div style="font-family:var(--head);font-size:34px;line-height:1.1;color:var(--amber);font-weight:800">${prog().threat || 0} <span style="font-size:13px;color:var(--muted);font-family:var(--mono)">/ 5</span></div></div>
+      <div><div class="kicker">战役导演 // CAMPAIGN DIRECTOR</div><h2>自动指派 · 动态战区</h2><p>不再手动选地图。导演按战役进度与你上一轮评分自动选择下一个任务、难度和插入路线；首战固定为轻接触，随后逐级加压，失败也不会跳级。</p></div>
+      <div class="head-right"><div class="kicker cyan">当前自动难度</div><div style="font-family:var(--head);font-size:27px;line-height:1.15;color:var(--amber);font-weight:800">${esc(d.difficultyLabel)}</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px">阶级 ${d.stage + 1}/5 · 已通过 ${d.unlockedCount}/${d.total}</div></div>
     </div>
     <div class="hub-grid-map">
-      <div class="mission-list">${BP.MISSIONS.map(x => missionCardHTML(x, x.id === selected)).join('')}
-        <div class="panel panel-pad" style="margin-top:3px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <div><div class="kicker cyan">行动循环</div><div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:4px">战前部署 → 枪战与指挥 → 战后结算 → 解锁 → 下一战。所有配装与进度保存在本地浏览器。</div></div>
-          <button class="btn btn-ghost btn-sm" data-action="hub-tab" data-tab="logistics">后勤与挑战 →</button>
+      <div class="mission-list">
+        <div class="panel" style="border-left:3px solid var(--amber);padding:11px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between">
+          <div><div class="kicker cyan">下一项自动指派 // AUTO-ASSIGNED</div><div style="font-size:13px;font-weight:700;color:#eef7f8;margin-top:3px">OP-${m.num} · ${esc(m.name)}</div></div>
+          <div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;line-height:1.55">上轮评分 <b style="color:var(--amber)">${esc(d.lastRating || '—')}</b> · 上轮任务 ${esc(d.lastCompletedName)}<br>${esc(d.insertionReason)}</div>
+        </div>
+        ${card}
+        <div class="panel panel-pad" style="padding:12px 14px">
+          <div class="kicker cyan">战役进度链 // CAMPAIGN TRACK</div>
+          <div class="enemy-table" style="margin-top:7px">${track}
+            <div class="enemy-row" style="grid-template-columns:48px 104px minmax(0,1fr);opacity:.85"><b style="color:var(--cyan)">OPEN</b><span class="cnt" style="color:var(--cyan);text-align:left">自由进入</span><span>战区巡航 <em style="font-style:normal;color:var(--dim)">· 开放世界自由巡逻、据点争夺与全部载具</em></span></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.65;margin-top:8px">难度递增规则：每完成一个主线任务，阶级 +1（新兵 → 标准 → 老兵 → 精英 → 极限），敌人的生命/伤害/视野每阶约 +4.5%～+5.5%，增援逐级增加，但不会一次跳到满强度。评分决定下一战插入路线与侧翼选择：S/A 走高速主攻，B/C 改走侧翼，D/F 自动换低风险路线。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="flex:1.3" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}><span>${unlocked ? '自动部署下一战 →' : '前置任务尚未完成'}</span><span class="btn-sub">${esc(ins.name)} · AUTO ROUTE</span></button>
+          <button class="btn btn-ghost" style="flex:1" data-action="launch-patrol"><span>进入开放战区巡航</span><span class="btn-sub">OPEN THEATER · 自由巡逻</span></button>
         </div>
       </div>
       <div class="intel-panel">
-        <div class="intel-hero"><canvas data-intelmap="${m.id}"></canvas><div class="ih-overlay"><span class="ih-code">OP-${m.num} // ${esc(m.en)}</span><div><h3>${esc(m.name)}</h3><span>${esc(m.tag)} · ${esc(m.difficulty)} · 预计威胁 ${press.before} → ${press.after}</span></div></div></div>
+        <div class="intel-hero"><canvas data-intelmap="${m.id}"></canvas><div class="ih-overlay"><span class="ih-code">OP-${m.num} // ${esc(m.en)} · AUTO</span><div><h3>${esc(m.name)}</h3><span>${esc(m.tag)} · ${esc(d.difficultyLabel)} · 预计威胁 ${press.before} → ${press.after}</span></div></div></div>
         <div class="panel intel-body">
           <p>${esc(m.desc)}</p>
           <div class="intel-stats">
-            <div class="intel-stat"><span>完成状态</span><b>${best ? '评级 ' + best.rating + ' · ' + best.score : (unlocked ? '待执行' : '未解锁')}</b></div>
-            <div class="intel-stat"><span>完成后威胁</span><b>${prog().threat || 0} → ${press.after}</b></div>
-            <div class="intel-stat"><span>奖励倍率</span><b>×${BP.predictedRewardMult(m.id).toFixed(2)}</b></div>
+            <div class="intel-stat"><span>自动插入路线</span><b>${esc(ins.name)} · ${esc(ins.route)}</b></div>
+            <div class="intel-stat"><span>战役难度</span><b>${esc(d.difficultyLabel)}</b></div>
+            <div class="intel-stat"><span>上轮评分 / 完成</span><b>${esc(d.lastRating || '—')} · ${esc(d.lastCompletedName)}</b></div>
+            <div class="intel-stat"><span>已占领敌据点</span><b>${d.capturedCount} 个</b></div>
           </div>
+          <div class="mod-box" style="border-left-color:var(--cyan)"><b style="color:var(--cyan)">导演指令 · ROUTE</b><span>${esc(d.insertionReason)}<br>${esc(ins.desc)}</span></div>
           <div class="mod-box"><b>修正 · ${esc(m.modifier.name)}</b><span>${esc(m.modifier.desc)}</span></div>
           <div class="enemy-table">${comp}</div>
           <div class="intel-actions">
             <button class="btn btn-ghost btn-sm" data-action="hub-intel" data-mission="${m.id}">完整情报</button>
-            <button class="btn btn-primary btn-sm" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '部署任务 →' : '尚未解锁'}</button>
+            <button class="btn btn-primary btn-sm" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '自动部署 →' : '尚未解锁'}</button>
           </div>
         </div>
       </div>
@@ -9182,7 +9525,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return `
     <div class="section-head">
       <div><div class="kicker">3D 军械库 // ARMORY</div><h2>${esc(op.name.split(' / ')[0])} · 配装台</h2>
-      <p>9 把主武器、1 把手枪、12 个配件。配件同时改变武器数值与 3D 模型；额外还可在部署页配置反装甲配装与载具出击。</p></div>
+      <p>11 把主武器（含 QBZ-191、QBU-10）、1 把手枪和 12 个配件。还可在战区内驾驶主战坦克、直-9 武装直升机、巡逻快艇和歼-20「威龙」隐身战斗机。</p></div>
     </div>
     <div class="weapon-pills">${pills}</div>
     <div class="panel panel-pad" style="padding:14px 15px">
@@ -9339,7 +9682,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const m = missionById(missionId);
     if (!BP.isMissionUnlocked(missionId)) { BP.toast('任务尚未解锁', 'warn'); renderHub('map'); return; }
     G.mode = 'deploy'; G.deployMission = missionId; G.timeScale = 1;
-    if (G.deployInsertion == null) G.deployInsertion = 0; G.deployInsertion = clamp(G.deployInsertion | 0, 0, m.insertions.length - 1);
+    // v0.9: the campaign director automatically selects the insertion route from progress + last rating.
+    const autoDir = BP.autoDirector ? BP.autoDirector(missionId) : null;
+    G.deployInsertion = autoDir ? autoDir.insertionIndex : 0;
+    G.deployInsertion = clamp(G.deployInsertion | 0, 0, m.insertions.length - 1);
     const insIdx = G.deployInsertion; const opId = save().selectedOperator; const lo = BP.getLoadout(); const op = BP.OPERATORS.find(o => o.id === opId) || BP.OPERATORS[0];
     const cost = BP.computeLoadoutCost(lo); const budget = BP.budgetTotal();
     const press = BP.threatPressureText(missionId); const rw = BP.missionRewardPreview(missionId);
@@ -9347,7 +9693,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const slotNow = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[playerSlot]) || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[0]) || { slot: 0, short: '队长', callsign: '顾锋', name: '队长 · 顾锋', label: '队长', desc: '', passive: '' };
     const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><em>${sp.slot === 0 ? 'CMD' : '0' + sp.slot}</em><b>${esc(sp.short)}</b><span>${esc(sp.callsign)}</span></button>`).join('');
     setHudVisible(false); showSceneFor('hub'); hideOverlay();
-    const insCards = m.insertions.map((ins, i) => `<button class="ins-card ${i === insIdx ? 'active' : ''}" data-action="deploy-insertion" data-i="${i}"><div class="ins-top"><b>${esc(ins.name)}</b><em>${esc(ins.sub)}</em></div><p>${esc(ins.desc)}</p><span class="ins-route">${esc(ins.route)}路线</span></button>`).join('');
+    const autoIns = m.insertions[insIdx];
+    const insCards = `<div class="ins-card active" style="cursor:default"><div class="ins-top"><b>${esc(autoIns.name)}</b><em>AUTO · ${esc(autoIns.sub)}</em></div><p>${esc(autoIns.desc)}</p><span class="ins-route">${esc(autoIns.route)}路线 · 自动指派</span></div>
+      <div class="mod-box" style="margin-top:7px;border-left-color:var(--cyan)"><b style="color:var(--cyan)">战役导演自动选线</b><span>${esc(autoDir ? autoDir.insertionReason : '按战役进度自动指派路线')}<br>难度阶级：${esc(autoDir ? autoDir.difficultyLabel : BP.stageTier(BP.missionStage(missionId)).label)}（每完成一个主线任务递增一阶，不在中途跳级）。</span></div>`;
     const opCards = BP.OPERATORS.map(o => { const un = BP.isOperatorUnlocked(o.id); const ov = o.id === opId ? '当前' : (un ? '可用' : '未解锁'); return `<button class="d-op ${o.id === opId ? 'active' : ''} ${un ? '' : 'locked'}" style="--op-color:${o.color}" data-action="select-op" data-op="${o.id}" data-from="deploy" ${un ? '' : 'disabled'}><em>${esc(o.roleEn)}</em><b>${esc(o.name.split(' / ')[0])}</b><span>${ov}</span></button>`; }).join('');
     const weaponCards = BP.PRIMARY_IDS.map(id => { const w = BP.WEAPONS[id]; return `<button class="d-weapon ${lo.primary === id ? 'active' : ''}" data-action="deploy-weapon" data-weapon="${id}"><div class="dw-top"><b>${esc(w.short)}</b><em>${esc(w.code)}</em></div><span>${esc(w.cls)}</span></button>`; }).join('');
     const attEditor = BP.ATT_SLOTS.map(slot => {
@@ -9358,7 +9706,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const supportRows = SUPPORT_DEFS.map(s => { const on = (lo.supports || []).includes(s.id); const cnt = (lo.supports || []).filter(x => x === s.id).length; return `<button class="d-support ${on ? 'active' : ''}" data-action="toggle-support" data-kind="${s.id}"><span class="ds-l"><b>${esc(s.name)}${on ? ` ×${cnt}` : ''}</b><span>${esc(s.desc)}</span></span><span class="ds-cost">${on ? '已装备' : '预算 ' + s.cost}</span></button>`; }).join('');
     const html = `<div class="deploy-shell"><div class="deploy-inner">
       <div class="deploy-head">
-        <div class="deploy-title-wrap"><button class="deploy-back" data-action="deploy-back">←</button><div class="deploy-title"><div class="kicker">战前部署 // PRE-BATTLE DEPLOYMENT</div><h2>${esc(m.name)}<span>OP-${m.num} · ${esc(m.en)}</span></h2></div></div>
+        <div class="deploy-title-wrap"><button class="deploy-back" data-action="deploy-back">←</button><div class="deploy-title"><div class="kicker">战前部署 // PRE-BATTLE DEPLOYMENT · 自动指派</div><h2>${esc(m.name)}<span>${m.id === 'patrol' ? 'OPEN WORLD' : 'OP-' + m.num} · ${esc(m.en)}</span></h2><div style="font-size:10.5px;color:var(--cyan);font-family:var(--mono);margin-top:3px;letter-spacing:.04em">${esc(autoDir ? autoDir.difficultyLabel + ' · ' + autoDir.insertionReason : '')}</div></div></div>
         <div class="deploy-budget-top">
           <div class="db-item"><span>威胁等级</span><b>${press.before} <small>→ ${press.after}</small></b></div>
           <div class="db-item"><span>奖励倍率</span><b>×${BP.predictedRewardMult(missionId).toFixed(2)}</b></div>
@@ -9373,13 +9721,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             <div class="d-slot-grid">${slotCards}</div>
             <div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}<br><em style="color:var(--muted)">${slotNow.slot === 0 ? '你在指挥链顶端：X 下达指令，队友执行。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度。'}</em></span></div>
           </div>
-          <div class="deploy-card"><div class="dc-head"><b>插入点</b><span>INSERTION · ${m.insertions.length} ROUTES</span></div>${insCards}
-            <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖载具 · 靠近后按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>武装直升机：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭<br>巡逻快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
+          <div class="deploy-card"><div class="dc-head"><b>自动插入路线</b><span>AUTO INSERTION · 由进度与评分指派</span></div>${insCards}
+            <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖 + 隐身空战载具 · 靠近按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>直-9：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭 · C 热诱弹<br>快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br><b style="color:var(--cyan)">歼-20「威龙」</b>：W/S 油门 · Shift 加力 · 鼠标航向俯仰 · 左键 30mm 机炮 · 右键 PL-15 中距弹 · Q PL-10 近距弹 · C 干扰弹 · F 返航降落<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
           <div class="deploy-card"><div class="dc-head"><b>干员</b><span>OPERATOR</span></div><div class="d-op-grid">${opCards}</div>
             <div class="mod-box" style="margin-top:8px;border-left-color:${op.color}"><b style="color:${op.color}">${esc(op.skillName)}</b><span>${esc(op.passive)}<br>E · ${esc(op.skill)}（冷却 ${op.cooldown}s）</span></div></div>
         </div>
         <div class="deploy-col">
-          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · 9 类主武器（1 键）+ P9 手枪（2 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
+          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · ${BP.PRIMARY_IDS.length} 类主武器（1 键）+ P9 手枪（2 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
           <div class="deploy-card"><div class="dc-head"><b>配件与预设</b><span>ATTACHMENTS · ${BP.attachmentCost(lo.atts || {})} 点</span></div>
             <div class="preset-row" style="margin-top:0;margin-bottom:8px">${presetBtns}</div>
             ${attEditor}
@@ -9400,7 +9748,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         </div>
       </div>
       <div class="deploy-foot">
-        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式' : '队员模式 · 接受 AI 队长命令'}）</span></div>
+        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>歼-20：左键机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式' : '队员模式 · 接受 AI 队长命令'}）</span></div>
         <div class="df-actions"><span class="launch-hint">${esc(slotNow.short)} · ${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
       </div>
     </div></div>`;
@@ -9435,6 +9783,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             <div class="key-row"><span>交互（按住）</span><kbd>F</kbd></div><div class="key-row"><span>冲刺 / 滑铲</span><kbd>Shift / Ctrl</kbd></div>
             <div class="key-row"><span>蹲伏 / 跳跃</span><kbd>C / Space</kbd></div><div class="key-row"><span>刺激剂 / 技能 / 检视</span><kbd>H / E / I</kbd></div>
             <div class="key-row"><span>战术地图</span><kbd>Tab</kbd></div><div class="key-row"><span>指挥轮</span><kbd>X</kbd></div>
+            <div class="key-row"><span>载具 / 空战</span><kbd>F 登乘 · 左键机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹</kbd></div><div class="key-row"><span>开放战区</span><kbd>Esc → 返回行动中心</kbd></div>
           </div>
         </div>
       </div>
@@ -9570,8 +9919,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <div class="res-card"><h4>解锁与下一步 <span>PROGRESSION</span></h4>
           <div class="kicker" style="margin-bottom:7px">新解锁 · ${res.unlocks ? res.unlocks.length : 0}</div>
           <div class="unlock-list">${unlockHtml}</div>
-          <div class="threat-line"><span>行动改变威胁压力：下一战敌人更强，奖励倍率随之提高。<br>预计下一战威胁等级</span><b>${res.after.threat} · ×${res.nextRewardMult.toFixed(2)}</b></div>
-          <div class="next-op"><span>建议下一行动 · NEXT OPERATION</span><b>${esc(nextM.name)} // ${esc(nextM.en)}</b><em>${esc(nextM.tag)} · 预计威胁 ${res.nextThreat} / 5 · 奖励倍率 ×${res.nextRewardMult.toFixed(2)}</em></div>
+          <div class="threat-line"><span>下一战难度按战役进度自动递增，不手动选关。<br>下一战难度阶级</span><b>${res.after.threat} · ×${res.nextRewardMult.toFixed(2)}</b></div>
+          <div class="next-op"><span>战役导演自动指派 · NEXT OPERATION</span><b>${esc(nextM.name)} // ${esc(nextM.en)}</b><em>${esc(nextM.tag)} · 难度阶级 ${res.nextThreat + 1}/5 · 奖励倍率 ×${res.nextRewardMult.toFixed(2)}</em><em style="color:var(--cyan);margin-top:3px">${esc(res.nextInsertionReason || '按进度与上轮评分自动选线')}${res.nextInsertionIndex != null && nextM.insertions && nextM.insertions[res.nextInsertionIndex] ? ` · 路线：${esc(nextM.insertions[res.nextInsertionIndex].name)}` : ''}</em></div>
         </div>
       </div>
       <div class="results-actions">
@@ -9654,6 +10003,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x.strokeStyle = 'rgba(240,173,47,.45)'; x.lineWidth = 1.5; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(px, py); x.lineTo(tx, ty); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(240,173,47,.9)'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText('目标', tx, ty - 17);
     }
+    drawBaseMarks(x, S, 0.92);
     drawWarfareMapMarks(x, S, 0.92);
     // corner data
     const D = BP.Director; const objTxt = D.stage ? D.stage.title : ''; const pr = D.detail || D.prompt || '';
@@ -9834,6 +10184,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   // v7: dynamic battlefield markers (supply crates, intel documents, jammer trailer, mortar warning circles)
+  function drawBaseMarks(x, M, unit) {
+    if (!BP.BASE_DEFS || !BP.Bases) return;
+    for (const b of BP.BASE_DEFS) {
+      const own = BP.Bases.ownerOf ? BP.Bases.ownerOf(b.id) : (b.owner || 'enemy'); const fr = own === 'friendly';
+      const pos = M(b.x, b.z), bx = pos[0], by = pos[1]; const col = fr ? '#56dce2' : '#ff6656'; const r = Math.max(4.4, (b.r || 5) * unit * 1.25);
+      x.save();
+      x.strokeStyle = col; x.globalAlpha = .85; x.lineWidth = 1.3; x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = fr ? 'rgba(86,220,226,.16)' : 'rgba(255,102,86,.14)'; x.fill();
+      x.globalAlpha = 1; x.fillStyle = col; x.beginPath();
+      x.moveTo(bx, by - r * .62); x.lineTo(bx + r * .58, by - r * .08); x.lineTo(bx, by + r * .46); x.lineTo(bx - r * .58, by - r * .08); x.closePath(); x.fill();
+      x.font = '700 8px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText(b.code, bx, by - r - 2.6);
+      x.restore();
+    }
+    x.textAlign = 'left';
+  }
   function drawWarfareMapMarks(x, S, unit) {
     const W = BP.Warfare; if (!W || !W.active) return;
     for (const c of W.crates) {
@@ -9888,6 +10253,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, 0, 7 * pulse, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -4.5); x.lineTo(4.5, 0); x.lineTo(0, 4.5); x.lineTo(-4.5, 0); x.closePath(); x.fill(); x.restore();
     }
+    drawBaseMarks(x, M, 0.58);
     drawWarfareMapMarks(x, M, 0.58);
     // enemies
     for (const e of G.enemies) {
@@ -10114,10 +10480,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function onAction(action, ds) {
     switch (action) {
       case 'enter-hub': renderHub(ds.tab || 'map'); break;
-      case 'goto-deploy': renderDeploy(ds.mission || G.hubMission || prog().lastMission); break;
+      case 'goto-deploy': renderDeploy(ds.mission || (BP.getCampaignState ? BP.getCampaignState().nextMissionId : G.hubMission) || prog().lastMission); break;
       case 'back-menu': G.deployMission = null; renderMenu(); break;
       case 'hub-tab': renderHub(ds.tab); break;
-      case 'hub-mission': G.hubMission = ds.mission; G.intelMission = ds.mission; renderHub('map'); break;
+      case 'hub-mission': BP.toast('任务与地图由战役导演自动指派，无需手动选择', 'info', 1600); break;
       case 'hub-intel': G.intelMission = ds.mission; renderHub('intel'); break;
       case 'intel-select': G.intelMission = ds.mission; G.hubMission = ds.mission; renderHub('intel'); break;
       case 'hub-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderHub('armory'); break;
@@ -10134,7 +10500,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         break;
       }
       case 'select-slot': BP.setPlayerSlot(parseInt(ds.slot, 10) || 0); AudioSys.ui(); renderDeploy(G.deployMission); break;
-      case 'deploy-insertion': G.deployInsertion = parseInt(ds.i, 10) || 0; renderDeploy(G.deployMission); break;
+      case 'deploy-insertion': BP.toast('插入路线由战役导演按进度与评分自动指派', 'info', 1600); break;
+      case 'launch-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'deploy-back': renderHub('map'); break;
       case 'deploy-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderDeploy(G.deployMission); break;
       case 'toggle-support': BP.toggleSupport(ds.kind); renderDeploy(G.deployMission); break;
@@ -10156,7 +10523,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       case 'close-command': closeTransient('command'); break;
       case 'command-issue': issueCommandFromWheel(ds.cmd); break;
       case 'support-use': useSupportFromWheel(ds.kind); break;
-      case 'results-continue': G.hubMission = ds.mission; renderHub('map'); break;
+      case 'results-continue': G.hubMission = ds.mission; if (BP.continueFromResults) BP.continueFromResults(); else renderHub('map'); break;
+      case 'results-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'results-hub': renderHub('map'); break;
       case 'results-retry': if (BP.retryMission) BP.retryMission(); break;
       default: return false;
@@ -10319,6 +10687,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     let res;
     try { res = BP.prepareMission(missionId, ins || 0); } catch (e) { recordError(e); BP.toast('部署失败：' + (e.message || e), 'danger', 3200); return false; }
     if (!res || !res.ok) { BP.toast((res && res.reason) || '无法部署', 'danger', 2400); return false; }
+    startPlaying(); requestLock(); return true;
+  }
+  function launchPatrol(insIdx) {
+    try { if (AS) { AS.init(); AS.resume(); } } catch (e) { }
+    const idx = insIdx != null ? (insIdx | 0) : 0;
+    let res;
+    try { res = BP.prepareMission('patrol', idx, { auto: true }); } catch (e) { recordError(e); BP.toast('开放战区部署失败：' + (e.message || e), 'danger', 3200); return false; }
+    if (!res || !res.ok) { BP.toast((res && res.reason) || '无法进入开放战区', 'danger', 2400); return false; }
+    G.deployMission = 'patrol'; G.deployInsertion = idx;
     startPlaying(); requestLock(); return true;
   }
   function restartMission() { return startExisting(G.mission, G.insertion || 0); }
@@ -10665,6 +11042,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     qaReload() { return G.player ? G.player.startReload() : false; },
     qaSwitch(slot) { return G.player ? G.player.switchTo(slot) : false; },
     qaBoardVehicle(i) { try { return BP.VehicleSys ? BP.VehicleSys.forceBoard(G.player, i) : false; } catch (e) { recordError(e); return false; } },
+    qaBoardType(type) { try { const i = (G.vehicles || []).findIndex(v => v.alive && v.type === type); return i >= 0 ? BP.VehicleSys.forceBoard(G.player, i) : false; } catch (e) { recordError(e); return false; } },
+    qaBases() { try { return BP.Bases ? { status: BP.Bases.statusText(), defs: BP.BASE_DEFS.map(b => ({ id: b.id, code: b.code, name: b.name, owner: BP.Bases.ownerOf(b.id), x: b.x, z: b.z })), states: BP.Bases.states } : null; } catch (e) { return { error: String(e && e.stack ? e.stack : e) }; } },
+    qaCaptureBase(id) { try { const b = (BP.BASE_DEFS || []).find(x => x.id === id); if (!b) return false; BP.Bases.capture(b); return BP.Bases.ownerOf(id); } catch (e) { return String(e); } },
+    qaResetBases() { try { if (G.save && G.save.progress) { G.save.progress.capturedBases = {}; BP.saveNow(); } BP.Bases.init(); return true; } catch (e) { return String(e); } },
+    qaVehicles() { return (G.vehicles || []).map(v => ({ type: v.type, name: v.name, alive: v.alive, x: +v.pos.x.toFixed(1), y: +v.pos.y.toFixed(1), z: +v.pos.z.toFixed(1), hp: Math.round(v.hp) })); },
+    qaSetAmmo(n) { try { const p = G.player; if (!p) return false; for (const k of ['primary', 'sidearm']) { const w = p.weapons[k]; if (w && w.s && n != null) { w.ammo = Math.min(w.s.mag, n); w.reserve = w.s.reserve; } } return true; } catch (e) { return false; } },
     qaExitVehicle() { try { if (G.player && G.player.vehicleRef) { BP.VehicleSys.exit(G.player); return !G.player.vehicleRef; } return true; } catch (e) { recordError(e); return false; } },
     qaSetupVehicle(i, x, z, yaw, y) { try { const v = (G.vehicles || [])[i | 0]; if (!v) return false; v.pos.set(x, y != null ? y : v.pos.y, z); if (yaw != null) v.yaw = yaw; if (G.player && G.player.vehicleRef === v) { G.player.yaw = v.yaw - Math.PI; } v.root.position.copy(v.pos); return true; } catch (e) { recordError(e); return false; } },
     qaSpawn(type, x, z, opts) { try { const e = BP.Director.spawnEnemy(type, x, z, opts || {}); return e ? e.id : null; } catch (e) { return String(e); } },
@@ -10740,6 +11123,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   BP.exitLock = exitLock; BP.requestLock = requestLock; BP.launchFromDeploy = launchFromDeploy; BP.resumeFromPause = resumeFromPause;
   BP.restartMission = restartMission; BP.retryMission = retryMission; BP.quitToHub = quitToHub; BP.quitToMenu = quitToMenu; BP.openPause = openPause;
+  BP.launchPatrol = launchPatrol;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
@@ -10836,6 +11220,59 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       shadow.rotation.x = -Math.PI / 2; m.body.add(shadow); shadow.position.y = -1.9; // drops below fuselage; hidden at altitude by scale
       return { root: m.root, body: m.body, rotors: m.rotors, tailRotor: m.tailRotor, shadowLocal: shadow };
     },
+    makeJet() {
+      // v0.9 歼-20「威龙」 stealth fighter — twin-engine, canards, delta wings, canted twin tails.
+      const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+      const dark = mat(0x2a363e, 0.58, 0.42), panel = mat(0x3b4b55, 0.5, 0.46), deep = mat(0x1d2830, 0.35, 0.6), steel = mat(0x9aa6ac, 0.8, 0.3);
+      const iff = mat(0x2b6c74, 0.45, 0.4, 0x1d8d99, 0.4);
+      const canopy = mat(0x0a1e28, 0.25, 0.14, 0x1c8fa3, 0.85);
+      const glow = new THREE.MeshBasicMaterial({ color: 0x8ff7ff, toneMapped: false });
+      const afterMat = new THREE.MeshBasicMaterial({ color: 0xffb15c, toneMapped: false, transparent: true, opacity: 0.78 });
+      const afterMat2 = afterMat.clone();
+      // fuselage + chined nose
+      part(body, GEO.box, dark, 1.55, 0.62, 6.6, 0, 0, -0.35);
+      part(body, GEO.box, panel, 1.08, 0.34, 2.8, 0, 0.32, -0.9);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.66, 3.2, 4), panel);
+      nose.rotation.x = Math.PI / 2; nose.rotation.y = Math.PI / 4; nose.position.set(0, -0.02, 4.55); nose.scale.set(1.05, 1.0, 0.68); body.add(nose);
+      // canopy + cockpit spine
+      part(body, GEO.sph, canopy, 0.5, 0.36, 1.05, 0, 0.36, 2.35);
+      part(body, GEO.box, deep, 0.3, 0.12, 1.9, 0, 0.53, 0.8);
+      // delta wings (swept, with cyan IFF leading-edge strips)
+      const wl = part(body, GEO.box, panel, 4.6, 0.085, 2.55, -2.6, -0.02, -1.7, 0, 0.52, 0);
+      const wr = part(body, GEO.box, panel, 4.6, 0.085, 2.55, 2.6, -0.02, -1.7, 0, -0.52, 0);
+      part(body, GEO.box, iff, 4.3, 0.03, 0.14, -2.48, 0.04, -1.05, 0, 0.52, 0);
+      part(body, GEO.box, iff, 4.3, 0.03, 0.14, 2.48, 0.04, -1.05, 0, -0.52, 0);
+      part(body, GEO.box, deep, 0.85, 0.07, 1.2, -4.35, 0.0, -2.55, 0, 0.52, 0); part(body, GEO.box, deep, 0.85, 0.07, 1.2, 4.35, 0.0, -2.55, 0, -0.52, 0);
+      // canards
+      for (const sx of [-1, 1]) {
+        part(body, GEO.box, panel, 1.55, 0.06, 0.85, sx * 1.28, 0.16, 2.7, 0, sx * 0.38, 0);
+        part(body, GEO.box, iff, 1.45, 0.03, 0.09, sx * 1.28, 0.195, 2.94, 0, sx * 0.38, 0);
+        // intakes
+        part(body, GEO.box, deep, 0.52, 0.48, 1.5, sx * 0.86, -0.12, 0.65);
+        part(body, GEO.box, steel, 0.46, 0.36, 0.08, sx * 0.86, -0.12, 1.42);
+        // canted twin vertical tails
+        part(body, GEO.box, panel, 0.1, 1.75, 1.45, sx * 1.08, 1.0, -3.0, 0, 0, sx * -0.24);
+        part(body, GEO.box, iff, 0.115, 0.16, 1.35, sx * 1.27, 1.82, -3.0, 0, 0, sx * -0.24);
+        // under-wing missile pylons
+        part(body, GEO.box, deep, 0.14, 0.22, 1.25, sx * 2.35, -0.16, -1.55, 0, sx * 0.52, 0);
+        part(body, GEO.cyl, steel, 0.055, 1.35, 0.055, sx * 2.42, -0.3, -1.5, Math.PI / 2, 0, 0);
+        // twin engines / nozzles
+        part(body, GEO.cyl, deep, 0.43, 2.1, 0.43, sx * 0.46, 0.0, -4.1, Math.PI / 2, 0, 0);
+        part(body, GEO.cyl, steel, 0.38, 0.34, 0.38, sx * 0.46, 0.0, -5.17, Math.PI / 2, 0, 0);
+      }
+      // weapon-bay belly + IFF spine + nav lights
+      part(body, GEO.box, deep, 0.9, 0.05, 2.6, 0, -0.33, -0.4);
+      part(body, GEO.box, iff, 0.16, 0.035, 2.9, 0, 0.56, -1.1);
+      part(body, GEO.box, glow, 0.34, 0.05, 0.12, 0, 0.42, -2.8);
+      part(body, GEO.sph, new THREE.MeshBasicMaterial({ color: 0xff5a4a, toneMapped: false }), 0.1, 0.08, 0.1, -2.05, 0.08, -1.9);
+      part(body, GEO.sph, new THREE.MeshBasicMaterial({ color: 0x63ff9a, toneMapped: false }), 0.1, 0.08, 0.1, 2.05, 0.08, -1.9);
+      // afterburner flames (flicker with throttle in updateJet)
+      const exL = part(body, GEO.sph, afterMat, 0.32, 0.32, 0.95, -0.46, 0, -5.42);
+      const exR = part(body, GEO.sph, afterMat2, 0.32, 0.32, 0.95, 0.46, 0, -5.42);
+      body.scale.setScalar(1.05);
+      root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+      return { root, body, rotors: [], exhausts: [{ mesh: exL, mat: afterMat }, { mesh: exR, mat: afterMat2 }] };
+    },
     makeBoat() {
       const m = BP.createBoatMesh(STYLE_BOAT);
       const glow = new THREE.MeshBasicMaterial({ color: 0x8ff7ff, toneMapped: false });
@@ -10855,6 +11292,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let m, name, maxHp, armor, radius;
       if (type === 'tank') { m = this.makeTank(); name = 'M1「铁砧」主战坦克'; maxHp = 950; armor = 0.6; radius = 2.5; }
       else if (type === 'heli') { m = this.makeHeli(); name = '直-9「海鹞」武装直升机'; maxHp = 400; armor = 0.32; radius = 2.5; }
+      else if (type === 'jet') { m = this.makeJet(); name = '歼-20「威龙」隐身战斗机'; maxHp = 560; armor = 0.3; radius = 3.3; }
       else { m = this.makeBoat(); name = '「海燕」巡逻快艇'; maxHp = 460; armor = 0.42; radius = 2.6; }
       if (cfg.name) name = cfg.name; if (cfg.maxHp) maxHp = cfg.maxHp;
       const v = {
@@ -10862,9 +11300,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         wheels: m.wheels || [], rotors: m.rotors || [], tailRotor: m.tailRotor || null, wake: m.wake || null, shadowLocal: m.shadowLocal || null,
         pos: new THREE.Vector3(cfg.x, cfg.y != null ? cfg.y : 0, cfg.z), yaw: cfg.yaw || 0, roll: 0, pitch: 0,
         hp: maxHp, maxHp, armor, radius, alive: true, occupied: false, speedCur: 0, velX: 0, velZ: 0, velY: 0,
-        fireCd: 0, secondaryCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'boat' ? 520 : 0, shots: 0,
+        fireCd: 0, secondaryCd: 0, wvrCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'jet' ? 480 : type === 'boat' ? 520 : 0, shots: 0,
+        secAmmo: type === 'jet' ? 6 : 0, wvrAmmo: type === 'jet' ? 4 : 0, exhausts: m.exhausts || [],
         recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99,
-        flares: 3, flareCd: 0, flareT: 0, lockWarn: false
+        flares: type === 'jet' ? 8 : 3, flareCd: 0, flareT: 0, lockWarn: false
       };
       m.root.position.copy(v.pos); m.root.rotation.order = 'YXZ'; m.root.rotation.y = v.yaw;
       m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
@@ -10883,6 +11322,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.addVehicle('heli', { x: -25, y: 0.12, z: 35.5, yaw: 1.15 });
       // Berth B on the east pier (outer side of the pier head)
       this.addVehicle('boat', { x: 65.2, y: -0.58, z: 17, yaw: Math.PI / 2 });
+      // v0.9: J-20 stealth fighter parked hot at AEGIS airbase (northwest pad)
+      this.addVehicle('jet', { x: -26.0, y: 0, z: -33.5, yaw: 0.65 });
     },
 
     walkable(x, z) {
@@ -10917,15 +11358,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       p.vel.set(0, 0, 0); p.crouched = false; p.crouchAmt = 0; p.sprinting = false; p.sliding = false; p.adsT = 0; p.adsActive = false; p.triggerHeld = false;
       if (p.viewRoot) p.viewRoot.visible = false;
       p.yaw = v.yaw - Math.PI; p.pitch = 0; p.pos.copy(v.pos);
-      p.onGround = v.type !== 'heli';
+      p.onGround = v.type !== 'heli' && v.type !== 'jet';
       v.justBoarded = 0.28; v.speedCur = 0; v.velX = 0; v.velZ = 0; v.velY = 0; v.fireCd = Math.max(v.fireCd, 0.2); v.hudT = 0;
+      if (v.type === 'jet') { v.pos.y = Math.max(v.pos.y, 15); v.speedCur = 56; v.velX = Math.sin(v.yaw) * v.speedCur; v.velZ = Math.cos(v.yaw) * v.speedCur; v.velY = 2.5; v.roll = 0; v.pitch = 0; v._prevCamYaw = p.yaw; p.onGround = false; }
       v.root.position.copy(v.pos); v.root.rotation.y = v.yaw;
-      if (G.camera) { G.camera.fov = v.type === 'tank' ? 70 : v.type === 'heli' ? 76 : 72; G.camera.updateProjectionMatrix(); }
+      if (G.camera) { G.camera.fov = v.type === 'tank' ? 70 : v.type === 'heli' ? 76 : v.type === 'jet' ? 78 : 72; G.camera.updateProjectionMatrix(); }
       if (G.stats) G.stats.vehicleBoards = (G.stats.vehicleBoards || 0) + 1;
       this.current = v; this.lastBoardT = G.runTime;
       if (Input.justKeys) Input.justKeys.delete('KeyF');
       try { AudioSys.radio(); } catch (e) { }
-      BP.toast && BP.toast(`已登乘 ${v.name} · 按 F 离开`, 'good', 1900);
+      BP.toast && BP.toast(v.type === 'jet' ? '歼-20 升空 · 左键 30mm 机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落' : `已登乘 ${v.name} · 按 F 离开`, 'good', v.type === 'jet' ? 3400 : 1900);
       this.showHud(v, p);
       return true;
     },
@@ -10934,10 +11376,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let best = null, bd = 1e9;
       for (const v of (G.vehicles || [])) {
         if (!v.alive || v.occupied) continue;
-        const dy = v.type === 'heli' ? Math.abs(v.pos.y - p.pos.y) : Math.abs(Math.max(-0.5, v.pos.y) - p.pos.y);
+        const dy = (v.type === 'heli' || v.type === 'jet') ? Math.abs(v.pos.y - p.pos.y) : Math.abs(Math.max(-0.5, v.pos.y) - p.pos.y);
         if (dy > 3.0) continue;
+        if (v.type === 'jet' && v.pos.y > (BP.floorAt ? BP.floorAt(v.pos.x, v.pos.z, 0.3, 0.6) : 0) + 2.2) continue;
         const d = Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z);
-        const R = v.type === 'tank' ? 6.2 : v.type === 'heli' ? 7.0 : 12.6;
+        const R = v.type === 'jet' ? 11.5 : v.type === 'tank' ? 6.2 : v.type === 'heli' ? 7.0 : 12.6;
         if (v.type === 'boat' && p.pos.x < 48.2) continue;
         if (d < R && d < bd) { bd = d; best = v; }
       }
@@ -10972,6 +11415,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (!spot) spot = { x: 55, y: 0.03, z: 17 };
         this.forceExit(p, true); p.pos.set(spot.x, spot.y, spot.z); p.vel.set(0, 0, 0); p.onGround = true;
         BP.toast && BP.toast('已离艇 · 东栈桥', 'info', 1300); return;
+      }
+      if (v.type === 'jet') {
+        const base = (BP.Bases && (BP.Bases.nearestFriendly(v.pos.x, v.pos.z, 'air') || BP.Bases.nearestFriendly(v.pos.x, v.pos.z))) || { x: -26, z: -33.5, r: 30, jet: { x: -26, z: -33.5, yaw: 0.65 } };
+        const d = Math.hypot(v.pos.x - base.x, v.pos.z - base.z);
+        if (d > 34 || v.pos.y > 44) { BP.toast && BP.toast(`飞回 ${base.name || 'AEGIS 空军基地'}上空（高度 44m 以下、基地 34m 内）再按 F 返航降落`, 'warn', 2400); return; }
+        const fy = BP.floorAt ? BP.floorAt(base.x, base.z, 0.3, 0.6) : 0;
+        v.pos.set(base.x, fy, base.z); v.yaw = (base.jet && base.jet.yaw != null) ? base.jet.yaw : 0.65; v.speedCur = 0; v.velX = v.velZ = v.velY = 0; v.roll = 0; v.pitch = 0; v._prevCamYaw = null;
+        v.root.rotation.set(0, v.yaw, 0); v.root.position.copy(v.pos);
+        p.pitch = 0; p.yaw = v.yaw - Math.PI;
+        const sp = this.findExitSpot(v, p);
+        this.forceExit(p, true); p.pos.set(sp.x, sp.y, sp.z); p.vel.set(0, 0, 0); p.onGround = true;
+        BP.toast && BP.toast('歼-20已返航降落 · 接近我方基地，自动整备中', 'good', 2600);
+        return;
       }
       if (v.type === 'heli') {
         if (v.pos.y > 4.6) { BP.toast && BP.toast('降低高度至 4 米以下再按 F 降落离机', 'warn', 1800); return; }
@@ -11018,7 +11474,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.forceExit(p, true);
         if (!p.dead) {
           p.shake = Math.min(1, p.shake + 0.7);
-          if (v.type === 'boat' || (v.type === 'heli' && (Math.abs(v.pos.x) >= 47 || Math.abs(v.pos.z) >= 40))) p.pos.set(59.5, 0.04, 17);
+          if (v.type === 'jet') { const b = (BP.Bases && (BP.Bases.nearestFriendly(v.pos.x, v.pos.z, 'air') || BP.Bases.nearestFriendly(v.pos.x, v.pos.z))) || { x: -26, z: -33.5 }; const nf = BP.navNearestFree ? BP.navNearestFree(clamp(b.x + 2, -45, 45), clamp(b.z + 2, -39, 39), 4) : b; p.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : 0.03) + 0.02, nf.z); }
+          else if (v.type === 'boat' || (v.type === 'heli' && (Math.abs(v.pos.x) >= 47 || Math.abs(v.pos.z) >= 40))) p.pos.set(59.5, 0.04, 17);
           else if (v.type === 'heli') { const nf = BP.navNearestFree(clamp(v.pos.x, -45, 45), clamp(v.pos.z, -39, 39), 4); p.pos.set(nf.x, BP.floorAt(nf.x, nf.z, 0.3), nf.z); }
           else { const sp = this.findExitSpot(v, p); p.pos.set(sp.x, sp.y, sp.z); }
           p.vel.set(0, 0, 0); p.onGround = true;
@@ -11048,7 +11505,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (v.wake) v.wake.visible = false;
         } else {
           if (v.recoil > 0) { v.recoil = damp(v.recoil, 0, 6, dt); if (v.barrel) v.barrel.position.z = v.barrelBaseZ - v.recoil * 0.6; }
-          if (v.root) { v.root.position.copy(v.pos); v.root.rotation.y = v.yaw; }
+          if (v.type === 'jet' && BP.floorAt) v.pos.y = damp(v.pos.y, BP.floorAt(v.pos.x, v.pos.z, 0.3, 0.6), 3, dt);
+          if (v.root) { v.root.position.copy(v.pos); if (v.type === 'jet') { v.root.rotation.set(0, v.yaw, 0); if (v.exhausts) for (const ex of v.exhausts) ex.mesh.visible = false; } else v.root.rotation.y = v.yaw; }
         }
       }
       // Boarding prompt
@@ -11057,16 +11515,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (p && !p.dead && !p.vehicleRef && G.mode === 'playing' && G.runTime - this.lastBoardT > 0.25) {
           for (const v of list) {
             if (!v.alive || v.occupied) continue;
-            const dy = v.type === 'heli' ? Math.abs(v.pos.y - p.pos.y) : Math.abs(Math.max(-0.5, v.pos.y) - p.pos.y);
+            const dy = (v.type === 'heli' || v.type === 'jet') ? Math.abs(v.pos.y - p.pos.y) : Math.abs(Math.max(-0.5, v.pos.y) - p.pos.y);
             if (dy > 3.0) continue;
+            if (v.type === 'jet' && v.pos.y > (BP.floorAt ? BP.floorAt(v.pos.x, v.pos.z, 0.3, 0.6) : 0) + 2.2) continue;
             const d = Math.hypot(v.pos.x - p.pos.x, v.pos.z - p.pos.z);
-            const R = v.type === 'tank' ? 6.2 : v.type === 'heli' ? 7.0 : 12.6;
+            const R = v.type === 'jet' ? 11.5 : v.type === 'tank' ? 6.2 : v.type === 'heli' ? 7.0 : 12.6;
             if (v.type === 'boat' && p.pos.x < 48.2) continue;
             if (d < R && d < bd) { bd = d; best = v; }
           }
         }
         if (best) {
-          const k = best.type === 'tank' ? 'W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮' : best.type === 'heli' ? 'W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭' : '鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮';
+          const k = best.type === 'tank' ? 'W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮' : best.type === 'heli' ? 'W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · C 热诱弹' : best.type === 'jet' ? 'W 加油门 · S 减速 · Shift 加力 · 左键 30mm 机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落' : '鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮';
           this.promptEl.innerHTML = `<b style="color:#63e5ea">F</b> 登乘 ${best.name} <span style="opacity:.72;font-weight:500">· ${k}</span>`;
           this.promptEl.style.display = 'block';
         } else if (this.promptEl.style.display !== 'none') this.promptEl.style.display = 'none';
@@ -11087,16 +11546,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // shared timers & status
       v.fireCd = Math.max(0, v.fireCd - dt); v.secondaryCd = Math.max(0, v.secondaryCd - dt);
       if (v.flareCd > 0) v.flareCd = Math.max(0, v.flareCd - dt); if (v.flareT > 0) v.flareT = Math.max(0, v.flareT - dt); v.lockWarn = false;
-      if (v.reloadT > 0) { v.reloadT -= dt; if (v.reloadT <= 0) { v.ammo = v.type === 'heli' ? 350 : 520; BP.toast && BP.toast(v.type === 'heli' ? '30mm 机炮装填完毕' : '甲板炮装填完毕', 'info', 1100); } }
+      if (v.reloadT > 0) { v.reloadT -= dt; if (v.reloadT <= 0) { v.ammo = v.type === 'heli' ? 350 : v.type === 'jet' ? 480 : 520; BP.toast && BP.toast(v.type === 'heli' || v.type === 'jet' ? '30mm 机炮装填完毕' : '甲板炮装填完毕', 'info', 1100); } }
+      if (v.wvrCd > 0) v.wvrCd = Math.max(0, v.wvrCd - dt);
       p.shake = Math.max(0, p.shake - dt * 1.8); p.suppressed = Math.max(0, p.suppressed - dt * 1.6);
       for (const d of p.damageDirs) d.t -= dt; p.damageDirs = p.damageDirs.filter(d => d.t > 0);
       p.pos.copy(v.pos); p.vel.set(0, 0, 0);
       if (v.type === 'tank') this.updateTank(p, v, dt);
       else if (v.type === 'heli') this.updateHeli(p, v, dt);
+      else if (v.type === 'jet') this.updateJet(p, v, dt);
       else this.updateBoat(p, v, dt);
       if (v.occupied && p.vehicleRef === v) {
         p.pos.copy(v.pos);
-        if (v.type !== 'heli') p.onGround = true;
+        if (v.type !== 'heli' && v.type !== 'jet') p.onGround = true;
         v.hudT -= dt; if (v.hudT <= 0) { v.hudT = 0.09; this.updateHud(v, p); }
       }
     },
@@ -11235,6 +11696,159 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     },
 
+    updateJet(p, v, dt) {
+      // v0.9 歼-20「威龙」: mouse fly-by-wire, throttle W/S, afterburner Shift, 30mm cannon, PL-15/PL-10, flares.
+      p.pitch = clamp(p.pitch, -0.95, 0.95);
+      const cf = camFwd(p.yaw), cr = camRight(p.yaw);
+      const dir = camDir(p.yaw, p.pitch);
+      const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
+      const boost = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
+      const targetSpd = thr > 0 ? (boost ? 112 : 84) : thr < 0 ? 46 : 68;
+      v.speedCur = damp(v.speedCur, targetSpd, 1.15, dt);
+      const tvx = dir.x * v.speedCur, tvy = dir.y * v.speedCur, tvz = dir.z * v.speedCur;
+      const steerK = 1 - Math.exp(-2.7 * dt);
+      v.velX += (tvx - v.velX) * steerK; v.velY += (tvy - v.velY) * steerK; v.velZ += (tvz - v.velZ) * steerK;
+      let nx = v.pos.x + v.velX * dt, ny = v.pos.y + v.velY * dt, nz = v.pos.z + v.velZ * dt;
+      // terrain floor: harbor platform / pier / jungle island + mandatory pull-up margin
+      const land = BP.onLand ? BP.onLand(nx, nz) : false;
+      const groundY = land ? (BP.spawnFloorAt ? BP.spawnFloorAt(clamp(nx, -48, 147), clamp(nz, -40, 98)) : 0.2) : -0.58;
+      const minAlt = Math.max(6.0, groundY + 4.4);
+      if (ny < minAlt) {
+        ny = minAlt; if (v.velY < 0) v.velY = 0; p.pitch = Math.max(p.pitch, 0.04);
+        if (G.runTime - (v._pullToast || -99) > 4.5) { v._pullToast = G.runTime; BP.toast && BP.toast('高度过低 · 电传自动拉起！', 'warn', 1400); }
+      }
+      if (ny > 86) { ny = 86; if (v.velY > 0) v.velY = 0; }
+      // low-altitude obstacle collision (only when below rooftop/obstacle height)
+      if (ny < 21 && BP.collidesAt && BP.collidesAt(nx, nz, ny, 1.9, 3.0, 0.45)) {
+        if (!BP.collidesAt(nx, v.pos.z, ny, 1.9, 3.0, 0.45)) { nz = v.pos.z; v.velZ *= -0.22; }
+        else if (!BP.collidesAt(v.pos.x, nz, ny, 1.9, 3.0, 0.45)) { nx = v.pos.x; v.velX *= -0.22; }
+        else { ny = Math.max(ny, 22.0); v.velY = Math.max(v.velY, 3); }
+        if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast('歼-20接近障碍 · 拉高规避！', 'warn', 1300); }
+      }
+      v.pos.set(clamp(nx, -200, 200), ny, clamp(nz, -200, 200));
+      // attitude follows camera heading/pitch with bank from turn rate
+      const dyaw = normAngle(p.yaw - (v._prevCamYaw != null ? v._prevCamYaw : p.yaw)); v._prevCamYaw = p.yaw;
+      v.yaw = angleLerp(v.yaw, p.yaw + Math.PI, 1 - Math.exp(-8 * dt));
+      v.roll = damp(v.roll, clamp(dyaw / Math.max(dt, 0.008) * 0.42, -1.0, 1.0), 5.5, dt);
+      const root = v.root; root.position.copy(v.pos); root.rotation.order = 'YXZ';
+      root.rotation.y = v.yaw; root.rotation.x = -p.pitch; root.rotation.z = v.roll;
+      // afterburner flicker
+      if (v.exhausts) for (const ex of v.exhausts) {
+        ex.mesh.visible = true; const th = boost && thr >= 0 ? 1.25 : 0.46 + Math.max(0, thr) * 0.34;
+        ex.mesh.scale.set(0.32, 0.32, 0.55 + th * 1.25 + rand(-0.12, 0.12));
+        ex.mat.opacity = clamp(0.35 + th * 0.5, 0.2, 0.95);
+        ex.mat.color.setHex(boost && thr >= 0 ? 0x9fdcff : 0xffb15c);
+      }
+      // --- missile warning + flares (KeyC) ---
+      let lockWarn = false;
+      for (const r of (G.rockets || [])) {
+        if (r.alive === false || r.owner !== 'enemy' || !r.homing) continue;
+        const dx0 = r.pos.x - v.pos.x, dy0 = r.pos.y - v.pos.y, dz0 = r.pos.z - v.pos.z;
+        if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < 95 * 95) { lockWarn = true; break; }
+      }
+      if (lockWarn && !v._prevLockWarn) { BP.toast && BP.toast('导弹告警！按 C 放干扰弹或大过载机动规避', 'danger', 2200); v.hudT = 0; }
+      v._prevLockWarn = lockWarn; v.lockWarn = lockWarn;
+      if (Input.justKeys && Input.justKeys.has('KeyC') && v.justBoarded <= 0) {
+        if (v.flares > 0 && v.flareCd <= 0) {
+          v.flares--; v.flareCd = 3.8; v.flareT = 2.5; v.hudT = 0;
+          if (G.stats) G.stats.heliFlares = (G.stats.heliFlares || 0) + 1;
+          let broken = 0;
+          for (const r of (G.rockets || [])) {
+            if (r.owner === 'enemy' && r.homing) {
+              const dd = Math.hypot(r.pos.x - v.pos.x, r.pos.y - v.pos.y, r.pos.z - v.pos.z);
+              if (dd < 105) { r.homing = false; r.lostLock = true; broken++; }
+            }
+          }
+          try {
+            FX.flash({ x: v.pos.x, y: v.pos.y - 0.3, z: v.pos.z }, 95, 0.2, 0xffc06a);
+            FX.sparkBurst({ x: v.pos.x, y: v.pos.y - 0.4, z: v.pos.z }, { x: 0, y: 1, z: 0 }, 26, 0xffd27a, 13, 0.085, 2.6, 0.95, 0.8);
+            AudioSys.enemyShot && AudioSys.enemyShot('ucav', 0, 2);
+          } catch (e) { }
+          BP.toast && BP.toast(`歼-20 干扰弹发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2300);
+        } else if (v.flareCd > 0) BP.toast && BP.toast(`干扰弹装填中 ${v.flareCd.toFixed(1)}s`, 'warn', 1200);
+        else BP.toast && BP.toast('干扰弹已耗尽 · 返回基地补给', 'warn', 1500);
+      }
+      // --- air target acquisition (single helper reused by PL-15 / PL-10 / HUD) ---
+      const pickAir = (maxDist, minDot) => {
+        let best = null, bs = 1e9;
+        for (const e of G.enemies) {
+          if (!e.alive || !(e.isJet || e.isHeli || e.isUCAV || e.isKamikaze)) continue;
+          const dx = e.pos.x - v.pos.x, dy = e.pos.y - v.pos.y, dz = e.pos.z - v.pos.z; const dl = Math.hypot(dx, dy, dz);
+          if (dl > maxDist || dl < 8) continue;
+          const dot = (dx * dir.x + dy * dir.y + dz * dir.z) / dl;
+          if (dot < minDot) continue;
+          let sc = dl * (1.35 - dot); if (e.isKamikaze) sc *= 1.25; if (e.isUCAV) sc *= 1.15;
+          if (sc < bs) { bs = sc; best = e; }
+        }
+        return best;
+      };
+      const lockTgt = pickAir(210, 0.25);
+      v.lockTargetName = lockTgt ? lockTgt.displayName : '';
+      // --- 30mm cannon (LMB) ---
+      if (Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
+        if (v.ammo <= 0) { v.reloadT = 2.8; v.hudT = 0; BP.toast && BP.toast('30mm 机炮装填中…', 'info', 1200); try { AudioSys.reload && AudioSys.reload(); } catch (e) { } }
+        else if (v.fireCd <= 0) {
+          v.fireCd = 0.06; v.ammo--; v.shots++;
+          const dir2 = camDir(p.yaw + rand(-0.0038, 0.0038), p.pitch + rand(-0.0038, 0.0038)); const side = v.shots % 2 ? 1 : -1;
+          const origin = { x: v.pos.x + dir2.x * 5.2 + cr.x * side * 0.72, y: v.pos.y + dir2.y * 5.2 + 0.02, z: v.pos.z + dir2.z * 5.2 + cr.z * side * 0.72 };
+          const speed = 230;
+          BP.Director.fireRocket(origin, { x: dir2.x * speed, y: dir2.y * speed, z: dir2.z * speed }, { kind: 'jetMG', light: true, owner: 'player', dmg: 26, radius: 1.45, pen: 0.62, gravity: 0, speed, life: 1.25, extraDmg: 6, weapon: { name: '歼-20 30mm 机炮', pen: 0.62 } });
+          FX.flash(origin, 18, 0.04, 0xffd08a);
+          if (v.shots % 3 === 1) { try { AudioSys.shot('ar', 0, true); } catch (e) { } }
+          p.shake = Math.min(1, p.shake + 0.012); v.hudT = 0;
+          if (G.stats) G.stats.playerJetShots = (G.stats.playerJetShots || 0) + 1;
+        }
+      }
+      // --- PL-15 medium-range missile (RMB) ---
+      if (Input.adsPressed && v.secondaryCd <= 0 && v.justBoarded <= 0) {
+        const tgt = pickAir(210, 0.12);
+        if (!tgt) {
+          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 未锁定目标 · 将准星指向 210m 内的敌机', 'info', 1500); }
+        } else if (v.secAmmo <= 0) {
+          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 已打光 · 返回基地补给，或按 Q 使用 PL-10', 'warn', 1800); }
+        } else {
+          v.secAmmo--; v.secondaryCd = 1.7; v.hudT = 0;
+          const side = v.secAmmo % 2 ? 1 : -1;
+          const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
+          const speed = 118;
+          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: 280, radius: 5.6, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: 2.35, life: 11, vehicleMul: 1, weapon: { name: 'PL-15 中距空空导弹', pen: 0.72 } });
+          FX.flash(origin, 70, 0.09, 0xffb15c); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 6, 0xffd08a, 6, 0.05, 5, 0.35);
+          try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
+          p.shake = Math.min(1, p.shake + 0.22);
+          BP.toast && BP.toast(`PL-15 发射 → ${tgt.displayName} · 中距主动锁定`, 'good', 2200);
+          if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
+        }
+      }
+      // --- PL-10 short-range missile (Q) ---
+      if (Input.justKeys && Input.justKeys.has('KeyQ') && (v.wvrCd || 0) <= 0 && v.justBoarded <= 0) {
+        Input.justKeys.delete('KeyQ');
+        const tgt = pickAir(98, 0.02);
+        if (!tgt) {
+          if (G.runTime - (v._wvrMsgT || -99) > 1.3) { v._wvrMsgT = G.runTime; BP.toast && BP.toast('PL-10 未锁定 · 把敌机拉进 98m 准星锥内', 'info', 1500); }
+        } else if (v.wvrAmmo <= 0) {
+          BP.toast && BP.toast('PL-10 已打光 · 返回基地补给', 'warn', 1800);
+        } else {
+          v.wvrAmmo--; v.wvrCd = 1.05; v.hudT = 0;
+          const origin = { x: v.pos.x + dir.x * 2.0 + cr.x * 1.25, y: v.pos.y - 0.22 + dir.y * 1.0, z: v.pos.z + dir.z * 2.0 + cr.z * 1.25 };
+          const speed = 102;
+          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: 195, radius: 4.8, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: 4.4, life: 8.5, vehicleMul: 1, weapon: { name: 'PL-10 近距空空导弹', pen: 0.68 } });
+          FX.flash(origin, 58, 0.08, 0xffb15c);
+          try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
+          p.shake = Math.min(1, p.shake + 0.16);
+          BP.toast && BP.toast(`PL-10 发射 → ${tgt.displayName} · 红外近距锁定`, 'good', 2000);
+          if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
+        }
+      }
+      // --- chase camera ---
+      const cam = G.camera;
+      if (cam) {
+        cam.position.set(v.pos.x - cf.x * 11.8, v.pos.y + 4.0 - p.pitch * 2.4, v.pos.z - cf.z * 11.8);
+        cam.up.set(0, 1, 0);
+        cam.lookAt(cam.position.x + dir.x * 46, cam.position.y + dir.y * 46 - 0.5, cam.position.z + dir.z * 46);
+        cam.fov = damp(cam.fov, boost && thr >= 0 ? 86 : 77, 6, dt); cam.updateProjectionMatrix();
+      }
+    },
+
     updateBoat(p, v, dt) {
       p.pitch = clamp(p.pitch, -0.4, 0.4);
       const cf = camFwd(p.yaw), cr = camRight(p.yaw);
@@ -11314,7 +11928,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!this.hudEl) return;
       const hp = Math.max(0, Math.round(v.hp));
       let txt = '';
-      if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
+      if (v.type === 'jet') txt = `${v.name} · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${Math.round(v.speedCur * 3.6)}km/h · ${Math.round(v.pos.y)}m · 30mm <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/480'}</b> · PL-15 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · PL-10 <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + v.wvrCd.toFixed(1) + 's)' : ''}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b>${v.lockTargetName ? ` · <b style="color:#63ff9a">锁定 ${v.lockTargetName}</b>` : ''}`;
+      else if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
       else if (v.type === 'heli') txt = `${v.name} · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 30mm 机炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/350'}</b> · 火箭 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}C 热诱弹 ×${v.flares}${v.flareCd > 0 ? ' (' + v.flareCd.toFixed(1) + 's)' : ''}</b> &nbsp;·&nbsp; W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · C 热诱弹 · F 降落`;
       else txt = `「海燕」巡逻快艇 · 艇体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 甲板炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/520'}</b> · 76mm <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> &nbsp;·&nbsp; 鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮 · F 靠泊离艇`;
       this.hudEl.innerHTML = txt;
@@ -11880,6 +12495,282 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
 
+
+  // ==========================================================================
+  // v0.9 Fixed Bases: 4 friendly FOBs/airbase + 3 enemy strongpoints, capturable in open world
+  // ==========================================================================
+  const BASE_DEFS = [
+    { id: 'fob_heron', code: 'F1', name: '苍鹭前进基地', sub: 'FOB HERON · 西南停机坪', owner: 'friendly', x: -26.5, z: 33.5, r: 6.0, kind: 'fob', flag: [-26.5, 36.9], color: 0x4adbe2 },
+    { id: 'fob_petrel', code: 'F2', name: '海燕前进基地', sub: 'FOB PETREL · 东栈桥', owner: 'friendly', x: 52.5, z: 17.0, r: 4.8, kind: 'pier', flag: [55.0, 18.6], color: 0x4adbe2 },
+    { id: 'fob_shore', code: 'F3', name: '雨林滩头补给点', sub: 'FOB SHORE · 丛林登陆滩', owner: 'friendly', x: 99.5, z: 72.0, r: 5.2, kind: 'beach', flag: [101.8, 75.6], color: 0x4adbe2 },
+    { id: 'air_aegis', code: 'F4', name: 'AEGIS 空军基地', sub: 'AEGIS AIRBASE · J-20', owner: 'friendly', x: -26.0, z: -33.5, r: 5.8, kind: 'airbase', air: true, flag: [-26.0, -37.8], color: 0x4adbe2, jet: { x: -26.0, z: -33.5, yaw: 0.65 } },
+    { id: 'enemy_cmd', code: 'E1', name: '赤潮港区指挥站', sub: 'CRIMSON COMMAND · 港区南侧', owner: 'enemy', x: 24.0, z: 27.5, r: 6.0, kind: 'command', flag: [26.8, 25.0], color: 0xff5648 },
+    { id: 'enemy_radar', code: 'E2', name: '北港雷达基地', sub: 'NORTH RADAR BASE · 北闸门东侧', owner: 'enemy', x: 34.0, z: -33.5, r: 4.8, kind: 'radar', flag: [36.4, -36.4], color: 0xff5648 },
+    { id: 'enemy_village', code: 'E3', name: '蝮蛇村落要塞', sub: 'VIPER VILLAGE · 丛林核心', owner: 'enemy', x: 121.0, z: 89.5, r: 5.8, kind: 'village', flag: [118.4, 92.4], color: 0xff5648 }
+  ];
+
+  const Bases = {
+    defs: BASE_DEFS, states: {}, visuals: null, visualsWorld: null, bannerEl: null, patrolT: 16, _lastToast: {},
+    buildStatic(world) {
+      // Static 3D landmark dressing. Colliders are only the low cover pieces placed around the perimeter so
+      // captures, vehicle spawns and FOB resupply areas stay walkable.
+      const M = world.M; if (!M) return;
+      world.bases = BASE_DEFS.map(b => ({ ...b }));
+      const add = (o) => world.addBox(o);
+      const dec = (w, h, d, x, y, z, m, ry = 0) => { const o = world.decor(w, h, d, x, y, z, m); if (ry) o.rotation.y = ry; return o; };
+      const sandMat = world.M.concreteDark;
+      const boxCover = (x, z, w, d, mat, ry = 0, h = 0.82) => add({ x, z, w, d, h, baseY: 0, mat: mat || sandMat, cover: true, kind: 'lowcover', rotY: ry, name: 'base sandbag' });
+      const rad = (n, r) => n * Math.PI / 180;
+      // ---- F1 FOB HERON (southwest pad, -26.5, 33.5) ----
+      dec(3.2, 2.3, 2.4, -30.8, 1.15, 36.2, M.wood, 0.25); dec(3.4, 0.28, 2.6, -30.8, 2.36, 36.2, M.roof, 0.25);
+      boxCover(-30.4, 31.0, 2.3, 0.6, sandMat, 0.25); boxCover(-22.8, 36.2, 2.3, 0.6, sandMat, -0.2);
+      add({ x: -22.9, z: 36.0, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'supply crate' });
+      dec(0.12, 4.6, 0.12, -26.5, 2.3, 36.9, M.steel); dec(0.9, 0.55, 0.05, -26.0, 4.0, 36.9, M.glowCyan);
+      dec(0.35, 0.2, 0.35, -24.0, 1.05, 33.0, M.glowCyan);
+      // ---- F4 AEGIS AIRBASE (northwest pad, -26, -33.5) ----
+      for (let i = -8; i <= 8; i += 2) dec(0.22, 0.035, 1.5, -26 + Math.cos(0.65) * i, 0.02, -33.5 + Math.sin(0.65) * i, M.glowAmber, -0.65 + Math.PI / 2);
+      dec(18, 0.05, 0.18, -26 + Math.cos(0.65 + Math.PI / 2) * 4.3, 0.03, -33.5 + Math.sin(0.65 + Math.PI / 2) * 4.3, M.darkMetal, -0.65 + Math.PI / 2);
+      dec(18, 0.05, 0.18, -26 - Math.cos(0.65 + Math.PI / 2) * 4.3, 0.03, -33.5 - Math.sin(0.65 + Math.PI / 2) * 4.3, M.darkMetal, -0.65 + Math.PI / 2);
+      dec(8.0, 5.0, 6.4, -38.2, 2.5, -36.6, M.darkMetal, 0.12); dec(8.4, 0.4, 6.8, -38.2, 5.15, -36.6, M.roof, 0.12);
+      dec(0.85, 0.5, 0.08, -38.2, 2.4, -33.3, M.glassCyan);
+      dec(1.6, 7.0, 1.6, -16.6, 3.5, -37.8, M.steel); dec(2.2, 0.4, 2.2, -16.6, 7.2, -37.8, M.darkMetal); dec(1.8, 0.8, 0.2, -16.6, 6.4, -36.8, M.glassCyan);
+      dec(0.12, 4.8, 0.12, -26.0, 2.4, -37.8, M.steel); dec(0.95, 0.55, 0.05, -25.5, 4.15, -37.8, M.glowCyan);
+      boxCover(-16.9, -28.8, 2.4, 0.6, sandMat, 0.12); boxCover(-35.2, -28.9, 2.4, 0.6, sandMat, -0.1);
+      add({ x: -18.8, z: -31.6, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.steel, cover: true, kind: 'lowcover', name: 'airbase fuel crate' });
+      // ---- F2 FOB PETREL (east pier, 52.5, 17) ----
+      boxCover(50.0, 18.9, 1.9, 0.5, sandMat, 0); add({ x: 55.9, z: 15.2, w: 1.0, d: 1.0, h: 1.0, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'pier crate' });
+      dec(0.1, 4.2, 0.1, 55.0, 2.1, 18.6, M.steel); dec(0.85, 0.5, 0.05, 55.5, 3.75, 18.6, M.glowCyan); dec(0.7, 0.35, 0.35, 53.7, 0.55, 15.1, M.glowCyan);
+      // ---- F3 FOB SHORE (beach, 99.5, 72) ----
+      dec(3.0, 2.2, 2.4, 96.0, 1.1, 67.3, M.wood, -0.15); dec(3.2, 0.28, 2.6, 96.0, 2.25, 67.3, M.roof, -0.15);
+      boxCover(103.4, 74.8, 2.3, 0.55, sandMat, 0.55); boxCover(95.8, 70.2, 2.1, 0.55, sandMat, 0.4);
+      add({ x: 102.9, z: 69.9, w: 1.1, d: 1.1, h: 1.0, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'beach supply crate' });
+      dec(0.1, 4.4, 0.1, 101.8, 2.2, 75.6, M.steel); dec(0.85, 0.5, 0.05, 102.3, 3.95, 75.6, M.glowCyan);
+      // ---- E1 CRIMSON COMMAND (harbor CMD station, 24, 27.5) ----
+      boxCover(24.0, 22.6, 3.0, 0.55, M.darkMetal, 0); boxCover(29.2, 28.0, 0.55, 2.0, M.darkMetal, 0);
+      dec(0.12, 4.6, 0.12, 26.8, 2.3, 25.0, M.darkMetal); dec(0.9, 0.55, 0.05, 27.3, 4.0, 25.0, M.glowAmber);
+      dec(1.1, 1.5, 1.0, 21.0, 0.75, 25.8, M.darkMetal); dec(0.6, 0.35, 0.08, 21.0, 1.25, 26.32, M.glowAmber);
+      // ---- E2 NORTH RADAR BASE (34, -33.5) ----
+      dec(0.18, 8.6, 0.18, 37.2, 4.3, -36.8, M.steel); dec(2.6, 0.9, 0.16, 37.2, 8.2, -36.8, M.darkMetal, 0.5); dec(1.4, 0.65, 0.12, 37.2, 7.2, -36.6, M.glowAmber, 0.5);
+      dec(1.0, 1.15, 0.8, 30.8, 0.58, -36.2, M.darkMetal); dec(0.55, 0.3, 0.06, 30.8, 0.95, -35.76, M.glowAmber);
+      boxCover(34.0, -38.2, 3.4, 0.55, M.darkMetal, 0); boxCover(29.8, -33.5, 0.55, 2.4, M.darkMetal, 0);
+      dec(0.1, 4.5, 0.1, 36.4, 2.25, -36.4, M.darkMetal); dec(0.9, 0.52, 0.05, 36.9, 3.9, -36.4, M.glowAmber);
+      // ---- E3 VIPER VILLAGE (jungle village, 121, 89.5) ----
+      boxCover(121.4, 94.3, 2.4, 0.55, M.wood, -0.05); boxCover(124.2, 87.2, 2.0, 0.5, M.wood, 0.4);
+      dec(0.12, 4.6, 0.12, 118.4, 2.3, 92.4, M.darkMetal); dec(0.9, 0.52, 0.05, 118.9, 3.95, 92.4, M.glowAmber);
+      dec(0.9, 1.3, 0.7, 117.5, 0.65, 91.2, M.wood); dec(0.5, 0.3, 0.06, 117.5, 1.05, 91.58, M.glowAmber);
+    },
+    init() {
+      this.states = {};
+      const prog = (G.save && G.save.progress) || {};
+      const cap = prog.capturedBases || {};
+      for (const b of this.defs) {
+        let owner = b.owner;
+        if (b.owner === 'enemy' && cap[b.id]) owner = 'friendly';
+        this.states[b.id] = { owner, holdT: 0, inside: false, resupplyCd: 0, active: false, _warned: 0 };
+      }
+      this.refreshVisuals(true);
+    },
+    begin(def) {
+      this.init();
+      // In linear spec-ops, keep captured bases persistent; freshly captured in patrol carry over to OP-07.
+      this.patrolT = 18;
+      this._lastToast = {};
+    },
+    ownerOf(id) { return (this.states[id] && this.states[id].owner) || (this.defs.find(b => b.id === id) || {}).owner || 'enemy'; },
+    isFriendlyAt(x, z, pad = 0) {
+      for (const b of this.defs) { if (this.ownerOf(b.id) !== 'friendly') continue; if (Math.hypot(x - b.x, z - b.z) <= b.r + pad) return b; }
+      return null;
+    },
+    nearestFriendly(x, z, filter) {
+      let best = null, bd = 1e9;
+      for (const b of this.defs) {
+        if (this.ownerOf(b.id) !== 'friendly') continue;
+        if (filter === 'air' && !b.air) continue;
+        const d = Math.hypot(x - b.x, z - b.z); if (d < bd) { bd = d; best = b; }
+      }
+      return best ? { ...best, dist: bd } : null;
+    },
+    ensureVisuals() {
+      if (this.visuals && this.visualsWorld === G.world) return;
+      this.visuals = null; this.visualsWorld = G.world;
+      if (!G.world || !G.world.scene || !THREE) return;
+      const scene = G.world.scene; const out = [];
+      for (const b of this.defs) {
+        const grp = new THREE.Group(); grp.position.set(0, 0, 0);
+        const mat = new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 4.4, 6), new THREE.MeshPhongMaterial({ color: 0x9fb1b8 }));
+        pole.position.set(b.flag[0], 2.2, b.flag[1]); grp.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.66), mat); flag.position.set(b.flag[0] + 0.58, 3.95, b.flag[1]); flag.rotation.y = 0.25; grp.add(flag);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(b.r - 0.28, b.r, 36), new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(b.x, 0.055, b.z); grp.add(ring);
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.5, 8), new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2 }));
+        beacon.position.set(b.x, 0.28, b.z); grp.add(beacon);
+        // small emissive marker diamond at flag top for long-distance readability
+        const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2 })); mark.position.set(b.flag[0], 4.75, b.flag[1]); grp.add(mark);
+        scene.add(grp); out.push({ id: b.id, grp, flag, ring, beacon, mark, flagMat: mat, ringMat: ring.material, beaconMat: beacon.material, markMat: mark.material });
+      }
+      this.visuals = out;
+    },
+    refreshVisuals(force) {
+      this.ensureVisuals(); if (!this.visuals) return;
+      for (const v of this.visuals) {
+        const b = this.defs.find(x => x.id === v.id); const st = this.states[v.id]; if (!b || !st) continue;
+        const col = st.owner === 'friendly' ? 0x4adbe2 : 0xff5648;
+        v.flagMat.color.setHex(col); v.ringMat.color.setHex(col); v.beaconMat.color.setHex(col); v.markMat.color.setHex(col);
+        v.ringMat.opacity = 0.26;
+      }
+    },
+    capture(b) {
+      const st = this.states[b.id]; if (!st) return;
+      st.owner = 'friendly'; st.holdT = 0;
+      const prog = G.save && G.save.progress; if (prog) { prog.capturedBases = prog.capturedBases || {}; prog.capturedBases[b.id] = true; if (BP.saveNow) BP.saveNow(); }
+      if (G.stats) G.stats.captures = (G.stats.captures || 0) + 1;
+      const p = G.player; if (p) p.cp = Math.min(p.maxCp || 6, (p.cp || 0) + 1);
+      BP.toast && BP.toast(`据点已占领：${b.name} · 转为前线补给点 · 指挥点 +1`, 'good', 3600);
+      BP.radio && BP.radio('OVERSEER', `${b.name}已升起友军旗。该据点现在可以补给与维修，继续推进。`, 4200);
+      try { BP.AudioSys && BP.AudioSys.objective && BP.AudioSys.objective(); } catch (e) { }
+      this.refreshVisuals(true);
+    },
+    resupply(b, p, first) {
+      const v = p.vehicleRef;
+      if (first) {
+        p.hp = Math.min(p.maxHp, p.hp + 35); p.armor = p.maxArmor; p.stims = Math.max(p.stims || 0, 2); p.grenades = Math.max(p.grenades || 0, 2);
+        for (const k of ['primary', 'sidearm']) { const w = p.weapons && p.weapons[k]; if (w && w.s) { w.reserve = Math.max(w.reserve || 0, w.s.reserve || 0); if (w.state !== 'reloading') w.ammo = Math.max(w.ammo || 0, w.s.mag || 0); } }
+        if (v && v.alive) {
+          v.hp = Math.min(v.maxHp, v.hp + Math.max(120, v.maxHp * 0.55));
+          if (v.type === 'heli') { v.ammo = 350; v.flares = Math.max(v.flares || 0, 3); }
+          else if (v.type === 'jet') { v.ammo = Math.max(v.ammo || 0, 480); v.flares = Math.max(v.flares || 0, 8); if (v.secAmmo != null) v.secAmmo = Math.max(v.secAmmo, 6); if (v.wvrAmmo != null) v.wvrAmmo = Math.max(v.wvrAmmo, 4); }
+          else if (v.type === 'boat') { v.ammo = 520; }
+        }
+        if (G.stats) G.stats.baseResupplies = (G.stats.baseResupplies || 0) + 1;
+        const key = 'enter_' + b.id; const now = G.runTime || 0;
+        if (!this._lastToast[key] || now - this._lastToast[key] > 10) {
+          this._lastToast[key] = now;
+          BP.toast && BP.toast(`已在我方基地补给整备：${b.name} · 生命/护甲/弹药${v ? ' · 载具修复' : ''}`, 'good', 2800);
+          try { BP.AudioSys && BP.AudioSys.ui && BP.AudioSys.ui(); } catch (e) { }
+        }
+      } else {
+        p.hp = Math.min(p.maxHp, p.hp + 18); p.armor = Math.min(p.maxArmor, p.armor + 24);
+        for (const k of ['primary', 'sidearm']) { const w = p.weapons && p.weapons[k]; if (w && w.s && w.state !== 'reloading') { w.reserve = Math.max(w.reserve || 0, w.s.reserve || 0); w.ammo = Math.max(w.ammo || 0, w.s.mag || 0); } }
+        if (v && v.alive) { v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.25); if (v.type === 'heli') { v.ammo = Math.max(v.ammo || 0, 350); v.flares = Math.max(v.flares || 0, 3); } if (v.type === 'jet') { v.ammo = Math.max(v.ammo || 0, 480); v.flares = Math.max(v.flares || 0, 8); if (v.secAmmo != null) v.secAmmo = Math.max(v.secAmmo, 6); if (v.wvrAmmo != null) v.wvrAmmo = Math.max(v.wvrAmmo, 4); } if (v.type === 'boat') v.ammo = Math.max(v.ammo || 0, 520); }
+      }
+    },
+    update(dt) {
+      if (!G.world || !G.player) return;
+      if (!this.states || !Object.keys(this.states).length) this.init();
+      this.ensureVisuals();
+      const p = G.player; if (p.dead) { this.hideBanner(); return; }
+      let banner = '', bannerCol = '#4adbe2', show = false;
+      let nearestB = null, nearestD = 1e9;
+      for (const b of this.defs) {
+        const st = this.states[b.id]; if (!st) continue;
+        const d = Math.hypot(p.pos.x - b.x, p.pos.z - b.z);
+        if (d < nearestD) { nearestD = d; nearestB = b; }
+        if (st.owner === 'friendly') {
+          if (d <= b.r + 0.6) {
+            if (!st.inside) { st.inside = true; st.resupplyCd = 12; this.resupply(b, p, true); }
+            st.resupplyCd -= dt;
+            if (st.resupplyCd <= 0) { st.resupplyCd = 12; this.resupply(b, p, false); }
+          } else st.inside = false;
+        } else if (st.owner === 'enemy') {
+          st.inside = false;
+          const enemiesNear = (G.enemies || []).filter(e => e.alive && Math.hypot(e.pos.x - b.x, e.pos.z - b.z) <= b.r + 5.0).length;
+          if (d <= b.r && enemiesNear === 0) {
+            st.holdT += dt;
+            if (st.holdT >= 4.0) { this.capture(b); st.holdT = 0; }
+          } else if (st.holdT > 0) st.holdT = Math.max(0, st.holdT - dt * 0.8);
+          // keep enemy base ring subtly pulsing when the player is close
+        }
+        // visuals proximity: hide distant rings/marks to save fill rate
+        if (this.visuals) {
+          const v = this.visuals.find(x => x.id === b.id);
+          if (v) { const vis = d < 110; v.grp.visible = vis; if (vis) { const t = (G.runTime || 0) * 2.2; v.flag.rotation.z = Math.sin(t + b.x) * 0.05; v.flag.scale.x = 1 + Math.sin(t * 0.8) * 0.04; const pulse = 0.5 + 0.5 * Math.sin(t * 1.5); v.ringMat.opacity = st.owner === 'friendly' ? 0.2 + pulse * 0.14 : 0.22 + pulse * 0.12; v.mark.position.y = 4.75 + Math.sin(t) * 0.12; v.mark.rotation.y = t * 0.6; } }
+        }
+      }
+      if (nearestB && nearestD <= nearestB.r + 9) {
+        const st = this.states[nearestB.id]; show = true;
+        if (st.owner === 'friendly') {
+          banner = `<b style="color:#63e5ea">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#b7c6ca">友军基地 · 自动补给 / 装甲与载具维修中 · 距中心 ${nearestD.toFixed(0)}m</span>`;
+          bannerCol = '#63e5ea';
+        } else {
+          const enemiesNear = (G.enemies || []).filter(e => e.alive && Math.hypot(e.pos.x - nearestB.x, e.pos.z - nearestB.z) <= nearestB.r + 5.0).length;
+          bannerCol = '#ff5648';
+          if (st.holdT > 0.05) {
+            const pct = Math.min(100, st.holdT / 4.0 * 100).toFixed(0);
+            banner = `<b style="color:#f0ad2f">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#fff1d0">据点占领中 ${st.holdT.toFixed(1)} / 4.0s (${pct}%) · 留在圈内直到升起友军旗</span>`;
+            bannerCol = '#f0ad2f';
+          } else if (enemiesNear > 0) {
+            banner = `<b style="color:#ff8074">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#ffd2cc">敌方据点 · 圈内仍有 ${enemiesNear} 名敌军 · 清空后站入圈内 4 秒可占领</span>`;
+          } else {
+            banner = `<b style="color:#ff8074">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#ffd2cc">敌方据点 · 圈内已清空 · 进入旗帜圈驻守 4 秒即可占领</span>`;
+          }
+        }
+      }
+      this.showBanner(show, banner, bannerCol);
+      // ---- open-world dynamic patrols ----
+      const isOpen = G.missionDef && G.missionDef.openWorld;
+      if (isOpen && G.mode === 'playing') {
+        this.patrolT -= dt;
+        if (this.patrolT <= 0) {
+          this.patrolT = 17;
+          const alive = (G.enemies || []).filter(e => e.alive).length;
+          if (alive < 11 && BP.Director && BP.Director.spawnEnemy) {
+            this.spawnPatrol();
+            // keep the open theater lively: if the sector is quiet, send a second patrol group
+            const alive2 = (G.enemies || []).filter(e => e.alive).length;
+            if (alive2 < 6) this.spawnPatrol();
+          }
+        }
+      }
+    },
+    spawnPatrol() {
+      const p = G.player; if (!p) return;
+      const patterns = [
+        ['rifleman', 'assault'], ['rifleman', 'assault'], ['assault', 'rifleman', 'sniper'], ['assault', 'rifleman', 'sniper'],
+        ['heavy', 'rifleman'], ['heavy', 'assault', 'rifleman'], ['insurgent', 'insurgent'], ['tank', 'rifleman'], ['tank'], ['ucav', 'assault'], ['boat']
+      ];
+      const group = patterns[(Math.random() * patterns.length) | 0];
+      // anchor points spread across both harbor and island, avoiding friendly bases and spawn-camping the player
+      const anchors = [[38, -30], [30, 20], [-8, 2], [10, -22], [26, 8], [124, 80], [110, 60], [80, 14]];
+      let a = anchors[(Math.random() * anchors.length) | 0]; let nf = BP.navNearestFree ? BP.navNearestFree(a[0], a[1], 4) : { x: a[0], z: a[1] };
+      for (let tries = 0; tries < 8; tries++) {
+        const dd = Math.hypot(nf.x - p.pos.x, nf.z - p.pos.z);
+        const friendly = this.isFriendlyAt(nf.x, nf.z, 12);
+        if (dd > 34 && !friendly) break;
+        a = anchors[(Math.random() * anchors.length) | 0]; nf = BP.navNearestFree ? BP.navNearestFree(a[0] + BP.rand(-6, 6), a[1] + BP.rand(-6, 6), 4) : { x: a[0], z: a[1] };
+      }
+      if (this.isFriendlyAt(nf.x, nf.z, 10)) return;
+      const D = BP.Director; const alert = Math.hypot(nf.x - p.pos.x, nf.z - p.pos.z) < 48;
+      let spawned = 0;
+      group.forEach((type, i) => {
+        const px = nf.x + (i - (group.length - 1) / 2) * 2.2, pz = nf.z + (i % 2 ? 1.5 : -1.2);
+        const e = D.spawnEnemy(type, px, pz, { alerted: alert, yaw: Math.random() * 6.28 });
+        if (e) spawned++;
+      });
+      if (spawned) {
+        BP.toast && BP.toast(`战区巡逻队进入：${group.map(t => t === 'rifleman' ? '步枪兵' : t === 'assault' ? '突击兵' : t === 'sniper' ? '狙击手' : t === 'heavy' ? '重装兵' : t === 'insurgent' ? '武装民兵' : t === 'tank' ? '主战坦克' : t === 'ucav' ? '察打无人机' : '突击快艇').join(' + ')}`, 'info', 2200);
+        this.lastPatrol = { x: nf.x, z: nf.z };
+      }
+    },
+    ensureBannerDom() {
+      if (this.bannerEl && document.body.contains(this.bannerEl)) return this.bannerEl;
+      const el = document.createElement('div'); el.id = 'bp-base-banner';
+      el.style.cssText = 'position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:30;display:none;max-width:78vw;padding:7px 14px;border:1px solid rgba(99,229,234,.35);background:rgba(4,10,13,.82);backdrop-filter:blur(6px);font-family:var(--body,Segoe UI,sans-serif);font-size:12px;line-height:1.45;color:#e8f4f5;border-radius:3px;pointer-events:none;text-align:center;letter-spacing:.02em;box-shadow:0 2px 18px rgba(0,0,0,.45)';
+      document.body.appendChild(el); this.bannerEl = el; return el;
+    },
+    showBanner(show, html, col) {
+      const el = this.ensureBannerDom();
+      if (!show) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
+      if (this._bannerHtml !== html) { el.innerHTML = html; this._bannerHtml = html; el.style.borderColor = (col || '#63e5ea') + '88'; }
+      if (el.style.display !== 'block') el.style.display = 'block';
+    },
+    hideBanner() { const el = this.bannerEl; if (el && el.style.display !== 'none') el.style.display = 'none'; },
+    statusText() {
+      return this.defs.map(b => { const st = this.states[b.id] || {}; return `${b.code} ${b.name}: ${st.owner === 'friendly' ? '友军' : '敌方'}`; }).join(' | ');
+    }
+  };
+  function escUI(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  BP.BASE_DEFS = BASE_DEFS; BP.Bases = Bases; BP.buildBasesStatic = (world) => Bases.buildStatic(world);
   BP.Warfare = Warfare;
   window.Warfare = Warfare;
 })();

@@ -302,7 +302,8 @@
 
   function renderHub(tab) {
     if (!HUB_TABS.some(t => t.id === tab)) tab = G.hubTab || 'map';
-    if (tab === 'map' && !G.hubMission) G.hubMission = (prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent';
+    if (tab === 'map') G.hubMission = BP.getCampaignState ? BP.getCampaignState().nextMissionId : ((prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent');
+    if (!G.hubMission) G.hubMission = (prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent';
     G.mode = 'hub'; G.hubTab = tab; G.timeScale = 1;
     setHudVisible(false);
     if (tab === 'armory') { showSceneFor('hub'); } else { showSceneFor('hub'); }
@@ -347,39 +348,73 @@
   }
 
   function hubMapHTML() {
-    const selected = G.hubMission;
-    const m = missionById(selected);
-    const unlocked = BP.isMissionUnlocked(m.id);
+    // v0.9: no manual map/mission picking — the campaign director assigns the next operation and route.
+    const d = BP.autoDirector();
+    const m = missionById(d.missionId);
+    const unlocked = d.unlocked;
     const best = prog().best[m.id];
     const press = BP.threatPressureText(m.id);
-    const rewards = BP.missionRewardPreview(m.id);
     const comp = (m.enemyComp || []).map(c => `<div class="enemy-row"><b>${esc(c[0])}</b><span class="cnt">×${c[1]}</span><span>${esc(c[2])}</span></div>`).join('');
+    const track = BP.MISSIONS.map((x, i) => {
+      const done = !!prog().completed[x.id]; const next = x.id === d.missionId;
+      const stateTxt = done ? `✓ ${(prog().best[x.id] || {}).rating || '完成'}` : (next ? '▶ 自动指派' : (BP.isMissionUnlocked(x.id) ? '待执行' : '🔒 后续'));
+      const color = next ? 'var(--amber)' : (done ? 'var(--cyan)' : (BP.isMissionUnlocked(x.id) ? 'var(--muted)' : 'var(--dim)'));
+      return `<div class="enemy-row" style="grid-template-columns:48px 104px minmax(0,1fr);opacity:${next ? 1 : (done || BP.isMissionUnlocked(x.id) ? .82 : .5)}"><b style="color:${color}">OP-${x.num}</b><span class="cnt" style="color:${color};text-align:left">${stateTxt}</span><span>${esc(x.name)} <em style="font-style:normal;color:var(--dim)">· ${esc(x.tag)}</em></span></div>`;
+    }).join('');
+    const ins = d.insertion;
+    const card = `<div class="mission-card active auto" style="cursor:default;">
+      <div class="m-thumb-wrap"><canvas data-thumb="${m.id}"></canvas><span class="m-num">OP-${m.num}</span><span class="m-state">${best ? '最佳评级 ' + best.rating : (unlocked ? '自动指派 · 待执行' : '未解锁')}</span></div>
+      <div class="m-info">
+        <div class="m-en">${esc(m.en)} // ${esc(m.tag)}</div>
+        <h3>${esc(m.name)}</h3>
+        <p>${esc(d.desc)}</p>
+        <div class="m-tags"><span class="tag amber">${esc(d.difficultyLabel)}</span><span class="tag">${m.stages.length} 阶段</span><span class="tag cyan">奖励 ×${d.rewardMult.toFixed(2)}</span></div>
+      </div>
+      <div class="m-side">
+        ${best ? `<div class="m-rating">${best.rating}<small>${best.score} 分</small></div>` : `<div class="m-rating" style="color:var(--dim);font-size:20px;font-weight:700">${m.id === 'patrol' ? '∞' : m.stages.length}<small>${m.id === 'patrol' ? '开放世界' : '阶段目标'}</small></div>`}
+        <div class="m-threat">战役难度<br><span class="hl">${d.stage + 1} / 5 阶级</span></div>
+      </div>
+    </div>`;
     return `
     <div class="section-head">
-      <div><div class="kicker">行动地图 // OPERATION MAP</div><h2>Port Azure 行动总览</h2><p>选择任务查看敌情、修正与奖励。完成任务会提高下一战威胁与奖励倍率，也会解锁新的干员与配件。</p></div>
-      <div class="head-right"><div class="kicker cyan">当前威胁等级</div><div style="font-family:var(--head);font-size:34px;line-height:1.1;color:var(--amber);font-weight:800">${prog().threat || 0} <span style="font-size:13px;color:var(--muted);font-family:var(--mono)">/ 5</span></div></div>
+      <div><div class="kicker">战役导演 // CAMPAIGN DIRECTOR</div><h2>自动指派 · 动态战区</h2><p>不再手动选地图。导演按战役进度与你上一轮评分自动选择下一个任务、难度和插入路线；首战固定为轻接触，随后逐级加压，失败也不会跳级。</p></div>
+      <div class="head-right"><div class="kicker cyan">当前自动难度</div><div style="font-family:var(--head);font-size:27px;line-height:1.15;color:var(--amber);font-weight:800">${esc(d.difficultyLabel)}</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:3px">阶级 ${d.stage + 1}/5 · 已通过 ${d.unlockedCount}/${d.total}</div></div>
     </div>
     <div class="hub-grid-map">
-      <div class="mission-list">${BP.MISSIONS.map(x => missionCardHTML(x, x.id === selected)).join('')}
-        <div class="panel panel-pad" style="margin-top:3px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px">
-          <div><div class="kicker cyan">行动循环</div><div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:4px">战前部署 → 枪战与指挥 → 战后结算 → 解锁 → 下一战。所有配装与进度保存在本地浏览器。</div></div>
-          <button class="btn btn-ghost btn-sm" data-action="hub-tab" data-tab="logistics">后勤与挑战 →</button>
+      <div class="mission-list">
+        <div class="panel" style="border-left:3px solid var(--amber);padding:11px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between">
+          <div><div class="kicker cyan">下一项自动指派 // AUTO-ASSIGNED</div><div style="font-size:13px;font-weight:700;color:#eef7f8;margin-top:3px">OP-${m.num} · ${esc(m.name)}</div></div>
+          <div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;line-height:1.55">上轮评分 <b style="color:var(--amber)">${esc(d.lastRating || '—')}</b> · 上轮任务 ${esc(d.lastCompletedName)}<br>${esc(d.insertionReason)}</div>
+        </div>
+        ${card}
+        <div class="panel panel-pad" style="padding:12px 14px">
+          <div class="kicker cyan">战役进度链 // CAMPAIGN TRACK</div>
+          <div class="enemy-table" style="margin-top:7px">${track}
+            <div class="enemy-row" style="grid-template-columns:48px 104px minmax(0,1fr);opacity:.85"><b style="color:var(--cyan)">OPEN</b><span class="cnt" style="color:var(--cyan);text-align:left">自由进入</span><span>战区巡航 <em style="font-style:normal;color:var(--dim)">· 开放世界自由巡逻、据点争夺与全部载具</em></span></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.65;margin-top:8px">难度递增规则：每完成一个主线任务，阶级 +1（新兵 → 标准 → 老兵 → 精英 → 极限），敌人的生命/伤害/视野每阶约 +4.5%～+5.5%，增援逐级增加，但不会一次跳到满强度。评分决定下一战插入路线与侧翼选择：S/A 走高速主攻，B/C 改走侧翼，D/F 自动换低风险路线。</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="flex:1.3" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}><span>${unlocked ? '自动部署下一战 →' : '前置任务尚未完成'}</span><span class="btn-sub">${esc(ins.name)} · AUTO ROUTE</span></button>
+          <button class="btn btn-ghost" style="flex:1" data-action="launch-patrol"><span>进入开放战区巡航</span><span class="btn-sub">OPEN THEATER · 自由巡逻</span></button>
         </div>
       </div>
       <div class="intel-panel">
-        <div class="intel-hero"><canvas data-intelmap="${m.id}"></canvas><div class="ih-overlay"><span class="ih-code">OP-${m.num} // ${esc(m.en)}</span><div><h3>${esc(m.name)}</h3><span>${esc(m.tag)} · ${esc(m.difficulty)} · 预计威胁 ${press.before} → ${press.after}</span></div></div></div>
+        <div class="intel-hero"><canvas data-intelmap="${m.id}"></canvas><div class="ih-overlay"><span class="ih-code">OP-${m.num} // ${esc(m.en)} · AUTO</span><div><h3>${esc(m.name)}</h3><span>${esc(m.tag)} · ${esc(d.difficultyLabel)} · 预计威胁 ${press.before} → ${press.after}</span></div></div></div>
         <div class="panel intel-body">
           <p>${esc(m.desc)}</p>
           <div class="intel-stats">
-            <div class="intel-stat"><span>完成状态</span><b>${best ? '评级 ' + best.rating + ' · ' + best.score : (unlocked ? '待执行' : '未解锁')}</b></div>
-            <div class="intel-stat"><span>完成后威胁</span><b>${prog().threat || 0} → ${press.after}</b></div>
-            <div class="intel-stat"><span>奖励倍率</span><b>×${BP.predictedRewardMult(m.id).toFixed(2)}</b></div>
+            <div class="intel-stat"><span>自动插入路线</span><b>${esc(ins.name)} · ${esc(ins.route)}</b></div>
+            <div class="intel-stat"><span>战役难度</span><b>${esc(d.difficultyLabel)}</b></div>
+            <div class="intel-stat"><span>上轮评分 / 完成</span><b>${esc(d.lastRating || '—')} · ${esc(d.lastCompletedName)}</b></div>
+            <div class="intel-stat"><span>已占领敌据点</span><b>${d.capturedCount} 个</b></div>
           </div>
+          <div class="mod-box" style="border-left-color:var(--cyan)"><b style="color:var(--cyan)">导演指令 · ROUTE</b><span>${esc(d.insertionReason)}<br>${esc(ins.desc)}</span></div>
           <div class="mod-box"><b>修正 · ${esc(m.modifier.name)}</b><span>${esc(m.modifier.desc)}</span></div>
           <div class="enemy-table">${comp}</div>
           <div class="intel-actions">
             <button class="btn btn-ghost btn-sm" data-action="hub-intel" data-mission="${m.id}">完整情报</button>
-            <button class="btn btn-primary btn-sm" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '部署任务 →' : '尚未解锁'}</button>
+            <button class="btn btn-primary btn-sm" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '自动部署 →' : '尚未解锁'}</button>
           </div>
         </div>
       </div>
@@ -421,7 +456,7 @@
     return `
     <div class="section-head">
       <div><div class="kicker">3D 军械库 // ARMORY</div><h2>${esc(op.name.split(' / ')[0])} · 配装台</h2>
-      <p>9 把主武器、1 把手枪、12 个配件。配件同时改变武器数值与 3D 模型；额外还可在部署页配置反装甲配装与载具出击。</p></div>
+      <p>11 把主武器（含 QBZ-191、QBU-10）、1 把手枪和 12 个配件。还可在战区内驾驶主战坦克、直-9 武装直升机、巡逻快艇和歼-20「威龙」隐身战斗机。</p></div>
     </div>
     <div class="weapon-pills">${pills}</div>
     <div class="panel panel-pad" style="padding:14px 15px">
@@ -578,7 +613,10 @@
     const m = missionById(missionId);
     if (!BP.isMissionUnlocked(missionId)) { BP.toast('任务尚未解锁', 'warn'); renderHub('map'); return; }
     G.mode = 'deploy'; G.deployMission = missionId; G.timeScale = 1;
-    if (G.deployInsertion == null) G.deployInsertion = 0; G.deployInsertion = clamp(G.deployInsertion | 0, 0, m.insertions.length - 1);
+    // v0.9: the campaign director automatically selects the insertion route from progress + last rating.
+    const autoDir = BP.autoDirector ? BP.autoDirector(missionId) : null;
+    G.deployInsertion = autoDir ? autoDir.insertionIndex : 0;
+    G.deployInsertion = clamp(G.deployInsertion | 0, 0, m.insertions.length - 1);
     const insIdx = G.deployInsertion; const opId = save().selectedOperator; const lo = BP.getLoadout(); const op = BP.OPERATORS.find(o => o.id === opId) || BP.OPERATORS[0];
     const cost = BP.computeLoadoutCost(lo); const budget = BP.budgetTotal();
     const press = BP.threatPressureText(missionId); const rw = BP.missionRewardPreview(missionId);
@@ -586,7 +624,9 @@
     const slotNow = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[playerSlot]) || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[0]) || { slot: 0, short: '队长', callsign: '顾锋', name: '队长 · 顾锋', label: '队长', desc: '', passive: '' };
     const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><em>${sp.slot === 0 ? 'CMD' : '0' + sp.slot}</em><b>${esc(sp.short)}</b><span>${esc(sp.callsign)}</span></button>`).join('');
     setHudVisible(false); showSceneFor('hub'); hideOverlay();
-    const insCards = m.insertions.map((ins, i) => `<button class="ins-card ${i === insIdx ? 'active' : ''}" data-action="deploy-insertion" data-i="${i}"><div class="ins-top"><b>${esc(ins.name)}</b><em>${esc(ins.sub)}</em></div><p>${esc(ins.desc)}</p><span class="ins-route">${esc(ins.route)}路线</span></button>`).join('');
+    const autoIns = m.insertions[insIdx];
+    const insCards = `<div class="ins-card active" style="cursor:default"><div class="ins-top"><b>${esc(autoIns.name)}</b><em>AUTO · ${esc(autoIns.sub)}</em></div><p>${esc(autoIns.desc)}</p><span class="ins-route">${esc(autoIns.route)}路线 · 自动指派</span></div>
+      <div class="mod-box" style="margin-top:7px;border-left-color:var(--cyan)"><b style="color:var(--cyan)">战役导演自动选线</b><span>${esc(autoDir ? autoDir.insertionReason : '按战役进度自动指派路线')}<br>难度阶级：${esc(autoDir ? autoDir.difficultyLabel : BP.stageTier(BP.missionStage(missionId)).label)}（每完成一个主线任务递增一阶，不在中途跳级）。</span></div>`;
     const opCards = BP.OPERATORS.map(o => { const un = BP.isOperatorUnlocked(o.id); const ov = o.id === opId ? '当前' : (un ? '可用' : '未解锁'); return `<button class="d-op ${o.id === opId ? 'active' : ''} ${un ? '' : 'locked'}" style="--op-color:${o.color}" data-action="select-op" data-op="${o.id}" data-from="deploy" ${un ? '' : 'disabled'}><em>${esc(o.roleEn)}</em><b>${esc(o.name.split(' / ')[0])}</b><span>${ov}</span></button>`; }).join('');
     const weaponCards = BP.PRIMARY_IDS.map(id => { const w = BP.WEAPONS[id]; return `<button class="d-weapon ${lo.primary === id ? 'active' : ''}" data-action="deploy-weapon" data-weapon="${id}"><div class="dw-top"><b>${esc(w.short)}</b><em>${esc(w.code)}</em></div><span>${esc(w.cls)}</span></button>`; }).join('');
     const attEditor = BP.ATT_SLOTS.map(slot => {
@@ -597,7 +637,7 @@
     const supportRows = SUPPORT_DEFS.map(s => { const on = (lo.supports || []).includes(s.id); const cnt = (lo.supports || []).filter(x => x === s.id).length; return `<button class="d-support ${on ? 'active' : ''}" data-action="toggle-support" data-kind="${s.id}"><span class="ds-l"><b>${esc(s.name)}${on ? ` ×${cnt}` : ''}</b><span>${esc(s.desc)}</span></span><span class="ds-cost">${on ? '已装备' : '预算 ' + s.cost}</span></button>`; }).join('');
     const html = `<div class="deploy-shell"><div class="deploy-inner">
       <div class="deploy-head">
-        <div class="deploy-title-wrap"><button class="deploy-back" data-action="deploy-back">←</button><div class="deploy-title"><div class="kicker">战前部署 // PRE-BATTLE DEPLOYMENT</div><h2>${esc(m.name)}<span>OP-${m.num} · ${esc(m.en)}</span></h2></div></div>
+        <div class="deploy-title-wrap"><button class="deploy-back" data-action="deploy-back">←</button><div class="deploy-title"><div class="kicker">战前部署 // PRE-BATTLE DEPLOYMENT · 自动指派</div><h2>${esc(m.name)}<span>${m.id === 'patrol' ? 'OPEN WORLD' : 'OP-' + m.num} · ${esc(m.en)}</span></h2><div style="font-size:10.5px;color:var(--cyan);font-family:var(--mono);margin-top:3px;letter-spacing:.04em">${esc(autoDir ? autoDir.difficultyLabel + ' · ' + autoDir.insertionReason : '')}</div></div></div>
         <div class="deploy-budget-top">
           <div class="db-item"><span>威胁等级</span><b>${press.before} <small>→ ${press.after}</small></b></div>
           <div class="db-item"><span>奖励倍率</span><b>×${BP.predictedRewardMult(missionId).toFixed(2)}</b></div>
@@ -612,13 +652,13 @@
             <div class="d-slot-grid">${slotCards}</div>
             <div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}<br><em style="color:var(--muted)">${slotNow.slot === 0 ? '你在指挥链顶端：X 下达指令，队友执行。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度。'}</em></span></div>
           </div>
-          <div class="deploy-card"><div class="dc-head"><b>插入点</b><span>INSERTION · ${m.insertions.length} ROUTES</span></div>${insCards}
-            <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖载具 · 靠近后按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>武装直升机：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭<br>巡逻快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
+          <div class="deploy-card"><div class="dc-head"><b>自动插入路线</b><span>AUTO INSERTION · 由进度与评分指派</span></div>${insCards}
+            <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖 + 隐身空战载具 · 靠近按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>直-9：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭 · C 热诱弹<br>快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br><b style="color:var(--cyan)">歼-20「威龙」</b>：W/S 油门 · Shift 加力 · 鼠标航向俯仰 · 左键 30mm 机炮 · 右键 PL-15 中距弹 · Q PL-10 近距弹 · C 干扰弹 · F 返航降落<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
           <div class="deploy-card"><div class="dc-head"><b>干员</b><span>OPERATOR</span></div><div class="d-op-grid">${opCards}</div>
             <div class="mod-box" style="margin-top:8px;border-left-color:${op.color}"><b style="color:${op.color}">${esc(op.skillName)}</b><span>${esc(op.passive)}<br>E · ${esc(op.skill)}（冷却 ${op.cooldown}s）</span></div></div>
         </div>
         <div class="deploy-col">
-          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · 9 类主武器（1 键）+ P9 手枪（2 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
+          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · ${BP.PRIMARY_IDS.length} 类主武器（1 键）+ P9 手枪（2 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
           <div class="deploy-card"><div class="dc-head"><b>配件与预设</b><span>ATTACHMENTS · ${BP.attachmentCost(lo.atts || {})} 点</span></div>
             <div class="preset-row" style="margin-top:0;margin-bottom:8px">${presetBtns}</div>
             ${attEditor}
@@ -639,7 +679,7 @@
         </div>
       </div>
       <div class="deploy-foot">
-        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式' : '队员模式 · 接受 AI 队长命令'}）</span></div>
+        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>歼-20：左键机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式' : '队员模式 · 接受 AI 队长命令'}）</span></div>
         <div class="df-actions"><span class="launch-hint">${esc(slotNow.short)} · ${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
       </div>
     </div></div>`;
@@ -674,6 +714,7 @@
             <div class="key-row"><span>交互（按住）</span><kbd>F</kbd></div><div class="key-row"><span>冲刺 / 滑铲</span><kbd>Shift / Ctrl</kbd></div>
             <div class="key-row"><span>蹲伏 / 跳跃</span><kbd>C / Space</kbd></div><div class="key-row"><span>刺激剂 / 技能 / 检视</span><kbd>H / E / I</kbd></div>
             <div class="key-row"><span>战术地图</span><kbd>Tab</kbd></div><div class="key-row"><span>指挥轮</span><kbd>X</kbd></div>
+            <div class="key-row"><span>载具 / 空战</span><kbd>F 登乘 · 左键机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹</kbd></div><div class="key-row"><span>开放战区</span><kbd>Esc → 返回行动中心</kbd></div>
           </div>
         </div>
       </div>
@@ -809,8 +850,8 @@
         <div class="res-card"><h4>解锁与下一步 <span>PROGRESSION</span></h4>
           <div class="kicker" style="margin-bottom:7px">新解锁 · ${res.unlocks ? res.unlocks.length : 0}</div>
           <div class="unlock-list">${unlockHtml}</div>
-          <div class="threat-line"><span>行动改变威胁压力：下一战敌人更强，奖励倍率随之提高。<br>预计下一战威胁等级</span><b>${res.after.threat} · ×${res.nextRewardMult.toFixed(2)}</b></div>
-          <div class="next-op"><span>建议下一行动 · NEXT OPERATION</span><b>${esc(nextM.name)} // ${esc(nextM.en)}</b><em>${esc(nextM.tag)} · 预计威胁 ${res.nextThreat} / 5 · 奖励倍率 ×${res.nextRewardMult.toFixed(2)}</em></div>
+          <div class="threat-line"><span>下一战难度按战役进度自动递增，不手动选关。<br>下一战难度阶级</span><b>${res.after.threat} · ×${res.nextRewardMult.toFixed(2)}</b></div>
+          <div class="next-op"><span>战役导演自动指派 · NEXT OPERATION</span><b>${esc(nextM.name)} // ${esc(nextM.en)}</b><em>${esc(nextM.tag)} · 难度阶级 ${res.nextThreat + 1}/5 · 奖励倍率 ×${res.nextRewardMult.toFixed(2)}</em><em style="color:var(--cyan);margin-top:3px">${esc(res.nextInsertionReason || '按进度与上轮评分自动选线')}${res.nextInsertionIndex != null && nextM.insertions && nextM.insertions[res.nextInsertionIndex] ? ` · 路线：${esc(nextM.insertions[res.nextInsertionIndex].name)}` : ''}</em></div>
         </div>
       </div>
       <div class="results-actions">
@@ -893,6 +934,7 @@
       x.strokeStyle = 'rgba(240,173,47,.45)'; x.lineWidth = 1.5; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(px, py); x.lineTo(tx, ty); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(240,173,47,.9)'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText('目标', tx, ty - 17);
     }
+    drawBaseMarks(x, S, 0.92);
     drawWarfareMapMarks(x, S, 0.92);
     // corner data
     const D = BP.Director; const objTxt = D.stage ? D.stage.title : ''; const pr = D.detail || D.prompt || '';
@@ -1073,6 +1115,21 @@
   }
 
   // v7: dynamic battlefield markers (supply crates, intel documents, jammer trailer, mortar warning circles)
+  function drawBaseMarks(x, M, unit) {
+    if (!BP.BASE_DEFS || !BP.Bases) return;
+    for (const b of BP.BASE_DEFS) {
+      const own = BP.Bases.ownerOf ? BP.Bases.ownerOf(b.id) : (b.owner || 'enemy'); const fr = own === 'friendly';
+      const pos = M(b.x, b.z), bx = pos[0], by = pos[1]; const col = fr ? '#56dce2' : '#ff6656'; const r = Math.max(4.4, (b.r || 5) * unit * 1.25);
+      x.save();
+      x.strokeStyle = col; x.globalAlpha = .85; x.lineWidth = 1.3; x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = fr ? 'rgba(86,220,226,.16)' : 'rgba(255,102,86,.14)'; x.fill();
+      x.globalAlpha = 1; x.fillStyle = col; x.beginPath();
+      x.moveTo(bx, by - r * .62); x.lineTo(bx + r * .58, by - r * .08); x.lineTo(bx, by + r * .46); x.lineTo(bx - r * .58, by - r * .08); x.closePath(); x.fill();
+      x.font = '700 8px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText(b.code, bx, by - r - 2.6);
+      x.restore();
+    }
+    x.textAlign = 'left';
+  }
   function drawWarfareMapMarks(x, S, unit) {
     const W = BP.Warfare; if (!W || !W.active) return;
     for (const c of W.crates) {
@@ -1127,6 +1184,7 @@
       x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, 0, 7 * pulse, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -4.5); x.lineTo(4.5, 0); x.lineTo(0, 4.5); x.lineTo(-4.5, 0); x.closePath(); x.fill(); x.restore();
     }
+    drawBaseMarks(x, M, 0.58);
     drawWarfareMapMarks(x, M, 0.58);
     // enemies
     for (const e of G.enemies) {
@@ -1353,10 +1411,10 @@
   function onAction(action, ds) {
     switch (action) {
       case 'enter-hub': renderHub(ds.tab || 'map'); break;
-      case 'goto-deploy': renderDeploy(ds.mission || G.hubMission || prog().lastMission); break;
+      case 'goto-deploy': renderDeploy(ds.mission || (BP.getCampaignState ? BP.getCampaignState().nextMissionId : G.hubMission) || prog().lastMission); break;
       case 'back-menu': G.deployMission = null; renderMenu(); break;
       case 'hub-tab': renderHub(ds.tab); break;
-      case 'hub-mission': G.hubMission = ds.mission; G.intelMission = ds.mission; renderHub('map'); break;
+      case 'hub-mission': BP.toast('任务与地图由战役导演自动指派，无需手动选择', 'info', 1600); break;
       case 'hub-intel': G.intelMission = ds.mission; renderHub('intel'); break;
       case 'intel-select': G.intelMission = ds.mission; G.hubMission = ds.mission; renderHub('intel'); break;
       case 'hub-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderHub('armory'); break;
@@ -1373,7 +1431,8 @@
         break;
       }
       case 'select-slot': BP.setPlayerSlot(parseInt(ds.slot, 10) || 0); AudioSys.ui(); renderDeploy(G.deployMission); break;
-      case 'deploy-insertion': G.deployInsertion = parseInt(ds.i, 10) || 0; renderDeploy(G.deployMission); break;
+      case 'deploy-insertion': BP.toast('插入路线由战役导演按进度与评分自动指派', 'info', 1600); break;
+      case 'launch-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'deploy-back': renderHub('map'); break;
       case 'deploy-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderDeploy(G.deployMission); break;
       case 'toggle-support': BP.toggleSupport(ds.kind); renderDeploy(G.deployMission); break;
@@ -1395,7 +1454,8 @@
       case 'close-command': closeTransient('command'); break;
       case 'command-issue': issueCommandFromWheel(ds.cmd); break;
       case 'support-use': useSupportFromWheel(ds.kind); break;
-      case 'results-continue': G.hubMission = ds.mission; renderHub('map'); break;
+      case 'results-continue': G.hubMission = ds.mission; if (BP.continueFromResults) BP.continueFromResults(); else renderHub('map'); break;
+      case 'results-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'results-hub': renderHub('map'); break;
       case 'results-retry': if (BP.retryMission) BP.retryMission(); break;
       default: return false;

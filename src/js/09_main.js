@@ -118,6 +118,15 @@
     if (!res || !res.ok) { BP.toast((res && res.reason) || '无法部署', 'danger', 2400); return false; }
     startPlaying(); requestLock(); return true;
   }
+  function launchPatrol(insIdx) {
+    try { if (AS) { AS.init(); AS.resume(); } } catch (e) { }
+    const idx = insIdx != null ? (insIdx | 0) : 0;
+    let res;
+    try { res = BP.prepareMission('patrol', idx, { auto: true }); } catch (e) { recordError(e); BP.toast('开放战区部署失败：' + (e.message || e), 'danger', 3200); return false; }
+    if (!res || !res.ok) { BP.toast((res && res.reason) || '无法进入开放战区', 'danger', 2400); return false; }
+    G.deployMission = 'patrol'; G.deployInsertion = idx;
+    startPlaying(); requestLock(); return true;
+  }
   function restartMission() { return startExisting(G.mission, G.insertion || 0); }
   function retryMission() { if (G.mission) { G.deployMission = G.mission; return startExisting(G.mission, G.insertion || 0); } return false; }
   function resumeFromPause() {
@@ -462,6 +471,12 @@
     qaReload() { return G.player ? G.player.startReload() : false; },
     qaSwitch(slot) { return G.player ? G.player.switchTo(slot) : false; },
     qaBoardVehicle(i) { try { return BP.VehicleSys ? BP.VehicleSys.forceBoard(G.player, i) : false; } catch (e) { recordError(e); return false; } },
+    qaBoardType(type) { try { const i = (G.vehicles || []).findIndex(v => v.alive && v.type === type); return i >= 0 ? BP.VehicleSys.forceBoard(G.player, i) : false; } catch (e) { recordError(e); return false; } },
+    qaBases() { try { return BP.Bases ? { status: BP.Bases.statusText(), defs: BP.BASE_DEFS.map(b => ({ id: b.id, code: b.code, name: b.name, owner: BP.Bases.ownerOf(b.id), x: b.x, z: b.z })), states: BP.Bases.states } : null; } catch (e) { return { error: String(e && e.stack ? e.stack : e) }; } },
+    qaCaptureBase(id) { try { const b = (BP.BASE_DEFS || []).find(x => x.id === id); if (!b) return false; BP.Bases.capture(b); return BP.Bases.ownerOf(id); } catch (e) { return String(e); } },
+    qaResetBases() { try { if (G.save && G.save.progress) { G.save.progress.capturedBases = {}; BP.saveNow(); } BP.Bases.init(); return true; } catch (e) { return String(e); } },
+    qaVehicles() { return (G.vehicles || []).map(v => ({ type: v.type, name: v.name, alive: v.alive, x: +v.pos.x.toFixed(1), y: +v.pos.y.toFixed(1), z: +v.pos.z.toFixed(1), hp: Math.round(v.hp) })); },
+    qaSetAmmo(n) { try { const p = G.player; if (!p) return false; for (const k of ['primary', 'sidearm']) { const w = p.weapons[k]; if (w && w.s && n != null) { w.ammo = Math.min(w.s.mag, n); w.reserve = w.s.reserve; } } return true; } catch (e) { return false; } },
     qaExitVehicle() { try { if (G.player && G.player.vehicleRef) { BP.VehicleSys.exit(G.player); return !G.player.vehicleRef; } return true; } catch (e) { recordError(e); return false; } },
     qaSetupVehicle(i, x, z, yaw, y) { try { const v = (G.vehicles || [])[i | 0]; if (!v) return false; v.pos.set(x, y != null ? y : v.pos.y, z); if (yaw != null) v.yaw = yaw; if (G.player && G.player.vehicleRef === v) { G.player.yaw = v.yaw - Math.PI; } v.root.position.copy(v.pos); return true; } catch (e) { recordError(e); return false; } },
     qaSpawn(type, x, z, opts) { try { const e = BP.Director.spawnEnemy(type, x, z, opts || {}); return e ? e.id : null; } catch (e) { return String(e); } },
@@ -537,6 +552,7 @@
 
   BP.exitLock = exitLock; BP.requestLock = requestLock; BP.launchFromDeploy = launchFromDeploy; BP.resumeFromPause = resumeFromPause;
   BP.restartMission = restartMission; BP.retryMission = retryMission; BP.quitToHub = quitToHub; BP.quitToMenu = quitToMenu; BP.openPause = openPause;
+  BP.launchPatrol = launchPatrol;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();

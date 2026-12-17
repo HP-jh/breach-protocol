@@ -96,6 +96,20 @@
       special: 'swarm', swarmCount: 6, swarmDmg: 74, swarmRadius: 2.7, speed: 12,
       color: 0x24362f, accent: 0x6ff0a8, tagline: '一次释放 6 架巡飞微无人机，自动分配目标俯冲攻击', model: 'swarm'
     },
+    bullpup: {
+      id: 'bullpup', slot: 'primary', name: 'QBZ-191「龙骧」', short: 'QBZ-191', cls: '模块化步枪', code: 'AR-10', auto: true, bolt: false, pellets: 1,
+      dmg: 31, rpm: 680, mag: 30, reserve: 180, reload: 2.05, emptyReload: 2.45, spreadHip: 1.15, spreadAds: 0.16,
+      moveSpread: 0.45, recoilPitch: 0.021, recoilYaw: 0.0092, recoilRecover: 7.8, spreadBloom: 2.2, bloomCap: 1.3, adsFov: 55, adsTime: 0.21,
+      rangeStart: 38, rangeEnd: 70, minMult: 0.66, pen: 0.3, noise: 35, kick: 0.05, inspectTime: 2.2, zoom: 1,
+      color: 0x28332f, accent: 0x6fe0b0, tagline: 'v0.9 新世代模块化步枪：更高单发伤害与远距保持', model: 'bullpup'
+    },
+    amr: {
+      id: 'amr', slot: 'primary', name: 'QBU-10「穿云」', short: 'QBU-10', cls: '反器材步枪', code: 'AMR-11', auto: false, bolt: false, pellets: 1,
+      dmg: 118, rpm: 72, mag: 5, reserve: 30, reload: 2.9, emptyReload: 3.35, spreadHip: 3.4, spreadAds: 0.03,
+      moveSpread: 0.95, recoilPitch: 0.078, recoilYaw: 0.02, recoilRecover: 5.5, spreadBloom: 3.4, bloomCap: 2.4, adsFov: 32, adsTime: 0.3,
+      rangeStart: 100, rangeEnd: 170, minMult: 0.86, pen: 0.92, noise: 55, kick: 0.115, inspectTime: 2.7, zoom: 2,
+      color: 0x2b302c, accent: 0xe7b34a, tagline: 'v0.9 大口径反器材步枪：半自动点杀重装兵、载具与远距目标', model: 'amr'
+    },
     pistol: {
       id: 'pistol', slot: 'sidearm', name: 'P9「袖刺」', short: 'P9', cls: '副武器 · 手枪', code: 'PST-07', auto: false, bolt: false, pellets: 1,
       dmg: 27, rpm: 320, mag: 15, reserve: 90, reload: 1.5, emptyReload: 1.85, spreadHip: 1.3, spreadAds: 0.3,
@@ -104,7 +118,7 @@
       color: 0x252c31, accent: 0x9aa8b1, tagline: '快速切换的贴身副武器', model: 'pistol'
     }
   };
-  const PRIMARY_IDS = ['ar', 'smg', 'shotgun', 'dmr', 'sniper', 'lmg', 'gl', 'at', 'swarm'];
+  const PRIMARY_IDS = ['ar', 'smg', 'shotgun', 'dmr', 'sniper', 'lmg', 'gl', 'at', 'swarm', 'bullpup', 'amr'];
   const WEAPON_LIST = [...PRIMARY_IDS, 'pistol'].map(id => WEAPONS[id]);
 
   const PRESETS = [
@@ -188,10 +202,10 @@
   // Builds a 3D model pointing toward -Z. Returns group + muzzle/eject hooks.
   function buildWeaponModel(id, atts = {}, opts = {}) {
     const w = WEAPONS[id] || WEAPONS.ar;
-    const style = { ar: [0x303b43, 0x53c5cb, 0x171c20, 0x697782], smg: [0x20262b, 0xe8a63a, 0x101417, 0x57616a], shotgun: [0x34352f, 0xc68445, 0x161713, 0x7b5a3b], dmr: [0x303a2f, 0xa5b271, 0x151913, 0x667061], sniper: [0x182026, 0x54d4da, 0x0c1013, 0x50616d], lmg: [0x2d2c28, 0xf0a72e, 0x121210, 0x66645d], gl: [0x2f332c, 0xf2a63c, 0x141613, 0x676a5c], at: [0x3c4634, 0xff9a3c, 0x171a14, 0x6c7564], swarm: [0x24362f, 0x6ff0a8, 0x101915, 0x5f8072], pistol: [0x262e34, 0xa6b4bd, 0x111518, 0x677782] }[w.model];
+    const style = { ar: [0x303b43, 0x53c5cb, 0x171c20, 0x697782], smg: [0x20262b, 0xe8a63a, 0x101417, 0x57616a], shotgun: [0x34352f, 0xc68445, 0x161713, 0x7b5a3b], dmr: [0x303a2f, 0xa5b271, 0x151913, 0x667061], sniper: [0x182026, 0x54d4da, 0x0c1013, 0x50616d], lmg: [0x2d2c28, 0xf0a72e, 0x121210, 0x66645d], gl: [0x2f332c, 0xf2a63c, 0x141613, 0x676a5c], at: [0x3c4634, 0xff9a3c, 0x171a14, 0x6c7564], swarm: [0x24362f, 0x6ff0a8, 0x101915, 0x5f8072], bullpup: [0x28332f, 0x6fe0b0, 0x121715, 0x63746e], amr: [0x2b302c, 0xe7b34a, 0x121412, 0x6f7166], pistol: [0x262e34, 0xa6b4bd, 0x111518, 0x677782] }[w.model];
     const body = wMat(style[0], 0.62, 0.38), accent = wMat(style[1], 0.45, 0.4), dark = wMat(style[2], 0.25, 0.72), steel = wMat(style[3], 0.85, 0.26);
     const g = new THREE.Group();
-    const baseTip = { ar: -0.86, smg: -0.54, shotgun: -0.9, dmr: -1.0, sniper: -1.15, lmg: -0.98, gl: -0.78, at: -1.12, swarm: -0.62, pistol: -0.34 }[w.model];
+    const baseTip = { ar: -0.86, smg: -0.54, shotgun: -0.9, dmr: -1.0, sniper: -1.15, lmg: -0.98, gl: -0.78, at: -1.12, swarm: -0.62, bullpup: -0.9, amr: -1.22, pistol: -0.34 }[w.model];
     const m = w.model;
     let tipZ = baseTip;
 
@@ -206,6 +220,29 @@
       box(g, 0.085, 0.035, 0.09, 0, -0.238, -0.055, accent, 0.16);
       box(g, 0.02, 0.02, 0.35, 0.079, 0.075, 0.02, accent);
       box(g, 0.035, 0.05, 0.06, 0, 0.145, 0.29, steel);
+    } else if (m === 'bullpup') {
+      // QBZ-191 / bullpup modular rifle: thick handguard, long top rail, rear magazine, compact stock
+      box(g, 0.12, 0.14, 0.48, 0, 0.0, 0.04, body); box(g, 0.11, 0.07, 0.56, 0, 0.105, -0.05, dark);
+      box(g, 0.1, 0.095, 0.4, 0, 0.01, -0.45, body); box(g, 0.082, 0.028, 0.62, 0, 0.15, -0.22, steel);
+      for (let k = 0; k < 4; k++) box(g, 0.104, 0.022, 0.055, 0, -0.055, -0.3 - k * 0.085, dark);
+      cyl(g, 0.021, 0.021, 0.48, 0, 0.025, -0.82, steel); cyl(g, 0.032, 0.032, 0.14, 0, 0.025, -0.56, dark); cyl(g, 0.03, 0.03, 0.12, 0, 0.025, -1.02, accent);
+      box(g, 0.09, 0.11, 0.24, 0, 0.015, 0.36, body); box(g, 0.085, 0.13, 0.06, 0, 0.01, 0.5, dark);
+      box(g, 0.07, 0.17, 0.095, 0, -0.145, 0.12, dark, -0.26); box(g, 0.06, 0.05, 0.12, 0, -0.075, -0.02, steel);
+      // rear-mounted magazine (bullpup silhouette)
+      box(g, 0.072, 0.24, 0.105, 0, -0.17, 0.24, wMat(0x1a2220, 0.3, 0.55), 0.13); box(g, 0.08, 0.035, 0.09, 0, -0.29, 0.22, accent, 0.13);
+      box(g, 0.02, 0.02, 0.42, 0.08, 0.07, 0.02, accent); box(g, 0.04, 0.045, 0.07, 0, 0.145, 0.3, steel);
+    } else if (m === 'amr') {
+      // QBU-10 anti-materiel rifle: massive long receiver, huge muzzle brake, bipod, optic rail, large magazine
+      box(g, 0.145, 0.17, 0.62, 0, 0.0, 0.0, body); box(g, 0.12, 0.08, 0.5, 0, 0.125, 0.02, dark);
+      box(g, 0.11, 0.12, 0.45, 0, 0.0, -0.52, body); box(g, 0.075, 0.035, 0.82, 0, 0.155, -0.32, steel);
+      cyl(g, 0.034, 0.034, 0.92, 0, 0.025, -1.1, steel); cyl(g, 0.052, 0.052, 0.26, 0, 0.025, -1.12, dark);
+      box(g, 0.115, 0.09, 0.22, 0, 0.025, -1.38, steel); box(g, 0.09, 0.06, 0.04, 0, 0.025, -1.5, dark);
+      box(g, 0.11, 0.13, 0.3, 0, 0.0, 0.42, body); box(g, 0.095, 0.15, 0.07, 0, -0.015, 0.6, dark);
+      box(g, 0.075, 0.22, 0.11, 0, -0.16, 0.11, dark, -0.24);
+      box(g, 0.085, 0.26, 0.14, 0, -0.19, -0.07, wMat(0x1b1f1c, 0.3, 0.55), 0.1); box(g, 0.098, 0.04, 0.11, 0, -0.325, -0.09, accent, 0.1);
+      // folded bipod & carry handle
+      box(g, 0.035, 0.035, 0.55, 0.095, -0.09, -0.75, steel, 0.2); box(g, 0.035, 0.035, 0.55, -0.095, -0.09, -0.75, steel, 0.2);
+      box(g, 0.04, 0.05, 0.4, 0, 0.2, -0.2, accent); box(g, 0.02, 0.025, 0.5, 0.082, 0.085, 0.05, accent);
     } else if (m === 'smg') {
       box(g, 0.105, 0.13, 0.36, 0, 0.01, 0.02, body); box(g, 0.09, 0.055, 0.3, 0, 0.1, -0.02, dark);
       box(g, 0.085, 0.085, 0.2, 0, 0.005, -0.24, body); cyl(g, 0.019, 0.019, 0.23, 0, 0.025, -0.42, steel);

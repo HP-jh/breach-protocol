@@ -1421,6 +1421,7 @@
       addSign(scene, 'VILLAGE', '村落 · 检查站', '#f0ad2f', '#0b1215', 122.6, 2.4, 85.6, 2.8, 0.8, -0.4);
     })();
 
+    if (BP.buildBasesStatic) BP.buildBasesStatic(world);
     buildJungleIsland(world);
     buildColliderIndex(world);
     mergeStaticWorld(world);

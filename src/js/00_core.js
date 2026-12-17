@@ -24,7 +24,7 @@
 
   const BP = window.BP = window.BP || {};
   const SAVE_KEY = 'breach_protocol_save_v1';
-  const VERSION = '4.0.0';
+  const VERSION = '0.9.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {

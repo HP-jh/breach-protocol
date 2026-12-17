@@ -205,10 +205,10 @@
       ]
     },
     {
-      id: 'tidal', num: '04', name: '潮汐夺岛', en: 'TIDAL ASSAULT', tag: '海战 / 抢滩 / 空战 / 丛林战', difficulty: '极高威胁 · 三栖纵深突击',
+      id: 'tidal', num: '04', name: '潮汐夺岛', en: 'TIDAL ASSAULT', tag: '海战 / 抢滩 / 空战 / 丛林战', difficulty: '高威胁 · 三栖纵深突击',
       desc: 'OP-04：击沉旗舰「黑鲨」→ 驾艇抢滩东岸丛林岛 → 渗透夺取东岸前哨终端 → 登机迎战敌机夺回雨林上空 → 徒步进入丛林（战地补给三选一 / 隐藏情报 / 红圈迫击炮弹幕 / 敌方无线电干扰站）→ 击毙头目「蝮蛇」→ 林间 LZ 撤离。',
       longDesc: '按 F 登乘/离开载具。坦克：W/S 行驶、A/D 转向、鼠标操炮、左键 125mm 主炮。直升机：鼠标控制航向与俯仰，W/S/A/D 机动，空格上升 / Ctrl 下降，左键 30mm 机炮，右键 AKD-9 火箭。快艇：鼠标控制航向，W 加速，左键甲板炮，右键 76mm 舰炮。丛林内按住 F 拆除非触发诡雷；滩头/前哨/村落有 3 个补给箱，按住 F 开箱三选一战地强化（穿甲弹芯/防弹插板/急救包/指挥链路/肾上腺素/爆破手背包）；林间藏有 3 份情报物，按 F 拾取可 +1 指挥点并标记周边敌情。第 5-6 阶段进入迫击炮观察哨覆盖区，红圈落点约 2.3 秒后落地，必须持续移动或借茅屋/岩石遮挡；头目战开始敌方会启动干扰站让无人机打击离线，先摧毁村东干扰天线拖车。直升机按 C 释放热诱弹可诱骗来袭跟踪导弹。',
-      threatDelta: 2, rewardMult: 1.55, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3,
+      threatDelta: 2, rewardMult: 1.55, req: 'complete:blackout', reqText: '完成「断线」解锁', threatBase: 3,
       reward: { xp: 1520, supply: 440, intel: 140, parts: 70, reputation: 240 },
       enemySummary: '港区守军 ·「秃鹫」武直 ×4 ·「海东青」攻击机 ×4 ·「水蛭」快艇 ×5 · 旗舰「黑鲨」×1 · 丛林武装分子 ×5 · 头目「蝮蛇」×1 · 自爆无人机×2（二阶段）· 无线电干扰站 ×1 · 迫击炮观察哨 · 诡雷 ×7',
       enemyComp: [
@@ -264,10 +264,10 @@
       ]
     },
     {
-      id: 'tempest', num: '05', name: '铁幕风暴', en: 'IRON TEMPEST', tag: '风暴夜战 / 海空联合 / 饱和蜂群', difficulty: '极高威胁 · 夜战三栖',
+      id: 'tempest', num: '05', name: '铁幕风暴', en: 'IRON TEMPEST', tag: '风暴夜战 / 海空联合 / 饱和蜂群', difficulty: '很高威胁 · 夜战三栖',
       desc: 'OP-05：风暴夜，敌方雇佣舰队「赤潮」突入 Port Azure。东栈桥固守 30 秒 → 驶艇出海击沉旗舰「风暴先锋」→ 港区停机坪重夺雨林般制空权 → 击毙督战官「雷锤」→ 东栈桥登艇撤离。',
       longDesc: '风暴夜降低能见度：远距离肉眼识别更困难，但闪电会短暂照亮战场。海战可登乘巡逻艇 76mm、坦克 125mm 或直升机火箭；空战使用港区东南停机坪的直-9，按 C 释放热诱弹对抗跟踪导弹。第 3、5、6 阶段会出现 5–9 架规模的协调蜂群：领航机高空标定、诱饵机佯动、主攻与左右两翼错时俯冲——听无线电判断来袭方向，别让它们贴脸。',
-      threatDelta: 2, rewardMult: 1.5, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3, theme: 'storm',
+      threatDelta: 2, rewardMult: 1.5, req: 'complete:tidal', reqText: '完成「潮汐夺岛」解锁', threatBase: 3, theme: 'storm',
       reward: { xp: 1460, supply: 420, intel: 130, parts: 62, reputation: 230 },
       enemySummary: '突击队 · 重装兵 · 主战坦克 ×1 ·「水蛭」快艇 ×5 · 旗舰「风暴先锋」×1 ·「秃鹫」武直 ×3 ·「海东青」攻击机 ×3 · 协调蜂群 ×22（分 5 波）· 督战官「雷锤」×1',
       enemyComp: [
@@ -321,7 +321,7 @@
       id: 'fortress', num: '06', name: '赤潮要塞', en: 'CRIMSON FORTRESS', tag: '丛林登陆 / 要塞攻坚 / 蜂群防空', difficulty: '极高威胁 · 终局攻坚',
       desc: 'OP-06：趁黄昏强攻「赤潮」要塞所在的雨林岛。滩头渗透 → 夺取东岸前哨终端 → 固守 34 秒顶住多轴蜂群 → 夺回雨林上空 → 攻入村落击毙要塞指挥官「赤鲨」→ LZ 撤离。',
       longDesc: '三条插入路线（西岸滩头 / 雨林停机坪 / 林间 LZ）任选。第 3 阶段是 v8 蜂群战术的集中展示：5–10 架规模的蜂群分两到三个轴向先后压入，每群都有领航机、诱饵机与两翼主攻组；优先击落领航机会让诱饵与主攻失去标定节奏。第 4 阶段可登直-9进行空战，第 5 阶段村落要塞有重兵、狙击手与第二波蜂群，黄昏光照让远距离目标更难辨认。',
-      threatDelta: 2, rewardMult: 1.7, req: null, reqText: '常设行动 · 随时可部署', threatBase: 4, theme: 'dusk',
+      threatDelta: 2, rewardMult: 1.7, req: 'complete:tempest', reqText: '完成「铁幕风暴」解锁', threatBase: 4, theme: 'dusk',
       reward: { xp: 1750, supply: 500, intel: 160, parts: 82, reputation: 280 },
       enemySummary: '丛林守军 ×20+ · 多轴协调蜂群 ×32（4 波）· 察打无人机 ×1 ·「秃鹫」武直 ×2 ·「海东青」攻击机 ×2 · 指挥官「赤鲨」×1',
       enemyComp: [
@@ -368,8 +368,87 @@
         { type: 'extract', title: '林间 LZ 登机撤离', detail: '进入 LZ 撤离圈并坚守 2 秒', radio: '「赤鲨」被击毙了！「赤潮」的指挥链断了，残部正在溃散。进 LZ 圈，守 2 秒，我们回家。',
           point: [121.5, 89.5], radius: 5.2, hold: 2.0, forbidSpawn: true }
       ]
+    },
+    {
+      id: 'skies', num: '07', name: '苍穹断链', en: 'BROKEN SKY', tag: '终局 / 隐身空战 / 联合夺点', difficulty: '极限威胁 · 终局总攻',
+      desc: 'OP-07：赤潮残部把最后指挥节点缩进港区。登歼-20「威龙」击落 F-35 隐身编队，摧毁北港雷达站，攻占指挥站击毙司令「铁幕」，返回苍鹭基地撤离。',
+      longDesc: 'v0.9 终局：以港区开放战场为核心，空中与地面目标联动。AEGIS 空军基地的歼-20已热车，可先升空清理隐身敌机，再降落支援地面；也可以从北闸门或东栈桥徒步推进。敌雷达基地、港区指挥站均为可争夺的固定据点。',
+      threatDelta: 2, rewardMult: 1.95, req: 'complete:fortress', reqText: '完成「赤潮要塞」解锁', threatBase: 5, theme: 'dusk',
+      reward: { xp: 2300, supply: 680, intel: 220, parts: 110, reputation: 380 },
+      enemySummary: 'F-35A 隐身敌机 ×4 · 防空指挥车 ×1 · 港区守军 ×12+ · 蜂群 ×6 · 司令「铁幕」×1',
+      enemyComp: [
+        ['F-35A「魅影」隐身编队', 4, '高速盘旋并发射空空导弹；会释放干扰弹诱骗 PL-15，拉近用 PL-10 或机炮'],
+        ['防空指挥车「天幕」', 1, '北港雷达站核心，可被空空导弹、机炮或反装甲武器摧毁'],
+        ['港区守军 / 重装兵 / 狙击手', 12, '分布雷达站与指挥站，进入据点前先用空中火力削弱'],
+        ['蜂群反扑', 6, '指挥站守军释放的巡飞蜂群，优先打领航机'],
+        ['司令「铁幕」', 1, '高血量重甲指挥官，半血后呼叫护卫增援']
+      ],
+      modifier: { name: '风暴终局', desc: '风暴夜战与全港区联动；敌方空情更密、据点守军更硬。', enemyViewMul: 1.02, enemySpreadMul: 0.9, enemyDmgMul: 1.08, allyDmgMul: 1.05 },
+      recommended: '优先在 AEGIS 空军基地登歼-20：右键 PL-15 中距锁定、Q PL-10 近距补射、C 干扰弹、左键 30mm 机炮；落地后利用我方基地补给再推进。',
+      opening: 'OVERSEER → 破阵：赤潮残部把最后指挥节点缩回港区，雷达站还在给外海残舰指路。AEGIS 空军基地的歼-20「威龙」已经完成热车——升空，把天空先拿回来，再拆掉他们的地面指挥链。',
+      opord: {
+        situation: '赤潮残部退守 Port Azure 港区，以北港雷达站与指挥站构成最后防线；外海有隐身战机编队提供空中掩护。',
+        mission: '登上歼-20击落 4 架 F-35A 隐身战机；摧毁北港雷达站防空指挥车并占领 E2 据点；攻入港区指挥站击毙司令「铁幕」；返回苍鹭基地停机坪撤离。',
+        execution: '阶段 1 前往北侧 AEGIS 空军基地按 F 登机；阶段 2 用 PL-15 超视距先手，敌机放干扰弹后切 PL-10 或机炮追尾；阶段 3-4 可对地发射导弹/机炮或返航降落步战；阶段 5 先清重装兵与蜂群领航机。',
+        intent: '目的：切断赤潮残部最后的通信与空中掩护，完成港区战役收口；关键：制空权、北港雷达站、斩首「铁幕」。',
+        support: '苍鹭停机坪、海燕东栈桥、雨林滩头、AEGIS 空军基地为我方固定基地，进入范围自动补给修复；敌据点清空后驻守可占领并转为补给点。',
+        signal: '频道 OPS-1；空中导弹告警会提示按 C 放干扰弹；按 X 在 10 人小队中下令或受令。'
+      },
+      storyTitle: '苍穹断链',
+      epilogue: 'OVERSEER：雷达站熄灭，指挥站升起我们的旗。歼-20 落在 AEGIS 跑道上，风暴云裂开一道口子——Port Azure 的天空，第一次安静下来。',
+      insertions: [
+        { id: 'sky_airbase', name: 'AEGIS 空军基地', sub: 'J-20 AIRBASE', desc: '出生在空军基地旁，步行数米即可登歼-20升空；高评分自动推荐。', x: -21.5, z: -30.0, yaw: 0.65, route: '空战' },
+        { id: 'sky_gate', name: '北闸门', sub: 'NORTH GATE', desc: '从北闸门进入港区，可先占领补给点再前往空军基地或雷达站。', x: 0, z: -37, yaw: Math.PI, route: '中线' },
+        { id: 'sky_pier', name: '东栈桥', sub: 'EAST PIER', desc: '从东栈桥泊位进入，贴近海燕前进站与东侧敌据点。', x: 44.2, z: 17.2, yaw: -Math.PI / 2, route: '东线' }
+      ],
+      stages: [
+        { type: 'reach', title: '登上歼-20「威龙」升空', detail: '前往港区北侧 AEGIS 空军基地，靠近歼-20 按 F 登机', point: [-21.5, -30.0], radius: 6.5,
+          radio: '歼-20就在北侧 AEGIS 空军基地，靠近按 F 登机。升空后右键 PL-15，Q PL-10，C 干扰弹，左键 30mm 机炮。', spawn: [] },
+        { type: 'airclear', fighter: true, title: '苍穹对决：击落隐身敌机编队', detail: '驾驶歼-20击落来袭的 F-35A 隐身编队', radio: 'FRAGO：四架 F-35A 从东北与外海切入！右键 PL-15 中距锁定，敌机放干扰弹后切 Q 近距 PL-10 或机炮追尾。',
+          point: [48, -24], radius: 12, pad: [-22, -31], padYaw: 0.65, heliName: '歼-20「威龙」',
+          spawn: [ { type: 'stealthJet', x: 62, z: -22, name: 'F-35A「魅影」长机', alerted: true, yaw: 1.4 }, { type: 'stealthJet', x: 76, z: -6, name: 'F-35A「魅影」二号', alerted: true, yaw: 1.8 }, { type: 'stealthJet', x: 80, z: 18, name: 'F-35A「魅影」三号', alerted: true, yaw: 2.2 }, { type: 'stealthJet', x: 64, z: 30, name: 'F-35A「魅影」四号', alerted: true, yaw: 2.6 } ] },
+        { type: 'kill', title: '摧毁北港雷达站：击毁防空指挥车', targetId: 'skyRadar', detail: '摧毁北港雷达站的防空指挥车「天幕」', radio: 'FRAGO：空情清空！北港雷达站还在指引外海残舰，指挥车「天幕」停在雷达阵地中央——用导弹或机炮拔掉它。',
+          point: [34, -33.0], radius: 7.5,
+          spawn: [ { type: 'tank', x: 34, z: -33, tag: 'skyRadar', name: '防空指挥车「天幕」', alerted: true, hpMul: 1.15, yaw: 0.7 }, { type: 'heavy', x: 30, z: -31, alerted: true }, { type: 'insurgent', x: 37, z: -30, alerted: true }, { type: 'assault', x: 31, z: -35.5, alerted: true } ] },
+        { type: 'capture', title: '占领北港雷达基地（E2）', zone: 'E2', detail: '肃清雷达基地并站稳 5 秒，将敌据点转为前线补给点', radio: 'FRAGO：指挥车起火！雷达站还有残余守军，清空并站在阵地中央 5 秒，把 E2 改成我们的前线补给点。',
+          point: [34, -33.0], radius: 5.0, hold: 5.0,
+          spawn: [ { type: 'insurgent', x: 35, z: -32, alerted: true }, { type: 'heavy', x: 32, z: -34, alerted: true }, { type: 'sniper', x: 38, z: -34, alerted: true } ] },
+        { type: 'kill', title: '攻入港区指挥站：击毙「铁幕」', targetId: 'skyWarlord', detail: '指挥站中庭，先清重装兵与蜂群领航机', radio: 'FRAGO：北港拿下了！「铁幕」缩进南侧指挥站中庭，重装兵和蜂群正在布防。下机或驾坦克压进去，斩断赤潮最后的指挥链。',
+          point: [24, 28], radius: 8.5, fragoMid: 'FRAGO：「铁幕」重甲半血，蜂群领航机在指挥站上空盘旋——先打领航机，再集火「铁幕」！',
+          spawn: [ { type: 'warlord', x: 24, z: 29, tag: 'skyWarlord', name: '赤潮残部司令「铁幕」', alerted: true, hpMul: 1.45 }, { type: 'heavy', x: 19, z: 29, alerted: true }, { type: 'heavy', x: 30, z: 26, alerted: true }, { type: 'assault', x: 31, z: 33, alerted: true }, { type: 'swarm', x: 31, z: 19, count: 6, alerted: true } ] },
+        { type: 'extract', title: '返回苍鹭基地停机坪撤离', detail: '进入苍鹭基地撤离圈并坚守 2 秒', radio: '「铁幕」倒下了！赤潮残部正在瓦解。返回西南苍鹭基地停机坪，守 2 秒，我们收队。',
+          point: [-27.5, 31.5], radius: 5.5, hold: 2.0, forbidSpawn: true }
+      ]
     }
   ];
+  // v0.9: open-world patrol theater — auto-deployed, no map selection, persistent capture points.
+  const PATROL_MISSION = {
+    id: 'patrol', num: '00', name: '战区巡航', en: 'OPEN THEATER', tag: '开放世界 / 自由巡逻 / 据点争夺', difficulty: '动态威胁 · 自由探索', openWorld: true,
+    desc: '开放战区巡航：在 Port Azure 港区自由行动，进入我方基地补给修复，清空并占领敌方据点，驾驶坦克、直-9、快艇和歼-20。',
+    longDesc: '战区会根据你的位置持续派出巡逻队；已占领的敌方据点会保存到战役进度并转为前线补给点。没有固定路线，按 Esc 暂停后可从行动中心继续战役。',
+    threatDelta: 0, rewardMult: 1.0, req: null, reqText: '随时可进入', threatBase: 2, theme: 'dusk',
+    reward: { xp: 0, supply: 0, intel: 0, parts: 0, reputation: 0 },
+    enemySummary: '动态巡逻队 · 防空与装甲混编 · 据点守军', enemyComp: [
+      ['动态巡逻队', 6, '步枪兵、突击兵、重装兵与狙击手沿港区随机出现'],
+      ['机动支援', 3, '主战坦克、察打无人机与突击快艇持续巡逻'],
+      ['敌方固定据点', 3, '港区指挥站、北港雷达站、雨林村落要塞，可清空后占领']
+    ],
+    modifier: { name: '开放战区', desc: '没有固定目标顺序；所有载具可用，动态巡逻队会持续进入战区。', enemyViewMul: 1.0, enemySpreadMul: 1.0, allyDmgMul: 1.0 },
+    recommended: '先到最近的苍鹭基地 / AEGIS 空军基地补给，再逐个清空据点；歼-20 停在 AEGIS 空军基地北侧。',
+    opening: 'OVERSEER：战区巡航已开放。你可以自由探索港区与离岛，占领敌据点、试用全部载具；如果准备好推进主线，返回行动中心继续自动指派的任务。',
+    opord: { situation: 'Port Azure 战区处于动态对峙。', mission: '自由巡逻、占领据点、熟悉载具与武器。', execution: '无固定顺序；按 Esc 返回行动中心可继续战役。', intent: '为即将到来的终局行动积累战区控制权。', support: '四个我方固定基地提供补给与维修。', signal: '频道 OPS-1 自由调用。' },
+    storyTitle: '战区巡航', epilogue: '',
+    insertions: [
+      { id: 'patrol_airbase', name: 'AEGIS 空军基地', sub: 'AIRBASE', desc: '出生在空军基地与歼-20停机位旁。', x: -21.5, z: -30.0, yaw: 0.65, route: '空军' },
+      { id: 'patrol_gate', name: '北闸门', sub: 'NORTH GATE', desc: '从北闸门进入中央堆场。', x: 0, z: -37, yaw: Math.PI, route: '中线' },
+      { id: 'patrol_pier', name: '东栈桥', sub: 'EAST PIER', desc: '从东栈桥泊位进入，靠近海燕前进站。', x: 44.2, z: 17.2, yaw: -Math.PI / 2, route: '东线' }
+    ],
+    stages: [
+      { type: 'stay', title: '自由战区巡航', detail: '自由探索 · 友军基地补给 · 清空敌据点并驻守占领', duration: 999999, point: [-21.5, -30.0], radius: 10,
+        radio: '战区巡航开始。北侧空军基地停着歼-20，西南苍鹭基地、东栈桥海燕基地和雨林滩头基地可以补给修复。',
+        spawn: [ { type: 'rifleman', x: 12, z: -10, alerted: false }, { type: 'assault', x: 26, z: -7, alerted: false }, { type: 'heavy', x: 34, z: -28, alerted: false }, { type: 'rifleman', x: 24, z: 24, alerted: false }, { type: 'insurgent', x: -10, z: 20, alerted: false }, { type: 'sniper', x: 15, z: 12, alerted: false }, { type: 'tank', x: 14, z: 6, alerted: false, yaw: 1.2 }, { type: 'ucav', x: 66, z: 4, alerted: false }, { type: 'boat', x: 84, z: 22, alerted: false } ] }
+    ]
+  };
   // v8: 10-man special-forces roster. Any slot can be chosen by the player.
   // Slot 0 = commander (issues orders with X); slots 1-9 = team members who receive orders from the AI commander.
   const SQUAD_POSITIONS = [
@@ -385,6 +464,7 @@
     { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' }
   ];
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+  MISSIONS_BY_ID[PATROL_MISSION.id] = PATROL_MISSION;
   const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
   const START_UNLOCKED_ATTS = ['rds', 'holo', 'compensator', 'angled', 'vertical', 'extended', 'quickdraw', 'light'];
   const DEFAULT_LOADOUTS = {
@@ -401,7 +481,8 @@
         level: 1, xp: 0, resources: { supply: 260, intel: 45, parts: 18 }, reputation: 0, completed: {}, best: {},
         unlockedAtts: [...START_UNLOCKED_ATTS], unlockedOps: ['assault', 'support'], threat: 0, extraBudget: 0,
         operatorLevels: { assault: 1, recon: 1, support: 1, expert: 1 }, operatorXp: { assault: 0, recon: 0, support: 0, expert: 0 },
-        weaponLevels: {}, weaponXp: {}, lastMission: 'silent', deployCount: 0, totalMissions: 0, fails: 0, picks: {}, squadSize: 10, _v5mig: true
+        weaponLevels: {}, weaponXp: {}, lastMission: 'silent', deployCount: 0, totalMissions: 0, fails: 0, picks: {}, squadSize: 10, _v5mig: true,
+        lastRating: null, lastCompleted: null, lastInsertionIndex: 0, lastScore: 0, capturedBases: {}, missionFails: {}
       },
       loadouts: JSON.parse(JSON.stringify(DEFAULT_LOADOUTS)), selectedOperator: 'assault'
     };
@@ -413,7 +494,7 @@
     if (raw.progress) {
       const p = base.progress; for (const k of Object.keys(raw.progress)) {
         const v = raw.progress[k];
-        if (['resources', 'completed', 'best', 'operatorLevels', 'operatorXp', 'weaponLevels', 'weaponXp', 'picks'].includes(k) && v && typeof v === 'object') p[k] = { ...p[k], ...v };
+        if (['resources', 'completed', 'best', 'operatorLevels', 'operatorXp', 'weaponLevels', 'weaponXp', 'picks', 'capturedBases', 'missionFails'].includes(k) && v && typeof v === 'object') p[k] = { ...p[k], ...v };
         else if (v !== undefined) p[k] = v;
       }
       // ensure arrays
@@ -461,6 +542,86 @@
   function isOperatorUnlocked(id) { const op = OPERATORS.find(o => o.id === id); if (!op) return false; if (!op.req) return true; if (op.req.startsWith('complete:')) return !!G.save.progress.completed[op.req.slice(9)]; return (G.save.progress.unlockedOps || []).includes(id); }
   function isAttachmentUnlocked(id) { return (G.save.progress.unlockedAtts || []).includes(id); }
   function isMissionUnlocked(id) { const m = MISSIONS_BY_ID[id]; if (!m) return false; if (!m.req) return true; if (m.req.startsWith('complete:')) return !!G.save.progress.completed[m.req.slice(9)]; return true; }
+  // ===== v0.9 Campaign Director: automatic mission assignment, gradual difficulty, score-driven insertion =====
+  const DIFF_TIERS = [
+    { id: 0, label: '新兵 · 轻度接触', brief: '首次接触 · 敌军稀疏、反应慢' },
+    { id: 1, label: '标准 · 逐步加压', brief: '常规警戒 · 开始出现协同小组' },
+    { id: 2, label: '老兵 · 多轴协同', brief: '多轴火力 · 重武器与无人机加入' },
+    { id: 3, label: '精英 · 重装合成', brief: '重装掩护 · 装甲与空地协同' },
+    { id: 4, label: '极限 · 终局总攻', brief: '全战区联动 · 精英与隐身空情' }
+  ];
+  function missionStage(missionId) {
+    if (missionId === 'patrol') return clamp(G.save && G.save.progress ? (G.save.progress.threat || 2) : 2, 1, 4);
+    const idx = MISSIONS.findIndex(m => m.id === missionId);
+    if (idx < 0) return clamp((G.save && G.save.progress && G.save.progress.threat) || 0, 0, 4);
+    return clamp(idx, 0, 4);
+  }
+  function stageTier(stage) { return DIFF_TIERS[clamp(stage | 0, 0, 4)]; }
+  function getCampaignState() {
+    const prog = (G.save && G.save.progress) || defaultSave().progress;
+    const unlocked = MISSIONS.filter(m => isMissionUnlocked(m.id));
+    const doneCount = unlocked.filter(m => prog.completed[m.id]).length;
+    const nextId = getNextMissionId({ forDisplay: true, stateOnly: true, prog });
+    const nextDef = MISSIONS_BY_ID[nextId] || MISSIONS[0];
+    const stage = missionStage(nextId);
+    return {
+      unlockedCount: doneCount, total: MISSIONS.length, nextMissionId: nextId, nextMissionName: nextDef.name,
+      lastRating: prog.lastRating || null, lastCompleted: prog.lastCompleted || null,
+      stage, difficultyLabel: stageTier(stage).label, difficultyBrief: stageTier(stage).brief,
+      allMainCleared: MISSIONS.every(m => !!prog.completed[m.id]),
+      capturedCount: Object.keys(prog.capturedBases || {}).filter(k => prog.capturedBases[k]).length
+    };
+  }
+  function getNextMissionId(opts = {}) {
+    const prog = opts.prog || (G.save && G.save.progress) || defaultSave().progress;
+    const unlocked = MISSIONS.filter(m => isMissionUnlocked(m.id));
+    const fresh = unlocked.find(m => !prog.completed[m.id]);
+    if (fresh) return fresh.id;
+    // Main line cleared: route into the open theater; when returning from patrol, offer the finale replay.
+    if (opts.forDisplay) return prog.lastMission === 'skies' ? 'patrol' : 'skies';
+    return prog.lastMission === 'patrol' ? 'skies' : 'patrol';
+  }
+  function pickAutoInsertion(def, stateOverride) {
+    const prog = (G.save && G.save.progress) || defaultSave().progress;
+    const n = def.insertions ? def.insertions.length : 1;
+    if (n <= 1) return { index: 0, reason: '单一主攻路线 · 自动部署', rating: prog.lastRating || '首战' };
+    const st = stateOverride || getCampaignState();
+    const rating = prog.lastRating || null;
+    const firstTime = !prog.completed[def.id] && !(prog.lastCompleted === def.id);
+    let idx = 0, why = '';
+    const fails = (prog.missionFails || {})[def.id] || 0;
+    if (def.id === 'skies') {
+      if (!rating || firstTime) { idx = fails > 0 ? 1 : 0; why = fails > 0 ? `上一轮 ${rating || 'F'} · 自动改走北闸门稳步推进` : '终局首战 · 自动选择 AEGIS 空军基地，直接登歼-20'; }
+      else if (rating === 'S' || rating === 'A') { idx = 0; why = `上轮评分 ${rating} · 自动选择 AEGIS 空军基地，直取空战主线`; }
+      else if (rating === 'B') { idx = 1; why = '上轮评分 B · 自动选择北闸门，先清地面再夺机'; }
+      else { idx = 2; why = `上轮评分 ${rating} · 自动选择东栈桥侧翼，降低正面压力`; }
+      if (prog.lastCompleted === def.id && prog.lastInsertionIndex === idx && fails > 0) idx = (idx + 1) % n;
+      return { index: idx, reason: why, rating: rating || '首战' };
+    }
+    if (!rating) { idx = 0; why = '战役开场 · 自动选择默认主攻路线'; }
+    else if (rating === 'S' || rating === 'A') { idx = 0; why = `上轮评分 ${rating} · 自动选择高机降主攻路线`; }
+    else if (rating === 'B' || rating === 'C') { idx = Math.min(n - 1, 1); why = `上轮评分 ${rating} · 自动改走侧翼路线`; }
+    else { idx = n - 1; why = `上轮评分 ${rating} · 自动改走低风险绕行路线`; }
+    if (prog.lastCompleted === def.id && (prog.lastInsertionIndex | 0) === idx) { idx = (idx + 1) % n; why += ' · 重玩自动换线'; }
+    return { index: idx, reason: why, rating: rating || '首战' };
+  }
+  function autoDirector(missionId) {
+    const st = getCampaignState();
+    const targetId = missionId || st.nextMissionId;
+    const def = MISSIONS_BY_ID[targetId] || MISSIONS[0];
+    const ins = pickAutoInsertion(def, st);
+    const unlocked = isMissionUnlocked(def.id);
+    return {
+      missionId: def.id, missionName: def.name, missionEn: def.en, num: def.num || '', tag: def.tag || '', difficulty: def.difficulty || '',
+      desc: def.longDesc || def.desc || '', unlocked, stage: missionStage(def.id),
+      difficultyLabel: stageTier(missionStage(def.id)).label, difficultyBrief: stageTier(missionStage(def.id)).brief,
+      insertionIndex: ins.index, insertion: def.insertions[ins.index] || def.insertions[0], insertionReason: ins.reason,
+      rating: ins.rating, lastRating: st.lastRating, lastCompleted: st.lastCompleted || '—', lastCompletedName: (MISSIONS_BY_ID[st.lastCompleted] || {}).name || '—',
+      threatDelta: def.threatDelta || 0, rewardMult: def.rewardMult || 1, openWorld: !!def.openWorld,
+      unlockedCount: st.unlockedCount, total: st.total, allMainCleared: st.allMainCleared, capturedCount: st.capturedCount
+    };
+  }
+  function openPatrol(insertionIndex = 0) { return prepareMission('patrol', insertionIndex, { auto: true }); }
   function getLoadout(opId) { return G.save.loadouts[opId || G.save.selectedOperator]; }
   function setSquadSize(n) { const v = n === 10 ? 10 : n === 5 ? 5 : 3; if (G.save && G.save.progress) { G.save.progress.squadSize = v; G.save.progress._v5mig = true; saveNow(); } return v; }
   function setPrimary(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary = weaponId; saveNow(); } }
@@ -496,8 +657,8 @@
     if (p.resources.supply < 120) { BP.toast('军需资源不足（需要 120）', 'warn'); return false; }
     p.resources.supply -= 120; p.extraBudget = (p.extraBudget || 0) + 1; saveNow(); AudioSys.uiBig(); BP.toast(`后勤升级完成：部署预算 +1（当前 ${budgetTotal()}）`, 'good'); return true;
   }
-  function predictedThreat(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 0; return clamp((G.save.progress.threat || 0) + (m.threatDelta || 0), 0, 5); }
-  function predictedRewardMult(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 1; return +(m.rewardMult * (1 + (G.save.progress.threat || 0) * 0.12) * (G.veteran ? 1.35 : 1)).toFixed(2); }
+  function predictedThreat(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 0; if (m.openWorld) return clamp(G.save.progress.threat || 2, 1, 4); return missionStage(missionId); }
+  function predictedRewardMult(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 1; const st = missionStage(missionId); return +(m.rewardMult * (1 + st * 0.12) * (G.veteran ? 1.35 : 1)).toFixed(2); }
   function toggleVeteran() { G.veteran = !G.veteran; return !!G.veteran; }
   function threatPressureText(missionId) {
     const t = G.save.progress.threat || 0, d = MISSIONS_BY_ID[missionId] ? MISSIONS_BY_ID[missionId].threatDelta : 0;
@@ -505,6 +666,7 @@
   }
   function missionRewardPreview(missionId) {
     const m = MISSIONS_BY_ID[missionId]; const mult = predictedRewardMult(missionId);
+    if (!m.reward) return { xp: 0, supply: 0, intel: 0, parts: 0, reputation: 0 };
     return { xp: Math.round(m.reward.xp * mult), supply: Math.round(m.reward.supply * mult), intel: Math.round(m.reward.intel * mult), parts: Math.round(m.reward.parts * mult), reputation: Math.round(m.reward.reputation * mult) };
   }
 
@@ -524,10 +686,14 @@
     G.missionDef = def; G.mission = def.id; G.insertion = insertionIndex; G.selectedInsertion = ins; G.loadout = JSON.parse(JSON.stringify(lo)); G.loadout.operator = opId; G.loadout.extraStims = 0;
     G.loadout.playerSlot = playerSlot; G.loadout.isLeader = playerSlot === 0; G.loadout.playerRoleId = slotDef.roleId; G.loadout.playerRoleLabel = slotDef.label; G.loadout.playerSquadDef = slotDef;
     if (BP.applyMissionTheme) BP.applyMissionTheme(def.theme || 'night');
-    G.threat = G.save.progress.threat || 0;
+    // v0.9: difficulty is tied to campaign progress (not random threat jumps); stored threat mirrors it for legacy systems.
+    G.threat = def.openWorld ? clamp((G.save.progress.threat || 2), 1, 4) : missionStage(def.id);
+    if (!def.openWorld) G.save.progress.threat = G.threat;
+    G.stage = G.threat;
+    G.campaign = getCampaignState();
     G.mods = { enemyViewMul: 1, enemyHpMul: 1, enemySpreadMul: 1, enemyDmgMul: 1, allyDmgMul: 1, bossRage: false, ...(def.modifier || {}) };
     if (G.veteran) { G.mods.enemyHpMul *= 1.25; G.mods.enemyViewMul *= 1.1; G.mods.enemySpreadMul *= 0.85; G.mods.enemyDmgMul *= 1.2; G.mods.veteran = true; }
-    G.runTime = 0; G.result = null; G.stats = {}; G.missionRuntime = { missionId: def.id, insertionIndex };
+    G.runTime = 0; G.result = null; G.stats = {}; G.missionRuntime = { missionId: def.id, insertionIndex, auto: !!opts.auto };
     const p = BP.Director.begin(def, G.loadout, ins, G.player);
     G.save.progress.deployCount = (G.save.progress.deployCount || 0) + 1; G.save.progress.lastMission = def.id; saveNow();
     return { ok: true, def, insertion: ins, loadout: G.loadout };
@@ -543,15 +709,18 @@
     const time = G.runTime;
     const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 + (gs.ordersCompleted || 0) * 7 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
     const rating = !success ? 'F' : score >= 250 ? 'S' : score >= 190 ? 'A' : score >= 130 ? 'B' : score >= 70 ? 'C' : 'D';
+    const isOpenWorld = !!def.openWorld;
+    prog.lastRating = rating; prog.lastCompleted = def.id; prog.lastScore = Math.max(0, Math.round(score)); prog.lastInsertionIndex = G.insertion | 0;
     const rewardMult = predictedRewardMult(def.id);
     const ratingMult = { S: 1.25, A: 1.12, B: 1.0, C: 0.9, D: 0.82, F: 0 }[rating];
-    const xpGain = success ? Math.round(def.reward.xp * rewardMult * ratingMult) : Math.round(def.reward.xp * 0.12);
+    const rw = def.reward || { xp: 0, supply: 0, intel: 0, parts: 0, reputation: 0 };
+    const xpGain = success ? Math.round(rw.xp * rewardMult * ratingMult) : Math.round(rw.xp * 0.12);
     const resGain = success ? {
-      supply: Math.round(def.reward.supply * rewardMult * ratingMult * (0.82 + acc * 0.28)),
-      intel: Math.round(def.reward.intel * rewardMult * ratingMult),
-      parts: Math.round(def.reward.parts * rewardMult * ratingMult)
+      supply: Math.round(rw.supply * rewardMult * ratingMult * (0.82 + acc * 0.28)),
+      intel: Math.round(rw.intel * rewardMult * ratingMult),
+      parts: Math.round(rw.parts * rewardMult * ratingMult)
     } : { supply: 18, intel: 4, parts: 0 };
-    const repGain = success ? Math.round(def.reward.reputation * ratingMult) : 0;
+    const repGain = success ? Math.round(rw.reputation * ratingMult) : 0;
     const before = { level: prog.level, threat: prog.threat || 0, operatorLevel: prog.operatorLevels[G.loadout.operator] || 1, resources: { ...prog.resources } };
     // ---- apply progression ----
     prog.xp += xpGain; let leveled = false;
@@ -577,11 +746,15 @@
     prog.challenges.kills = (prog.challenges.kills || 0) + s.kills;
     prog.challenges.headshots = (prog.challenges.headshots || 0) + s.headshots;
     prog.challenges.boss = (prog.challenges.boss || 0) + (gs.bossKills || 0);
-    if (success) {
-      prog.completed[def.id] = true; prog.totalMissions = (prog.totalMissions || 0) + 1;
+    prog.missionFails = prog.missionFails || {};
+    if (isOpenWorld) {
+      // Patrol has no fail state; record its last sortie snapshot without breaking campaign progression.
+      prog.lastEndless = { time: Math.round(time), kills: s.kills, score: Math.max(0, score), rating };
+    } else if (success) {
+      prog.completed[def.id] = true; prog.totalMissions = (prog.totalMissions || 0) + 1; prog.missionFails[def.id] = 0;
       const prev = prog.best[def.id]; if (!prev || score > prev.score) prog.best[def.id] = { rating, score, time: Math.round(time), accuracy: +(acc * 100).toFixed(1) };
-      prog.threat = clamp((prog.threat || 0) + (def.threatDelta || 0), 0, 5);
-    } else { prog.fails = (prog.fails || 0) + 1; prog.threat = Math.max(0, (prog.threat || 0) - 1); }
+      prog.threat = missionStage(def.id);
+    } else { prog.fails = (prog.fails || 0) + 1; prog.missionFails[def.id] = (prog.missionFails[def.id] || 0) + 1; prog.threat = Math.max(0, missionStage(def.id)); }
     // unlock checks
     const unlocks = [];
     const unlockAtt = (id, cond, reason) => { if (cond && !prog.unlockedAtts.includes(id)) { prog.unlockedAtts.push(id); unlocks.push({ kind: 'attachment', id, name: BP.getAttachment(id).name, desc: BP.getAttachment(id).desc, reason }); } };
@@ -594,14 +767,18 @@
     unlockOp('expert', !!prog.completed.harbor, '完成「港口风暴」');
     const opAfter = prog.operatorLevels[G.loadout.operator] || 1;
     const after = { level: prog.level, threat: prog.threat || 0, operatorLevel: opAfter, resources: { ...prog.resources } };
-    const nextMission = MISSIONS.find(m => m.num > def.num && isMissionUnlocked(m.id)) || MISSIONS.find(m => m.id !== def.id && isMissionUnlocked(m.id) && !prog.completed[m.id]) || def;
+    // v0.9 auto campaign director: the next mission is always assigned, never hand-picked.
+    let nextMissionId = getNextMissionId();
+    if (nextMissionId === def.id && def.openWorld && !MISSIONS.every(m => prog.completed[m.id])) nextMissionId = MISSIONS.find(m => !prog.completed[m.id])?.id || nextMissionId;
+    const nextMission = MISSIONS_BY_ID[nextMissionId] || def;
+    const nextAuto = pickAutoInsertion(nextMission);
     const result = {
       _active: true, success, veteran: !!G.veteran, missionId: def.id, missionName: def.name, missionEn: def.en, rating, score: Math.max(0, score), accuracy: acc, time,
       kills: s.kills, headshots: s.headshots, shots: s.shots, hits: s.hits, damage: Math.round(s.damage), damageTaken: Math.round(s.damageTaken || 0),
       assists: Math.round(gs.allyKills || 0), objectives: gs.objectives || 0, allyDowns: gs.allyDowns || 0, bossKills: gs.bossKills || 0,
       coversDestroyed: gs.coversDestroyed || 0, cpSpent: s.cpSpent || 0, supportsUsed: s.supportsUsed || 0,
       xpGain, opXpGain, resGain, repGain, unlocks, before, after, leveled, opLevelUp, opId: G.loadout.operator, operatorName: (OPERATORS.find(o => o.id === G.loadout.operator) || {}).name,
-      weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id),
+      weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextMissionName: nextMission.name, nextInsertionIndex: nextAuto.index, nextInsertionReason: nextAuto.reason, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id), lastRating: rating, openWorld: isOpenWorld, baseCaptures: prog.capturedBases || {},
       best: prog.best[def.id] || null, timestamp: Date.now(),
       epilogue: success ? (def.epilogue || '') : 'OVERSEER：行动失败。小队重新集结，整理教训后再来一次——Port Azure 还没关灯。',
       squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null, warStats: gs
@@ -629,4 +806,5 @@
   BP.setPrimary = setPrimary; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
   BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
   BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+  BP.PATROL_MISSION = PATROL_MISSION; BP.DIFF_TIERS = DIFF_TIERS; BP.getCampaignState = getCampaignState; BP.getNextMissionId = getNextMissionId; BP.pickAutoInsertion = pickAutoInsertion; BP.autoDirector = autoDirector; BP.missionStage = missionStage; BP.stageTier = stageTier; BP.openPatrol = openPatrol;
 })();

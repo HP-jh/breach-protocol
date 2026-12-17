@@ -406,6 +406,282 @@
     }
   };
 
+
+  // ==========================================================================
+  // v0.9 Fixed Bases: 4 friendly FOBs/airbase + 3 enemy strongpoints, capturable in open world
+  // ==========================================================================
+  const BASE_DEFS = [
+    { id: 'fob_heron', code: 'F1', name: '苍鹭前进基地', sub: 'FOB HERON · 西南停机坪', owner: 'friendly', x: -26.5, z: 33.5, r: 6.0, kind: 'fob', flag: [-26.5, 36.9], color: 0x4adbe2 },
+    { id: 'fob_petrel', code: 'F2', name: '海燕前进基地', sub: 'FOB PETREL · 东栈桥', owner: 'friendly', x: 52.5, z: 17.0, r: 4.8, kind: 'pier', flag: [55.0, 18.6], color: 0x4adbe2 },
+    { id: 'fob_shore', code: 'F3', name: '雨林滩头补给点', sub: 'FOB SHORE · 丛林登陆滩', owner: 'friendly', x: 99.5, z: 72.0, r: 5.2, kind: 'beach', flag: [101.8, 75.6], color: 0x4adbe2 },
+    { id: 'air_aegis', code: 'F4', name: 'AEGIS 空军基地', sub: 'AEGIS AIRBASE · J-20', owner: 'friendly', x: -26.0, z: -33.5, r: 5.8, kind: 'airbase', air: true, flag: [-26.0, -37.8], color: 0x4adbe2, jet: { x: -26.0, z: -33.5, yaw: 0.65 } },
+    { id: 'enemy_cmd', code: 'E1', name: '赤潮港区指挥站', sub: 'CRIMSON COMMAND · 港区南侧', owner: 'enemy', x: 24.0, z: 27.5, r: 6.0, kind: 'command', flag: [26.8, 25.0], color: 0xff5648 },
+    { id: 'enemy_radar', code: 'E2', name: '北港雷达基地', sub: 'NORTH RADAR BASE · 北闸门东侧', owner: 'enemy', x: 34.0, z: -33.5, r: 4.8, kind: 'radar', flag: [36.4, -36.4], color: 0xff5648 },
+    { id: 'enemy_village', code: 'E3', name: '蝮蛇村落要塞', sub: 'VIPER VILLAGE · 丛林核心', owner: 'enemy', x: 121.0, z: 89.5, r: 5.8, kind: 'village', flag: [118.4, 92.4], color: 0xff5648 }
+  ];
+
+  const Bases = {
+    defs: BASE_DEFS, states: {}, visuals: null, visualsWorld: null, bannerEl: null, patrolT: 16, _lastToast: {},
+    buildStatic(world) {
+      // Static 3D landmark dressing. Colliders are only the low cover pieces placed around the perimeter so
+      // captures, vehicle spawns and FOB resupply areas stay walkable.
+      const M = world.M; if (!M) return;
+      world.bases = BASE_DEFS.map(b => ({ ...b }));
+      const add = (o) => world.addBox(o);
+      const dec = (w, h, d, x, y, z, m, ry = 0) => { const o = world.decor(w, h, d, x, y, z, m); if (ry) o.rotation.y = ry; return o; };
+      const sandMat = world.M.concreteDark;
+      const boxCover = (x, z, w, d, mat, ry = 0, h = 0.82) => add({ x, z, w, d, h, baseY: 0, mat: mat || sandMat, cover: true, kind: 'lowcover', rotY: ry, name: 'base sandbag' });
+      const rad = (n, r) => n * Math.PI / 180;
+      // ---- F1 FOB HERON (southwest pad, -26.5, 33.5) ----
+      dec(3.2, 2.3, 2.4, -30.8, 1.15, 36.2, M.wood, 0.25); dec(3.4, 0.28, 2.6, -30.8, 2.36, 36.2, M.roof, 0.25);
+      boxCover(-30.4, 31.0, 2.3, 0.6, sandMat, 0.25); boxCover(-22.8, 36.2, 2.3, 0.6, sandMat, -0.2);
+      add({ x: -22.9, z: 36.0, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'supply crate' });
+      dec(0.12, 4.6, 0.12, -26.5, 2.3, 36.9, M.steel); dec(0.9, 0.55, 0.05, -26.0, 4.0, 36.9, M.glowCyan);
+      dec(0.35, 0.2, 0.35, -24.0, 1.05, 33.0, M.glowCyan);
+      // ---- F4 AEGIS AIRBASE (northwest pad, -26, -33.5) ----
+      for (let i = -8; i <= 8; i += 2) dec(0.22, 0.035, 1.5, -26 + Math.cos(0.65) * i, 0.02, -33.5 + Math.sin(0.65) * i, M.glowAmber, -0.65 + Math.PI / 2);
+      dec(18, 0.05, 0.18, -26 + Math.cos(0.65 + Math.PI / 2) * 4.3, 0.03, -33.5 + Math.sin(0.65 + Math.PI / 2) * 4.3, M.darkMetal, -0.65 + Math.PI / 2);
+      dec(18, 0.05, 0.18, -26 - Math.cos(0.65 + Math.PI / 2) * 4.3, 0.03, -33.5 - Math.sin(0.65 + Math.PI / 2) * 4.3, M.darkMetal, -0.65 + Math.PI / 2);
+      dec(8.0, 5.0, 6.4, -38.2, 2.5, -36.6, M.darkMetal, 0.12); dec(8.4, 0.4, 6.8, -38.2, 5.15, -36.6, M.roof, 0.12);
+      dec(0.85, 0.5, 0.08, -38.2, 2.4, -33.3, M.glassCyan);
+      dec(1.6, 7.0, 1.6, -16.6, 3.5, -37.8, M.steel); dec(2.2, 0.4, 2.2, -16.6, 7.2, -37.8, M.darkMetal); dec(1.8, 0.8, 0.2, -16.6, 6.4, -36.8, M.glassCyan);
+      dec(0.12, 4.8, 0.12, -26.0, 2.4, -37.8, M.steel); dec(0.95, 0.55, 0.05, -25.5, 4.15, -37.8, M.glowCyan);
+      boxCover(-16.9, -28.8, 2.4, 0.6, sandMat, 0.12); boxCover(-35.2, -28.9, 2.4, 0.6, sandMat, -0.1);
+      add({ x: -18.8, z: -31.6, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.steel, cover: true, kind: 'lowcover', name: 'airbase fuel crate' });
+      // ---- F2 FOB PETREL (east pier, 52.5, 17) ----
+      boxCover(50.0, 18.9, 1.9, 0.5, sandMat, 0); add({ x: 55.9, z: 15.2, w: 1.0, d: 1.0, h: 1.0, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'pier crate' });
+      dec(0.1, 4.2, 0.1, 55.0, 2.1, 18.6, M.steel); dec(0.85, 0.5, 0.05, 55.5, 3.75, 18.6, M.glowCyan); dec(0.7, 0.35, 0.35, 53.7, 0.55, 15.1, M.glowCyan);
+      // ---- F3 FOB SHORE (beach, 99.5, 72) ----
+      dec(3.0, 2.2, 2.4, 96.0, 1.1, 67.3, M.wood, -0.15); dec(3.2, 0.28, 2.6, 96.0, 2.25, 67.3, M.roof, -0.15);
+      boxCover(103.4, 74.8, 2.3, 0.55, sandMat, 0.55); boxCover(95.8, 70.2, 2.1, 0.55, sandMat, 0.4);
+      add({ x: 102.9, z: 69.9, w: 1.1, d: 1.1, h: 1.0, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'beach supply crate' });
+      dec(0.1, 4.4, 0.1, 101.8, 2.2, 75.6, M.steel); dec(0.85, 0.5, 0.05, 102.3, 3.95, 75.6, M.glowCyan);
+      // ---- E1 CRIMSON COMMAND (harbor CMD station, 24, 27.5) ----
+      boxCover(24.0, 22.6, 3.0, 0.55, M.darkMetal, 0); boxCover(29.2, 28.0, 0.55, 2.0, M.darkMetal, 0);
+      dec(0.12, 4.6, 0.12, 26.8, 2.3, 25.0, M.darkMetal); dec(0.9, 0.55, 0.05, 27.3, 4.0, 25.0, M.glowAmber);
+      dec(1.1, 1.5, 1.0, 21.0, 0.75, 25.8, M.darkMetal); dec(0.6, 0.35, 0.08, 21.0, 1.25, 26.32, M.glowAmber);
+      // ---- E2 NORTH RADAR BASE (34, -33.5) ----
+      dec(0.18, 8.6, 0.18, 37.2, 4.3, -36.8, M.steel); dec(2.6, 0.9, 0.16, 37.2, 8.2, -36.8, M.darkMetal, 0.5); dec(1.4, 0.65, 0.12, 37.2, 7.2, -36.6, M.glowAmber, 0.5);
+      dec(1.0, 1.15, 0.8, 30.8, 0.58, -36.2, M.darkMetal); dec(0.55, 0.3, 0.06, 30.8, 0.95, -35.76, M.glowAmber);
+      boxCover(34.0, -38.2, 3.4, 0.55, M.darkMetal, 0); boxCover(29.8, -33.5, 0.55, 2.4, M.darkMetal, 0);
+      dec(0.1, 4.5, 0.1, 36.4, 2.25, -36.4, M.darkMetal); dec(0.9, 0.52, 0.05, 36.9, 3.9, -36.4, M.glowAmber);
+      // ---- E3 VIPER VILLAGE (jungle village, 121, 89.5) ----
+      boxCover(121.4, 94.3, 2.4, 0.55, M.wood, -0.05); boxCover(124.2, 87.2, 2.0, 0.5, M.wood, 0.4);
+      dec(0.12, 4.6, 0.12, 118.4, 2.3, 92.4, M.darkMetal); dec(0.9, 0.52, 0.05, 118.9, 3.95, 92.4, M.glowAmber);
+      dec(0.9, 1.3, 0.7, 117.5, 0.65, 91.2, M.wood); dec(0.5, 0.3, 0.06, 117.5, 1.05, 91.58, M.glowAmber);
+    },
+    init() {
+      this.states = {};
+      const prog = (G.save && G.save.progress) || {};
+      const cap = prog.capturedBases || {};
+      for (const b of this.defs) {
+        let owner = b.owner;
+        if (b.owner === 'enemy' && cap[b.id]) owner = 'friendly';
+        this.states[b.id] = { owner, holdT: 0, inside: false, resupplyCd: 0, active: false, _warned: 0 };
+      }
+      this.refreshVisuals(true);
+    },
+    begin(def) {
+      this.init();
+      // In linear spec-ops, keep captured bases persistent; freshly captured in patrol carry over to OP-07.
+      this.patrolT = 18;
+      this._lastToast = {};
+    },
+    ownerOf(id) { return (this.states[id] && this.states[id].owner) || (this.defs.find(b => b.id === id) || {}).owner || 'enemy'; },
+    isFriendlyAt(x, z, pad = 0) {
+      for (const b of this.defs) { if (this.ownerOf(b.id) !== 'friendly') continue; if (Math.hypot(x - b.x, z - b.z) <= b.r + pad) return b; }
+      return null;
+    },
+    nearestFriendly(x, z, filter) {
+      let best = null, bd = 1e9;
+      for (const b of this.defs) {
+        if (this.ownerOf(b.id) !== 'friendly') continue;
+        if (filter === 'air' && !b.air) continue;
+        const d = Math.hypot(x - b.x, z - b.z); if (d < bd) { bd = d; best = b; }
+      }
+      return best ? { ...best, dist: bd } : null;
+    },
+    ensureVisuals() {
+      if (this.visuals && this.visualsWorld === G.world) return;
+      this.visuals = null; this.visualsWorld = G.world;
+      if (!G.world || !G.world.scene || !THREE) return;
+      const scene = G.world.scene; const out = [];
+      for (const b of this.defs) {
+        const grp = new THREE.Group(); grp.position.set(0, 0, 0);
+        const mat = new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 4.4, 6), new THREE.MeshPhongMaterial({ color: 0x9fb1b8 }));
+        pole.position.set(b.flag[0], 2.2, b.flag[1]); grp.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.66), mat); flag.position.set(b.flag[0] + 0.58, 3.95, b.flag[1]); flag.rotation.y = 0.25; grp.add(flag);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(b.r - 0.28, b.r, 36), new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(b.x, 0.055, b.z); grp.add(ring);
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.5, 8), new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2 }));
+        beacon.position.set(b.x, 0.28, b.z); grp.add(beacon);
+        // small emissive marker diamond at flag top for long-distance readability
+        const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: b.color || 0x4adbe2 })); mark.position.set(b.flag[0], 4.75, b.flag[1]); grp.add(mark);
+        scene.add(grp); out.push({ id: b.id, grp, flag, ring, beacon, mark, flagMat: mat, ringMat: ring.material, beaconMat: beacon.material, markMat: mark.material });
+      }
+      this.visuals = out;
+    },
+    refreshVisuals(force) {
+      this.ensureVisuals(); if (!this.visuals) return;
+      for (const v of this.visuals) {
+        const b = this.defs.find(x => x.id === v.id); const st = this.states[v.id]; if (!b || !st) continue;
+        const col = st.owner === 'friendly' ? 0x4adbe2 : 0xff5648;
+        v.flagMat.color.setHex(col); v.ringMat.color.setHex(col); v.beaconMat.color.setHex(col); v.markMat.color.setHex(col);
+        v.ringMat.opacity = 0.26;
+      }
+    },
+    capture(b) {
+      const st = this.states[b.id]; if (!st) return;
+      st.owner = 'friendly'; st.holdT = 0;
+      const prog = G.save && G.save.progress; if (prog) { prog.capturedBases = prog.capturedBases || {}; prog.capturedBases[b.id] = true; if (BP.saveNow) BP.saveNow(); }
+      if (G.stats) G.stats.captures = (G.stats.captures || 0) + 1;
+      const p = G.player; if (p) p.cp = Math.min(p.maxCp || 6, (p.cp || 0) + 1);
+      BP.toast && BP.toast(`据点已占领：${b.name} · 转为前线补给点 · 指挥点 +1`, 'good', 3600);
+      BP.radio && BP.radio('OVERSEER', `${b.name}已升起友军旗。该据点现在可以补给与维修，继续推进。`, 4200);
+      try { BP.AudioSys && BP.AudioSys.objective && BP.AudioSys.objective(); } catch (e) { }
+      this.refreshVisuals(true);
+    },
+    resupply(b, p, first) {
+      const v = p.vehicleRef;
+      if (first) {
+        p.hp = Math.min(p.maxHp, p.hp + 35); p.armor = p.maxArmor; p.stims = Math.max(p.stims || 0, 2); p.grenades = Math.max(p.grenades || 0, 2);
+        for (const k of ['primary', 'sidearm']) { const w = p.weapons && p.weapons[k]; if (w && w.s) { w.reserve = Math.max(w.reserve || 0, w.s.reserve || 0); if (w.state !== 'reloading') w.ammo = Math.max(w.ammo || 0, w.s.mag || 0); } }
+        if (v && v.alive) {
+          v.hp = Math.min(v.maxHp, v.hp + Math.max(120, v.maxHp * 0.55));
+          if (v.type === 'heli') { v.ammo = 350; v.flares = Math.max(v.flares || 0, 3); }
+          else if (v.type === 'jet') { v.ammo = Math.max(v.ammo || 0, 480); v.flares = Math.max(v.flares || 0, 8); if (v.secAmmo != null) v.secAmmo = Math.max(v.secAmmo, 6); if (v.wvrAmmo != null) v.wvrAmmo = Math.max(v.wvrAmmo, 4); }
+          else if (v.type === 'boat') { v.ammo = 520; }
+        }
+        if (G.stats) G.stats.baseResupplies = (G.stats.baseResupplies || 0) + 1;
+        const key = 'enter_' + b.id; const now = G.runTime || 0;
+        if (!this._lastToast[key] || now - this._lastToast[key] > 10) {
+          this._lastToast[key] = now;
+          BP.toast && BP.toast(`已在我方基地补给整备：${b.name} · 生命/护甲/弹药${v ? ' · 载具修复' : ''}`, 'good', 2800);
+          try { BP.AudioSys && BP.AudioSys.ui && BP.AudioSys.ui(); } catch (e) { }
+        }
+      } else {
+        p.hp = Math.min(p.maxHp, p.hp + 18); p.armor = Math.min(p.maxArmor, p.armor + 24);
+        for (const k of ['primary', 'sidearm']) { const w = p.weapons && p.weapons[k]; if (w && w.s && w.state !== 'reloading') { w.reserve = Math.max(w.reserve || 0, w.s.reserve || 0); w.ammo = Math.max(w.ammo || 0, w.s.mag || 0); } }
+        if (v && v.alive) { v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.25); if (v.type === 'heli') { v.ammo = Math.max(v.ammo || 0, 350); v.flares = Math.max(v.flares || 0, 3); } if (v.type === 'jet') { v.ammo = Math.max(v.ammo || 0, 480); v.flares = Math.max(v.flares || 0, 8); if (v.secAmmo != null) v.secAmmo = Math.max(v.secAmmo, 6); if (v.wvrAmmo != null) v.wvrAmmo = Math.max(v.wvrAmmo, 4); } if (v.type === 'boat') v.ammo = Math.max(v.ammo || 0, 520); }
+      }
+    },
+    update(dt) {
+      if (!G.world || !G.player) return;
+      if (!this.states || !Object.keys(this.states).length) this.init();
+      this.ensureVisuals();
+      const p = G.player; if (p.dead) { this.hideBanner(); return; }
+      let banner = '', bannerCol = '#4adbe2', show = false;
+      let nearestB = null, nearestD = 1e9;
+      for (const b of this.defs) {
+        const st = this.states[b.id]; if (!st) continue;
+        const d = Math.hypot(p.pos.x - b.x, p.pos.z - b.z);
+        if (d < nearestD) { nearestD = d; nearestB = b; }
+        if (st.owner === 'friendly') {
+          if (d <= b.r + 0.6) {
+            if (!st.inside) { st.inside = true; st.resupplyCd = 12; this.resupply(b, p, true); }
+            st.resupplyCd -= dt;
+            if (st.resupplyCd <= 0) { st.resupplyCd = 12; this.resupply(b, p, false); }
+          } else st.inside = false;
+        } else if (st.owner === 'enemy') {
+          st.inside = false;
+          const enemiesNear = (G.enemies || []).filter(e => e.alive && Math.hypot(e.pos.x - b.x, e.pos.z - b.z) <= b.r + 5.0).length;
+          if (d <= b.r && enemiesNear === 0) {
+            st.holdT += dt;
+            if (st.holdT >= 4.0) { this.capture(b); st.holdT = 0; }
+          } else if (st.holdT > 0) st.holdT = Math.max(0, st.holdT - dt * 0.8);
+          // keep enemy base ring subtly pulsing when the player is close
+        }
+        // visuals proximity: hide distant rings/marks to save fill rate
+        if (this.visuals) {
+          const v = this.visuals.find(x => x.id === b.id);
+          if (v) { const vis = d < 110; v.grp.visible = vis; if (vis) { const t = (G.runTime || 0) * 2.2; v.flag.rotation.z = Math.sin(t + b.x) * 0.05; v.flag.scale.x = 1 + Math.sin(t * 0.8) * 0.04; const pulse = 0.5 + 0.5 * Math.sin(t * 1.5); v.ringMat.opacity = st.owner === 'friendly' ? 0.2 + pulse * 0.14 : 0.22 + pulse * 0.12; v.mark.position.y = 4.75 + Math.sin(t) * 0.12; v.mark.rotation.y = t * 0.6; } }
+        }
+      }
+      if (nearestB && nearestD <= nearestB.r + 9) {
+        const st = this.states[nearestB.id]; show = true;
+        if (st.owner === 'friendly') {
+          banner = `<b style="color:#63e5ea">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#b7c6ca">友军基地 · 自动补给 / 装甲与载具维修中 · 距中心 ${nearestD.toFixed(0)}m</span>`;
+          bannerCol = '#63e5ea';
+        } else {
+          const enemiesNear = (G.enemies || []).filter(e => e.alive && Math.hypot(e.pos.x - nearestB.x, e.pos.z - nearestB.z) <= nearestB.r + 5.0).length;
+          bannerCol = '#ff5648';
+          if (st.holdT > 0.05) {
+            const pct = Math.min(100, st.holdT / 4.0 * 100).toFixed(0);
+            banner = `<b style="color:#f0ad2f">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#fff1d0">据点占领中 ${st.holdT.toFixed(1)} / 4.0s (${pct}%) · 留在圈内直到升起友军旗</span>`;
+            bannerCol = '#f0ad2f';
+          } else if (enemiesNear > 0) {
+            banner = `<b style="color:#ff8074">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#ffd2cc">敌方据点 · 圈内仍有 ${enemiesNear} 名敌军 · 清空后站入圈内 4 秒可占领</span>`;
+          } else {
+            banner = `<b style="color:#ff8074">${nearestB.code} · ${escUI(nearestB.name)}</b> <span style="color:#ffd2cc">敌方据点 · 圈内已清空 · 进入旗帜圈驻守 4 秒即可占领</span>`;
+          }
+        }
+      }
+      this.showBanner(show, banner, bannerCol);
+      // ---- open-world dynamic patrols ----
+      const isOpen = G.missionDef && G.missionDef.openWorld;
+      if (isOpen && G.mode === 'playing') {
+        this.patrolT -= dt;
+        if (this.patrolT <= 0) {
+          this.patrolT = 17;
+          const alive = (G.enemies || []).filter(e => e.alive).length;
+          if (alive < 11 && BP.Director && BP.Director.spawnEnemy) {
+            this.spawnPatrol();
+            // keep the open theater lively: if the sector is quiet, send a second patrol group
+            const alive2 = (G.enemies || []).filter(e => e.alive).length;
+            if (alive2 < 6) this.spawnPatrol();
+          }
+        }
+      }
+    },
+    spawnPatrol() {
+      const p = G.player; if (!p) return;
+      const patterns = [
+        ['rifleman', 'assault'], ['rifleman', 'assault'], ['assault', 'rifleman', 'sniper'], ['assault', 'rifleman', 'sniper'],
+        ['heavy', 'rifleman'], ['heavy', 'assault', 'rifleman'], ['insurgent', 'insurgent'], ['tank', 'rifleman'], ['tank'], ['ucav', 'assault'], ['boat']
+      ];
+      const group = patterns[(Math.random() * patterns.length) | 0];
+      // anchor points spread across both harbor and island, avoiding friendly bases and spawn-camping the player
+      const anchors = [[38, -30], [30, 20], [-8, 2], [10, -22], [26, 8], [124, 80], [110, 60], [80, 14]];
+      let a = anchors[(Math.random() * anchors.length) | 0]; let nf = BP.navNearestFree ? BP.navNearestFree(a[0], a[1], 4) : { x: a[0], z: a[1] };
+      for (let tries = 0; tries < 8; tries++) {
+        const dd = Math.hypot(nf.x - p.pos.x, nf.z - p.pos.z);
+        const friendly = this.isFriendlyAt(nf.x, nf.z, 12);
+        if (dd > 34 && !friendly) break;
+        a = anchors[(Math.random() * anchors.length) | 0]; nf = BP.navNearestFree ? BP.navNearestFree(a[0] + BP.rand(-6, 6), a[1] + BP.rand(-6, 6), 4) : { x: a[0], z: a[1] };
+      }
+      if (this.isFriendlyAt(nf.x, nf.z, 10)) return;
+      const D = BP.Director; const alert = Math.hypot(nf.x - p.pos.x, nf.z - p.pos.z) < 48;
+      let spawned = 0;
+      group.forEach((type, i) => {
+        const px = nf.x + (i - (group.length - 1) / 2) * 2.2, pz = nf.z + (i % 2 ? 1.5 : -1.2);
+        const e = D.spawnEnemy(type, px, pz, { alerted: alert, yaw: Math.random() * 6.28 });
+        if (e) spawned++;
+      });
+      if (spawned) {
+        BP.toast && BP.toast(`战区巡逻队进入：${group.map(t => t === 'rifleman' ? '步枪兵' : t === 'assault' ? '突击兵' : t === 'sniper' ? '狙击手' : t === 'heavy' ? '重装兵' : t === 'insurgent' ? '武装民兵' : t === 'tank' ? '主战坦克' : t === 'ucav' ? '察打无人机' : '突击快艇').join(' + ')}`, 'info', 2200);
+        this.lastPatrol = { x: nf.x, z: nf.z };
+      }
+    },
+    ensureBannerDom() {
+      if (this.bannerEl && document.body.contains(this.bannerEl)) return this.bannerEl;
+      const el = document.createElement('div'); el.id = 'bp-base-banner';
+      el.style.cssText = 'position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:30;display:none;max-width:78vw;padding:7px 14px;border:1px solid rgba(99,229,234,.35);background:rgba(4,10,13,.82);backdrop-filter:blur(6px);font-family:var(--body,Segoe UI,sans-serif);font-size:12px;line-height:1.45;color:#e8f4f5;border-radius:3px;pointer-events:none;text-align:center;letter-spacing:.02em;box-shadow:0 2px 18px rgba(0,0,0,.45)';
+      document.body.appendChild(el); this.bannerEl = el; return el;
+    },
+    showBanner(show, html, col) {
+      const el = this.ensureBannerDom();
+      if (!show) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
+      if (this._bannerHtml !== html) { el.innerHTML = html; this._bannerHtml = html; el.style.borderColor = (col || '#63e5ea') + '88'; }
+      if (el.style.display !== 'block') el.style.display = 'block';
+    },
+    hideBanner() { const el = this.bannerEl; if (el && el.style.display !== 'none') el.style.display = 'none'; },
+    statusText() {
+      return this.defs.map(b => { const st = this.states[b.id] || {}; return `${b.code} ${b.name}: ${st.owner === 'friendly' ? '友军' : '敌方'}`; }).join(' | ');
+    }
+  };
+  function escUI(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  BP.BASE_DEFS = BASE_DEFS; BP.Bases = Bases; BP.buildBasesStatic = (world) => Bases.buildStatic(world);
   BP.Warfare = Warfare;
   window.Warfare = Warfare;
 })();
