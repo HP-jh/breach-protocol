@@ -74,6 +74,8 @@
       this.lastDamageAt = -99; this.inCombatAt = -99; this.healing = 0; this.healRate = 0;
       this.skillCd = 0; this.skillMax = 24; this.skillBuffT = 0; this.scanT = 0;
       this.recoilDebtP = 0; this.recoilDebtY = 0; this.lastFireAt = -99;
+      this.recoilHeat = 0; this.braceT = 0; this.roleId = 'leader'; this.roleLabel = '队长'; this.playerSlot = 0; this.isLeader = true;
+      this.roleSkillCd = 0; this.roleSkillMax = 22;
       this.kickZ = 0; this.kickRX = 0; this.kickRZ = 0; this.kickRY = 0;
       this.swayX = 0; this.swayY = 0;
       this.dead = false; this.operatorId = 'assault'; this.opDef = null; this.loadout = null;
@@ -98,7 +100,8 @@
       this.loadout = loadout; this.operatorId = operatorId || loadout.operator || 'assault';
       this.opDef = BP.OPERATORS.find(o => o.id === this.operatorId) || BP.OPERATORS[0];
       const ins = insertion || { x: 0, z: -36, yaw: Math.PI };
-      this.pos.set(ins.x, 0, ins.z); this.vel.set(0, 0, 0); this.yaw = ins.yaw || 0; this.pitch = 0;
+      const spawnY = BP.spawnFloorAt ? BP.spawnFloorAt(ins.x, ins.z) : 0;
+      this.pos.set(ins.x, spawnY + 0.02, ins.z); this.vel.set(0, 0, 0); this.yaw = ins.yaw || 0; this.pitch = 0;
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2; this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
       this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false; this.slideCd = 0; this.onGround = true;
       this.shotTimer = 0; this.adsT = 0; this.adsActive = false; this.switchState = null; this.meleeCd = 0; this.meleeT = -1; this.grenadeCd = 0; this.autoReloadDelay = 0;
@@ -106,8 +109,19 @@
       this.lastDamageAt = -99; this.inCombatAt = -99; this.healing = 0; this.healRate = 0; this.dead = false;
       this.skillCd = 0; this.skillBuffT = 0; this.scanT = 0; this.recoilDebtP = 0; this.recoilDebtY = 0; this.kickZ = 0; this.kickRX = 0; this.kickRZ = 0; this.kickRY = 0;
       this.swayX = 0; this.swayY = 0; this.sprintT = 0; this.stepDist = 0; this.triggerHeld = false; this.triggerEdge = false;
+      this.recoilHeat = 0; this.braceT = 0; this.triggerHeld = false; this.triggerEdge = false; this.roleSkillCd = 0;
       this.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, damage: 0, damageTaken: 0, grenadeKills: 0, meleeKills: 0, cpSpent: 0, supportsUsed: 0, stimsUsed: 0, armorUsed: 0 };
       this.baseFov = (G.settings && G.settings.fov) || 88;
+      // v8: 10-man slot / role identity. Any slot can be chosen; the role grants a small realistic passive.
+      this.playerSlot = loadout.playerSlot != null ? (loadout.playerSlot | 0) : 0;
+      this.isLeader = !!loadout.isLeader;
+      this.roleId = loadout.playerRoleId || (this.isLeader ? 'leader' : 'rifleman');
+      this.roleLabel = loadout.playerRoleLabel || (this.isLeader ? '队长' : '步枪手');
+      this.roleSkillMax = this.roleId === 'drone' ? 22 : this.roleId === 'medic' ? 24 : 20;
+      if (this.roleId === 'heavy') { this.armor += 20; this.maxArmor += 20; }
+      if (this.roleId === 'medic') { this.stims += 1; }
+      if (this.roleId === 'at') { this.grenades += 1; }
+      if (this.roleId === 'breacher') { this.grenades += 1; }
       // Per-operator passives
       this.skillMax = 24;
       if (this.operatorId === 'assault') { this.skillMax = 22; }
@@ -376,17 +390,26 @@
         if (wCol && wCol.destructible && !hitEnemy) { /* handled above */ }
       }
 
-      // ---- Recoil, feedback ----
-      const adsK = lerp(1, 0.72, this.adsT) * (this.skillBuffT > 0 ? 0.7 : 1);
+      // ---- v8 realistic recoil, feedback ----
+      // Shot-to-shot climb (first shot highest), horizontal walk pattern, stance / movement / ADS / role mods.
       const bi = w.burstIndex++;
-      const pattern = [-1.0, -0.45, 0.55, 0.9, 0.25, -0.65, 1.0, 0.35, -0.8, 0.6, 0.1, -0.5][bi % 12];
-      const dp = s.recoilPitch * adsK * (this.crouched ? 0.86 : 1);
-      const dy = s.recoilYaw * adsK * pattern * (s.auto ? 0.75 : 1);
+      const ramp = Math.min(s.auto ? 1.9 : 1.45, 1 + bi * (s.auto ? 0.075 : 0.16));
+      const firstK = bi === 0 ? 1.16 : 1;
+      const roleK = (this.roleId === 'heavy' && s.id === 'lmg') ? 0.84 : 1;
+      const braceK = this.braceT > 0 ? 0.52 : 1;
+      const moveK = (this.sprinting ? 1.25 : 1) * (this.onGround ? 1 : 1.28);
+      const adsK = lerp(1, 0.68, this.adsT) * (this.skillBuffT > 0 ? 0.7 : 1) * roleK * braceK;
+      const pattern = [-0.18, 0.46, -0.82, 0.95, -0.36, 0.62, -1.0, 0.74, -0.48, 0.24, 0.86, -0.66][bi % 12];
+      const dp = s.recoilPitch * ramp * firstK * adsK * moveK * (this.crouched && this.onGround ? 0.78 : 1);
+      const dy = (s.recoilYaw * adsK * pattern * (s.auto ? 0.95 : 1) + rand(-0.14, 0.14) * s.recoilYaw * adsK) * ramp * moveK;
       this.pitch = clamp(this.pitch + dp, -1.45, 1.45); this.yaw += dy;
-      this.recoilDebtP += dp; this.recoilDebtY += dy;
-      this.kickZ = Math.min(0.12, this.kickZ + s.kick * 0.9); this.kickRX = Math.min(0.32, this.kickRX + s.kick * 4.2);
-      this.kickRZ = rand(-1, 1) * s.kick * 1.1; this.kickRY = rand(-1, 1) * s.kick * 0.8;
-      this.shake = Math.min(1, this.shake + s.kick * 2.2 * ((G.settings && G.settings.screenShake) ?? 1));
+      // Only ~56% of the climb is auto-recovered after the burst: the shooter must re-aim, as in real fire.
+      this.recoilDebtP += dp * 0.56; this.recoilDebtY += dy * 0.56;
+      this.recoilHeat = Math.min(14, (this.recoilHeat || 0) + 1);
+      const kickMul = (s.pellets > 1 ? 1.65 : 1) * (this.adsT > 0.5 ? 0.86 : 1);
+      this.kickZ = Math.min(0.28, this.kickZ + s.kick * 1.65 * kickMul); this.kickRX = Math.min(0.68, this.kickRX + s.kick * 7.8 * kickMul);
+      this.kickRZ = rand(-1, 1) * s.kick * 1.7; this.kickRY = rand(-1, 1) * s.kick * 1.15;
+      this.shake = Math.min(1, this.shake + s.kick * 3.4 * ((G.settings && G.settings.screenShake) ?? 1));
       // Muzzle flash + light + audio + casing
       w.flashT = 0.055; w.flash.visible = true; w.flash.rotation.z = rand(0, 6.28); const fs = rand(0.75, 1.25) * (s.pellets > 1 ? 1.35 : 1); w.flash.scale.set(fs, fs, fs);
       const quiet = (s.noiseMul || 1) < 0.7;
@@ -407,12 +430,14 @@
       return true;
     }
     fireSpecialShot(s, w, baseDir, right, up, muzzlePos) {
-      const D = BP.Director; const rec = 1 - 0.25 * this.adsT;
-      this.pitch = clamp(this.pitch + s.recoilPitch * 0.55 * rec, -1.45, 1.45);
-      this.yaw += s.recoilYaw * (Math.random() * 2 - 1) * 0.6;
-      this.kickZ = Math.min(0.16, this.kickZ + s.kick * 1.15); this.kickRX = Math.min(0.34, this.kickRX + s.kick * 4.5);
-      this.kickRZ = rand(-1, 1) * s.kick * 1.1;
-      this.shake = Math.min(1, this.shake + s.kick * 2.2 * ((G.settings && G.settings.screenShake) ?? 1));
+      const D = BP.Director; const rec = 1 - 0.22 * this.adsT;
+      const dp = s.recoilPitch * 0.82 * rec * (this.crouched ? 0.82 : 1) * (this.braceT > 0 ? 0.55 : 1);
+      const dy = s.recoilYaw * (Math.random() * 2 - 1) * 0.85 * rec;
+      this.pitch = clamp(this.pitch + dp, -1.45, 1.45); this.yaw += dy;
+      this.recoilDebtP += dp * 0.3; this.recoilDebtY += dy * 0.3;
+      this.kickZ = Math.min(0.34, this.kickZ + s.kick * 2.3); this.kickRX = Math.min(0.8, this.kickRX + s.kick * 9.5);
+      this.kickRZ = rand(-1, 1) * s.kick * 2.0;
+      this.shake = Math.min(1, this.shake + s.kick * 4.2 * ((G.settings && G.settings.screenShake) ?? 1));
       w.flashT = 0.07; w.flash.visible = true; w.flash.rotation.z = rand(0, 6.28);
       const fs = s.special === 'rocket' ? 1.7 : s.special === 'gl' ? 1.25 : 1.05; w.flash.scale.set(fs, fs, fs);
       AudioSys.shot(s.id, 0, false);
@@ -443,6 +468,9 @@
       if (this.crouched && this.sliding) sp *= 1.75;
       if (!this.onGround) sp += s.moveSpread * 1.6 + 1.2;
       sp += this.suppressed * 0.75;
+      // v8: sustained fire blooms the cone; heavy barrel heat / movement makes it worse, crouch-brace tames it
+      const bloomK = (s.spreadBloom || 0) * (this.braceT > 0 ? 0.55 : 1) * (this.crouched && this.onGround ? 0.78 : 1);
+      sp += Math.min(s.bloomCap || 2.2, (this.recoilHeat || 0) * bloomK * 0.34);
       if (this.skillBuffT > 0) sp *= 0.9;
       return Math.max(0.01, sp);
     }
@@ -463,6 +491,36 @@
         AudioSys.impact(0); BP.toast('轻掩体已摧毁', 'info', 1100);
         if (G.stats) G.stats.coversDestroyed = (G.stats.coversDestroyed || 0) + 1;
       }
+    }
+    // v8: role identity active ability (Z). Kept simple and CPU-cheap.
+    useRoleAbility() {
+      const p = this; if (this.dead || this.roleSkillCd > 0) { if (this.roleSkillCd > 0) BP.toast(`${this.roleLabel}技能冷却中 · ${Math.ceil(this.roleSkillCd)}s`, 'info', 1200); return false; }
+      const rid = this.roleId;
+      if (rid === 'leader') {
+        // 队长激励：短暂稳住后坐力
+        this.braceT = 5; this.roleSkillCd = this.roleSkillMax; BP.toast('队长口令：稳住射击 · 5 秒内后坐力 -48%', 'good', 2000); BP.radio('小队频道', '听我口令，稳住射击！', 1800); AudioSys.ui();
+      } else if (rid === 'heavy') {
+        this.braceT = 6; this.recoilHeat = 0; this.roleSkillCd = this.roleSkillMax; BP.toast('重武器手：架枪压制 · 6 秒后坐力 -48%', 'good', 2000); AudioSys.reload('start', false);
+      } else if (rid === 'drone') {
+        if (BP.Director && BP.Director.playerDroneRecon) BP.Director.playerDroneRecon();
+        this.roleSkillCd = this.roleSkillMax;
+      } else if (rid === 'medic') {
+        const p0 = G.player; let healed = 0;
+        if (p0) { p0.hp = Math.min(p0.maxHp, p0.hp + 28); healed++; }
+        for (const a of G.allies) { if (a.alive && !a.downed) { const d = Math.hypot(a.pos.x - this.pos.x, a.pos.z - this.pos.z); if (d < 11) { a.hp = Math.min(a.maxHp, a.hp + 30); healed++; } } }
+        this.roleSkillCd = this.roleSkillMax; BP.toast(`卫生员：战地急救 · 治疗 ${healed} 名队员`, 'good', 2200); BP.radio('卫生员频道', '急救包已展开，附近队员包扎完毕。', 1900); AudioSys.ui();
+      } else if (rid === 'at') {
+        // 反装甲手：快速补给 1 发破甲火箭（若主武器是 AT-9）
+        const w = this.weapons.primary; if (w && w.s.id === 'at') { w.reserve = Math.min(w.reserve + 1, 8); BP.toast('反装甲手：备用破甲弹 +1', 'good', 1900); } else BP.toast('反装甲手：检查反装甲武器与弹药', 'info', 1600);
+        this.roleSkillCd = this.roleSkillMax; AudioSys.reload('start', false);
+      } else if (rid === 'marksman') {
+        this.braceT = 4; this.recoilHeat = 0; this.roleSkillCd = this.roleSkillMax; BP.toast('精确射手：屏息 · 4 秒后坐力 -48%', 'good', 1800); AudioSys.ui();
+      } else if (rid === 'breacher') {
+        this.grenades += 1; this.roleSkillCd = this.roleSkillMax; BP.toast('爆破手：追加 1 枚破片手雷', 'good', 1900); AudioSys.ui();
+      } else {
+        this.braceT = 3; this.roleSkillCd = this.roleSkillMax; BP.toast('步枪手：短点射姿态 · 3 秒后坐力 -48%', 'info', 1700);
+      }
+      return true;
     }
     throwGrenade() {
       if (this.dead || this.grenades <= 0 || this.grenadeCd > 0 || this.throwing) { if (this.grenades <= 0) BP.toast('手雷已耗尽', 'warn'); return false; }
@@ -521,6 +579,10 @@
       } else if (G.runTime - this.lastDamageAt > 6 && this.hp < (this.operatorId === 'support' ? 85 : 70)) {
         this.hp = Math.min(this.operatorId === 'support' ? 85 : 70, this.hp + 7.5 * dt);
       }
+      // v8 role ability cooldown / brace / recoil heat decay
+      if (this.roleSkillCd > 0) this.roleSkillCd = Math.max(0, this.roleSkillCd - dt);
+      if (this.braceT > 0) this.braceT = Math.max(0, this.braceT - dt);
+      this.recoilHeat = Math.max(0, this.recoilHeat - dt * (this.recoilHeat > 8 ? 9 : 4.2));
       // damage indicators
       for (const d of this.damageDirs) d.t -= dt; this.damageDirs = this.damageDirs.filter(d => d.t > 0);
       // command point regeneration
@@ -535,6 +597,7 @@
       if (Input.justKeys.has('KeyV')) this.melee();
       if (Input.justKeys.has('KeyH')) this.useStim();
       if (Input.justKeys.has('KeyE')) this.useSkill();
+      if (Input.justKeys.has('KeyZ')) this.useRoleAbility();
       if (Input.justKeys.has('KeyQ')) this.switchTo(this.lastSlot);
       if (Input.justKeys.has('Digit1')) this.switchTo('primary');
       if (Input.justKeys.has('Digit2')) this.switchTo('sidearm');
@@ -664,9 +727,10 @@
       // melee animation timer
       if (this.meleeT >= 0) { this.meleeT += dt; if (this.meleeT > 0.5) this.meleeT = -1; }
 
-      // recoil recovery after burst pause
-      if (G.runTime - this.lastFireAt > 0.16 && (this.recoilDebtP > 0.0001 || Math.abs(this.recoilDebtY) > 0.0001)) {
-        const k = 1 - Math.exp(-6.2 * dt);
+      // v8: recoil recovery after burst pause (weapon-specific settle rate; crouch/brace settle faster)
+      if (G.runTime - this.lastFireAt > 0.14 && (this.recoilDebtP > 0.0001 || Math.abs(this.recoilDebtY) > 0.0001)) {
+        const recRate = (w.s.recoilRecover || 6.5) * (this.crouched && this.onGround ? 1.12 : 1) * (this.braceT > 0 ? 1.25 : 1) * 0.82;
+        const k = 1 - Math.exp(-recRate * dt);
         const rp = this.recoilDebtP * k, ry = this.recoilDebtY * k;
         this.pitch = clamp(this.pitch - rp, -1.45, 1.45); this.yaw -= ry; this.recoilDebtP -= rp; this.recoilDebtY -= ry;
       }
@@ -748,7 +812,7 @@
       const w = this.weapon; if (!w) return;
       const g = w.group;
       // decay springs
-      this.kickZ = damp(this.kickZ, 0, 17, dt); this.kickRX = damp(this.kickRX, 0, 15, dt); this.kickRZ = damp(this.kickRZ, 0, 14, dt); this.kickRY = damp(this.kickRY, 0, 14, dt);
+      this.kickZ = damp(this.kickZ, 0, 12, dt); this.kickRX = damp(this.kickRX, 0, 11, dt); this.kickRZ = damp(this.kickRZ, 0, 10, dt); this.kickRY = damp(this.kickRY, 0, 10, dt);
       const adsE = easeOut(this.adsT);
       const rail = this.sliding ? 1 : 0;
       let px = lerp(w.hipPos.x, w.adsPos.x, adsE), py = lerp(w.hipPos.y, w.adsPos.y, adsE), pz = lerp(w.hipPos.z, w.adsPos.z, adsE);

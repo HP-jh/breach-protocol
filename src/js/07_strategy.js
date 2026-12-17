@@ -91,6 +91,11 @@
     { id: 'tide_tank', name: '南道坦克泊位', sub: 'TANK BAY', desc: '出生在主战坦克旁：沿南侧大道即可驾车推进，或直接驶向港区腹地。', x: 29.0, z: 37.0, yaw: 1.57, route: '东线' },
     { id: 'tide_heli', name: '西南停机坪', sub: 'HELI PAD', desc: '紧邻武装直升机停机位，起飞即可进入空战航线。', x: -27.5, z: 31.5, yaw: -2.58, route: '西线' }
   ];
+  const INS_FORTRESS = [
+    { id: 'fort_beach', name: '西岸滩头', sub: 'WEST BEACH', desc: '从西岸滩头徒步渗透，沿小径直插东岸前哨；掩体多但路程最长。', x: 98.6, z: 74.2, yaw: -1.03, route: '西线' },
+    { id: 'fort_pad', name: '雨林停机坪', sub: 'RAINFOREST PAD', desc: '空降到东侧停机坪，贴近前哨与要塞核心；开局即接敌。', x: 126.5, z: 78.5, yaw: 0.70, route: '东线' },
+    { id: 'fort_lz', name: '林间 LZ', sub: 'JUNGLE LZ', desc: '从南侧林间 LZ 插入，位于村落要塞外围，适合近战与爆破手。', x: 118.8, z: 80.4, yaw: 3.14, route: '南线' }
+  ];
   const MISSIONS = [
     {
       id: 'silent', num: '01', name: '静默插入', en: 'SILENT INSERT', tag: '渗透 / 情报 / 暗杀', difficulty: '低威胁',
@@ -257,7 +262,127 @@
         { type: 'extract', title: '丛林 LZ 登机撤离', detail: '在 LZ 圈内坚守 1.8 秒，等待救援直升机接应撤离', radio: '「蝮蛇」已被击毙！武装分子正在溃散，救援直升机已转向 LZ——进入撤离圈，守住 1.8 秒，我们回家。',
           point: [121.5, 89.5], radius: 5.2, hold: 1.8, forbidSpawn: true }
       ]
+    },
+    {
+      id: 'tempest', num: '05', name: '铁幕风暴', en: 'IRON TEMPEST', tag: '风暴夜战 / 海空联合 / 饱和蜂群', difficulty: '极高威胁 · 夜战三栖',
+      desc: 'OP-05：风暴夜，敌方雇佣舰队「赤潮」突入 Port Azure。东栈桥固守 30 秒 → 驶艇出海击沉旗舰「风暴先锋」→ 港区停机坪重夺雨林般制空权 → 击毙督战官「雷锤」→ 东栈桥登艇撤离。',
+      longDesc: '风暴夜降低能见度：远距离肉眼识别更困难，但闪电会短暂照亮战场。海战可登乘巡逻艇 76mm、坦克 125mm 或直升机火箭；空战使用港区东南停机坪的直-9，按 C 释放热诱弹对抗跟踪导弹。第 3、5、6 阶段会出现 5–9 架规模的协调蜂群：领航机高空标定、诱饵机佯动、主攻与左右两翼错时俯冲——听无线电判断来袭方向，别让它们贴脸。',
+      threatDelta: 2, rewardMult: 1.5, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3, theme: 'storm',
+      reward: { xp: 1460, supply: 420, intel: 130, parts: 62, reputation: 230 },
+      enemySummary: '突击队 · 重装兵 · 主战坦克 ×1 ·「水蛭」快艇 ×5 · 旗舰「风暴先锋」×1 ·「秃鹫」武直 ×3 ·「海东青」攻击机 ×3 · 协调蜂群 ×22（分 5 波）· 督战官「雷锤」×1',
+      enemyComp: [
+        ['「水蛭」突击快艇', 5, '风暴夜从多个方位压入，主炮曲射；可用舰炮、坦克主炮与直升机火箭击沉'],
+        ['旗舰「风暴先锋」', 1, '双倍血量旗舰，击沉后夺回港外锚地；伴随 2 艘护航艇与空中掩护'],
+        ['「秃鹫」武直', 3, '绕圈猎杀与跟踪导弹；第 4 阶段空战主力'],
+        ['「海东青」攻击机', 3, '高速掠袭与空地导弹；可用热诱弹摆脱锁定'],
+        ['协调蜂群', 22, '领航机高空标定 + 诱饵机高速佯动 + 主攻/左右两翼错时俯冲；受击会侧向抖振规避'],
+        ['督战官「雷锤」', 1, '重甲督战官，带重装兵与蜂群护卫；击毙后开放撤离']
+      ],
+      modifier: { name: '风暴夜袭', desc: '夜间风暴：能见度下降、闪电致盲瞬间；敌方增援更凶，蜂群按真实角色分工多轴突击。', enemyViewMul: 0.9, enemySpreadMul: 0.93, allyDmgMul: 1.05 },
+      recommended: '主武器：Bastion / SY-12「蜂群」反蜂群，备一把拒马 AT-9 打护航艇；东栈桥固守时贴近掩体，听到领航机电机声优先打领航与诱饵；空战按 C 放热诱弹。',
+      opening: 'OVERSEER → 破阵：气象台发出风暴警告，但敌雇佣舰队「赤潮」正趁夜摸进 Port Azure。上级命令：东栈桥固守 30 秒，随后出海击沉旗舰「风暴先锋」，再把港区上空和守军指挥链一起拔掉。',
+      opord: {
+        situation: '敌雇佣舰队「赤潮」借风暴夜掩护，以旗舰「风暴先锋」为首进入港外锚地；港区守军与装甲、蜂群分队同时反扑，试图重新夺回东栈桥载具泊位。',
+        mission: '十人小队在东栈桥坚守 30 秒，登艇/登机击沉旗舰「风暴先锋」与护航艇；夺回东南停机坪制空权，击毙督战官「雷锤」，最后从东栈桥撤离。',
+        execution: '第 2 阶段围绕东栈桥泊位固守，坦克与巡逻艇可直接覆盖海面；第 3 阶段集中舰炮/火箭先打旗舰；第 4 阶段登直-9清空敌机，导弹告警按 C 热诱弹；第 5 阶段蜂群多轴来袭，优先击落领航机并用自动火力拦截；第 6 阶段撤离时两侧同时压上两波蜂群，保持移动。',
+        intent: '目的：把「赤潮」舰队挡在港外并打断其指挥链；关键任务：旗舰必须击沉、港区上空必须清空、督战官必须击毙。蜂群是消耗品，别用单发狙击枪硬追。',
+        support: '10 人小队、无人机操控手侦察、重武器手对空压制；玩家若是无人机操控手可按 Z 释放单兵侦察无人机，队长模式下按 X 下达成套指令。',
+        signal: '频道 OPS-1；风暴与空情由 OVERSEER 播报；蜂群来袭时无线电会提示领航/诱饵/两翼角色。'
+      },
+      storyTitle: '风暴里的舰队',
+      epilogue: 'OVERSEER：旗舰火光映在风暴云上，督战官「雷锤」被确认击毙。赤潮舰队残部掉头逃向公海——Port Azure 的灯还亮着。天亮之前，把阵亡名单带回去。',
+      insertions: INS_TIDE,
+      stages: [
+        { type: 'reach', title: '风暴夜集结：抵达东栈桥', detail: '前往东栈桥中段载具泊位（可按 F 登艇/登机/上坦克）', radio: '风暴来了，抓紧时间。先到东栈桥中段集合——巡逻艇、坦克和直升机都泊在那里，下一分钟海面就会忙起来。',
+          point: [53, 17], radius: 6.0,
+          spawn: [ { type: 'heli', x: 78, z: 22, alerted: true }, { type: 'jet', x: 86, z: 54, alerted: true }, { type: 'boat', x: 86, z: 28, alerted: true }, { type: 'rifleman', x: 45.0, z: 11.0, alerted: true }, { type: 'assault', x: 41.6, z: 21.8, alerted: true }, { type: 'heavy', x: 42.2, z: 26.4, alerted: true } ] },
+        { type: 'defend', title: '守住东栈桥泊位 30 秒', detail: '留在泊位 7 米圈内，掩护补给艇靠泊', radio: '补给艇正在靠泊！守军、快艇和蜂群会一起压上来，固守 30 秒。',
+          point: [53, 17], radius: 7.0, duration: 30, fragoMid: 'FRAGO：蜂群从港外低空切入！注意领航机在高处盘旋，诱饵机会绕圈佯动——优先打领航机，再处理两翼！',
+          waves: [
+            { at: 0, radio: '第一波：突击队沿码头压上，海面有快艇！', spawn: [ { type: 'assault', x: 46.0, z: 11.2, yaw: 1.57, alerted: true }, { type: 'rifleman', x: 42.0, z: 22.0, yaw: 4.71, alerted: true }, { type: 'boat', x: 74, z: 25, alerted: true } ] },
+            { at: 9, radio: '第二波：重装兵与武装直升机接近，空中出现蜂群！', spawn: [ { type: 'heavy', x: 43.0, z: 27.0, yaw: 4.71, alerted: true }, { type: 'assault', x: 40.2, z: 17.0, yaw: 1.57, alerted: true }, { type: 'heli', x: 78, z: 20, alerted: true }, { type: 'swarm', x: 62, z: 26, count: 5, alerted: true } ] },
+            { at: 20, radio: '最后一波：坦克与两翼蜂群同时压上，顶住！', spawn: [ { type: 'tank', x: 33, z: 27, yaw: 1.57, alerted: true }, { type: 'assault', x: 46.2, z: 11.4, yaw: 1.57, alerted: true }, { type: 'boat', x: 80, z: 18, alerted: true }, { type: 'swarm', x: 60, z: 8, count: 6, alerted: true } ] }
+          ], spawn: [] },
+        { type: 'kill', title: '出海击沉旗舰「风暴先锋」', targetId: 'stormFlag', detail: '登乘快艇/直升机或坦克，集中火力击沉旗舰', radio: '泊位守住了！敌旗舰「风暴先锋」就在港外锚地，带两艘护航艇和空中掩护。出海，把它打到海里去！',
+          point: [86, 22], radius: 11, fragoMid: 'FRAGO：「风暴先锋」在转向！先清护航艇再集火旗舰；导弹咬住直升机时按 C 放热诱弹。',
+          spawn: [ { type: 'boat', x: 86, z: 18, tag: 'stormFlag', name: '旗舰「风暴先锋」', hpMul: 1.85, alerted: true }, { type: 'boat', x: 77, z: 35, alerted: true }, { type: 'boat', x: 96, z: 18, alerted: true }, { type: 'heli', x: 80, z: 40, name: '「秃鹫」武直 · 风暴猎手', alerted: true }, { type: 'jet', x: 68, z: 48, alerted: true } ] },
+        { type: 'airclear', title: '夺回风暴上空：击落增援机群', detail: '登乘港区东南停机坪的直-9「风暴」，击落来袭武直与攻击机', radio: 'FRAGO：旗舰沉没！敌增援机群正扑向港区，东南停机坪的直-9「风暴」已热车——升空，把风暴上空夺回来！',
+          point: [40, 34], radius: 6.5, pad: [40, 34],
+          spawn: [ { type: 'heli', x: 78, z: 12, name: '「秃鹫」武直 · 风暴一号', alerted: true }, { type: 'heli', x: 72, z: 42, name: '「秃鹫」武直 · 风暴二号', alerted: true }, { type: 'jet', x: 86, z: 54, name: '「海东青」攻击机 · 风暴三号', alerted: true }, { type: 'jet', x: 60, z: 58, name: '「海东青」攻击机 · 风暴四号', alerted: true } ] },
+        { type: 'kill', title: '击毙督战官「雷锤」', targetId: 'stormBoss', detail: '敌督战官在南侧指挥站中庭，带重装兵与蜂群护卫', radio: '空中清场！督战官「雷锤」正在南侧指挥站重整守军。下机或驾坦克压过去，打断「赤潮」的指挥链。',
+          point: [24, 27], radius: 8.5, fragoMid: 'FRAGO：「雷锤」放出两翼蜂群，别在开阔中庭站桩——绕到掩体后先打领航机！',
+          spawn: [ { type: 'warlord', x: 24, z: 30, tag: 'stormBoss', name: '督战官「雷锤」', alerted: true, hpMul: 1.15 }, { type: 'heavy', x: 18, z: 29, alerted: true }, { type: 'assault', x: 31, z: 25, alerted: true }, { type: 'assault', x: 29, z: 33, alerted: true }, { type: 'swarm', x: 31, z: 20, count: 7, alerted: true } ] },
+        { type: 'extract', title: '返回东栈桥登艇撤离', detail: '进入东栈桥撤离圈并坚守 1.8 秒', radio: '「雷锤」倒下了！残部正在放蜂群拖延——返回东栈桥，救援艇在等你们，撑住最后 1.8 秒！',
+          point: [53, 17], radius: 5.5, hold: 1.8, forbidSpawn: true,
+          spawn: [ { type: 'swarm', x: 66, z: 13, count: 4, alerted: true }, { type: 'swarm', x: 66, z: 24, count: 5, alerted: true } ] }
+      ]
+    },
+    {
+      id: 'fortress', num: '06', name: '赤潮要塞', en: 'CRIMSON FORTRESS', tag: '丛林登陆 / 要塞攻坚 / 蜂群防空', difficulty: '极高威胁 · 终局攻坚',
+      desc: 'OP-06：趁黄昏强攻「赤潮」要塞所在的雨林岛。滩头渗透 → 夺取东岸前哨终端 → 固守 34 秒顶住多轴蜂群 → 夺回雨林上空 → 攻入村落击毙要塞指挥官「赤鲨」→ LZ 撤离。',
+      longDesc: '三条插入路线（西岸滩头 / 雨林停机坪 / 林间 LZ）任选。第 3 阶段是 v8 蜂群战术的集中展示：5–10 架规模的蜂群分两到三个轴向先后压入，每群都有领航机、诱饵机与两翼主攻组；优先击落领航机会让诱饵与主攻失去标定节奏。第 4 阶段可登直-9进行空战，第 5 阶段村落要塞有重兵、狙击手与第二波蜂群，黄昏光照让远距离目标更难辨认。',
+      threatDelta: 2, rewardMult: 1.7, req: null, reqText: '常设行动 · 随时可部署', threatBase: 4, theme: 'dusk',
+      reward: { xp: 1750, supply: 500, intel: 160, parts: 82, reputation: 280 },
+      enemySummary: '丛林守军 ×20+ · 多轴协调蜂群 ×32（4 波）· 察打无人机 ×1 ·「秃鹫」武直 ×2 ·「海东青」攻击机 ×2 · 指挥官「赤鲨」×1',
+      enemyComp: [
+        ['丛林守军 / 重装兵', 12, '依托沙袋、前哨和木屋掩护；黄昏下视野略降但更会包抄'],
+        ['多轴协调蜂群', 32, '第 3 阶段三波 + 第 5 阶段反扑：领航标定、诱饵佯动、主攻与两翼错时俯冲；单群最多 10 架'],
+        ['「鹞鹰」察打无人机', 1, '高空侦察共享目标并发射导弹，优先用精确射手或防空火力处理'],
+        ['「秃鹫」武直 ×2 /「海东青」攻击机 ×2', 4, '第 4 阶段空战主力；直-9 可登机迎战，按 C 热诱弹'],
+        ['指挥官「赤鲨」', 1, '425 HP 重甲指挥官，村落核心；半血后呼叫第二波蜂群']
+      ],
+      modifier: { name: '黄昏要塞', desc: '日落逆光与密集丛林掩体；敌方蜂群协同度更高、波次更密。', enemyViewMul: 0.94, enemySpreadMul: 0.9, allyDmgMul: 1.08 },
+      recommended: '主武器：Bastion / VK-7 + SY-12 蜂群反制；第 3 阶段固守前哨时别站屋顶，优先清领航机；第 4 阶段尽快登上停机坪直-9；第 5 阶段让重武器手与无人机手先压制村落屋顶狙击手。',
+      opening: 'OVERSEER → 破阵：确认了，「赤潮」残部的老巢就是这座雨林岛。黄昏前拿下滩头，夺回前哨、天空和村落要塞，指挥官「赤鲨」不能活着离开。这是最后一块硬骨头。',
+      opord: {
+        situation: '「赤潮」雇佣兵残部退守雨林岛，把东岸前哨、停机坪与南侧村落改造成三层要塞；他们在林间部署了多轴蜂群发射巢，黄昏后可能趁夜突围。',
+        mission: '十人小队选择滩头/停机坪/LZ 插入，建立滩头阵地，夺取东岸前哨终端；固守 34 秒顶住三波蜂群反扑；清理雨林上空；攻入村落击毙「赤鲨」；LZ 撤离。',
+        execution: '第 1-2 阶段沿西岸或南线渗透，避免在开阔滩头久留；第 3 阶段在前哨半径 7 米内固守，听到无线电提示“领航机”即抬头搜索高空盘旋目标；第 4 阶段登直-9迎战 2 武直 2 攻击机；第 5 阶段村落近战前先放无人机侦察、让重武器手压制屋顶，击毙「赤鲨」后立即转移防蜂群报复。',
+        intent: '目的：彻底摧毁「赤潮」在雨林岛的最后指挥节点；关键任务：前哨终端数据、天空控制权、斩首「赤鲨」。玩家可以是 10 人中的任何一个岗位——队友时会收到 AI 队长实时下令，必须执行。',
+        support: '前哨附近有补给箱与情报物可拾取（按住 F）；无人机操控手周期放 UAV，玩家选无人机岗位时可按 Z 放单兵侦察机；按 X 打开指挥/受令面板。',
+        signal: '频道 OPS-1；蜂群来袭会播报轴向与角色；玩家受令时 HUD 左上角显示队长命令与倒计时。'
+      },
+      storyTitle: '赤潮要塞',
+      epilogue: 'OVERSEER：前哨失守、天空清空、指挥官「赤鲨」被击毙——「赤潮」在雨林岛的最后据点完了。直-9 从 LZ 拉起，天边还剩最后一线晚霞。破阵，你们把这座岛从敌人手里拿了回来。',
+      insertions: INS_FORTRESS,
+      stages: [
+        { type: 'reach', title: '滩头渗透：建立登陆场', detail: '从插入点向岛内推进，占领西岸滩头集结点', radio: '别指望从大门走进去。先在西岸滩头站稳脚跟，再沿小径摸向东岸前哨——滩头、前哨和村落都有掩体和补给箱。',
+          point: [104.5, 72.0], radius: 6.0,
+          spawn: [ { type: 'insurgent', x: 108.0, z: 71.5, alerted: false }, { type: 'insurgent', x: 109.5, z: 74.0, alerted: false }, { type: 'rifleman', x: 112.0, z: 69.5, alerted: false } ] },
+        { type: 'hack', title: '夺取东岸前哨终端', detail: '进入东岸前哨，按住 F 入侵终端 3.2 秒', radio: '前哨就在小径尽头，终端里有蜂群发射巢的坐标。按住 F 入侵 3.2 秒；小心诡雷和屋顶狙击手。',
+          point: [114.6, 64.5], radius: 3.4, hold: 3.2,
+          spawn: [ { type: 'insurgent', x: 112.8, z: 66.6, alerted: false, tag: 'fortGuard' }, { type: 'rifleman', x: 117.6, z: 66.0, alerted: false, tag: 'fortGuard' }, { type: 'sniper', x: 119.2, z: 62.8, alerted: false, tag: 'fortGuard' } ] },
+        { type: 'defend', title: '固守前哨：顶住蜂群三波反扑', detail: '留在前哨 7 米圈内坚守 34 秒；注意来自东北和南侧的多轴蜂群', radio: '终端数据到手了，但敌方已经发现我们！固守前哨 34 秒，顶住三波蜂群——听清楚：领航机在高空盘旋，诱饵机绕圈佯动，主攻和两翼会错时俯冲。优先打领航机！',
+          point: [114.6, 64.5], radius: 7.0, duration: 34, fragoMid: 'FRAGO：第二波从东北低空切入！领航机正在标定前哨，抬头找那个不俯冲、只在 14 米外绕圈的目标！',
+          waves: [
+            { at: 0, radio: '第一波：两翼蜂群同时接近，前哨东北与南侧各一群！', spawn: [ { type: 'swarm', x: 140, z: 70, count: 5, alerted: true }, { type: 'swarm', x: 128, z: 96, count: 5, alerted: true }, { type: 'insurgent', x: 117.0, z: 67.0, yaw: 3.6, alerted: true } ] },
+            { at: 12, radio: '第二波：蜂群 6 架 + 武装直升机，先打领航和诱饵！', spawn: [ { type: 'swarm', x: 134, z: 60, count: 6, alerted: true }, { type: 'assault', x: 111.0, z: 68.0, yaw: 0.8, alerted: true }, { type: 'heavy', x: 121.0, z: 64.0, yaw: 3.6, alerted: true }, { type: 'heli', x: 140, z: 62, alerted: true } ] },
+            { at: 24, radio: '最后一波：两个轴向 11 架 + 察打无人机！别挤在一起，分开射界！', spawn: [ { type: 'swarm', x: 138, z: 84, count: 6, alerted: true }, { type: 'swarm', x: 124, z: 98, count: 5, alerted: true }, { type: 'ucav', x: 136, z: 80, alerted: true }, { type: 'assault', x: 112.0, z: 62.0, yaw: 1.2, alerted: true } ] }
+          ], spawn: [] },
+        { type: 'airclear', title: '雨林上空清场：夺回制空权', detail: '登乘停机坪的直-9「赤潮克星」，击落 2 架武直与 2 架攻击机', radio: 'FRAGO：前哨守住了！敌机群正从东面压来，停机坪上的直-9已热车——升空迎战，按 C 放热诱弹！',
+          point: [128, 76], radius: 6.5, pad: [128, 76],
+          spawn: [ { type: 'heli', x: 144, z: 64, name: '「秃鹫」武直 · 要塞一号', alerted: true }, { type: 'heli', x: 140, z: 94, name: '「秃鹫」武直 · 要塞二号', alerted: true }, { type: 'jet', x: 148, z: 78, name: '「海东青」攻击机 · 要塞三号', alerted: true }, { type: 'jet', x: 118, z: 102, name: '「海东青」攻击机 · 要塞四号', alerted: true } ] },
+        { type: 'kill', title: '攻入村落：击毙指挥官「赤鲨」', targetId: 'fortBoss', detail: '村落要塞核心在南侧，周围有重装兵、狙击手与第二波蜂群', radio: '空情清空！「赤鲨」就在南边村落要塞里。下机徒步进入，先清屋顶狙击手和沙袋后的重装兵，再集火「赤鲨」。',
+          point: [119.2, 88.2], radius: 9.0, fragoMid: 'FRAGO：「赤鲨」半血了，他呼叫了两翼蜂群反扑！退到木屋和沙袋后，先打高空领航机——它不死，蜂群会一直有节奏地贴上来！',
+          spawn: [ { type: 'warlord', x: 118.8, z: 88.4, tag: 'fortBoss', name: '指挥官「赤鲨」', alerted: true, hpMul: 1.25 }, { type: 'heavy', x: 122.4, z: 86.8, alerted: true }, { type: 'insurgent', x: 117.2, z: 92.4, alerted: true }, { type: 'insurgent', x: 123.6, z: 90.6, alerted: true }, { type: 'sniper', x: 112.8, z: 88.2, alerted: true }, { type: 'sniper', x: 125.0, z: 92.2, alerted: true }, { type: 'swarm', x: 132, z: 90, count: 6, alerted: true } ] },
+        { type: 'extract', title: '林间 LZ 登机撤离', detail: '进入 LZ 撤离圈并坚守 2 秒', radio: '「赤鲨」被击毙了！「赤潮」的指挥链断了，残部正在溃散。进 LZ 圈，守 2 秒，我们回家。',
+          point: [121.5, 89.5], radius: 5.2, hold: 2.0, forbidSpawn: true }
+      ]
     }
+  ];
+  // v8: 10-man special-forces roster. Any slot can be chosen by the player.
+  // Slot 0 = commander (issues orders with X); slots 1-9 = team members who receive orders from the AI commander.
+  const SQUAD_POSITIONS = [
+    { slot: 0, id: 'leader', roleId: 'leader', callsign: '顾锋', name: '队长 · 顾锋', short: '队长', label: '队长 / 总指挥', desc: '指挥全队：X 下达 6 种指令 · Z「稳住射击」减后坐力', passive: '全队火力 +8%，指挥点上限更高' },
+    { slot: 1, id: 'deputy', roleId: 'leader', callsign: '楚澜', name: '副队长 · 楚澜', short: '副队长', label: '副队长 / A组组长', desc: '接受队长命令；Z 口令稳住射击；队长倒下时接替指挥', passive: '与队长同享稳定口令' },
+    { slot: 2, id: 'heavy', roleId: 'heavy', callsign: '磐石', name: '重武器手 · 磐石', short: '重武器', label: '重武器手', desc: '接受队长命令；Z 架枪压制 6 秒，后坐力 -48%，额外 20 护甲', passive: '轻机枪后坐力 -16%，护甲 +20' },
+    { slot: 3, id: 'at', roleId: 'at', callsign: '拒马', name: '反装甲手 · 拒马', short: '反装甲', label: '反装甲手', desc: '接受队长命令；优先处理坦克/舰艇；Z 补充 1 发破甲火箭', passive: '额外 1 枚手雷' },
+    { slot: 4, id: 'drone', roleId: 'drone', callsign: '蜂眼', name: '无人机操控手 · 蜂眼', short: '无人机', label: '无人机操控手', desc: '接受队长命令；Z 放飞单兵侦察无人机标记敌情', passive: '单兵侦察机 CD 22 秒' },
+    { slot: 5, id: 'medic', roleId: 'medic', callsign: '白鸽', name: '卫生员 · 白鸽', short: '卫生员', label: '卫生员', desc: '接受队长命令；Z 展开战地急救，治疗附近队员；靠近倒地队友按 F 扶起', passive: '额外 1 支急救针' },
+    { slot: 6, id: 'marksman', roleId: 'marksman', callsign: '鹰眼', name: '精确射手 · 鹰眼', short: '精确射手', label: '精确射手', desc: '接受队长命令；Z 屏息 4 秒稳住后坐力与散布', passive: '远距离击杀更稳定' },
+    { slot: 7, id: 'breacher', roleId: 'breacher', callsign: '破门', name: '爆破手 · 破门', short: '爆破手', label: '爆破手', desc: '接受队长命令；Z 追加 1 枚破片手雷清掩体', passive: '额外 1 枚手雷' },
+    { slot: 8, id: 'rifleman1', roleId: 'rifleman', callsign: '游隼', name: '步枪手 · 游隼', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' },
+    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' }
   ];
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
   const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
@@ -383,13 +508,22 @@
     return { xp: Math.round(m.reward.xp * mult), supply: Math.round(m.reward.supply * mult), intel: Math.round(m.reward.intel * mult), parts: Math.round(m.reward.parts * mult), reputation: Math.round(m.reward.reputation * mult) };
   }
 
+  function setPlayerSlot(slot) {
+    const v = clamp(slot | 0, 0, 9);
+    if (G.save && G.save.progress) { G.save.progress.playerSlot = v; saveNow(); }
+    return v;
+  }
   function prepareMission(missionId, insertionIndex = 0, opts = {}) {
     const def = MISSIONS_BY_ID[missionId]; if (!def) return { ok: false, reason: '未知任务' };
     if (!isMissionUnlocked(missionId) && !opts.force) return { ok: false, reason: '任务尚未解锁' };
     const opId = G.save.selectedOperator; sanitizeLoadout(opId); const lo = getLoadout(opId);
     if (computeLoadoutCost(lo) > budgetTotal()) return { ok: false, reason: '配装超出预算' };
     const ins = def.insertions[clamp(insertionIndex | 0, 0, def.insertions.length - 1)];
+    const playerSlot = clamp((G.save.progress.playerSlot != null ? G.save.progress.playerSlot | 0 : 0), 0, 9);
+    const slotDef = SQUAD_POSITIONS[playerSlot] || SQUAD_POSITIONS[0];
     G.missionDef = def; G.mission = def.id; G.insertion = insertionIndex; G.selectedInsertion = ins; G.loadout = JSON.parse(JSON.stringify(lo)); G.loadout.operator = opId; G.loadout.extraStims = 0;
+    G.loadout.playerSlot = playerSlot; G.loadout.isLeader = playerSlot === 0; G.loadout.playerRoleId = slotDef.roleId; G.loadout.playerRoleLabel = slotDef.label; G.loadout.playerSquadDef = slotDef;
+    if (BP.applyMissionTheme) BP.applyMissionTheme(def.theme || 'night');
     G.threat = G.save.progress.threat || 0;
     G.mods = { enemyViewMul: 1, enemyHpMul: 1, enemySpreadMul: 1, enemyDmgMul: 1, allyDmgMul: 1, bossRage: false, ...(def.modifier || {}) };
     if (G.veteran) { G.mods.enemyHpMul *= 1.25; G.mods.enemyViewMul *= 1.1; G.mods.enemySpreadMul *= 0.85; G.mods.enemyDmgMul *= 1.2; G.mods.veteran = true; }
@@ -407,7 +541,7 @@
     const prog = G.save.progress;
     const acc = s.shots > 0 ? clamp(s.hits / s.shots, 0, 2) : 0;
     const time = G.runTime;
-    const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
+    const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 + (gs.ordersCompleted || 0) * 7 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
     const rating = !success ? 'F' : score >= 250 ? 'S' : score >= 190 ? 'A' : score >= 130 ? 'B' : score >= 70 ? 'C' : 'D';
     const rewardMult = predictedRewardMult(def.id);
     const ratingMult = { S: 1.25, A: 1.12, B: 1.0, C: 0.9, D: 0.82, F: 0 }[rating];
@@ -494,5 +628,5 @@
   BP.isOperatorUnlocked = isOperatorUnlocked; BP.isAttachmentUnlocked = isAttachmentUnlocked; BP.isMissionUnlocked = isMissionUnlocked; BP.getLoadout = getLoadout;
   BP.setPrimary = setPrimary; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
   BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
-  BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+  BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
 })();

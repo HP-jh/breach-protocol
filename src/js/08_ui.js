@@ -387,7 +387,8 @@
   }
 
   function weaponControlValue(s) {
-    return Math.round(clamp(1 - (s.recoilPitch * 155 + s.recoilYaw * 105) - (s.adsTime - .15) * .55, 0.08, 1) * 100);
+    // v8 recoil values are in radians/shot (roughly 4-8x v7 units): normalise so the bar stays meaningful
+    return Math.round(clamp(1 - (s.recoilPitch * 6.2 + s.recoilYaw * 3.8) - (s.adsTime - .15) * .55, 0.08, 1) * 100);
   }
   function weaponDamageValue(s) { return Math.round(s.dmg * (s.pellets > 1 ? s.pellets : 1)); }
   function statBar(label, val, pct, display) {
@@ -581,6 +582,9 @@
     const insIdx = G.deployInsertion; const opId = save().selectedOperator; const lo = BP.getLoadout(); const op = BP.OPERATORS.find(o => o.id === opId) || BP.OPERATORS[0];
     const cost = BP.computeLoadoutCost(lo); const budget = BP.budgetTotal();
     const press = BP.threatPressureText(missionId); const rw = BP.missionRewardPreview(missionId);
+    const playerSlot = clamp((prog().playerSlot != null ? prog().playerSlot | 0 : 0), 0, 9);
+    const slotNow = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[playerSlot]) || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[0]) || { slot: 0, short: '队长', callsign: '顾锋', name: '队长 · 顾锋', label: '队长', desc: '', passive: '' };
+    const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><em>${sp.slot === 0 ? 'CMD' : '0' + sp.slot}</em><b>${esc(sp.short)}</b><span>${esc(sp.callsign)}</span></button>`).join('');
     setHudVisible(false); showSceneFor('hub'); hideOverlay();
     const insCards = m.insertions.map((ins, i) => `<button class="ins-card ${i === insIdx ? 'active' : ''}" data-action="deploy-insertion" data-i="${i}"><div class="ins-top"><b>${esc(ins.name)}</b><em>${esc(ins.sub)}</em></div><p>${esc(ins.desc)}</p><span class="ins-route">${esc(ins.route)}路线</span></button>`).join('');
     const opCards = BP.OPERATORS.map(o => { const un = BP.isOperatorUnlocked(o.id); const ov = o.id === opId ? '当前' : (un ? '可用' : '未解锁'); return `<button class="d-op ${o.id === opId ? 'active' : ''} ${un ? '' : 'locked'}" style="--op-color:${o.color}" data-action="select-op" data-op="${o.id}" data-from="deploy" ${un ? '' : 'disabled'}><em>${esc(o.roleEn)}</em><b>${esc(o.name.split(' / ')[0])}</b><span>${ov}</span></button>`; }).join('');
@@ -604,6 +608,10 @@
       </div>
       <div class="deploy-grid">
         <div class="deploy-col">
+          <div class="deploy-card"><div class="dc-head"><b>10 人小队 · 我的位置</b><span>SQUAD SLOT · 10 席任选</span></div>
+            <div class="d-slot-grid">${slotCards}</div>
+            <div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}<br><em style="color:var(--muted)">${slotNow.slot === 0 ? '你在指挥链顶端：X 下达指令，队友执行。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度。'}</em></span></div>
+          </div>
           <div class="deploy-card"><div class="dc-head"><b>插入点</b><span>INSERTION · ${m.insertions.length} ROUTES</span></div>${insCards}
             <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖载具 · 靠近后按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>武装直升机：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭<br>巡逻快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
           <div class="deploy-card"><div class="dc-head"><b>干员</b><span>OPERATOR</span></div><div class="d-op-grid">${opCards}</div>
@@ -631,8 +639,8 @@
         </div>
       </div>
       <div class="deploy-foot">
-        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> 指挥轮 · <kbd>Esc</kbd> 暂停并释放指针。<br>局内流程：枪战约 70% · 战术决策约 30%。</span></div>
-        <div class="df-actions"><span class="launch-hint">${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
+        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式' : '队员模式 · 接受 AI 队长命令'}）</span></div>
+        <div class="df-actions"><span class="launch-hint">${esc(slotNow.short)} · ${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
       </div>
     </div></div>`;
     showOverlay('deploy', html);
@@ -930,18 +938,45 @@
     </div>`;
     showOverlay('command', html);
   }
+  // v8: squad order panel shown to team members (slots 1-9) instead of the commander wheel
+  function renderOrderOverlay() {
+    const p = G.player; const D = BP.Director;
+    const sp = G.playerSquadDef || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[G.playerSlot || 0]) || { label: '队员', short: '队员' };
+    const cmdr = D && D.getCommander ? D.getCommander() : G.aiLeader;
+    const o = G.squadOrder;
+    const sup = (p && p.supports) || { drone: 0, smoke: 0, ammo: 0, turret: 0 };
+    const supName = { drone: '侦察无人机', smoke: '战术烟雾', ammo: '弹药空投', turret: '哨戒机枪塔' };
+    const supBtns = ['drone', 'smoke', 'ammo', 'turret'].map(k => `<button class="cmd-support-btn ${sup[k] > 0 ? '' : 'empty'}" data-action="support-use" data-kind="${k}" ${sup[k] > 0 ? '' : 'disabled'}><b>${supName[k]}</b><em>×${sup[k] || 0}</em></button>`).join('');
+    const pct = o && o.active ? Math.round((o.progress || 0) * 100) : 0;
+    const orderHtml = (o && o.active)
+      ? `<div class="ord-active"><div class="ord-top"><span class="ord-kicker">当前命令 // ACTIVE ORDER</span><b class="ord-time">${Math.ceil(o.timeLeft)}s</b></div><h3>${esc(o.label)}</h3><p>${esc(o.detail || '')}</p><div class="ord-bar"><i style="width:${pct}%"></i></div><div class="ord-foot"><span>执行进度 ${pct}%</span><span>${o.type === 'medic' ? '靠近后按住 F' : o.type === 'drone' ? '按 Z 放飞' : o.type === 'cover' ? '在队长 8 米内停留 4.5 秒' : o.type === 'suppress' ? `已射击 ${Math.min(o.shots || 0, o.needShots || 12)} / ${o.needShots || 12}` : `超时 ${Math.ceil(o.timeLeft)} 秒将计为抗命`}</span></div></div>`
+      : `<div class="ord-active idle"><div class="ord-top"><span class="ord-kicker">等待命令 // STANDBY</span><b class="ord-time">—</b></div><h3>${cmdr ? `${esc(cmdr.roleLabel)} · ${esc(cmdr.name)} 正在观察战场…` : '队长暂时失联，保持位置'}</h3><p>下一道命令会自动出现在左上角与无线电中。可先用支援资产或按 Z 使用岗位技能。</p></div>`;
+    const roster = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.name)}${a.isCommander ? '<b style="color:var(--amber)">队长</b>' : ''}<b>${esc(a.roleLabel || '队员')}</b></span>`).join('');
+    const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.name}` : '队长';
+    const html = `<div class="cmd-shell order-shell">
+      <div class="cmd-head"><div class="kicker">受令面板 // SQUAD ORDER CHAIN</div><h2>接受队长指挥 · ${esc(sp.label)}</h2><p>你不是指挥官：<b style="color:var(--cyan)">${esc(cName)}</b> 会按战场态势用 CPU 实时下令，执行命令可恢复服从度并获得 1 指挥点；超时会扣 12 服从度。</p></div>
+      <div class="ord-wrap">${orderHtml}
+        <div class="ord-chain"><span>指挥链</span><b>上级 OVERSEER</b><i>→</i><b style="color:var(--amber)">${esc(cName)}</b><i>→</i><b style="color:var(--cyan)">你 · ${esc(sp.name || sp.label)}</b><span class="ord-comp">服从度 <b>${G.compliance != null ? G.compliance : 100}</b> / 100</span></div>
+        <div class="ord-tips"><div><kbd>Z</kbd><b>岗位技能：${esc(sp.short)}</b><span>${esc(sp.desc || '')}</span></div><div><kbd>F</kbd><b>靠近倒地队友按住扶起</b><span>卫生员速度更快；任何岗位都可以救起队友。</span></div><div><kbd>X</kbd><b>打开 / 关闭受令面板</b><span>时间流速 0.15×，不会暂停战斗；每道新命令也会在 HUD 左上角与无线电播报。</span></div></div>
+      </div>
+      <div class="cmd-roster"><span>小队分工 // ROLES（含你共 ${G.allies.length + 1} 人）</span>${roster}</div>
+      <div class="cmd-supports"><span>支援资产 // SUPPORT</span>${supBtns}</div>
+      <div class="cmd-close">按 <kbd>X</kbd> 或 <button data-action="close-command">点击关闭</button> 返回战斗（时间流速 0.15×）</div>
+    </div>`;
+    showOverlay('command', html);
+  }
   function openCommandWheel() {
     if (G.mode !== 'playing' || !G.player || G.player.dead) return false;
     G.mode = 'command'; G.timeScale = 0.15; Input.clear(); setScope(false);
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { } }
     const rt = document.getElementById('radio'); if (rt) rt.style.visibility = 'hidden';
     const tt = document.getElementById('toast'); if (tt) tt.className = 'toast';
-    renderCommandOverlay();
+    if (G.playerIsLeader) renderCommandOverlay(); else renderOrderOverlay();
     return true;
   }
   function issueCommandFromWheel(cmd) {
     const ok = BP.Director.issueCommand(cmd);
-    if (ok) closeTransient('command'); else renderCommandOverlay();
+    if (ok) closeTransient('command'); else if (G.playerIsLeader) renderCommandOverlay(); else renderOrderOverlay();
     return ok;
   }
   function useSupportFromWheel(kind) {
@@ -1191,8 +1226,36 @@
     setHTML('hudCpPips', pips);
     const sup = p.supports || {}; const supNames = { drone: '无人机', smoke: '烟雾', ammo: '空投', turret: '机枪塔' };
     setHTML('hudSupports', ['drone', 'smoke', 'ammo', 'turret'].map(k => `<span class="sup-chip ${sup[k] > 0 ? '' : 'empty'}">${supNames[k]} <b>×${sup[k] || 0}</b></span>`).join(''));
+    // v8 order chain HUD card (left)
+    const soc = el('squadOrder'); const spDef = G.playerSquadDef || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[G.playerSlot || 0]);
+    if (soc) {
+      toggleClass(soc, 'hidden', false); toggleClass(soc, 'leader', !!G.playerIsLeader); toggleClass(soc, 'urgent', !!(G.squadOrder && G.squadOrder.active && G.squadOrder.timeLeft < 6));
+      if (G.playerIsLeader) {
+        setText('soKicker', '指挥链 // SQUAD COMMANDER');
+        setText('soTitle', `你是指挥官${spDef ? ' · ' + spDef.name : ''}`);
+        setText('soDetail', '按 X 下达推进/固守/集火/压制/撤退/无人机打击 · Z「稳住射击」');
+        const t = el('soTimer'); if (t) t.textContent = '';
+        setBar('soBar', 100); setText('soMeta', `队员 ${G.allies.length} 人听令 · 按 X 指挥`);
+      } else {
+        const so = G.squadOrder; const cmdr = BP.Director && BP.Director.getCommander ? BP.Director.getCommander() : G.aiLeader;
+        setText('soKicker', `队长命令 // ${cmdr ? cmdr.roleLabel : 'SQUAD ORDER'}`);
+        if (so && so.active) {
+          setText('soTitle', so.label);
+          const extra = so.type === 'suppress' ? `（${Math.min(so.shots || 0, so.needShots || 12)}/${so.needShots || 12} 发）` : so.type === 'focus' && so.target && so.target.alive ? `（目标血量 ${Math.max(0, Math.round(so.target.hp / so.target.maxHp * 100))}%）` : '';
+          setText('soDetail', `${so.detail || ''}${extra}`);
+          const t = el('soTimer'); if (t) t.textContent = Math.ceil(so.timeLeft) + 's';
+          setBar('soBar', (so.progress || 0) * 100);
+        } else {
+          setText('soTitle', '等待队长下一道命令…'); setText('soDetail', '保持队形，留意无线电与 HUD 提示');
+          const t = el('soTimer'); if (t) t.textContent = '—'; setBar('soBar', 0);
+        }
+        setText('soMeta', `服从度 ${G.compliance != null ? G.compliance : 100} · 你的岗位：${spDef ? spDef.label : '队员'} · X 受令面板 / Z 技能`);
+      }
+    }
+    const cmdHintEl = el('hudCmdHint');
+    if (cmdHintEl) { const want = G.playerIsLeader ? '<kbd>X</kbd> 指挥轮 · 下令' : '<kbd>X</kbd> 受令面板'; if (state.cmdHint !== want) { state.cmdHint = want; cmdHintEl.innerHTML = want; } }
     // squad
-    setText('hudSquadTitle', G.allies.length >= 9 ? '特种小队 · 10 人 · 分工协同（A/B）' : G.allies.length >= 4 ? '满编小队 · 5 人 · 分工协同' : '火力组 · 3 人');
+    setText('hudSquadTitle', G.allies.length >= 9 ? `特种小队 · 10 人 · ${G.playerSquadDef ? G.playerSquadDef.short : '队长'}` : G.allies.length >= 4 ? '满编小队 · 5 人 · 分工协同' : '火力组 · 3 人');
     // v6 perf: cache row DOM refs & skip unchanged writes (was 27 querySelectors + 18 writes per frame)
     if (!state.allyRows) state.allyRows = Array.from(document.querySelectorAll('#allyList .ally-row')).map(row => ({
       row, nameEl: row.querySelector('.ally-name'), cmdEl: row.querySelector('.ally-cmd'), barEl: row.querySelector('.ally-bar b'), last: { n: '', c: '', b: '', show: null }
@@ -1309,6 +1372,7 @@
         const ok = BP.selectOperator(ds.op); if (ok) { syncShowGun(); if (ds.from === 'deploy') renderDeploy(G.deployMission); else renderHub(G.hubTab); }
         break;
       }
+      case 'select-slot': BP.setPlayerSlot(parseInt(ds.slot, 10) || 0); AudioSys.ui(); renderDeploy(G.deployMission); break;
       case 'deploy-insertion': G.deployInsertion = parseInt(ds.i, 10) || 0; renderDeploy(G.deployMission); break;
       case 'deploy-back': renderHub('map'); break;
       case 'deploy-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderDeploy(G.deployMission); break;

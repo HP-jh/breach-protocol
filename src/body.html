@@ -10,6 +10,13 @@
 
     <div class="hud-top-left">
       <div class="mission-chip"><span class="mc-code" id="hudMissionCode">OP-01</span><span class="mc-sep"></span><span class="mc-name" id="hudMissionName">静默插入</span></div>
+      <div id="squadOrder" class="squad-order hidden">
+        <div class="so-head"><span class="so-kicker" id="soKicker">队长命令 // ORDER</span><span class="so-timer" id="soTimer">—</span></div>
+        <div class="so-title" id="soTitle">—</div>
+        <div class="so-detail" id="soDetail">—</div>
+        <div class="so-bar"><i id="soBar"></i></div>
+        <div class="so-foot"><span id="soMeta">服从度 100</span></div>
+      </div>
       <div class="objective-card">
         <div class="obj-kicker"><i></i> 当前目标 <span>// OBJECTIVE</span></div>
         <div class="obj-title" id="hudObjTitle">—</div>
@@ -86,7 +93,7 @@
           <div class="ally-row" data-ally="8" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
         </div>
         <div class="supports-row" id="hudSupports"></div>
-        <div class="hud-tiny"><span><kbd>Tab</kbd> 战术地图</span><span><kbd>X</kbd> 指挥轮</span><span id="hudFps"></span></div>
+        <div class="hud-tiny"><span><kbd>Tab</kbd> 战术地图</span><span id="hudCmdHint"><kbd>X</kbd> 指挥轮</span><span><kbd>Z</kbd> 岗位技能</span><span id="hudFps"></span></div>
       </div>
     </div>
 

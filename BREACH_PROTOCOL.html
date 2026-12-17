@@ -872,6 +872,86 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 .req-foot kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 2px;border:1px solid rgba(240,173,47,.6);border-radius:3px;background:rgba(240,173,47,.1);color:#f0ad2f;font:700 11px/1.4 "DejaVu Sans Mono",monospace;text-align:center}
 @media (max-width:820px){.req-cards{grid-template-columns:1fr}.req-panel{padding:20px}}
 
+/* ==========================================================================
+   v8 — 10-slot squad picker, HUD squad-order card, crew receive-orders overlay
+   ========================================================================== */
+.d-slot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.d-slot{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid var(--line);background:rgba(6,12,15,.62);text-align:left;color:var(--muted);transition:border-color .12s ease,background .12s ease}
+.d-slot:hover{border-color:var(--line2);color:var(--txt)}
+.d-slot .ds-no{flex:0 0 20px;height:20px;display:flex;align-items:center;justify-content:center;font:700 10px/1 var(--mono);color:var(--dim);border:1px solid var(--line);background:rgba(0,0,0,.25)}
+.d-slot .ds-tx{min-width:0;flex:1}
+.d-slot b{display:block;font-family:var(--head);font-size:12px;letter-spacing:.02em;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-slot em{display:block;font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-slot.cmd{border-color:rgba(240,173,47,.4)}
+.d-slot.cmd .ds-no{color:var(--amber);border-color:rgba(240,173,47,.55);background:var(--amber-dim)}
+.d-slot.active{border-color:var(--amber);background:linear-gradient(120deg,rgba(240,173,47,.18),rgba(12,24,28,.82));box-shadow:inset 0 0 0 1px rgba(240,173,47,.22)}
+.d-slot.active b{color:#fff3d6}
+.d-slot.active .ds-no{background:var(--amber);color:#0b1416;border-color:var(--amber)}
+.d-slot.active em{color:var(--amber2)}
+
+.squad-order{margin-top:7px;padding:8px 12px 9px;border:1px solid rgba(86,220,226,.24);border-left:3px solid var(--cyan);background:linear-gradient(100deg,rgba(7,15,19,.86),rgba(7,13,16,.52))}
+.squad-order.leader{border-left-color:var(--amber);border-color:rgba(240,173,47,.3);background:linear-gradient(100deg,rgba(20,16,8,.78),rgba(7,13,16,.52))}
+.squad-order.urgent{border-left-color:var(--red);animation:soPulse 1s ease-in-out infinite}
+@keyframes soPulse{0%,100%{box-shadow:inset 0 0 0 1px rgba(239,92,75,.1)}50%{box-shadow:inset 0 0 0 1px rgba(239,92,75,.5)}}
+.so-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.so-kicker{font:700 8.5px/1.2 var(--mono);letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
+.squad-order.leader .so-kicker{color:var(--amber)}
+.so-timer{font:700 13px/1 var(--mono);color:var(--amber2);min-width:26px;text-align:right}
+.squad-order.urgent .so-timer{color:var(--red)}
+.so-title{font-family:var(--head);font-size:15px;letter-spacing:.03em;color:#f2f8f9;margin-top:3px;line-height:1.25}
+.so-detail{font-size:10.5px;line-height:1.45;color:var(--muted);margin-top:2px}
+.so-bar{height:3px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.so-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .25s linear}
+.so-foot{font:600 8.5px/1.3 var(--mono);letter-spacing:.06em;color:var(--dim);margin-top:5px}
+
+.order-shell{background:rgba(3,7,9,.8)}
+.ord-wrap{width:min(760px,calc(100vw - 44px));padding:20px 22px 18px;background:linear-gradient(165deg,rgba(9,20,24,.98),rgba(4,11,14,.99));border:1px solid rgba(86,220,226,.34);border-left:4px solid var(--cyan);box-shadow:0 24px 80px rgba(0,0,0,.66)}
+.ord-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ord-kicker{font:700 9px/1 var(--mono);letter-spacing:.2em;color:var(--cyan)}
+.ord-time{font:700 11px/1 var(--mono);color:var(--amber);letter-spacing:.08em;padding:4px 8px;border:1px solid rgba(240,173,47,.35);background:rgba(240,173,47,.08)}
+.ord-active{margin-top:12px;padding:14px 15px 13px;border:1px solid rgba(86,220,226,.24);background:rgba(8,20,24,.72)}
+.ord-active.idle{border-color:var(--line);opacity:.92}
+.ord-active h3{font-family:var(--head);font-size:26px;line-height:1.15;letter-spacing:.03em;color:#f4fafb;margin:0 0 6px}
+.ord-active p{margin:0;font-size:13px;line-height:1.6;color:#b6c9cf}
+.ord-active .ord-wait{color:var(--dim);font-size:12px;margin-top:4px}
+.ord-bar{height:5px;margin-top:12px;background:rgba(255,255,255,.08);overflow:hidden}
+.ord-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .2s linear}
+.ord-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;font:600 9px/1.3 var(--mono);letter-spacing:.06em;color:var(--dim)}
+.ord-chain{display:flex;flex-direction:column;gap:3px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);background:rgba(5,11,14,.6);font-size:11px;line-height:1.5;color:var(--muted)}
+.ord-chain b{color:var(--txt);font-weight:700}
+.ord-comp{margin-top:10px;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)}
+.ord-comp .oc-bar{flex:1;height:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.ord-comp .oc-bar i{display:block;height:100%;background:var(--green);transition:width .25s ease}
+.ord-comp b{font-family:var(--mono);color:var(--green);min-width:34px;text-align:right}
+.ord-tips{margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:11px;line-height:1.65;color:var(--muted)}
+.ord-tips kbd{margin:0 2px}
+.cmd-supports{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.cmd-support-btn{padding:7px 11px;border:1px solid rgba(86,220,226,.34);background:rgba(10,26,30,.85);color:var(--txt);font-size:11px;font-family:var(--body)}
+.cmd-support-btn:hover{border-color:var(--amber);background:rgba(40,34,14,.9)}
+.cmd-support-btn.empty{opacity:.42;border-color:var(--line)}
+
+@media (max-width:980px){.d-slot-grid{grid-template-columns:1fr}.hud-top-left{width:340px}}
+@media (max-height:760px){.squad-order{padding:6px 10px 7px}.so-title{font-size:13px}.so-detail{font-size:9.5px}}
+
+/* v8: keep all 6 operation cards visible without hunting for a scrollbar on 900-1050px displays */
+@media (max-height:1060px){
+  .mission-list{gap:7px}
+  .mission-card{padding:7px 9px;grid-template-columns:122px minmax(0,1fr) auto;gap:11px}
+  .m-thumb-wrap{width:122px;height:72px}
+  .m-info{gap:3px}
+  .m-info h3{font-size:20px}
+  .m-info p{font-size:11.5px;line-height:1.42}
+  .m-side{padding:2px 2px;gap:3px}
+  .m-side .m-rating{font-size:23px}
+}
+@media (max-height:940px){
+  .mission-card{padding:6px 9px}
+  .m-thumb-wrap{height:60px}
+  .m-info h3{font-size:19px}
+  .m-info p{-webkit-line-clamp:1}
+  .mission-list{gap:6px}
+}
+
 </style>
 </head>
 <body>
@@ -887,6 +967,13 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 
     <div class="hud-top-left">
       <div class="mission-chip"><span class="mc-code" id="hudMissionCode">OP-01</span><span class="mc-sep"></span><span class="mc-name" id="hudMissionName">静默插入</span></div>
+      <div id="squadOrder" class="squad-order hidden">
+        <div class="so-head"><span class="so-kicker" id="soKicker">队长命令 // ORDER</span><span class="so-timer" id="soTimer">—</span></div>
+        <div class="so-title" id="soTitle">—</div>
+        <div class="so-detail" id="soDetail">—</div>
+        <div class="so-bar"><i id="soBar"></i></div>
+        <div class="so-foot"><span id="soMeta">服从度 100</span></div>
+      </div>
       <div class="objective-card">
         <div class="obj-kicker"><i></i> 当前目标 <span>// OBJECTIVE</span></div>
         <div class="obj-title" id="hudObjTitle">—</div>
@@ -963,7 +1050,7 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
           <div class="ally-row" data-ally="8" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
         </div>
         <div class="supports-row" id="hudSupports"></div>
-        <div class="hud-tiny"><span><kbd>Tab</kbd> 战术地图</span><span><kbd>X</kbd> 指挥轮</span><span id="hudFps"></span></div>
+        <div class="hud-tiny"><span><kbd>Tab</kbd> 战术地图</span><span id="hudCmdHint"><kbd>X</kbd> 指挥轮</span><span><kbd>Z</kbd> 岗位技能</span><span id="hudFps"></span></div>
       </div>
     </div>
 
@@ -1473,49 +1560,49 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ar: {
       id: 'ar', slot: 'primary', name: 'VK-7「游隼」', short: 'VK-7', cls: '突击步枪', code: 'AR-01', auto: true, bolt: false, pellets: 1,
       dmg: 28, rpm: 600, mag: 30, reserve: 150, reload: 2.15, emptyReload: 2.55, spreadHip: 1.25, spreadAds: 0.18,
-      moveSpread: 0.5, recoilPitch: 0.0086, recoilYaw: 0.0036, recoilRecover: 7.5, adsFov: 54, adsTime: 0.22,
+      moveSpread: 0.5, recoilPitch: 0.024, recoilYaw: 0.0105, recoilRecover: 7.5, spreadBloom: 2.4, bloomCap: 1.35, adsFov: 54, adsTime: 0.22,
       rangeStart: 34, rangeEnd: 62, minMult: 0.62, pen: 0.25, noise: 36, kick: 0.055, inspectTime: 2.2, zoom: 1,
       color: 0x2a343b, accent: 0x49b7bd, tagline: '均衡可靠的全距离主武器', model: 'ar'
     },
     smg: {
       id: 'smg', slot: 'primary', name: 'Kestrel「雀鹰」', short: 'Kestrel', cls: '冲锋枪', code: 'SMG-02', auto: true, bolt: false, pellets: 1,
       dmg: 18, rpm: 860, mag: 32, reserve: 192, reload: 1.65, emptyReload: 2.0, spreadHip: 1.0, spreadAds: 0.32,
-      moveSpread: 0.28, recoilPitch: 0.0058, recoilYaw: 0.0048, recoilRecover: 9, adsFov: 62, adsTime: 0.16,
+      moveSpread: 0.28, recoilPitch: 0.017, recoilYaw: 0.01, recoilRecover: 9, spreadBloom: 2.0, bloomCap: 1.15, adsFov: 62, adsTime: 0.16,
       rangeStart: 16, rangeEnd: 34, minMult: 0.48, pen: 0.15, noise: 30, kick: 0.032, inspectTime: 1.9, zoom: 1,
       color: 0x20262b, accent: 0xe6a23a, tagline: '高射速、强机动的近战清扫器', model: 'smg'
     },
     shotgun: {
       id: 'shotgun', slot: 'primary', name: 'Mako-12「短吻」', short: 'Mako-12', cls: '霰弹枪', code: 'SG-03', auto: false, bolt: false, pump: true, pellets: 9,
       dmg: 11, rpm: 78, mag: 7, reserve: 42, reload: 2.9, emptyReload: 3.25, spreadHip: 5.6, spreadAds: 4.1,
-      moveSpread: 0.4, recoilPitch: 0.036, recoilYaw: 0.012, recoilRecover: 5, adsFov: 68, adsTime: 0.24,
+      moveSpread: 0.4, recoilPitch: 0.085, recoilYaw: 0.028, recoilRecover: 5, spreadBloom: 4.6, bloomCap: 3.2, adsFov: 68, adsTime: 0.24,
       rangeStart: 10, rangeEnd: 24, minMult: 0.16, pen: 0.1, noise: 46, kick: 0.1, inspectTime: 2.3, zoom: 1,
       color: 0x2c2e2b, accent: 0xb7773f, tagline: '室内与拐角的一击清场工具', model: 'shotgun'
     },
     dmr: {
       id: 'dmr', slot: 'primary', name: 'SR-338「苍鹭」', short: 'SR-338', cls: '精确射手步枪', code: 'DMR-04', auto: false, bolt: false, pellets: 1,
       dmg: 48, rpm: 240, mag: 12, reserve: 96, reload: 2.35, emptyReload: 2.72, spreadHip: 2.35, spreadAds: 0.07,
-      moveSpread: 0.75, recoilPitch: 0.016, recoilYaw: 0.005, recoilRecover: 6.5, adsFov: 38, adsTime: 0.26,
+      moveSpread: 0.75, recoilPitch: 0.044, recoilYaw: 0.014, recoilRecover: 6.5, spreadBloom: 2.6, bloomCap: 2.1, adsFov: 38, adsTime: 0.26,
       rangeStart: 55, rangeEnd: 95, minMult: 0.78, pen: 0.5, noise: 42, kick: 0.075, inspectTime: 2.4, zoom: 2,
       color: 0x2c352b, accent: 0x9eaa6b, tagline: '中远距离半自动点杀利器', model: 'dmr'
     },
     sniper: {
       id: 'sniper', slot: 'primary', name: 'Longbow .50「长弓」', short: 'Longbow', cls: '狙击枪', code: 'SR-05', auto: false, bolt: true, pellets: 1,
       dmg: 145, rpm: 46, mag: 5, reserve: 40, reload: 3.1, emptyReload: 3.55, spreadHip: 4.5, spreadAds: 0.012,
-      moveSpread: 1.2, recoilPitch: 0.052, recoilYaw: 0.012, recoilRecover: 4.5, adsFov: 20, adsTime: 0.34,
+      moveSpread: 1.2, recoilPitch: 0.115, recoilYaw: 0.022, recoilRecover: 4.5, spreadBloom: 5.0, bloomCap: 2.8, adsFov: 20, adsTime: 0.34,
       rangeStart: 90, rangeEnd: 140, minMult: 0.85, pen: 0.8, noise: 52, kick: 0.14, inspectTime: 2.8, zoom: 4, scope: true,
       color: 0x171d22, accent: 0x4cd6dc, tagline: '一枪定音的栓动反器材步枪', model: 'sniper'
     },
     lmg: {
       id: 'lmg', slot: 'primary', name: 'Bastion「壁垒」', short: 'Bastion', cls: '轻机枪', code: 'LMG-06', auto: true, bolt: false, pellets: 1,
       dmg: 31, rpm: 560, mag: 80, reserve: 240, reload: 4.4, emptyReload: 5.0, spreadHip: 2.3, spreadAds: 0.35,
-      moveSpread: 0.65, recoilPitch: 0.0075, recoilYaw: 0.006, recoilRecover: 6, adsFov: 52, adsTime: 0.34,
+      moveSpread: 0.65, recoilPitch: 0.021, recoilYaw: 0.013, recoilRecover: 6, spreadBloom: 2.7, bloomCap: 1.45, adsFov: 52, adsTime: 0.34,
       rangeStart: 42, rangeEnd: 75, minMult: 0.7, pen: 0.45, noise: 44, kick: 0.06, inspectTime: 2.6, zoom: 1, moveMul: 0.86,
       color: 0x292824, accent: 0xf0a72e, tagline: '持续压制与穿透掩体的火力核心', model: 'lmg'
     },
     gl: {
       id: 'gl', slot: 'primary', name: 'Mk-19「铁砧」', short: 'Mk-19', cls: '自动榴弹发射器', code: 'GL-07', auto: true, bolt: false, pellets: 1,
       dmg: 130, rpm: 105, mag: 6, reserve: 24, reload: 3.3, emptyReload: 3.7, spreadHip: 2.6, spreadAds: 0.5,
-      moveSpread: 0.8, recoilPitch: 0.02, recoilYaw: 0.008, recoilRecover: 5, adsFov: 58, adsTime: 0.3,
+      moveSpread: 0.8, recoilPitch: 0.052, recoilYaw: 0.018, recoilRecover: 5, spreadBloom: 2.8, bloomCap: 2.2, adsFov: 58, adsTime: 0.3,
       rangeStart: 55, rangeEnd: 80, minMult: 0.75, pen: 0.7, noise: 50, kick: 0.085, inspectTime: 2.6, zoom: 1, moveMul: 0.84,
       special: 'gl', splash: 4.0, speed: 36, gravity: 9,
       color: 0x2f332c, accent: 0xf2a63c, tagline: '曲射面杀伤，专治掩体后的步兵与集群', model: 'gl'
@@ -1523,7 +1610,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     at: {
       id: 'at', slot: 'primary', name: '拒马 AT-9「破城」', short: 'AT-9', cls: '反坦克火箭', code: 'AT-08', auto: false, bolt: false, pellets: 1,
       dmg: 360, rpm: 32, mag: 1, reserve: 4, reload: 2.9, emptyReload: 3.25, spreadHip: 3.2, spreadAds: 0.15,
-      moveSpread: 1.1, recoilPitch: 0.042, recoilYaw: 0.012, recoilRecover: 4, adsFov: 38, adsTime: 0.36,
+      moveSpread: 1.1, recoilPitch: 0.095, recoilYaw: 0.026, recoilRecover: 4, spreadBloom: 3.8, bloomCap: 2.4, adsFov: 38, adsTime: 0.36,
       rangeStart: 90, rangeEnd: 150, minMult: 1, pen: 0.95, noise: 60, kick: 0.17, inspectTime: 2.8, zoom: 2, moveMul: 0.9,
       special: 'rocket', splash: 5.0, speed: 52, gravity: 2.2, vehicleMul: 1.8,
       color: 0x3c4634, accent: 0xff9a3c, tagline: '高穿透破甲弹头，打穿主战坦克的正面与引擎舱', model: 'at'
@@ -1531,7 +1618,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     swarm: {
       id: 'swarm', slot: 'primary', name: 'SY-12「蜂群」', short: 'SY-12', cls: '无人机蜂群发射器', code: 'UAV-09', auto: false, bolt: false, pellets: 1,
       dmg: 24, rpm: 62, mag: 1, reserve: 2, reload: 4.4, emptyReload: 4.8, spreadHip: 1.3, spreadAds: 0.3,
-      moveSpread: 0.4, recoilPitch: 0.008, recoilYaw: 0.004, recoilRecover: 8, adsFov: 62, adsTime: 0.28,
+      moveSpread: 0.4, recoilPitch: 0.02, recoilYaw: 0.008, recoilRecover: 8, spreadBloom: 1.8, bloomCap: 0.9, adsFov: 62, adsTime: 0.28,
       rangeStart: 45, rangeEnd: 75, minMult: 1, pen: 0.34, noise: 18, kick: 0.035, inspectTime: 2.2, zoom: 1,
       special: 'swarm', swarmCount: 6, swarmDmg: 74, swarmRadius: 2.7, speed: 12,
       color: 0x24362f, accent: 0x6ff0a8, tagline: '一次释放 6 架巡飞微无人机，自动分配目标俯冲攻击', model: 'swarm'
@@ -1539,7 +1626,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     pistol: {
       id: 'pistol', slot: 'sidearm', name: 'P9「袖刺」', short: 'P9', cls: '副武器 · 手枪', code: 'PST-07', auto: false, bolt: false, pellets: 1,
       dmg: 27, rpm: 320, mag: 15, reserve: 90, reload: 1.5, emptyReload: 1.85, spreadHip: 1.3, spreadAds: 0.3,
-      moveSpread: 0.3, recoilPitch: 0.012, recoilYaw: 0.004, recoilRecover: 10, adsFov: 62, adsTime: 0.15,
+      moveSpread: 0.3, recoilPitch: 0.034, recoilYaw: 0.011, recoilRecover: 10, spreadBloom: 2.2, bloomCap: 1.5, adsFov: 62, adsTime: 0.15,
       rangeStart: 22, rangeEnd: 45, minMult: 0.55, pen: 0.2, noise: 26, kick: 0.045, inspectTime: 1.8, zoom: 1,
       color: 0x252c31, accent: 0x9aa8b1, tagline: '快速切换的贴身副武器', model: 'pistol'
     }
@@ -1587,6 +1674,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     s.spreadAds = +(base.spreadAds * s.spreadAdsMul).toFixed(3);
     s.recoilPitch = +(base.recoilPitch * s.recoilMul * s.recoilPitchMul).toFixed(5);
     s.recoilYaw = +(base.recoilYaw * s.recoilMul * s.recoilYawMul).toFixed(5);
+    // v8: continuous-fire dispersion bloom (degrees of extra cone per shot), capped per weapon
+    s.spreadBloom = +(base.spreadBloom * (0.72 + 0.28 * s.spreadAdsMul)).toFixed(3);
+    s.bloomCap = +(base.bloomCap * (0.8 + 0.2 * s.recoilMul)).toFixed(2);
     s.adsFov = Math.max(14, Math.round(s.adsFov));
     s.adsTime = +(base.adsTime * s.adsTimeMul).toFixed(3);
     s.noise = Math.round(base.noise * s.noiseMul);
@@ -2523,13 +2613,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const starGeo = new THREE.BufferGeometry(); const sp = [];
     for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 270; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })); scene.add(stars);
     // v6 perf: Phong instead of PBR Standard on the full-screen ocean (cheaper on integrated GPUs)
     const seaMat = new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x8ab1bd, specular: 0x3a626e, shininess: 46 });
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
 
     // ---- Lights (hard capped: hemi + sun + 4 point lights) -----------------
-    scene.add(new THREE.HemisphereLight(0x93bdd4, 0x2a3338, 2.2));
+    const hemi = new THREE.HemisphereLight(0x93bdd4, 0x2a3338, 2.2); scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xb6d2e8, 2.8); sun.position.set(-26, 42, -18); scene.add(sun);
     const rim = new THREE.DirectionalLight(0xffa54a, 0.9); rim.position.set(28, 16, 36); scene.add(rim);
     const lampA = new THREE.PointLight(0xffb24d, 95, 25, 1.7); lampA.position.set(-33.5, 3.4, -6); scene.add(lampA);
@@ -2564,6 +2654,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     };
     G.world = world;
     world.extraLights = [lampC, lampD];
+    // v8: mission visual themes (night / storm / dusk) + lightning flashes (cheap CPU, zero extra lights)
+    const THEMES = {
+      night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0105, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
+      storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0175, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
+      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0095, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
+    };
+    world.env = { skyMat: sky.material, hemi, sun, rim, moon, stars, seaMat, lampA, lampB, baseLampA: 95, baseLampB: 105 };
+    world.theme = 'night'; world._flashT = 0; world._nextFlash = 6;
+    world.applyTheme = function (name) {
+      const t = THEMES[name] || THEMES.night; const E = world.env; world.theme = THEMES[name] ? name : 'night'; world._themeBase = t; world._flashT = 0; world._nextFlash = 5 + Math.random() * 6;
+      scene.background.setHex(t.bg); scene.fog.color.setHex(t.fog); scene.fog.density = t.fogD;
+      E.skyMat.uniforms.top.value.setHex(t.top); E.skyMat.uniforms.mid.value.setHex(t.mid); E.skyMat.uniforms.horizon.value.setHex(t.horizon); E.skyMat.uniforms.glow.value.setHex(t.glow);
+      E.hemi.color.setHex(t.hemiSky); E.hemi.groundColor.setHex(t.hemiGround); E.hemi.intensity = t.hemiI;
+      E.sun.color.setHex(t.sunC); E.sun.intensity = t.sunI; E.rim.color.setHex(t.rimC); E.rim.intensity = t.rimI;
+      E.seaMat.color.setHex(t.sea); E.moon.material.color.setHex(t.moonC); E.stars.material.opacity = t.starOp;
+      E.lampA.intensity = E.baseLampA * t.lampI; E.lampB.intensity = E.baseLampB * t.lampI;
+    };
+    world.updateEnvironment = function (dt) {
+      const t = world._themeBase; if (!t || !t.lightning) return; const E = world.env;
+      if (world._flashT > 0) {
+        world._flashT -= dt; const k = Math.max(0, world._flashT / 0.14);
+        E.sun.intensity = t.sunI + 4.5 * k; E.hemi.intensity = t.hemiI + 1.8 * k;
+        if (world._flashT <= 0) { E.sun.intensity = t.sunI; E.hemi.intensity = t.hemiI; }
+      } else {
+        world._nextFlash -= dt;
+        if (world._nextFlash <= 0) { world._flashT = 0.14; world._nextFlash = 5.5 + Math.random() * 7; }
+      }
+    };
+    world.applyTheme('night');
+    world.applyTheme = world.applyTheme.bind(world);
 
     // Materials
     const M = {
@@ -3078,6 +3198,152 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       decor(4.6, .65, 2.0, 66.2, -.28, 10.8, M.rubber); decor(1.4, .9, 1.2, 66.8, .1, 10.8, M.darkMetal);
     })();
 
+    // ========================================================================
+    // v8: dense scene dressing — extra cover, emplacements, wrecks, logistics
+    // Added before static merge so draw calls stay low on integrated GPUs.
+    // ========================================================================
+    (function v8DenseProps() {
+      const sbMat = new THREE.MeshStandardMaterial({ color: 0x8d8062, roughness: 0.95, metalness: 0.02 });
+      const tarpMat = new THREE.MeshStandardMaterial({ color: 0x3d4a3c, roughness: 0.92, metalness: 0.02 });
+      const tarpAlt = new THREE.MeshStandardMaterial({ color: 0x4c4336, roughness: 0.92, metalness: 0.02 });
+      const gunMat = new THREE.MeshStandardMaterial({ color: 0x232d2c, roughness: 0.55, metalness: 0.6 });
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false });
+      // sandbag wall: solid low cover + visible individual bag rows
+      function sandbag(x, z, len, alongX = true, h = 1.02) {
+        const w = alongX ? len : 0.85, d = alongX ? 0.85 : len;
+        addBox({ x, z, w, d, h, mat: sbMat, cover: true, kind: 'lowcover', name: 'sandbag' });
+        const rows = Math.max(1, Math.round(h / 0.3));
+        for (let r = 0; r < rows; r++) {
+          const n = Math.max(1, Math.round(len / 0.55));
+          for (let i = 0; i < n; i++) {
+            const t = (i + 0.5) / n * len - len / 2; const xx = alongX ? x + t : x + (r % 2 ? 0.05 : -0.05), zz = alongX ? z + (r % 2 ? 0.05 : -0.05) : z + t;
+            const bag = new THREE.Mesh(new THREE.SphereGeometry(0.27, 7, 5), sbMat); bag.scale.set(alongX ? 1.15 : 1.5, 0.55, alongX ? 1.5 : 1.15); bag.position.set(xx, 0.16 + r * 0.3, zz); scene.add(bag);
+          }
+        }
+      }
+      function tent(x, z, w = 3.2, d = 2.6, mat = tarpMat, h = 1.9) {
+        addBox({ x, z, w: w * 0.72, d: d * 0.72, h: 1.45, mat, cover: true, kind: 'lowcover', name: 'tent' });
+        decor(w, 0.14, d, x, 1.75, z, mat); decor(w + 0.25, 0.1, 0.12, x, 2.05, z, M.darkMetal);
+        decor(0.08, 2.3, 0.08, x - w * 0.44, 1.15, z - d * 0.4, M.steel); decor(0.08, 2.3, 0.08, x + w * 0.44, 1.15, z - d * 0.4, M.steel);
+        decor(0.08, 2.3, 0.08, x - w * 0.44, 1.15, z + d * 0.4, M.steel); decor(0.08, 2.3, 0.08, x + w * 0.44, 1.15, z + d * 0.4, M.steel);
+      }
+      function watchtower(x, z, h = 7.6) {
+        for (const [ox, oz] of [[-1.25, -1.25], [1.25, -1.25], [-1.25, 1.25], [1.25, 1.25]]) {
+          addBox({ x: x + ox * 0.5, z: z + oz * 0.5, w: 0.3, d: 0.3, h, mat: M.darkMetal, cover: false, kind: 'solid', name: 'tower' }); // half-size footprint collision only near center
+        }
+        decor(3.1, 0.22, 3.1, x, h, z, M.steel); decor(3.5, 0.12, 3.5, x, h + 1.7, z, M.darkMetal);
+        for (const [ox, oz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) decor(0.14, 1.7, 0.14, x + ox, h + 0.95, z + oz, M.darkMetal);
+        for (let i = 0; i < 5; i++) decor(0.18, 0.12, 0.75, x + 1.38 + (i % 2) * 0.18, 1.0 + i * 1.25, z - 0.9, M.rust);
+        decor(0.75, 0.42, 0.4, x, h + 0.55, z, gunMat); decor(0.18, 0.18, 0.7, x, h + 0.58, z - 0.35, gunMat); decor(0.38, 0.25, 0.08, x, h + 0.42, z + 0.3, M.glowAmber);
+      }
+      function radarMast(x, z, h = 9.5) {
+        addBox({ x, z, w: 1.8, d: 1.8, h: 0.7, mat: M.concreteDark, cover: true, kind: 'lowcover', name: 'radar base' });
+        decor(0.36, h, 0.36, x, h / 2 + 0.4, z, M.darkMetal);
+        for (let yy = 1.8; yy < h; yy += 1.9) { decor(1.05, 0.1, 0.1, x, yy, z, M.steel); decor(0.1, 0.1, 1.05, x, yy, z, M.steel); }
+        const dish = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 0.5, 0.35, 14), M.steel); dish.rotation.x = Math.PI / 2.4; dish.position.set(x + 0.55, h + 0.85, z - 0.2); scene.add(dish);
+        decor(0.16, 1.1, 0.16, x, h + 0.15, z, M.darkMetal); decor(0.24, 0.2, 0.24, x, h + 0.8, z, M.glowAmber);
+        const cab = decor(1.3, 1.15, 0.85, x, 1.1, z - 1.25, M.concreteDark); decor(0.85, 0.32, 0.05, x, 1.32, z - 1.7, M.glassCyan);
+        decor(0.18, 0.7, 0.18, x + 0.4, 2.0, z - 1.3, M.darkMetal); decor(1.1, 0.06, 0.06, x + 0.7, 2.3, z - 1.3, M.steel);
+      }
+      function truckWreck(x, z, alongX = true, mat = M.rust) {
+        const w = alongX ? 4.8 : 2.15, d = alongX ? 2.15 : 4.8;
+        addBox({ x, z, w, d, h: 1.45, baseY: 0.38, mat, cover: true, kind: 'lowcover', name: 'truck wreck' });
+        decor(alongX ? 1.55 : 1.95, 1.35, alongX ? 1.95 : 1.55, x + (alongX ? 1.65 : 0), 1.35, z + (alongX ? 0 : 1.65), M.darkMetal);
+        decor(alongX ? 0.5 : 1.75, 0.4, alongX ? 1.75 : 0.5, x + (alongX ? 2.1 : 0), 1.8, z + (alongX ? 0 : 2.1), M.glassCyan);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const wx = x + (alongX ? sx * 1.45 : 0), wz = z + (alongX ? 0 : sx * 1.45), ox = alongX ? 0 : sz * 0.88, oz = alongX ? sz * 0.88 : 0;
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 10), M.rubber); wheel.rotation.z = Math.PI / 2; wheel.rotation.y = alongX ? 0 : Math.PI / 2; wheel.position.set(wx + ox, 0.42, wz + oz); scene.add(wheel);
+        }
+        decor(alongX ? 2.9 : 1.8, 0.08, alongX ? 1.8 : 2.9, x, 1.86, z, M.rust);
+      }
+      function generator(x, z) {
+        addBox({ x, z, w: 1.6, d: 1.0, h: 1.15, mat: M.darkMetal, cover: true, kind: 'lowcover', name: 'generator' });
+        decor(0.9, 0.42, 0.06, x - 0.15, 0.68, z + 0.53, M.glassCyan); decor(0.5, 0.3, 0.5, x + 0.45, 0.25, z, M.hazard);
+        decor(0.12, 0.9, 0.12, x + 0.65, 1.5, z - 0.2, M.steel); decor(0.2, 0.2, 0.2, x + 0.65, 1.9, z - 0.2, M.glowAmber);
+      }
+      function barrelStack(x, z, n = 3) {
+        for (let i = 0; i < n; i++) {
+          const bx = x + (i % 2 ? 0.85 : 0), bz = z + (i > 1 ? 0.8 : 0);
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 1.05, 10), i % 3 === 0 ? M.rust : (i % 3 === 1 ? M.hazard : M.steel)); b.position.set(bx, 0.53, bz); scene.add(b);
+          decor(0.82, 0.08, 0.82, bx, 0.78, bz, M.darkMetal);
+          if (i === 0) regCollider(b, bx, bz, 0.78, 0.78, 0, 1.05, { cover: true, kind: 'lowcover', name: 'fuel drums' });
+        }
+      }
+      function aaGun(x, z) {
+        addBox({ x, z, w: 2.4, d: 2.4, h: 0.55, mat: M.concreteDark, cover: true, kind: 'lowcover', name: 'AA pit' });
+        decor(0.85, 0.55, 0.85, x, 0.82, z, gunMat); decor(0.36, 0.3, 1.9, x - 0.2, 1.15, z - 0.25, gunMat); decor(0.36, 0.3, 1.9, x + 0.2, 1.15, z - 0.25, gunMat);
+        decor(0.16, 0.55, 0.16, x, 1.45, z + 0.35, gunMat); decor(1.7, 0.12, 0.3, x, 0.72, z + 0.95, sbMat);
+        sandbag(x - 1.4, z, 2.2, false); sandbag(x + 1.4, z, 2.2, false);
+      }
+      function rockCluster(x, z, n = 3, r = 1.0) {
+        for (let i = 0; i < n; i++) {
+          const a = i * 2.1 + x * 0.13, rr = i === 0 ? 0 : r * 0.85; const sx = x + Math.cos(a) * rr, sz = z + Math.sin(a) * rr, sc = r * (i === 0 ? 1 : 0.55);
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(sc, 0), M.concreteDark); rock.scale.set(1.1, 0.78 + (i % 2) * 0.15, 0.95); rock.rotation.set(i * 0.4, a, i * 0.3); rock.position.set(sx, sc * 0.55, sz); scene.add(rock);
+          if (i === 0) regCollider(rock, sx, sz, sc * 1.65, sc * 1.4, 0, sc * 1.2, { cover: true, kind: 'lowcover', name: 'rock' });
+        }
+      }
+      function pillbox(x, z, ry = 0) {
+        // rectangular concrete bunker with firing slit + roof slab
+        addBox({ x, z, w: 3.0, d: 2.2, h: 1.65, mat: M.concreteDark, cover: true, kind: 'wall', name: 'bunker' });
+        decor(3.5, 0.28, 2.7, x, 1.8, z, M.concrete); decor(2.25, 0.24, 0.12, x + Math.sin(ry) * 1.12, 1.25, z + Math.cos(ry) * 1.12, M.rubber);
+        decor(1.8, 0.75, 0.3, x - 1.7, 0.38, z + 0.4, sbMat); sandbag(x + 0.1, z - 1.75, 2.6, true);
+        barrelStack(x + 2.0, z + 0.7, 2);
+      }
+      // ---------------- Harbor: checkpoint, logistics, AA & radar sites ----------------
+      // East pier gate sandbag checkpoints (leave 4 m centre lane open)
+      sandbag(44.3, 14.8, 2.2, true); sandbag(44.3, 19.2, 2.2, true);
+      addCrate(44.1, 13.6, 0.95, 0.85, false, M.wood); barrelStack(43.6, 20.4, 2);
+      // Extra container stacks along south perimeter (outside objective radii)
+      addBox({ x: -14, z: 36.3, w: 5.6, d: 2.5, h: 2.6, mat: containerMat(0x4b5b5f, 'V81'), cover: true, kind: 'container' });
+      decor(5.2, 2.3, 2.3, -14.2, 3.75, 36.2, containerMat(0x6e4f36, 'V82'));
+      addBox({ x: 7.5, z: 36.3, w: 5.4, d: 2.5, h: 2.6, mat: containerMat(0x3d4b55, 'V83'), cover: true, kind: 'container' });
+      decor(4.9, 2.25, 2.3, 7.3, 3.72, 36.3, containerMat(0x5b4634, 'V84'));
+      addBox({ x: 39.2, z: 9.4, w: 2.5, d: 5.2, h: 2.6, mat: containerMat(0x4e4e3c, 'V85'), cover: true, kind: 'container' });
+      // Radar station & comms mast on CMD station east side (9 m from CMD center)
+      radarMast(32.8, 22.8, 9.8); generator(31.0, 24.2); barrelStack(34.2, 24.6, 3);
+      // Watchtowers & searchlights
+      watchtower(45.2, 35.7, 7.2); watchtower(-44.6, -25.2, 7.4);
+      for (const [lx, lz] of [[44.3, -4.5], [-39.0, 35.8]]) { decor(0.26, 5.6, 0.26, lx, 2.8, lz, M.darkMetal); decor(0.8, 0.45, 0.55, lx, 5.75, lz, M.darkMetal); decor(0.58, 0.34, 0.08, lx, 5.75, lz + 0.3, whiteMat); }
+      // Wrecked trucks & extra cover in yard edges
+      truckWreck(-8.5, 27.6, true, M.concreteDark); truckWreck(36.2, -20.5, false, M.rust);
+      // Tents & supply dump near south wall
+      tent(2.2, 33.0, 3.2, 2.6, tarpMat); tent(5.8, 33.4, 2.8, 2.4, tarpAlt); generator(-1.0, 34.0);
+      addCrate(2.6, 30.9, 1.15, 1.05, true, M.wood, false); addCrate(4.3, 31.1, 1.05, 0.95, false, M.wood);
+      barrelStack(0.8, 35.4, 3);
+      // Static AA emplacements covering harbor sea lanes
+      aaGun(42.4, -11.2); aaGun(-22.2, 35.2); aaGun(16.2, -34.4);
+      // Fuel pipes & extra clutter under north tank farm
+      for (let i = 0; i < 4; i++) { decor(0.16, 0.16, 12, 19.3 + i * 7.2, 0.75, -43.4, i % 2 ? M.rust : M.steel); decor(0.34, 0.6, 0.34, 19.3 + i * 7.2, 0.35, -38.6, M.hazard); }
+      // ---------------- Jungle island: bunkers, MG nests, towers, wrecks ----------------
+      pillbox(108.0, 67.6, 0.6); pillbox(117.2, 74.8, -1.1);
+      // MG sandbag nests watching beach and outpost approaches
+      sandbag(111.6, 68.2, 2.4, true); sandbag(111.2, 67.0, 2.1, false);
+      sandbag(119.4, 62.8, 2.4, true); sandbag(120.6, 62.5, 2.0, false);
+      sandbag(126.6, 80.2, 2.2, false); sandbag(125.0, 81.0, 2.4, true);
+      sandbag(115.4, 85.2, 2.3, true); sandbag(114.4, 86.2, 2.0, false);
+      addCrate(112.2, 66.8, 1.05, 1.0, true, M.wood, false); addCrate(119.2, 61.8, 1.0, 0.95, false, M.wood, false);
+      barrelStack(124.2, 80.7, 2); barrelStack(116.5, 86.0, 2);
+      // Watchtowers overlooking outpost and village
+      watchtower(111.5, 64.9, 7.0); watchtower(127.0, 86.4, 7.2);
+      // Comms mast / relay near the jammer trailer but clear of objectives
+      radarMast(124.5, 94.0, 9.2);
+      // Wrecked helicopter near the landing route
+      addBox({ x: 108.6, z: 78.8, w: 3.4, d: 1.8, h: 1.35, baseY: 0.32, mat: M.darkMetal, cover: true, kind: 'lowcover', name: 'heli wreck' });
+      decor(1.9, 0.75, 1.9, 108.4, 1.8, 78.8, M.rust); decor(0.34, 0.34, 5.8, 108.0, 1.25, 81.8, M.darkMetal);
+      for (let i = 0; i < 4; i++) { const ang = i * 1.57 + 0.5; decor(0.16, 0.10, 3.7, 108.4 + Math.cos(ang) * 1.5, 2.2, 78.8 + Math.sin(ang) * 1.5, M.steel); }
+      decor(0.9, 0.7, 0.06, 108.4, 1.88, 78.1, M.glassCyan); decor(0.24, 0.24, 0.24, 108.4, 2.15, 79.8, M.glowAmber);
+      // Village supply pallets / crates / tarps
+      addCrate(115.8, 84.0, 1.15, 1.05, true, M.wood, false); addCrate(123.8, 85.4, 1.1, 1.0, false, M.wood); addCrate(123.0, 93.0, 1.15, 1.05, true, M.wood, false);
+      addCrate(114.4, 90.2, 1.15, 1.0, true, M.wood, false); addCrate(121.5, 95.0, 1.05, 0.95, false, M.wood);
+      tent(110.2, 82.0, 3.0, 2.4, tarpMat); tent(126.2, 91.4, 2.8, 2.3, tarpAlt);
+      // Rock outcrops & fallen logs (cover pockets along jungle routes)
+      rockCluster(105.5, 76.5, 3, 1.25); rockCluster(111.0, 79.2, 2, 1.0); rockCluster(122.8, 70.5, 3, 1.2);
+      rockCluster(132.0, 73.0, 3, 1.3); rockCluster(130.2, 86.0, 2, 1.0); rockCluster(118.5, 96.0, 3, 1.25); rockCluster(109.5, 90.0, 2, 1.1);
+      // Directional signs for landmark readability
+      addSign(scene, 'OUTPOST 07', '东岸前哨 · 指挥终端', '#63e5ea', '#0a1215', 112.0, 2.6, 64.0, 3.2, 0.9, 0.5);
+      addSign(scene, 'VILLAGE', '村落 · 检查站', '#f0ad2f', '#0b1215', 122.6, 2.4, 85.6, 2.8, 0.8, -0.4);
+    })();
+
     buildJungleIsland(world);
     buildColliderIndex(world);
     mergeStaticWorld(world);
@@ -3354,6 +3620,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (gh > f && gh <= currentY + stepUp + 0.030) f = gh;
     return f;
   }
+  // v8: spawn floor — island terrain is a height grid (not collider), so read its true height directly.
+  // Avoids placing new island insertions / enemies below hills when the step-up limit cannot reach terrain.
+  function spawnFloorAt(x, z) {
+    let f = floorAt(x, z, 0.3, 0.42);
+    if (x > 63 && ISLAND.hgrid) { const gh = islandGroundH(x, z); if (gh > f) f = gh; }
+    return f;
+  }
   let _ptStamp = 0;
   // Horizontal collision test at a position with given feet height.
   function collidesAt(x, z, feetY, height, radius = 0.34, stepUp = 0.42) {
@@ -3478,9 +3751,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   BP.initRender = initRender; BP.onResize = onResize; BP.buildWorld = buildWorld; BP.buildShowScene = buildShowScene;
+  BP.applyMissionTheme = function (name) { if (G.world && G.world.applyTheme) G.world.applyTheme(name || 'night'); };
   BP.setShowLayout = setShowLayout; BP.updateShowcase = updateShowcase; BP.setShowWeapon = setShowWeapon;
   BP.navCell = navCell; BP.navBlockedAt = navBlockedAt; BP.navNearestFree = navNearestFree; BP.navLineClear = navLineClear; BP.navFindPath = navFindPath;
-  BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.islandGroundH = islandGroundH; BP.islandMul = islandMul; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
+  BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.spawnFloorAt = spawnFloorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.islandGroundH = islandGroundH; BP.islandMul = islandMul; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
 })();
 
 /* ===== 04_fx.js ===== */
@@ -3753,6 +4027,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.lastDamageAt = -99; this.inCombatAt = -99; this.healing = 0; this.healRate = 0;
       this.skillCd = 0; this.skillMax = 24; this.skillBuffT = 0; this.scanT = 0;
       this.recoilDebtP = 0; this.recoilDebtY = 0; this.lastFireAt = -99;
+      this.recoilHeat = 0; this.braceT = 0; this.roleId = 'leader'; this.roleLabel = '队长'; this.playerSlot = 0; this.isLeader = true;
+      this.roleSkillCd = 0; this.roleSkillMax = 22;
       this.kickZ = 0; this.kickRX = 0; this.kickRZ = 0; this.kickRY = 0;
       this.swayX = 0; this.swayY = 0;
       this.dead = false; this.operatorId = 'assault'; this.opDef = null; this.loadout = null;
@@ -3777,7 +4053,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.loadout = loadout; this.operatorId = operatorId || loadout.operator || 'assault';
       this.opDef = BP.OPERATORS.find(o => o.id === this.operatorId) || BP.OPERATORS[0];
       const ins = insertion || { x: 0, z: -36, yaw: Math.PI };
-      this.pos.set(ins.x, 0, ins.z); this.vel.set(0, 0, 0); this.yaw = ins.yaw || 0; this.pitch = 0;
+      const spawnY = BP.spawnFloorAt ? BP.spawnFloorAt(ins.x, ins.z) : 0;
+      this.pos.set(ins.x, spawnY + 0.02, ins.z); this.vel.set(0, 0, 0); this.yaw = ins.yaw || 0; this.pitch = 0;
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2; this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
       this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false; this.slideCd = 0; this.onGround = true;
       this.shotTimer = 0; this.adsT = 0; this.adsActive = false; this.switchState = null; this.meleeCd = 0; this.meleeT = -1; this.grenadeCd = 0; this.autoReloadDelay = 0;
@@ -3785,8 +4062,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.lastDamageAt = -99; this.inCombatAt = -99; this.healing = 0; this.healRate = 0; this.dead = false;
       this.skillCd = 0; this.skillBuffT = 0; this.scanT = 0; this.recoilDebtP = 0; this.recoilDebtY = 0; this.kickZ = 0; this.kickRX = 0; this.kickRZ = 0; this.kickRY = 0;
       this.swayX = 0; this.swayY = 0; this.sprintT = 0; this.stepDist = 0; this.triggerHeld = false; this.triggerEdge = false;
+      this.recoilHeat = 0; this.braceT = 0; this.triggerHeld = false; this.triggerEdge = false; this.roleSkillCd = 0;
       this.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, damage: 0, damageTaken: 0, grenadeKills: 0, meleeKills: 0, cpSpent: 0, supportsUsed: 0, stimsUsed: 0, armorUsed: 0 };
       this.baseFov = (G.settings && G.settings.fov) || 88;
+      // v8: 10-man slot / role identity. Any slot can be chosen; the role grants a small realistic passive.
+      this.playerSlot = loadout.playerSlot != null ? (loadout.playerSlot | 0) : 0;
+      this.isLeader = !!loadout.isLeader;
+      this.roleId = loadout.playerRoleId || (this.isLeader ? 'leader' : 'rifleman');
+      this.roleLabel = loadout.playerRoleLabel || (this.isLeader ? '队长' : '步枪手');
+      this.roleSkillMax = this.roleId === 'drone' ? 22 : this.roleId === 'medic' ? 24 : 20;
+      if (this.roleId === 'heavy') { this.armor += 20; this.maxArmor += 20; }
+      if (this.roleId === 'medic') { this.stims += 1; }
+      if (this.roleId === 'at') { this.grenades += 1; }
+      if (this.roleId === 'breacher') { this.grenades += 1; }
       // Per-operator passives
       this.skillMax = 24;
       if (this.operatorId === 'assault') { this.skillMax = 22; }
@@ -4055,17 +4343,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (wCol && wCol.destructible && !hitEnemy) { /* handled above */ }
       }
 
-      // ---- Recoil, feedback ----
-      const adsK = lerp(1, 0.72, this.adsT) * (this.skillBuffT > 0 ? 0.7 : 1);
+      // ---- v8 realistic recoil, feedback ----
+      // Shot-to-shot climb (first shot highest), horizontal walk pattern, stance / movement / ADS / role mods.
       const bi = w.burstIndex++;
-      const pattern = [-1.0, -0.45, 0.55, 0.9, 0.25, -0.65, 1.0, 0.35, -0.8, 0.6, 0.1, -0.5][bi % 12];
-      const dp = s.recoilPitch * adsK * (this.crouched ? 0.86 : 1);
-      const dy = s.recoilYaw * adsK * pattern * (s.auto ? 0.75 : 1);
+      const ramp = Math.min(s.auto ? 1.9 : 1.45, 1 + bi * (s.auto ? 0.075 : 0.16));
+      const firstK = bi === 0 ? 1.16 : 1;
+      const roleK = (this.roleId === 'heavy' && s.id === 'lmg') ? 0.84 : 1;
+      const braceK = this.braceT > 0 ? 0.52 : 1;
+      const moveK = (this.sprinting ? 1.25 : 1) * (this.onGround ? 1 : 1.28);
+      const adsK = lerp(1, 0.68, this.adsT) * (this.skillBuffT > 0 ? 0.7 : 1) * roleK * braceK;
+      const pattern = [-0.18, 0.46, -0.82, 0.95, -0.36, 0.62, -1.0, 0.74, -0.48, 0.24, 0.86, -0.66][bi % 12];
+      const dp = s.recoilPitch * ramp * firstK * adsK * moveK * (this.crouched && this.onGround ? 0.78 : 1);
+      const dy = (s.recoilYaw * adsK * pattern * (s.auto ? 0.95 : 1) + rand(-0.14, 0.14) * s.recoilYaw * adsK) * ramp * moveK;
       this.pitch = clamp(this.pitch + dp, -1.45, 1.45); this.yaw += dy;
-      this.recoilDebtP += dp; this.recoilDebtY += dy;
-      this.kickZ = Math.min(0.12, this.kickZ + s.kick * 0.9); this.kickRX = Math.min(0.32, this.kickRX + s.kick * 4.2);
-      this.kickRZ = rand(-1, 1) * s.kick * 1.1; this.kickRY = rand(-1, 1) * s.kick * 0.8;
-      this.shake = Math.min(1, this.shake + s.kick * 2.2 * ((G.settings && G.settings.screenShake) ?? 1));
+      // Only ~56% of the climb is auto-recovered after the burst: the shooter must re-aim, as in real fire.
+      this.recoilDebtP += dp * 0.56; this.recoilDebtY += dy * 0.56;
+      this.recoilHeat = Math.min(14, (this.recoilHeat || 0) + 1);
+      const kickMul = (s.pellets > 1 ? 1.65 : 1) * (this.adsT > 0.5 ? 0.86 : 1);
+      this.kickZ = Math.min(0.28, this.kickZ + s.kick * 1.65 * kickMul); this.kickRX = Math.min(0.68, this.kickRX + s.kick * 7.8 * kickMul);
+      this.kickRZ = rand(-1, 1) * s.kick * 1.7; this.kickRY = rand(-1, 1) * s.kick * 1.15;
+      this.shake = Math.min(1, this.shake + s.kick * 3.4 * ((G.settings && G.settings.screenShake) ?? 1));
       // Muzzle flash + light + audio + casing
       w.flashT = 0.055; w.flash.visible = true; w.flash.rotation.z = rand(0, 6.28); const fs = rand(0.75, 1.25) * (s.pellets > 1 ? 1.35 : 1); w.flash.scale.set(fs, fs, fs);
       const quiet = (s.noiseMul || 1) < 0.7;
@@ -4086,12 +4383,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       return true;
     }
     fireSpecialShot(s, w, baseDir, right, up, muzzlePos) {
-      const D = BP.Director; const rec = 1 - 0.25 * this.adsT;
-      this.pitch = clamp(this.pitch + s.recoilPitch * 0.55 * rec, -1.45, 1.45);
-      this.yaw += s.recoilYaw * (Math.random() * 2 - 1) * 0.6;
-      this.kickZ = Math.min(0.16, this.kickZ + s.kick * 1.15); this.kickRX = Math.min(0.34, this.kickRX + s.kick * 4.5);
-      this.kickRZ = rand(-1, 1) * s.kick * 1.1;
-      this.shake = Math.min(1, this.shake + s.kick * 2.2 * ((G.settings && G.settings.screenShake) ?? 1));
+      const D = BP.Director; const rec = 1 - 0.22 * this.adsT;
+      const dp = s.recoilPitch * 0.82 * rec * (this.crouched ? 0.82 : 1) * (this.braceT > 0 ? 0.55 : 1);
+      const dy = s.recoilYaw * (Math.random() * 2 - 1) * 0.85 * rec;
+      this.pitch = clamp(this.pitch + dp, -1.45, 1.45); this.yaw += dy;
+      this.recoilDebtP += dp * 0.3; this.recoilDebtY += dy * 0.3;
+      this.kickZ = Math.min(0.34, this.kickZ + s.kick * 2.3); this.kickRX = Math.min(0.8, this.kickRX + s.kick * 9.5);
+      this.kickRZ = rand(-1, 1) * s.kick * 2.0;
+      this.shake = Math.min(1, this.shake + s.kick * 4.2 * ((G.settings && G.settings.screenShake) ?? 1));
       w.flashT = 0.07; w.flash.visible = true; w.flash.rotation.z = rand(0, 6.28);
       const fs = s.special === 'rocket' ? 1.7 : s.special === 'gl' ? 1.25 : 1.05; w.flash.scale.set(fs, fs, fs);
       AudioSys.shot(s.id, 0, false);
@@ -4122,6 +4421,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (this.crouched && this.sliding) sp *= 1.75;
       if (!this.onGround) sp += s.moveSpread * 1.6 + 1.2;
       sp += this.suppressed * 0.75;
+      // v8: sustained fire blooms the cone; heavy barrel heat / movement makes it worse, crouch-brace tames it
+      const bloomK = (s.spreadBloom || 0) * (this.braceT > 0 ? 0.55 : 1) * (this.crouched && this.onGround ? 0.78 : 1);
+      sp += Math.min(s.bloomCap || 2.2, (this.recoilHeat || 0) * bloomK * 0.34);
       if (this.skillBuffT > 0) sp *= 0.9;
       return Math.max(0.01, sp);
     }
@@ -4142,6 +4444,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         AudioSys.impact(0); BP.toast('轻掩体已摧毁', 'info', 1100);
         if (G.stats) G.stats.coversDestroyed = (G.stats.coversDestroyed || 0) + 1;
       }
+    }
+    // v8: role identity active ability (Z). Kept simple and CPU-cheap.
+    useRoleAbility() {
+      const p = this; if (this.dead || this.roleSkillCd > 0) { if (this.roleSkillCd > 0) BP.toast(`${this.roleLabel}技能冷却中 · ${Math.ceil(this.roleSkillCd)}s`, 'info', 1200); return false; }
+      const rid = this.roleId;
+      if (rid === 'leader') {
+        // 队长激励：短暂稳住后坐力
+        this.braceT = 5; this.roleSkillCd = this.roleSkillMax; BP.toast('队长口令：稳住射击 · 5 秒内后坐力 -48%', 'good', 2000); BP.radio('小队频道', '听我口令，稳住射击！', 1800); AudioSys.ui();
+      } else if (rid === 'heavy') {
+        this.braceT = 6; this.recoilHeat = 0; this.roleSkillCd = this.roleSkillMax; BP.toast('重武器手：架枪压制 · 6 秒后坐力 -48%', 'good', 2000); AudioSys.reload('start', false);
+      } else if (rid === 'drone') {
+        if (BP.Director && BP.Director.playerDroneRecon) BP.Director.playerDroneRecon();
+        this.roleSkillCd = this.roleSkillMax;
+      } else if (rid === 'medic') {
+        const p0 = G.player; let healed = 0;
+        if (p0) { p0.hp = Math.min(p0.maxHp, p0.hp + 28); healed++; }
+        for (const a of G.allies) { if (a.alive && !a.downed) { const d = Math.hypot(a.pos.x - this.pos.x, a.pos.z - this.pos.z); if (d < 11) { a.hp = Math.min(a.maxHp, a.hp + 30); healed++; } } }
+        this.roleSkillCd = this.roleSkillMax; BP.toast(`卫生员：战地急救 · 治疗 ${healed} 名队员`, 'good', 2200); BP.radio('卫生员频道', '急救包已展开，附近队员包扎完毕。', 1900); AudioSys.ui();
+      } else if (rid === 'at') {
+        // 反装甲手：快速补给 1 发破甲火箭（若主武器是 AT-9）
+        const w = this.weapons.primary; if (w && w.s.id === 'at') { w.reserve = Math.min(w.reserve + 1, 8); BP.toast('反装甲手：备用破甲弹 +1', 'good', 1900); } else BP.toast('反装甲手：检查反装甲武器与弹药', 'info', 1600);
+        this.roleSkillCd = this.roleSkillMax; AudioSys.reload('start', false);
+      } else if (rid === 'marksman') {
+        this.braceT = 4; this.recoilHeat = 0; this.roleSkillCd = this.roleSkillMax; BP.toast('精确射手：屏息 · 4 秒后坐力 -48%', 'good', 1800); AudioSys.ui();
+      } else if (rid === 'breacher') {
+        this.grenades += 1; this.roleSkillCd = this.roleSkillMax; BP.toast('爆破手：追加 1 枚破片手雷', 'good', 1900); AudioSys.ui();
+      } else {
+        this.braceT = 3; this.roleSkillCd = this.roleSkillMax; BP.toast('步枪手：短点射姿态 · 3 秒后坐力 -48%', 'info', 1700);
+      }
+      return true;
     }
     throwGrenade() {
       if (this.dead || this.grenades <= 0 || this.grenadeCd > 0 || this.throwing) { if (this.grenades <= 0) BP.toast('手雷已耗尽', 'warn'); return false; }
@@ -4200,6 +4532,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       } else if (G.runTime - this.lastDamageAt > 6 && this.hp < (this.operatorId === 'support' ? 85 : 70)) {
         this.hp = Math.min(this.operatorId === 'support' ? 85 : 70, this.hp + 7.5 * dt);
       }
+      // v8 role ability cooldown / brace / recoil heat decay
+      if (this.roleSkillCd > 0) this.roleSkillCd = Math.max(0, this.roleSkillCd - dt);
+      if (this.braceT > 0) this.braceT = Math.max(0, this.braceT - dt);
+      this.recoilHeat = Math.max(0, this.recoilHeat - dt * (this.recoilHeat > 8 ? 9 : 4.2));
       // damage indicators
       for (const d of this.damageDirs) d.t -= dt; this.damageDirs = this.damageDirs.filter(d => d.t > 0);
       // command point regeneration
@@ -4214,6 +4550,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (Input.justKeys.has('KeyV')) this.melee();
       if (Input.justKeys.has('KeyH')) this.useStim();
       if (Input.justKeys.has('KeyE')) this.useSkill();
+      if (Input.justKeys.has('KeyZ')) this.useRoleAbility();
       if (Input.justKeys.has('KeyQ')) this.switchTo(this.lastSlot);
       if (Input.justKeys.has('Digit1')) this.switchTo('primary');
       if (Input.justKeys.has('Digit2')) this.switchTo('sidearm');
@@ -4343,9 +4680,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // melee animation timer
       if (this.meleeT >= 0) { this.meleeT += dt; if (this.meleeT > 0.5) this.meleeT = -1; }
 
-      // recoil recovery after burst pause
-      if (G.runTime - this.lastFireAt > 0.16 && (this.recoilDebtP > 0.0001 || Math.abs(this.recoilDebtY) > 0.0001)) {
-        const k = 1 - Math.exp(-6.2 * dt);
+      // v8: recoil recovery after burst pause (weapon-specific settle rate; crouch/brace settle faster)
+      if (G.runTime - this.lastFireAt > 0.14 && (this.recoilDebtP > 0.0001 || Math.abs(this.recoilDebtY) > 0.0001)) {
+        const recRate = (w.s.recoilRecover || 6.5) * (this.crouched && this.onGround ? 1.12 : 1) * (this.braceT > 0 ? 1.25 : 1) * 0.82;
+        const k = 1 - Math.exp(-recRate * dt);
         const rp = this.recoilDebtP * k, ry = this.recoilDebtY * k;
         this.pitch = clamp(this.pitch - rp, -1.45, 1.45); this.yaw -= ry; this.recoilDebtP -= rp; this.recoilDebtY -= ry;
       }
@@ -4427,7 +4765,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const w = this.weapon; if (!w) return;
       const g = w.group;
       // decay springs
-      this.kickZ = damp(this.kickZ, 0, 17, dt); this.kickRX = damp(this.kickRX, 0, 15, dt); this.kickRZ = damp(this.kickRZ, 0, 14, dt); this.kickRY = damp(this.kickRY, 0, 14, dt);
+      this.kickZ = damp(this.kickZ, 0, 12, dt); this.kickRX = damp(this.kickRX, 0, 11, dt); this.kickRZ = damp(this.kickRZ, 0, 10, dt); this.kickRY = damp(this.kickRY, 0, 10, dt);
       const adsE = easeOut(this.adsT);
       const rail = this.sliding ? 1 : 0;
       let px = lerp(w.hipPos.x, w.adsPos.x, adsE), py = lerp(w.hipPos.y, w.adsPos.y, adsE), pz = lerp(w.hipPos.z, w.adsPos.z, adsE);
@@ -4848,7 +5186,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const nf = BP.navNearestFree(x, z, this.isVehicle ? 6 : 5); this.pos = new THREE.Vector3(nf.x, 0, nf.z);
         if (this.isUCAV) this.pos.y = 14.4 + rand(0, 0.8);
         else if (this.def.fly) this.pos.y = 3.0 + rand(0, 0.8);
-        else this.pos.y = BP.floorAt(nf.x, nf.z, 0.2);
+        else this.pos.y = (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.2)) + 0.02;
       }
       this.home = this.pos.clone();
       this.yaw = opts.yaw !== undefined ? opts.yaw : rand(-Math.PI, Math.PI);
@@ -4870,6 +5208,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.lastHitInfo = {}; this.searchT = 0; this.stuckCount = 0; this.tacticTimer = 0; this.visibleToPlayer = false; this.spotted = false;
       this.turretYaw = this.yaw; this.turretCd = rand(1.4, 2.4); this.turretCharge = 0; this.tankMoveT = 0; this.tankStrafe = Math.random() < 0.5 ? -1 : 1;
       this.missileCd = rand(3.2, 5.2); this.shareT = 0; this.detonateT = 0; this.barrelRecoil = 0; this.ricochetToastT = -99;
+      // v8: coordinated loitering-munition swarm state (lead / decoy / strike / flank)
+      this.swarmGroup = opts.swarmGroup || null; this.swarmRole = opts.swarmRole || 'strike'; this.swarmSlot = opts.swarmSlot || 0;
+      this.swarmAxis = opts.swarmAxis || (this.seed > 50 ? 1 : -1); this.swarmDelay = opts.swarmDelay || 0;
+      this.swarmPhase = this.swarmRole === 'lead' ? 'paint' : this.swarmRole === 'decoy' ? 'feint' : 'muster';
+      this.swarmT = this.swarmDelay; this.swarmTarget = null; this.swarmTargetT = 0; this.evadeT = 0; this.evadeSide = 1;
+      this.feintT = 2.6 + (this.swarmSlot % 3) * 0.35; this.paintedT = 0;
       // v5 air / naval unit state
       this.orbitAng = Math.atan2(this.pos.z - (opts._tz || 0), this.pos.x - (opts._tx || 0));
       if (!Number.isFinite(this.orbitAng)) this.orbitAng = rand(0, 6.28);
@@ -5462,25 +5806,113 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       this.shouldFire = false; this.aimKnown = false;
     }
-    // ---- v4: Kamikaze loitering munition 「蜂群」 ------------------------------
+    // ---- v4/v8: coordinated Kamikaze loitering-munition swarm 「蜂群」 --------
+    pickSwarmTarget() {
+      const p = G.player; if (!p) { this.swarmTarget = null; return; }
+      const cands = [];
+      if (!p.dead) cands.push(p);
+      for (const a of G.allies) if (a.alive && !a.downed) cands.push(a);
+      if (!cands.length) { this.swarmTarget = null; return; }
+      const counts = new Map();
+      for (const e of G.enemies) if (e.alive && e.isKamikaze && e !== this && e.swarmTarget) counts.set(e.swarmTarget, (counts.get(e.swarmTarget) || 0) + 1);
+      const role = this.swarmRole; let best = cands[0], bs = -1e9;
+      for (const c of cands) {
+        const d = Math.hypot(c.pos.x - this.pos.x, c.pos.z - this.pos.z);
+        let sc = -Math.abs(d - ((role === 'flankL' || role === 'flankR') ? 14 : 9)) * 0.25;
+        if (c === p) sc += 6;
+        sc -= (counts.get(c) || 0) * 10;
+        if (role === 'lead' || role === 'decoy') sc = (c === p ? 12 : -d * 0.2) - (counts.get(c) || 0) * 1.5;
+        if (role === 'flankL' && c !== p) sc += (c.pos.x < p.pos.x ? 5 : -4);
+        if (role === 'flankR' && c !== p) sc += (c.pos.x > p.pos.x ? 5 : -4);
+        if (sc > bs) { bs = sc; best = c; }
+      }
+      this.swarmTarget = best;
+    }
     updateKamikaze(dt, sees) {
       const p = G.player; if (!p) return;
-      let tdx = p.pos.x - this.pos.x, tdz = p.pos.z - this.pos.z; let td = Math.hypot(tdx, tdz) || 1; let ty = p.pos.y + 1.0;
-      for (const a of G.allies) {
-        if (!a.alive || a.downed) continue;
-        const d = Math.hypot(a.pos.x - this.pos.x, a.pos.z - this.pos.z);
-        if (d < td * 0.78) { tdx = a.pos.x - this.pos.x; tdz = a.pos.z - this.pos.z; td = d; ty = a.pos.y + 1.05; }
+      this.swarmTargetT -= dt;
+      const tgt0 = this.swarmTarget;
+      if (!tgt0 || this.swarmTargetT <= 0 || tgt0.dead || tgt0.downed || tgt0.alive === false) { this.pickSwarmTarget(); this.swarmTargetT = 0.9 + (this.swarmSlot % 4) * 0.19; }
+      const tgt = this.swarmTarget || p;
+      const tx = tgt.pos.x, tz = tgt.pos.z, ty = tgt.pos.y + 1.05;
+      const dx = tx - this.pos.x, dz = tz - this.pos.z; const td = Math.hypot(dx, dz) || 1;
+      const ux = dx / td, uz = dz / td, perpX = -uz, perpZ = ux;
+      const role = this.swarmRole;
+      if (this.evadeT > 0) this.evadeT -= dt;
+      this.swarmT -= dt;
+      let desiredX = tx, desiredZ = tz, alt = 2.5, speed = this.def.speed, faceTarget = false;
+      if (role === 'lead') {
+        // 领航机：14-16m 高空盘旋、标记目标；9.5 秒后或重伤后转入俯冲
+        if (this.swarmPhase !== 'attack' && this.swarmPhase !== 'evade') this.swarmPhase = 'paint';
+        if (this.swarmPhase === 'paint') {
+          const R = 14.5 + Math.sin(G.runTime * 0.7 + this.seed) * 1.4;
+          const ang = Math.atan2(dz, dx) + 0.55 * this.swarmAxis;
+          desiredX = tx + Math.cos(ang) * R; desiredZ = tz + Math.sin(ang) * R;
+          alt = 8.2 + Math.sin(G.runTime * 1.3 + this.seed) * 0.9; speed = this.def.speed * 0.9; faceTarget = true;
+          this.paintedT = 0.5; if (this.swarmGroup) this.swarmGroup.paintedT = 0.5;
+          if (this.swarmT <= -9.5 || this.hp < this.maxHp * 0.45) this.swarmPhase = 'attack';
+        } else { desiredX = tx + perpX * this.swarmAxis * 2.2; desiredZ = tz + perpZ * this.swarmAxis * 2.2; alt = 1.35; speed = this.def.speed * 1.36; }
+      } else if (role === 'decoy') {
+        // 诱饵机：先做 11m 高速佯动吸引火力，佯动结束后从侧后方切入
+        if (this.swarmPhase !== 'attack' && this.swarmPhase !== 'evade') this.swarmPhase = this.feintT > 0 ? 'feint' : 'attack';
+        if (this.swarmPhase === 'feint') {
+          this.feintT -= dt;
+          const R = 11.2 + Math.sin(G.runTime * 2.0 + this.seed) * 1.1;
+          const ang = (this.seed + G.runTime * 1.15 * this.swarmAxis);
+          desiredX = tx + Math.cos(ang) * R; desiredZ = tz + Math.sin(ang) * R;
+          alt = 5.1 + Math.sin(G.runTime * 3.1 + this.seed) * 1.0; speed = this.def.speed * 1.1; faceTarget = true;
+          if (this.feintT <= 0) this.swarmPhase = 'attack';
+        } else { desiredX = tx - perpX * this.swarmAxis * 1.5; desiredZ = tz - perpZ * this.swarmAxis * 1.5; alt = 1.2; speed = this.def.speed * 1.38; }
+      } else {
+        // 主攻 / 两翼：在 20m 外错时待机，按 swarmDelay 依次进入；两翼保持切向偏移再收拢
+        const isFlank = role === 'flankL' || role === 'flankR';
+        if (this.swarmPhase === 'muster') {
+          if (this.swarmT > 0) {
+            const R = 20 + (this.swarmSlot % 3) * 2.1;
+            const ang = Math.atan2(dz, dx) + 0.4 * this.swarmAxis;
+            desiredX = tx + Math.cos(ang) * R; desiredZ = tz + Math.sin(ang) * R;
+            alt = 4.4 + Math.sin(G.runTime * 1.7 + this.seed) * 0.8; speed = this.def.speed * 0.74; faceTarget = true;
+          } else this.swarmPhase = 'attack';
+        }
+        if (this.swarmPhase === 'attack') {
+          const side = role === 'flankL' ? -1 : role === 'flankR' ? 1 : this.swarmAxis;
+          const off = isFlank ? clamp(td - 8, 0, 13) * 0.74 * side : Math.sin(G.runTime * 2.4 + this.seed) * clamp(td - 8, 0, 12) * 0.12;
+          desiredX = tx + perpX * off; desiredZ = tz + perpZ * off;
+          alt = td < 9 ? 1.15 + (this.swarmSlot % 2) * 0.3 : 3.6 + (this.swarmSlot % 3) * 0.35 + Math.sin(G.runTime * 2.6 + this.seed) * 0.5;
+          speed = this.def.speed * (td < 9 ? 1.38 : 1.12);
+        }
       }
-      this.turnTo(Math.atan2(tdx, tdz), dt, 3.4);
-      const wob = Math.sin(G.runTime * 5.2 + this.seed) * 0.35;
-      const fx2 = Math.sin(this.yaw + wob), fz2 = Math.cos(this.yaw + wob);
-      const sp = this.def.speed * (td < 7 ? 1.25 : 1);
-      this.pos.x += fx2 * sp * dt; this.pos.z += fz2 * sp * dt;
-      this.pos.y = damp(this.pos.y, clamp(ty, 0.95, 6.5), 1.6, dt);
-      this.tactic = 'loiter'; this.moving = true;
-      if (this.shadow) { const fl = BP.floorAt(this.pos.x, this.pos.z, 1, 2); this.shadow.position.set(this.pos.x, Math.max(0.04, fl + 0.04), this.pos.z); }
-      const d2 = Math.hypot(tdx, tdz), dy = Math.abs(this.pos.y - ty);
-      if ((d2 < 1.35 && dy < 1.5) || (d2 < 3.0 && dy < 2.0 && Math.random() < dt * 3.2)) this.detonate();
+      // 受击规避：横向抖振 + 提速 + 拉升，打乱玩家预瞄
+      if (this.evadeT > 0) {
+        desiredX += perpX * this.evadeSide * 4.4; desiredZ += perpZ * this.evadeSide * 4.4; alt += 1.3; speed *= 1.16;
+        this.swarmPhase = 'evade'; faceTarget = false;
+      } else if (this.swarmPhase === 'evade') this.swarmPhase = 'attack';
+      const engage = this.swarmPhase === 'attack' || this.swarmPhase === 'evade';
+      // 蜂群间距：相互排斥 + 高度分层，避免叠在一起
+      const members = this.swarmGroup ? this.swarmGroup.members : null;
+      if (members) for (let i = 0; i < members.length; i++) {
+        const o = members[i]; if (o === this || !o.alive) continue;
+        const sx = this.pos.x - o.pos.x, sz = this.pos.z - o.pos.z; const sd = Math.hypot(sx, sz);
+        if (sd > 0.01 && sd < 2.7) { const push = (2.7 - sd) * 1.8; desiredX += sx / sd * push; desiredZ += sz / sd * push; if (Math.abs(this.pos.y - o.pos.y) < 1.1) alt += (this.swarmSlot > o.swarmSlot ? 1 : -1) * 0.75; }
+      }
+      const wx = desiredX - this.pos.x, wz = desiredZ - this.pos.z;
+      let wantYaw = Math.atan2(wx, wz);
+      if (faceTarget && td < 22) wantYaw = Math.atan2(dx, dz);
+      this.turnTo(wantYaw, dt, role === 'lead' ? 2.8 : 4.3);
+      const stableOrbit = this.swarmPhase === 'paint' || this.swarmPhase === 'feint' || this.swarmPhase === 'muster';
+      const wob = Math.sin(G.runTime * (stableOrbit ? 2.2 : 6.4) + this.seed) * (stableOrbit ? 0.16 : (this.swarmPhase === 'evade' ? 0.3 : 0.12));
+      const nx = this.pos.x + Math.sin(this.yaw + wob) * speed * dt, nz = this.pos.z + Math.cos(this.yaw + wob) * speed * dt;
+      const inHarbor = nx > -50 && nx < 64 && nz > -44 && nz < 44;
+      const inIsland = nx > 62 && nx < 152 && nz > 40 && nz < 102;
+      if (inHarbor || inIsland) { this.pos.x = nx; this.pos.z = nz; }
+      else { this.pos.x = clamp(nx, 62, 150); this.pos.z = clamp(nz, 42, 100); }
+      const wantAlt = clamp(alt, 0.85, 9.8);
+      this.pos.y = damp(this.pos.y, wantAlt, engage ? 4.0 : 1.8, dt);
+      this.tactic = 'swarm-' + (this.swarmRole === 'strike' ? (this.swarmPhase === 'muster' ? 'muster' : 'strike') : this.swarmRole) + (this.swarmPhase === 'evade' ? '-evade' : '');
+      this.moving = true;
+      if (this.shadow) { const fl = BP.floorAt(this.pos.x, this.pos.z, 1, 2); this.shadow.position.set(this.pos.x, Math.max(0.04, fl + 0.04), this.pos.z); this.shadow.visible = true; }
+      const d2 = Math.hypot(tx - this.pos.x, tz - this.pos.z), dy = Math.abs(this.pos.y - ty);
+      if (engage && ((d2 < 1.35 && dy < 1.55) || (d2 < 3.0 && dy < 2.0 && Math.random() < dt * 3.4))) this.detonate();
     }
     detonate() {
       if (!this.alive) return;
@@ -5693,6 +6125,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.hp -= final;
       this.lastHitInfo = { source: opts.sourceType || (opts.melee ? 'melee' : 'other'), head: zone === 'head', weaponName: opts.weapon && opts.weapon.name ? opts.weapon.name : '未知', byPlayer: opts.sourceType === 'player' || opts.sourceType === 'grenade' || opts.melee, zone };
       if (this.state === 'idle' || this.state === 'search') this.enterCombat(G.player.pos, 0.16, false);
+      // v8 swarm: effective hits make a loitering munition jink and press the attack early
+      if (this.isKamikaze && final > 0 && this.hp > 0) {
+        this.evadeT = 1.15; this.evadeSide = Math.random() < 0.5 ? -1 : 1; this.swarmPhase = 'evade'; this.swarmT = 0;
+        if (G.stats) G.stats.swarmEvasions = (G.stats.swarmEvasions || 0) + 1;
+      }
       // v4: battle drill — troops receiving effective fire immediately re-hug cover instead of standing in the open
       if (!this.isVehicle && !this.isBoss && final > 8) {
         if (this.coverTimer > 0.9 && Math.random() < 0.5) this.coverTimer = 0.12;
@@ -5856,7 +6293,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       else { gunKind = opId === 'recon' ? 'sniper' : opId === 'support' ? 'lmg' : opId === 'expert' ? 'smg' : 'rifle'; weaponId = opId === 'recon' ? 'dmr' : opId === 'support' ? 'lmg' : opId === 'expert' ? 'smg' : 'ar'; }
       this.h = createHumanoid('ally', gunKind, { shadowRadius: 0.52 });
       this.group = this.h.root; this.parts = this.h; this.parts.body.scale.setScalar(0.97);
-      this.group.position.set(spawnPos.x, BP.floorAt(spawnPos.x, spawnPos.z, 0.2), spawnPos.z); this.group.rotation.y = yaw || 0;
+      this.group.position.set(spawnPos.x, (BP.spawnFloorAt ? BP.spawnFloorAt(spawnPos.x, spawnPos.z) : BP.floorAt(spawnPos.x, spawnPos.z, 0.2)) + 0.02, spawnPos.z); this.group.rotation.y = yaw || 0;
       G.world.scene.add(this.group);
       this.pos = this.group.position.clone(); this.yaw = yaw || 0;
       const baseHp = ({ leader: 145, heavy: 170, at: 130, drone: 110, medic: 120, marksman: 115, breacher: 132, rifleman: 125 })[this.roleId] || 120;
@@ -5914,7 +6351,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.group.visible = true; this.group.rotation.x = 0;
       const p = G.player; const side = this.team === 0 ? -1 : 1; const back = 1.8 + this.slot * 1.5; const lat = side * (1.8 + this.slot * 0.6);
       const nf = BP.navNearestFree(p.pos.x + Math.cos(p.yaw) * lat + Math.sin(p.yaw) * back, p.pos.z - Math.sin(p.yaw) * lat + Math.cos(p.yaw) * back, 5);
-      this.pos.set(nf.x, BP.floorAt(nf.x, nf.z, 0.2), nf.z); this.holdPos.copy(this.pos); this.anchor.copy(this.pos);
+      this.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.2)) + 0.02, nf.z); this.holdPos.copy(this.pos); this.anchor.copy(this.pos);
       BP.toast(`${this.name} 已重新投入战斗`, 'good', 1800);
     }
     pickCover(threat, opts = {}) {
@@ -6475,6 +6912,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.lowHpT = -99; this.lowHpLines = 0; this._downSeen = 0; this._bossP2 = false;
       this.reinforceCount = 0; this.lastReinforceT = -99; this._midStageShown = false;
       this.recentDeaths = []; this._tankLine = false; this._ucavLine = false; this._swarmLine = false; this._loiterLine = false; this._heliLine = false; this._jetLine = false; this._boatLine = false;
+      this.swarmSeq = 0; this.orderNextT = 0; this.orderSeq = 0; this.compliance = 100; this.orderStats = { issued: 0, completed: 0, failed: 0 }; this._swarmTacticLine = false; this._orderAcc = 0;
     },
     reset() {
       this.init();
@@ -6489,7 +6927,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const d of (G.friendlyDrones || [])) if (d.mesh && d.mesh.parent) d.mesh.parent.remove(d.mesh);
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
       if (G.turrets) for (const t of G.turrets) if (t.group && t.group.parent) t.group.parent.remove(t.group);
-      G.turrets = []; G.enemies = []; G.allies = []; G.pickups = []; G.projectiles = []; G.smokes = []; G.rockets = []; G.friendlyDrones = []; G.reconT = 0; G.focusTarget = null; G.boss = null; G.command = 'advance'; G.objectivePos = null;
+      G.turrets = []; G.enemies = []; G.allies = []; G.pickups = []; G.projectiles = []; G.smokes = []; G.rockets = []; G.friendlyDrones = []; G.swarmGroups = []; G.squadOrder = null; G.reconT = 0; G.focusTarget = null; G.boss = null; G.command = 'advance'; G.objectivePos = null;
       G.squadStats = { contacts: 0, bounds: 0, suppressBursts: 0, radios: 0, enemyGrenades: 0, enemySmokes: 0, tankKills: 0, droneKills: 0, ucavShared: 0, swarmLaunches: 0, airKills: 0, boatKills: 0, uavSorties: 0, atRockets: 0, medicHeals: 0, droneStrikes: 0, heavyAA: 0 }; G.squadRoleStats = G.squadStats; G.frago = ''; G.commanderLog = [];
       SquadTactics.reset();
       FX.reset();
@@ -6499,15 +6937,168 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.airTargets = []; this.prompt = ''; this.detail = '';
       this.droneStrikeCd = 0;
     },
+    // ------------------------------------------------------------------------
+    // v8: two-way squad command chain (all CPU logic)
+    //  - player in slot 0: commander, X opens the command wheel (issueCommand)
+    //  - player in slots 1-9: AI commander issues timed orders; player must execute
+    // ------------------------------------------------------------------------
+    getCommander() {
+      if (G.playerIsLeader) return null;
+      let c = G.aiLeader;
+      if (c && c.alive && !c.downed) return c;
+      let next = G.allies.find(a => a.alive && !a.downed && a.roleId === 'leader') || G.allies.find(a => a.alive && !a.downed);
+      if (next) { for (const a of G.allies) a.isCommander = false; next.isCommander = true; G.aiLeader = next; return next; }
+      G.aiLeader = null; return null;
+    },
+    completeOrder(success, customLine) {
+      const o = G.squadOrder; if (!o || !o.active) return;
+      o.active = false; const cmdr = G.aiLeader; const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.name.split('·').pop().trim()}` : '队长';
+      if (success) {
+        this.orderStats.completed++; G.stats.ordersCompleted = (G.stats.ordersCompleted || 0) + 1;
+        G.compliance = Math.min(100, (G.compliance || 100) + 4);
+        if (G.player) G.player.cp = Math.min(G.player.maxCp, G.player.cp + 1);
+        BP.toast(`受令完成：${o.short} · 服从度 +4 / 指挥点 +1`, 'good', 2500);
+        BP.radio(cName, customLine || o.okLine || '执行到位，按计划继续推进。', 2000); AudioSys.objective();
+      } else {
+        this.orderStats.failed++; G.stats.ordersFailed = (G.stats.ordersFailed || 0) + 1;
+        G.compliance = Math.max(0, (G.compliance || 100) - 12);
+        BP.toast(`命令超时：${o.short} · 服从度 -12`, 'danger', 2800);
+        BP.radio(cName, o.failLine || '破阵，你偏出命令了！回到队伍里，听我口令行动。', 2400); AudioSys.dryFire();
+      }
+      G.squadOrder = Object.assign({}, o, { active: false, done: success });
+      this.orderNextT = 7.0 + rand(0, 1.8);
+    },
+    issueNextOrder(cmdr) {
+      const p = G.player; if (!p || p.dead || G.playerIsLeader) return null;
+      const role = G.playerRoleId || p.roleId;
+      const last = G.squadOrder ? G.squadOrder.type : '';
+      const stage = this.stage || {}; const obj = G.objectivePos;
+      let o = null;
+      const push = (d) => { o = Object.assign({ active: true, progress: 0, timeMax: 22, timeLeft: 22, issued: G.runTime }, d); o.timeLeft = o.timeLeft || o.timeMax; return o; };
+      // 1) downed teammate first — anyone can hold F to help, medic is faster
+      const downed = G.allies.find(a => a.alive && a.downed && Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) < 34);
+      if (downed && last !== 'medic') {
+        push({ type: 'medic', target: downed, short: `扶起 ${downed.callsign || downed.name}`, label: `队长命令：扶起倒地队友【${downed.name}】`, detail: `靠近后按住 F 扶起（1.6 秒）`, timeMax: 20, reviveT: 0, radio: `破阵，${downed.name} 倒下了！立刻过去把他扶起来，按住 F 别松手！`, okLine: '救回来了！继续守住位置。', failLine: '队友还倒在地上，你为什么没过去？' });
+      } else if (role === 'drone' && last !== 'drone' && (G.reconT || 0) <= 0 && p.roleSkillCd <= 0) {
+        push({ type: 'drone', short: '放飞侦察无人机', label: '队长命令：放飞单兵侦察无人机', detail: '按 Z 释放侦察机，标记前方敌情', timeMax: 16, radio: '蜂眼，这里是指挥席。前方情况不明——按 Z 放飞你的侦察无人机，把敌情标出来！', okLine: '侦察数据收到，射界清楚了。', failLine: '无人机还没升空，我们就是在盲打！' });
+      } else {
+        // priority target: vehicles for AT, otherwise nearest enemy in contact range
+        let tgt = null, bd = 1e9;
+        if (role === 'at') {
+          for (const e of G.enemies) if (e.alive && (e.isVehicle || e.isBoat || e.isHeli || e.isJet || e.isUCAV) && Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z) < 70) { const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z); if (d < bd) { bd = d; tgt = e; } }
+        }
+        if (!tgt) for (const e of G.enemies) {
+          if (!e.alive) continue; const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
+          if (d < 48) { const sc = d - (e.revealT > G.runTime ? 8 : 0) - (e.isKamikaze ? 10 : 0) - (e.isBoss ? 5 : 0) - (e.tag ? 4 : 0); if (sc < bd) { bd = sc; tgt = e; } }
+        }
+        const pDistObj = obj ? Math.hypot(p.pos.x - obj.x, p.pos.z - obj.z) : 0;
+        const defend = stage.type === 'defend', r = (stage.radius || 5) + 1.6;
+        if (defend && obj && pDistObj > r && last !== 'move') {
+          push({ type: 'move', x: obj.x, z: obj.z, radius: r, startDist: pDistObj, short: '回到防守圈', label: `队长命令：回到${stage.holdText || '目标区'}防御圈`, detail: `你离防守位置 ${Math.round(pDistObj)} 米，立刻归位`, timeMax: 16, radio: `破阵，别离开防御圈！立刻回到${stage.holdText || '目标区'}位置，我们得一起守住这里！`, okLine: '归位了，注意射界。', failLine: '你离防线太远了，下一波怎么顶？' });
+        } else if (defend && obj && pDistObj <= r && last !== 'cover') {
+          push({ type: 'cover', short: '靠拢队长掩护', label: '队长命令：靠拢队长，保持掩护距离', detail: '在队长 8 米内停留 4.5 秒，别单独暴露', timeMax: 16, holdT: 0, radio: '保持队形，靠到我附近来，别一个人站在空地上——贴着我守 4.5 秒。', okLine: '队形稳了，继续守住！', failLine: '队形散了，你想被蜂群单独盯上吗？' });
+        } else if (tgt && (last === 'focus' || last === 'cover' || last === 'move') && role !== 'heavy' && role !== 'marksman') {
+          // suppress alternates with focus for automatic weapons
+          push({ type: 'suppress', target: tgt, needShots: 12, startShots: p.stats.shots || 0, short: `压制 ${tgt.displayName}`, label: `队长命令：火力压制【${tgt.displayName}】`, detail: '朝目标方向打出 12 发子弹，压住它的掩体', timeMax: 18, radio: `自动武器压制！瞄准 ${tgt.displayName} 打 12 发，把它的头按下去！`, okLine: '压住了，机动组上！', failLine: '火力没压上去，敌人要探头了！' });
+        } else if (tgt && last !== 'focus') {
+          push({ type: 'focus', target: tgt, startHp: tgt.hp, short: `集火 ${tgt.displayName}`, label: `队长命令：集火【${tgt.displayName}】`, detail: role === 'at' ? '用反装甲武器攻击该目标，或配合队友将其压制' : '瞄准并射击该目标，将其打至 72% 血以下或击毙', timeMax: 22, radio: `目标 ${tgt.displayName}！集中火力，先把它打掉，别让它输出！`, okLine: '目标被打掉了，换下一个！', failLine: '目标还在开火，集中注意力！' });
+        } else if (obj && pDistObj > 8 && last !== 'move') {
+          push({ type: 'move', x: obj.x, z: obj.z, radius: Math.max(4.5, (stage.radius || 5) - 0.8), startDist: pDistObj, short: '随队推进', label: `队长命令：随队推进至【${stage.title ? stage.title.slice(0, 10) : '任务点'}】`, detail: `跟随任务标记推进到目标 ${Math.max(4.5, (stage.radius || 5) - 0.8).toFixed(1)} 米内`, timeMax: 28, radio: `目标在 ${Math.round(pDistObj)} 米外，随队推进！别掉队，注意两翼。`, okLine: '到位置了，散开警戒。', failLine: '推进太慢，任务窗口在关闭！' });
+        } else if (tgt) {
+          push({ type: 'focus', target: tgt, startHp: tgt.hp, short: `集火 ${tgt.displayName}`, label: `队长命令：集火【${tgt.displayName}】`, detail: '瞄准并射击该目标，将其打至 72% 血以下或击毙', timeMax: 22, radio: `目标 ${tgt.displayName}！集中火力，先打掉它！`, okLine: '目标被压制，继续！', failLine: '目标还在移动，别放空枪！' });
+        } else {
+          push({ type: 'cover', short: '靠拢队长掩护', label: '队长命令：靠拢队长，保持掩护距离', detail: '在队长 8 米内停留 4.5 秒，保持队形', timeMax: 16, holdT: 0, radio: '暂时没有接敌，靠过来保持队形，检查弹药。', okLine: '队形保持得不错。', failLine: '保持队形，别走散。' });
+        }
+      }
+      if (!o) return null;
+      o.id = ++this.orderSeq; G.squadOrder = o; this.orderStats.issued++; G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1;
+      BP.toast(`队长命令：${o.short}`, 'objective', 2600);
+      BP.radio(`${cmdr.roleLabel} · ${cmdr.name.split('·').pop().trim()}`, o.radio, 2600); AudioSys.uiBig();
+      return o;
+    },
+    updateSquadOrder(dt) {
+      if (!G.player) return;
+      if (G.playerIsLeader) { if (G.squadOrder) G.squadOrder = null; return; }
+      this._orderAcc = (this._orderAcc || 0) + dt;
+      if (this._orderAcc < 0.2) return;
+      const step = this._orderAcc; this._orderAcc = 0;
+      const p = G.player; if (p.dead) return;
+      const cmdr = this.getCommander(); if (!cmdr) return;
+      const o = G.squadOrder;
+      if (o && o.active) {
+        o.timeLeft -= step; o.elapsed = (o.elapsed || 0) + step;
+        let done = false, prog = o.progress || 0;
+        if (o.type === 'move') {
+          const d = Math.hypot(p.pos.x - o.x, p.pos.z - o.z);
+          prog = clamp(1 - d / Math.max(1, o.startDist), 0, 1); o.dist = d;
+          if (d <= o.radius) done = true;
+        } else if (o.type === 'focus') {
+          const t = o.target;
+          if (!t || !t.alive) done = true;
+          else { prog = clamp((o.startHp - t.hp) / Math.max(1, o.startHp * 0.28), 0, 1); if (t.hp <= o.startHp * 0.72) done = true; }
+        } else if (o.type === 'suppress') {
+          const t = o.target; const shots = (p.stats.shots || 0) - o.startShots;
+          prog = clamp(shots / Math.max(1, o.needShots), 0, 1); o.shots = shots;
+          const near = !t || !t.alive || Math.hypot(t.pos.x - p.pos.x, t.pos.z - p.pos.z) < 32;
+          if (shots >= o.needShots && near) done = true;
+        } else if (o.type === 'cover') {
+          const d = Math.hypot(cmdr.pos.x - p.pos.x, cmdr.pos.z - p.pos.z); o.dist = d;
+          if (d < 8.5) o.holdT = (o.holdT || 0) + step; else o.holdT = Math.max(0, (o.holdT || 0) - step * 0.5);
+          prog = clamp((o.holdT || 0) / 4.5, 0, 1); if ((o.holdT || 0) >= 4.5) done = true;
+        } else if (o.type === 'medic') {
+          const t = o.target;
+          if (!t || !t.downed || !t.alive) done = true;
+          else {
+            const d = Math.hypot(t.pos.x - p.pos.x, t.pos.z - p.pos.z); o.dist = d;
+            if (d < 3.2 && BP.Input.down('KeyF')) {
+              o.reviveT = (o.reviveT || 0) + step * (p.roleId === 'medic' ? 1.3 : 0.9);
+              if (o.reviveT >= 1.6) { t.revive(); done = true; BP.toast(`扶起队友：${t.name}`, 'good', 2200); }
+            } else if (o.reviveT > 0) o.reviveT = Math.max(0, o.reviveT - step * 0.4);
+            prog = clamp((o.reviveT || 0) / 1.6, 0, 1);
+            if (d < 3.2) this.prompt = `按住 F 扶起 ${t.name} (${Math.round(prog * 100)}%)`;
+          }
+        } else if (o.type === 'drone') {
+          prog = o.doneFlag ? 1 : 0; if (o.doneFlag) done = true;
+        }
+        o.progress = clamp(prog, 0, 1);
+        if (done) { this.completeOrder(true); return; }
+        if (o.timeLeft <= 0) { this.completeOrder(false); return; }
+        return;
+      }
+      // idle: countdown to next order
+      this.orderNextT = (this.orderNextT || 0) - step;
+      if (this.orderNextT <= 0) this.issueNextOrder(cmdr);
+    },
+    playerDroneRecon() {
+      const p = G.player; if (!p) return false;
+      if (G.reconT > 2) { BP.toast('单兵侦察无人机仍在执行任务', 'info', 1500); return false; }
+      G.reconT = Math.max(G.reconT || 0, 9); this.reconScanT = 0;
+      if (!this.reconMesh) {
+        const st = STYLES.ally; const m = createDroneMesh({ armor: 0x1d343c, accent: 0x55e1e6, visor: 0x7ef5f8 });
+        m.root.scale.setScalar(0.55); m.root.userData.rotors = m.rotors; m.root.visible = false; G.world.scene.add(m.root); this.reconMesh = m.root;
+        m.root.traverse(o => { if (o.isMesh) { o.material = o.material.clone ? o.material.clone() : o.material; o.material.transparent = true; o.material.opacity = 0.78; } });
+      }
+      this.reconMesh.visible = true; this.revealEnemies(p.pos, 32, 3, true);
+      G.stats.uavSorties = (G.stats.uavSorties || 0) + 1;
+      BP.toast('无人机操控手：单兵侦察机升空 · 敌情已标记 9s', 'good', 2300); BP.radio('无人机操控手 · 蜂眼', '侦察机上线，前方热迹回传中。', 2000); AudioSys.uiBig();
+      if (G.squadOrder && G.squadOrder.active && G.squadOrder.type === 'drone') { G.squadOrder.doneFlag = true; this.completeOrder(true); }
+      return true;
+    },
     begin(missionDef, loadout, insertion, player) {
       this.reset();
       G.missionDef = missionDef; G.mission = missionDef.id;
       G.stats = G.stats || {};
-      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.jammerActive = false;
+      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.stats.swarmWaves = 0; G.stats.swarmCoordinated = 0; G.stats.swarmEvasions = 0; G.stats.ordersIssued = 0; G.stats.ordersCompleted = 0; G.stats.ordersFailed = 0; G.jammerActive = false;
       G.focusTarget = null; G.boss = null; G.command = 'advance';
       G.smokes = [];
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
       this.reconMesh = null;
+      // v8: 10-man slot identity — any slot can be the player; slot 0 is the commander, others receive orders
+      const slotIdx = clamp((loadout.playerSlot != null ? loadout.playerSlot | 0 : 0), 0, 9);
+      const slotDef = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[slotIdx]) || { slot: 0, roleId: 'leader', label: '队长', callsign: '顾锋', name: '队长 · 顾锋', short: '队长' };
+      G.playerSlot = slotIdx; G.playerIsLeader = slotIdx === 0; G.playerRoleId = slotDef.roleId; G.playerRoleLabel = slotDef.label; G.playerSquadDef = slotDef; G.aiLeader = null;
+      G.squadOrder = null; G.compliance = 100; G.orderStats = this.orderStats; G.orderSeq = 0;
+      loadout.playerSlot = slotIdx; loadout.isLeader = G.playerIsLeader; loadout.playerRoleId = slotDef.roleId; loadout.playerRoleLabel = slotDef.label;
       // Player
       if (!G.player) G.player = new BP.Player();
       G.player.spawn(loadout, insertion, loadout.operator);
@@ -6529,17 +7120,30 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const cy = Math.cos(insertion.yaw), sy = Math.sin(insertion.yaw);
       const teamList = chosen.map((_, i) => wantN === 9 ? (i < 4 ? 0 : 1) : (i % 2));
       const roleIds = pickRoleIds(chosen, teamList);
+      const slotTable = BP.SQUAD_POSITIONS || [];
+      const allySlots10 = slotTable.length >= 10 ? slotTable.filter(sp => sp.slot !== slotIdx) : [];
       for (let i = 0; i < wantN; i++) {
         const sx = insertion.x + cy * offs[i][0] + sy * offs[i][1];
         const sz = insertion.z - sy * offs[i][0] + cy * offs[i][1];
         const nf = BP.navNearestFree(sx, sz, 5);
-        // 10-man squad = player (A team) + 4 A allies + 5 B allies → A/B fireteams are truly 5 each
         const teamOv = teamList[i];
-        const a = new Ally(chosen[i], i, { x: nf.x, z: nf.z }, insertion.yaw, teamOv, roleIds[i]);
-        a.slot = a.team === 0 ? i : (i - (wantN === 9 ? 4 : (wantN === 4 ? 2 : 1)));
-        a.slot = Math.max(0, a.slot);
+        const useSlot = wantN === 9 && allySlots10[i] ? allySlots10[i] : null;
+        const a = new Ally(chosen[i], i, { x: nf.x, z: nf.z }, insertion.yaw, teamOv, useSlot ? useSlot.roleId : roleIds[i]);
+        if (useSlot) {
+          // exact 10-man roster: every slot has a fixed callsign and role; slot 0 (if not player) is the AI squad leader
+          a.slot = useSlot.slot; a.name = useSlot.name; a.callsign = useSlot.callsign; a.roleLabel = useSlot.label;
+          a.isCommander = useSlot.slot === 0;
+          if (a.isCommander) { a.maxHp = Math.round(a.maxHp * 1.18); a.hp = a.maxHp; a.armor += 12; G.aiLeader = a; }
+        } else {
+          a.slot = a.team === 0 ? i : (i - (wantN === 9 ? 4 : (wantN === 4 ? 2 : 1)));
+          a.slot = Math.max(0, a.slot);
+          if (a.roleId === 'leader' && !G.aiLeader) { a.isCommander = true; G.aiLeader = a; }
+        }
         G.allies.push(a);
       }
+      // If the commander falls, the deputy / next leader takes over as the voice of command
+      if (!G.playerIsLeader && !G.aiLeader) { const dep = G.allies.find(a => a.roleId === 'leader'); if (dep) { dep.isCommander = true; G.aiLeader = dep; } }
+      G.loadout.playerSquadDef = slotDef;
       // v6: prepare jungle IEDs / hazards for this mission
       if (BP.Jungle) BP.Jungle.prepare(missionDef);
       if (BP.Warfare) BP.Warfare.prepare(missionDef);
@@ -6555,19 +7159,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     beginStage(i) {
       const def = G.missionDef; this.stageIndex = i; this.stage = def.stages[i]; this.progress = 0; this.stageDelay = 0; this.stageActive = true; this.defendElapsed = 0; this.wavesDone = [];
       const st = this.stage; this.prompt = ''; this.detail = ''; this.airTargets = [];
-      if (st.point) G.objectivePos = new THREE.Vector3(st.point[0], BP.floorAt(st.point[0], st.point[1], 0.3), st.point[1]); else G.objectivePos = null;
+      if (st.point) G.objectivePos = new THREE.Vector3(st.point[0], BP.spawnFloorAt ? BP.spawnFloorAt(st.point[0], st.point[1]) : BP.floorAt(st.point[0], st.point[1], 0.3), st.point[1]); else G.objectivePos = null;
       // spawn group
       const preIdx = G.enemies.length;
       this.spawnWave(st.spawn || [], st.alerted);
       if (st.type === 'airclear') {
-        // v6: friendly heli #4 waits on the jungle helipad; allies take screening positions around the pad
+        // v6/v8: friendly heli waits on the stage pad (jungle pad by default, harbor SE pad for OP-05)
         this.airTargets = G.enemies.slice(preIdx).filter(e => e.alive && (e.isHeli || e.isJet));
-        if (BP.VehicleSys) BP.VehicleSys.addVehicle('heli', { x: 128, y: 0.12, z: 76, yaw: Math.PI * 0.5, name: '直-9「雨林」武装直升机' });
+        const pad = st.pad || (st.point && st.point[0] > 64 ? [128, 76] : [40, 34]);
+        if (BP.VehicleSys) BP.VehicleSys.addVehicle('heli', { x: pad[0], y: 0.12, z: pad[1], yaw: pad[0] > 64 ? Math.PI * 0.5 : -Math.PI * 0.5, name: st.heliName || (pad[0] > 64 ? '直-9「雨林」武装直升机' : '直-9「风暴」武装直升机') });
         G.allies.forEach((a, k) => {
           if (!a.alive || a.downed) return;
           const ang = k * 0.72 + 0.4, rr = 8.0;
-          const nf = BP.navNearestFree(128 + Math.cos(ang) * rr, 76 + Math.sin(ang) * rr, 5);
-          a.pos.set(nf.x, BP.floorAt(nf.x, nf.z, 0.3), nf.z); a.anchor.copy(a.pos); a.holdPos.copy(a.pos);
+          const nf = BP.navNearestFree(pad[0] + Math.cos(ang) * rr, pad[1] + Math.sin(ang) * rr, 5);
+          a.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.3)) + 0.02, nf.z); a.anchor.copy(a.pos); a.holdPos.copy(a.pos);
           a.path = []; a.pathIdx = 0; a.pathTimer = 0; a.coverTimer = 0; a.releaseCover(); a.excludeCover.clear();
         });
       }
@@ -6578,7 +7183,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (!a.alive || a.downed) return;
           const ang = (k / n) * Math.PI * 2 + 0.55, rr = 2.5 + (k % 2) * 0.65;
           const nf = BP.navNearestFree(cx + Math.cos(ang) * rr, cz + Math.sin(ang) * rr, 3);
-          a.pos.set(nf.x, BP.floorAt(nf.x, nf.z, 0.3), nf.z); a.holdPos.copy(a.pos); a.anchor.copy(a.pos);
+          a.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.3)) + 0.02, nf.z); a.holdPos.copy(a.pos); a.anchor.copy(a.pos);
           a.path = []; a.pathIdx = 0; a.pathTimer = 0; a.coverTimer = 0; a.releaseCover(); a.excludeCover.clear();
         });
       }
@@ -6595,14 +7200,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const th = G.missionDef ? G.missionDef.threatBase || 0 : 0;
       list.forEach((sp, idx) => {
         if (sp.type === 'swarm') {
-          // v4: loitering-munition cluster — 4-6 cheap kamikaze drones arriving in loose line-abreast
-          const n = Math.max(2, Math.min(8, sp.count || 4));
+          // v8: real swarm tactics — 1 lead (paint) + 1 decoy (feint) + staggered strike / two-flank elements
+          const n = Math.max(3, Math.min(10, sp.count || 5));
+          const rolePlan = n === 3 ? ['lead', 'strike', 'flankL']
+            : n === 4 ? ['lead', 'decoy', 'strike', 'flankR']
+            : n === 5 ? ['lead', 'decoy', 'strike', 'strike', 'flankL']
+            : n === 6 ? ['lead', 'decoy', 'strike', 'strike', 'flankL', 'flankR']
+            : n === 7 ? ['lead', 'decoy', 'strike', 'strike', 'strike', 'flankL', 'flankR']
+            : n === 8 ? ['lead', 'decoy', 'strike', 'strike', 'strike', 'strike', 'flankL', 'flankR']
+            : n === 9 ? ['lead', 'decoy', 'strike', 'strike', 'strike', 'strike', 'strike', 'flankL', 'flankR']
+            : ['lead', 'decoy', 'strike', 'strike', 'strike', 'strike', 'strike', 'strike', 'flankL', 'flankR'];
+          const island = sp.x > 64;
+          const cx = island ? clamp(sp.x, 70, 147) : clamp(sp.x, -44, 44);
+          const cz = island ? clamp(sp.z, 51, 96) : clamp(sp.z, -37, 37);
+          const toP = Math.atan2(G.player.pos.x - cx, G.player.pos.z - cz);
+          const grp = { id: 'sw' + (++this.swarmSeq || (this.swarmSeq = 1)), x: cx, z: cz, count: n, members: [], paintedT: 0, axis: toP };
+          if (!G.swarmGroups) G.swarmGroups = [];
+          G.swarmGroups.push(grp);
           for (let k = 0; k < n; k++) {
-            const ang = (k / n) * Math.PI * 2 + rand(-0.2, 0.2), rr = 1.5 + (k % 2) * 1.4;
-            const nf = BP.navNearestFree(clamp(sp.x + Math.cos(ang) * rr, -44, 44), clamp(sp.z + Math.sin(ang) * rr, -37, 37), 4);
-            const e = this.spawnEnemy('loiter', nf.x, nf.z, { alerted: sp.alerted !== undefined ? sp.alerted : (allAlerted || true) });
-            if (e) spawned.push(e);
+            const role = rolePlan[k];
+            const lat = (k - (n - 1) / 2) * 2.5; // line-abreast launch, then roles split
+            const sx = cx + Math.cos(toP) * lat + Math.sin(toP) * ((k % 2) * 1.6), sz = cz - Math.sin(toP) * lat + Math.cos(toP) * ((k % 2) * 1.6);
+            const nf = BP.navNearestFree(clamp(sx, island ? 68 : -45, island ? 148 : 45), clamp(sz, island ? 50 : -38, island ? 98 : 38), 5);
+            const delay = role === 'lead' ? 0 : role === 'decoy' ? 0.25 : 0.5 + (k - (rolePlan.indexOf('strike') >= 0 ? 2 : 1)) * 0.85 + rand(0, 0.45);
+            const e = this.spawnEnemy('loiter', nf.x, nf.z, { alerted: true, yaw: toP, swarmGroup: grp, swarmRole: role, swarmSlot: k, swarmAxis: k % 2 === 0 ? 1 : -1, swarmDelay: Math.max(0, delay) });
+            if (e) {
+              e.pos.y = role === 'lead' ? 7.4 : role === 'decoy' ? 4.6 : 4.0;
+              grp.members.push(e); spawned.push(e);
+            }
           }
+          if (G.stats) { G.stats.swarmWaves = (G.stats.swarmWaves || 0) + 1; G.stats.swarmCoordinated = (G.stats.swarmCoordinated || 0) + 1; }
           return;
         }
         const e = this.spawnEnemy(sp.type, sp.x, sp.z, { alerted: sp.alerted !== undefined ? sp.alerted : allAlerted, tag: sp.tag, name: sp.name, hpMul: sp.hpMul || 1, yaw: sp.yaw });
@@ -6640,6 +7267,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.updateRockets(dt); this.updateFriendlyDrones(dt);
       if (BP.VehicleSys) BP.VehicleSys.update(dt);
       SquadTactics.update(dt);
+      this.updateSquadOrder(dt);
+      if (G.world && G.world.updateEnvironment) G.world.updateEnvironment(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
       if (BP.Warfare) BP.Warfare.update(dt);
       // update enemies & keep per-frame movement for animation
@@ -6685,7 +7314,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.progress = 1 - alive / total;
         if (alive <= 0) { complete = true; }
         else {
-          this.detail = `雨林上空：剩余敌机 ${alive} / ${total} · 登乘停机坪直-9「雨林」迎战`;
+          this.detail = `${this.missionDef && this.missionDef.id === 'tempest' ? '港区上空' : '雨林上空'}：剩余敌机 ${alive} / ${total} · 登乘停机坪直-9迎战`;
           this.prompt = p.vehicleRef && p.vehicleRef.type === 'heli' ? '空战进行中 · 击落全部来袭敌机' : '';
         }
       } else if (st.type === 'capture') {
@@ -6700,16 +7329,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (!this.detail) this.detail = insideEnemies === 0 ? `区域控制 ${Math.round(this.progress * 100)}%` : `残余敌军 ${insideEnemies}`;
       } else if (st.type === 'defend') {
         const pt = st.point, r = st.radius || 5; const d = Math.hypot(p.pos.x - pt[0], p.pos.z - pt[1]);
-        const dur = st.duration || 45;
+        const dur = st.duration || 45; const holdName = st.holdText || '上行链路';
         if (d <= r) { this.progress = clamp(this.progress + dt / dur, 0, 1); this.prompt = ''; }
-        else { this.prompt = '返回指挥站上行链路范围内'; this.progress = Math.min(this.progress, this.progress); }
+        else { this.prompt = `返回${holdName}防御圈内（${Math.round(r)} 米）`; }
         this.defendElapsed = this.progress * dur;
         // spawn scheduled waves
         (st.waves || []).forEach((w, wi) => {
-          if (!this.wavesDone[wi] && this.defendElapsed >= w.at) { this.wavesDone[wi] = true; this.spawnWave(w.spawn || [], true); this.hq('FRAGO：' + (w.radio || '敌方增援接近，守住上行链路！'), 3400); }
+          if (!this.wavesDone[wi] && this.defendElapsed >= w.at) { this.wavesDone[wi] = true; this.spawnWave(w.spawn || [], true); this.hq('FRAGO：' + (w.radio || `敌方增援接近，守住${holdName}！`), 3400); }
         });
         const remain = Math.max(0, dur - this.defendElapsed);
-        this.detail = `上行链路保持 ${Math.round(this.progress * 100)}% · 剩余 ${Math.ceil(remain)}s`;
+        this.detail = `${holdName}保持 ${Math.round(this.progress * 100)}% · 剩余 ${Math.ceil(remain)}s`;
         if (this.progress >= 1) complete = true;
       } else if (st.type === 'kill' || st.type === 'boss') {
         const target = G.enemies.find(e => e.alive && (e.tag === st.targetId || (st.type === 'boss' && e.isBoss)));
@@ -6827,7 +7456,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // auto disembark: boats/helis are left on the beach; player and squad land on foot
       if (p.vehicleRef && BP.VehicleSys) BP.VehicleSys.forceExit(p, true);
       const nf = BP.navNearestFree(IS.landing.x, IS.landing.z, 6);
-      p.pos.set(nf.x, BP.floorAt(nf.x, nf.z, 0.3), nf.z); p.vel.set(0, 0, 0); p.onGround = true; p.pitch = 0; p.shake = Math.min(1, (p.shake || 0) + 0.3);
+      p.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.3)) + 0.02, nf.z); p.vel.set(0, 0, 0); p.onGround = true; p.pitch = 0; p.shake = Math.min(1, (p.shake || 0) + 0.3);
       // drop leftover harbor infantry to protect the frame budget; island forces remain
       for (let i = G.enemies.length - 1; i >= 0; i--) {
         const e = G.enemies[i];
@@ -6841,7 +7470,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (!a.alive) return;
         const o = offs[k % offs.length];
         const tf = BP.navNearestFree(nf.x + o[0], nf.z + o[1], 5);
-        a.pos.set(tf.x, BP.floorAt(tf.x, tf.z, 0.3), tf.z);
+        a.pos.set(tf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(tf.x, tf.z) : BP.floorAt(tf.x, tf.z, 0.3)) + 0.02, tf.z);
         if (a.downed) { a.downed = false; a.downT = 0; }
         a.hp = Math.max(a.hp, a.maxHp * 0.6);
         a.anchor.copy(a.pos); a.holdPos.copy(a.pos); a.path = []; a.pathIdx = 0; a.pathTimer = 0; a.coverTimer = 0; a.releaseCover(); a.excludeCover.clear();
@@ -7456,9 +8085,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     },
     issueCommand(cmd) {
       const p = G.player; if (!p || p.dead) return false;
+      if (!G.playerIsLeader) {
+        BP.toast('你是小队队员 · 接受队长指挥：按 X 查看并执行队长命令，按 Z 使用岗位技能', 'warn', 2600); AudioSys.dryFire(); return false;
+      }
       if (cmd === 'drone') {
         if (G.jammerActive) { BP.toast('无线电干扰中 · 无人机打击链路离线（先摧毁村东干扰站）', 'warn', 2400); AudioSys.dryFire(); return false; }
-        const op = G.allies.find(a => a.alive && !a.downed && a.roleId === 'drone');
+        let op = G.allies.find(a => a.alive && !a.downed && a.roleId === 'drone');
+        if (!op && G.playerRoleId === 'drone' && !p.dead) op = p;
         if (!op) { BP.toast('无人机操控手倒地 · 无法执行打击指令', 'warn', 2000); AudioSys.dryFire(); return false; }
         if ((this.droneStrikeCd || 0) > 0) { BP.toast(`无人机操控手装填中 · ${Math.ceil(this.droneStrikeCd)}s`, 'warn', 1800); AudioSys.dryFire(); return false; }
         if (p.cp <= 0) { BP.toast('指挥点不足', 'warn'); AudioSys.dryFire(); return false; }
@@ -7470,13 +8103,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else { const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch); tx = p.pos.x - Math.sin(p.yaw) * cp * 24; tz = p.pos.z - Math.cos(p.yaw) * cp * 24; ty = p.pos.y + sp * 24 + 0.6; }
         let dx = tx - op.pos.x, dy = ty - (op.pos.y + 1.8), dz = tz - op.pos.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
         const n = this.launchSwarm({ x: op.pos.x, y: op.pos.y + 1.8, z: op.pos.z }, { x: dx, y: 0, z: dz }, 3, 'player', { dmg: 54, radius: 2.7, pen: 0.55, speed: 13.5, weapon: { name: '无人机操控手 · 巡飞弹' } });
-        this.droneStrikeCd = 12; G.stats.droneStrikes = (G.stats.droneStrikes || 0) + 1; if (G.squadStats) G.squadStats.droneStrikes = (G.squadStats.droneStrikes || 0) + 1;
+        this.droneStrikeCd = 12; G.stats.droneStrikes = (G.stats.droneStrikes || 0) + 1; G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1; if (this.orderStats) this.orderStats.issued = (this.orderStats.issued || 0) + 1; if (G.squadStats) G.squadStats.droneStrikes = (G.squadStats.droneStrikes || 0) + 1;
         BP.toast(`无人机打击：巡飞弹 ×${n}${target ? ' → ' + target.displayName : ''} · 指挥点 -1`, 'good', 2400);
         BP.radio('小队频道 · 无人机操控手', '巡飞弹升空，目标锁定，注意爆焰！', 2400);
         AudioSys.uiBig(); return true;
       }
       if (p.cp <= 0) { BP.toast('指挥点不足', 'warn'); AudioSys.dryFire(); return false; }
-      p.cp--; p.stats.cpSpent++; G.command = cmd;
+      p.cp--; p.stats.cpSpent++; G.command = cmd; G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1; if (this.orderStats) this.orderStats.issued = (this.orderStats.issued || 0) + 1;
       const focus = (cmd === 'focus' || cmd === 'suppress') ? this.focusTargetFromAim() : null; G.focusTarget = focus;
       for (const a of G.allies) a.setCommand(cmd, focus);
       const labels = { advance: '推进', hold: '固守', focus: '集火', suppress: '压制', retreat: '撤退' };
@@ -7584,6 +8217,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { id: 'tide_pier', name: '东栈桥闸口', sub: 'EAST PIER GATE', desc: '东栈桥泊位旁：巡逻快艇就在泊位外侧，坦克与直升机在港区南道 / 西南停机坪泊位，靠近后按 F 直接登乘。', x: 44.2, z: 17.2, yaw: -Math.PI / 2, route: '东线' },
     { id: 'tide_tank', name: '南道坦克泊位', sub: 'TANK BAY', desc: '出生在主战坦克旁：沿南侧大道即可驾车推进，或直接驶向港区腹地。', x: 29.0, z: 37.0, yaw: 1.57, route: '东线' },
     { id: 'tide_heli', name: '西南停机坪', sub: 'HELI PAD', desc: '紧邻武装直升机停机位，起飞即可进入空战航线。', x: -27.5, z: 31.5, yaw: -2.58, route: '西线' }
+  ];
+  const INS_FORTRESS = [
+    { id: 'fort_beach', name: '西岸滩头', sub: 'WEST BEACH', desc: '从西岸滩头徒步渗透，沿小径直插东岸前哨；掩体多但路程最长。', x: 98.6, z: 74.2, yaw: -1.03, route: '西线' },
+    { id: 'fort_pad', name: '雨林停机坪', sub: 'RAINFOREST PAD', desc: '空降到东侧停机坪，贴近前哨与要塞核心；开局即接敌。', x: 126.5, z: 78.5, yaw: 0.70, route: '东线' },
+    { id: 'fort_lz', name: '林间 LZ', sub: 'JUNGLE LZ', desc: '从南侧林间 LZ 插入，位于村落要塞外围，适合近战与爆破手。', x: 118.8, z: 80.4, yaw: 3.14, route: '南线' }
   ];
   const MISSIONS = [
     {
@@ -7751,7 +8389,127 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         { type: 'extract', title: '丛林 LZ 登机撤离', detail: '在 LZ 圈内坚守 1.8 秒，等待救援直升机接应撤离', radio: '「蝮蛇」已被击毙！武装分子正在溃散，救援直升机已转向 LZ——进入撤离圈，守住 1.8 秒，我们回家。',
           point: [121.5, 89.5], radius: 5.2, hold: 1.8, forbidSpawn: true }
       ]
+    },
+    {
+      id: 'tempest', num: '05', name: '铁幕风暴', en: 'IRON TEMPEST', tag: '风暴夜战 / 海空联合 / 饱和蜂群', difficulty: '极高威胁 · 夜战三栖',
+      desc: 'OP-05：风暴夜，敌方雇佣舰队「赤潮」突入 Port Azure。东栈桥固守 30 秒 → 驶艇出海击沉旗舰「风暴先锋」→ 港区停机坪重夺雨林般制空权 → 击毙督战官「雷锤」→ 东栈桥登艇撤离。',
+      longDesc: '风暴夜降低能见度：远距离肉眼识别更困难，但闪电会短暂照亮战场。海战可登乘巡逻艇 76mm、坦克 125mm 或直升机火箭；空战使用港区东南停机坪的直-9，按 C 释放热诱弹对抗跟踪导弹。第 3、5、6 阶段会出现 5–9 架规模的协调蜂群：领航机高空标定、诱饵机佯动、主攻与左右两翼错时俯冲——听无线电判断来袭方向，别让它们贴脸。',
+      threatDelta: 2, rewardMult: 1.5, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3, theme: 'storm',
+      reward: { xp: 1460, supply: 420, intel: 130, parts: 62, reputation: 230 },
+      enemySummary: '突击队 · 重装兵 · 主战坦克 ×1 ·「水蛭」快艇 ×5 · 旗舰「风暴先锋」×1 ·「秃鹫」武直 ×3 ·「海东青」攻击机 ×3 · 协调蜂群 ×22（分 5 波）· 督战官「雷锤」×1',
+      enemyComp: [
+        ['「水蛭」突击快艇', 5, '风暴夜从多个方位压入，主炮曲射；可用舰炮、坦克主炮与直升机火箭击沉'],
+        ['旗舰「风暴先锋」', 1, '双倍血量旗舰，击沉后夺回港外锚地；伴随 2 艘护航艇与空中掩护'],
+        ['「秃鹫」武直', 3, '绕圈猎杀与跟踪导弹；第 4 阶段空战主力'],
+        ['「海东青」攻击机', 3, '高速掠袭与空地导弹；可用热诱弹摆脱锁定'],
+        ['协调蜂群', 22, '领航机高空标定 + 诱饵机高速佯动 + 主攻/左右两翼错时俯冲；受击会侧向抖振规避'],
+        ['督战官「雷锤」', 1, '重甲督战官，带重装兵与蜂群护卫；击毙后开放撤离']
+      ],
+      modifier: { name: '风暴夜袭', desc: '夜间风暴：能见度下降、闪电致盲瞬间；敌方增援更凶，蜂群按真实角色分工多轴突击。', enemyViewMul: 0.9, enemySpreadMul: 0.93, allyDmgMul: 1.05 },
+      recommended: '主武器：Bastion / SY-12「蜂群」反蜂群，备一把拒马 AT-9 打护航艇；东栈桥固守时贴近掩体，听到领航机电机声优先打领航与诱饵；空战按 C 放热诱弹。',
+      opening: 'OVERSEER → 破阵：气象台发出风暴警告，但敌雇佣舰队「赤潮」正趁夜摸进 Port Azure。上级命令：东栈桥固守 30 秒，随后出海击沉旗舰「风暴先锋」，再把港区上空和守军指挥链一起拔掉。',
+      opord: {
+        situation: '敌雇佣舰队「赤潮」借风暴夜掩护，以旗舰「风暴先锋」为首进入港外锚地；港区守军与装甲、蜂群分队同时反扑，试图重新夺回东栈桥载具泊位。',
+        mission: '十人小队在东栈桥坚守 30 秒，登艇/登机击沉旗舰「风暴先锋」与护航艇；夺回东南停机坪制空权，击毙督战官「雷锤」，最后从东栈桥撤离。',
+        execution: '第 2 阶段围绕东栈桥泊位固守，坦克与巡逻艇可直接覆盖海面；第 3 阶段集中舰炮/火箭先打旗舰；第 4 阶段登直-9清空敌机，导弹告警按 C 热诱弹；第 5 阶段蜂群多轴来袭，优先击落领航机并用自动火力拦截；第 6 阶段撤离时两侧同时压上两波蜂群，保持移动。',
+        intent: '目的：把「赤潮」舰队挡在港外并打断其指挥链；关键任务：旗舰必须击沉、港区上空必须清空、督战官必须击毙。蜂群是消耗品，别用单发狙击枪硬追。',
+        support: '10 人小队、无人机操控手侦察、重武器手对空压制；玩家若是无人机操控手可按 Z 释放单兵侦察无人机，队长模式下按 X 下达成套指令。',
+        signal: '频道 OPS-1；风暴与空情由 OVERSEER 播报；蜂群来袭时无线电会提示领航/诱饵/两翼角色。'
+      },
+      storyTitle: '风暴里的舰队',
+      epilogue: 'OVERSEER：旗舰火光映在风暴云上，督战官「雷锤」被确认击毙。赤潮舰队残部掉头逃向公海——Port Azure 的灯还亮着。天亮之前，把阵亡名单带回去。',
+      insertions: INS_TIDE,
+      stages: [
+        { type: 'reach', title: '风暴夜集结：抵达东栈桥', detail: '前往东栈桥中段载具泊位（可按 F 登艇/登机/上坦克）', radio: '风暴来了，抓紧时间。先到东栈桥中段集合——巡逻艇、坦克和直升机都泊在那里，下一分钟海面就会忙起来。',
+          point: [53, 17], radius: 6.0,
+          spawn: [ { type: 'heli', x: 78, z: 22, alerted: true }, { type: 'jet', x: 86, z: 54, alerted: true }, { type: 'boat', x: 86, z: 28, alerted: true }, { type: 'rifleman', x: 45.0, z: 11.0, alerted: true }, { type: 'assault', x: 41.6, z: 21.8, alerted: true }, { type: 'heavy', x: 42.2, z: 26.4, alerted: true } ] },
+        { type: 'defend', title: '守住东栈桥泊位 30 秒', detail: '留在泊位 7 米圈内，掩护补给艇靠泊', radio: '补给艇正在靠泊！守军、快艇和蜂群会一起压上来，固守 30 秒。',
+          point: [53, 17], radius: 7.0, duration: 30, fragoMid: 'FRAGO：蜂群从港外低空切入！注意领航机在高处盘旋，诱饵机会绕圈佯动——优先打领航机，再处理两翼！',
+          waves: [
+            { at: 0, radio: '第一波：突击队沿码头压上，海面有快艇！', spawn: [ { type: 'assault', x: 46.0, z: 11.2, yaw: 1.57, alerted: true }, { type: 'rifleman', x: 42.0, z: 22.0, yaw: 4.71, alerted: true }, { type: 'boat', x: 74, z: 25, alerted: true } ] },
+            { at: 9, radio: '第二波：重装兵与武装直升机接近，空中出现蜂群！', spawn: [ { type: 'heavy', x: 43.0, z: 27.0, yaw: 4.71, alerted: true }, { type: 'assault', x: 40.2, z: 17.0, yaw: 1.57, alerted: true }, { type: 'heli', x: 78, z: 20, alerted: true }, { type: 'swarm', x: 62, z: 26, count: 5, alerted: true } ] },
+            { at: 20, radio: '最后一波：坦克与两翼蜂群同时压上，顶住！', spawn: [ { type: 'tank', x: 33, z: 27, yaw: 1.57, alerted: true }, { type: 'assault', x: 46.2, z: 11.4, yaw: 1.57, alerted: true }, { type: 'boat', x: 80, z: 18, alerted: true }, { type: 'swarm', x: 60, z: 8, count: 6, alerted: true } ] }
+          ], spawn: [] },
+        { type: 'kill', title: '出海击沉旗舰「风暴先锋」', targetId: 'stormFlag', detail: '登乘快艇/直升机或坦克，集中火力击沉旗舰', radio: '泊位守住了！敌旗舰「风暴先锋」就在港外锚地，带两艘护航艇和空中掩护。出海，把它打到海里去！',
+          point: [86, 22], radius: 11, fragoMid: 'FRAGO：「风暴先锋」在转向！先清护航艇再集火旗舰；导弹咬住直升机时按 C 放热诱弹。',
+          spawn: [ { type: 'boat', x: 86, z: 18, tag: 'stormFlag', name: '旗舰「风暴先锋」', hpMul: 1.85, alerted: true }, { type: 'boat', x: 77, z: 35, alerted: true }, { type: 'boat', x: 96, z: 18, alerted: true }, { type: 'heli', x: 80, z: 40, name: '「秃鹫」武直 · 风暴猎手', alerted: true }, { type: 'jet', x: 68, z: 48, alerted: true } ] },
+        { type: 'airclear', title: '夺回风暴上空：击落增援机群', detail: '登乘港区东南停机坪的直-9「风暴」，击落来袭武直与攻击机', radio: 'FRAGO：旗舰沉没！敌增援机群正扑向港区，东南停机坪的直-9「风暴」已热车——升空，把风暴上空夺回来！',
+          point: [40, 34], radius: 6.5, pad: [40, 34],
+          spawn: [ { type: 'heli', x: 78, z: 12, name: '「秃鹫」武直 · 风暴一号', alerted: true }, { type: 'heli', x: 72, z: 42, name: '「秃鹫」武直 · 风暴二号', alerted: true }, { type: 'jet', x: 86, z: 54, name: '「海东青」攻击机 · 风暴三号', alerted: true }, { type: 'jet', x: 60, z: 58, name: '「海东青」攻击机 · 风暴四号', alerted: true } ] },
+        { type: 'kill', title: '击毙督战官「雷锤」', targetId: 'stormBoss', detail: '敌督战官在南侧指挥站中庭，带重装兵与蜂群护卫', radio: '空中清场！督战官「雷锤」正在南侧指挥站重整守军。下机或驾坦克压过去，打断「赤潮」的指挥链。',
+          point: [24, 27], radius: 8.5, fragoMid: 'FRAGO：「雷锤」放出两翼蜂群，别在开阔中庭站桩——绕到掩体后先打领航机！',
+          spawn: [ { type: 'warlord', x: 24, z: 30, tag: 'stormBoss', name: '督战官「雷锤」', alerted: true, hpMul: 1.15 }, { type: 'heavy', x: 18, z: 29, alerted: true }, { type: 'assault', x: 31, z: 25, alerted: true }, { type: 'assault', x: 29, z: 33, alerted: true }, { type: 'swarm', x: 31, z: 20, count: 7, alerted: true } ] },
+        { type: 'extract', title: '返回东栈桥登艇撤离', detail: '进入东栈桥撤离圈并坚守 1.8 秒', radio: '「雷锤」倒下了！残部正在放蜂群拖延——返回东栈桥，救援艇在等你们，撑住最后 1.8 秒！',
+          point: [53, 17], radius: 5.5, hold: 1.8, forbidSpawn: true,
+          spawn: [ { type: 'swarm', x: 66, z: 13, count: 4, alerted: true }, { type: 'swarm', x: 66, z: 24, count: 5, alerted: true } ] }
+      ]
+    },
+    {
+      id: 'fortress', num: '06', name: '赤潮要塞', en: 'CRIMSON FORTRESS', tag: '丛林登陆 / 要塞攻坚 / 蜂群防空', difficulty: '极高威胁 · 终局攻坚',
+      desc: 'OP-06：趁黄昏强攻「赤潮」要塞所在的雨林岛。滩头渗透 → 夺取东岸前哨终端 → 固守 34 秒顶住多轴蜂群 → 夺回雨林上空 → 攻入村落击毙要塞指挥官「赤鲨」→ LZ 撤离。',
+      longDesc: '三条插入路线（西岸滩头 / 雨林停机坪 / 林间 LZ）任选。第 3 阶段是 v8 蜂群战术的集中展示：5–10 架规模的蜂群分两到三个轴向先后压入，每群都有领航机、诱饵机与两翼主攻组；优先击落领航机会让诱饵与主攻失去标定节奏。第 4 阶段可登直-9进行空战，第 5 阶段村落要塞有重兵、狙击手与第二波蜂群，黄昏光照让远距离目标更难辨认。',
+      threatDelta: 2, rewardMult: 1.7, req: null, reqText: '常设行动 · 随时可部署', threatBase: 4, theme: 'dusk',
+      reward: { xp: 1750, supply: 500, intel: 160, parts: 82, reputation: 280 },
+      enemySummary: '丛林守军 ×20+ · 多轴协调蜂群 ×32（4 波）· 察打无人机 ×1 ·「秃鹫」武直 ×2 ·「海东青」攻击机 ×2 · 指挥官「赤鲨」×1',
+      enemyComp: [
+        ['丛林守军 / 重装兵', 12, '依托沙袋、前哨和木屋掩护；黄昏下视野略降但更会包抄'],
+        ['多轴协调蜂群', 32, '第 3 阶段三波 + 第 5 阶段反扑：领航标定、诱饵佯动、主攻与两翼错时俯冲；单群最多 10 架'],
+        ['「鹞鹰」察打无人机', 1, '高空侦察共享目标并发射导弹，优先用精确射手或防空火力处理'],
+        ['「秃鹫」武直 ×2 /「海东青」攻击机 ×2', 4, '第 4 阶段空战主力；直-9 可登机迎战，按 C 热诱弹'],
+        ['指挥官「赤鲨」', 1, '425 HP 重甲指挥官，村落核心；半血后呼叫第二波蜂群']
+      ],
+      modifier: { name: '黄昏要塞', desc: '日落逆光与密集丛林掩体；敌方蜂群协同度更高、波次更密。', enemyViewMul: 0.94, enemySpreadMul: 0.9, allyDmgMul: 1.08 },
+      recommended: '主武器：Bastion / VK-7 + SY-12 蜂群反制；第 3 阶段固守前哨时别站屋顶，优先清领航机；第 4 阶段尽快登上停机坪直-9；第 5 阶段让重武器手与无人机手先压制村落屋顶狙击手。',
+      opening: 'OVERSEER → 破阵：确认了，「赤潮」残部的老巢就是这座雨林岛。黄昏前拿下滩头，夺回前哨、天空和村落要塞，指挥官「赤鲨」不能活着离开。这是最后一块硬骨头。',
+      opord: {
+        situation: '「赤潮」雇佣兵残部退守雨林岛，把东岸前哨、停机坪与南侧村落改造成三层要塞；他们在林间部署了多轴蜂群发射巢，黄昏后可能趁夜突围。',
+        mission: '十人小队选择滩头/停机坪/LZ 插入，建立滩头阵地，夺取东岸前哨终端；固守 34 秒顶住三波蜂群反扑；清理雨林上空；攻入村落击毙「赤鲨」；LZ 撤离。',
+        execution: '第 1-2 阶段沿西岸或南线渗透，避免在开阔滩头久留；第 3 阶段在前哨半径 7 米内固守，听到无线电提示“领航机”即抬头搜索高空盘旋目标；第 4 阶段登直-9迎战 2 武直 2 攻击机；第 5 阶段村落近战前先放无人机侦察、让重武器手压制屋顶，击毙「赤鲨」后立即转移防蜂群报复。',
+        intent: '目的：彻底摧毁「赤潮」在雨林岛的最后指挥节点；关键任务：前哨终端数据、天空控制权、斩首「赤鲨」。玩家可以是 10 人中的任何一个岗位——队友时会收到 AI 队长实时下令，必须执行。',
+        support: '前哨附近有补给箱与情报物可拾取（按住 F）；无人机操控手周期放 UAV，玩家选无人机岗位时可按 Z 放单兵侦察机；按 X 打开指挥/受令面板。',
+        signal: '频道 OPS-1；蜂群来袭会播报轴向与角色；玩家受令时 HUD 左上角显示队长命令与倒计时。'
+      },
+      storyTitle: '赤潮要塞',
+      epilogue: 'OVERSEER：前哨失守、天空清空、指挥官「赤鲨」被击毙——「赤潮」在雨林岛的最后据点完了。直-9 从 LZ 拉起，天边还剩最后一线晚霞。破阵，你们把这座岛从敌人手里拿了回来。',
+      insertions: INS_FORTRESS,
+      stages: [
+        { type: 'reach', title: '滩头渗透：建立登陆场', detail: '从插入点向岛内推进，占领西岸滩头集结点', radio: '别指望从大门走进去。先在西岸滩头站稳脚跟，再沿小径摸向东岸前哨——滩头、前哨和村落都有掩体和补给箱。',
+          point: [104.5, 72.0], radius: 6.0,
+          spawn: [ { type: 'insurgent', x: 108.0, z: 71.5, alerted: false }, { type: 'insurgent', x: 109.5, z: 74.0, alerted: false }, { type: 'rifleman', x: 112.0, z: 69.5, alerted: false } ] },
+        { type: 'hack', title: '夺取东岸前哨终端', detail: '进入东岸前哨，按住 F 入侵终端 3.2 秒', radio: '前哨就在小径尽头，终端里有蜂群发射巢的坐标。按住 F 入侵 3.2 秒；小心诡雷和屋顶狙击手。',
+          point: [114.6, 64.5], radius: 3.4, hold: 3.2,
+          spawn: [ { type: 'insurgent', x: 112.8, z: 66.6, alerted: false, tag: 'fortGuard' }, { type: 'rifleman', x: 117.6, z: 66.0, alerted: false, tag: 'fortGuard' }, { type: 'sniper', x: 119.2, z: 62.8, alerted: false, tag: 'fortGuard' } ] },
+        { type: 'defend', title: '固守前哨：顶住蜂群三波反扑', detail: '留在前哨 7 米圈内坚守 34 秒；注意来自东北和南侧的多轴蜂群', radio: '终端数据到手了，但敌方已经发现我们！固守前哨 34 秒，顶住三波蜂群——听清楚：领航机在高空盘旋，诱饵机绕圈佯动，主攻和两翼会错时俯冲。优先打领航机！',
+          point: [114.6, 64.5], radius: 7.0, duration: 34, fragoMid: 'FRAGO：第二波从东北低空切入！领航机正在标定前哨，抬头找那个不俯冲、只在 14 米外绕圈的目标！',
+          waves: [
+            { at: 0, radio: '第一波：两翼蜂群同时接近，前哨东北与南侧各一群！', spawn: [ { type: 'swarm', x: 140, z: 70, count: 5, alerted: true }, { type: 'swarm', x: 128, z: 96, count: 5, alerted: true }, { type: 'insurgent', x: 117.0, z: 67.0, yaw: 3.6, alerted: true } ] },
+            { at: 12, radio: '第二波：蜂群 6 架 + 武装直升机，先打领航和诱饵！', spawn: [ { type: 'swarm', x: 134, z: 60, count: 6, alerted: true }, { type: 'assault', x: 111.0, z: 68.0, yaw: 0.8, alerted: true }, { type: 'heavy', x: 121.0, z: 64.0, yaw: 3.6, alerted: true }, { type: 'heli', x: 140, z: 62, alerted: true } ] },
+            { at: 24, radio: '最后一波：两个轴向 11 架 + 察打无人机！别挤在一起，分开射界！', spawn: [ { type: 'swarm', x: 138, z: 84, count: 6, alerted: true }, { type: 'swarm', x: 124, z: 98, count: 5, alerted: true }, { type: 'ucav', x: 136, z: 80, alerted: true }, { type: 'assault', x: 112.0, z: 62.0, yaw: 1.2, alerted: true } ] }
+          ], spawn: [] },
+        { type: 'airclear', title: '雨林上空清场：夺回制空权', detail: '登乘停机坪的直-9「赤潮克星」，击落 2 架武直与 2 架攻击机', radio: 'FRAGO：前哨守住了！敌机群正从东面压来，停机坪上的直-9已热车——升空迎战，按 C 放热诱弹！',
+          point: [128, 76], radius: 6.5, pad: [128, 76],
+          spawn: [ { type: 'heli', x: 144, z: 64, name: '「秃鹫」武直 · 要塞一号', alerted: true }, { type: 'heli', x: 140, z: 94, name: '「秃鹫」武直 · 要塞二号', alerted: true }, { type: 'jet', x: 148, z: 78, name: '「海东青」攻击机 · 要塞三号', alerted: true }, { type: 'jet', x: 118, z: 102, name: '「海东青」攻击机 · 要塞四号', alerted: true } ] },
+        { type: 'kill', title: '攻入村落：击毙指挥官「赤鲨」', targetId: 'fortBoss', detail: '村落要塞核心在南侧，周围有重装兵、狙击手与第二波蜂群', radio: '空情清空！「赤鲨」就在南边村落要塞里。下机徒步进入，先清屋顶狙击手和沙袋后的重装兵，再集火「赤鲨」。',
+          point: [119.2, 88.2], radius: 9.0, fragoMid: 'FRAGO：「赤鲨」半血了，他呼叫了两翼蜂群反扑！退到木屋和沙袋后，先打高空领航机——它不死，蜂群会一直有节奏地贴上来！',
+          spawn: [ { type: 'warlord', x: 118.8, z: 88.4, tag: 'fortBoss', name: '指挥官「赤鲨」', alerted: true, hpMul: 1.25 }, { type: 'heavy', x: 122.4, z: 86.8, alerted: true }, { type: 'insurgent', x: 117.2, z: 92.4, alerted: true }, { type: 'insurgent', x: 123.6, z: 90.6, alerted: true }, { type: 'sniper', x: 112.8, z: 88.2, alerted: true }, { type: 'sniper', x: 125.0, z: 92.2, alerted: true }, { type: 'swarm', x: 132, z: 90, count: 6, alerted: true } ] },
+        { type: 'extract', title: '林间 LZ 登机撤离', detail: '进入 LZ 撤离圈并坚守 2 秒', radio: '「赤鲨」被击毙了！「赤潮」的指挥链断了，残部正在溃散。进 LZ 圈，守 2 秒，我们回家。',
+          point: [121.5, 89.5], radius: 5.2, hold: 2.0, forbidSpawn: true }
+      ]
     }
+  ];
+  // v8: 10-man special-forces roster. Any slot can be chosen by the player.
+  // Slot 0 = commander (issues orders with X); slots 1-9 = team members who receive orders from the AI commander.
+  const SQUAD_POSITIONS = [
+    { slot: 0, id: 'leader', roleId: 'leader', callsign: '顾锋', name: '队长 · 顾锋', short: '队长', label: '队长 / 总指挥', desc: '指挥全队：X 下达 6 种指令 · Z「稳住射击」减后坐力', passive: '全队火力 +8%，指挥点上限更高' },
+    { slot: 1, id: 'deputy', roleId: 'leader', callsign: '楚澜', name: '副队长 · 楚澜', short: '副队长', label: '副队长 / A组组长', desc: '接受队长命令；Z 口令稳住射击；队长倒下时接替指挥', passive: '与队长同享稳定口令' },
+    { slot: 2, id: 'heavy', roleId: 'heavy', callsign: '磐石', name: '重武器手 · 磐石', short: '重武器', label: '重武器手', desc: '接受队长命令；Z 架枪压制 6 秒，后坐力 -48%，额外 20 护甲', passive: '轻机枪后坐力 -16%，护甲 +20' },
+    { slot: 3, id: 'at', roleId: 'at', callsign: '拒马', name: '反装甲手 · 拒马', short: '反装甲', label: '反装甲手', desc: '接受队长命令；优先处理坦克/舰艇；Z 补充 1 发破甲火箭', passive: '额外 1 枚手雷' },
+    { slot: 4, id: 'drone', roleId: 'drone', callsign: '蜂眼', name: '无人机操控手 · 蜂眼', short: '无人机', label: '无人机操控手', desc: '接受队长命令；Z 放飞单兵侦察无人机标记敌情', passive: '单兵侦察机 CD 22 秒' },
+    { slot: 5, id: 'medic', roleId: 'medic', callsign: '白鸽', name: '卫生员 · 白鸽', short: '卫生员', label: '卫生员', desc: '接受队长命令；Z 展开战地急救，治疗附近队员；靠近倒地队友按 F 扶起', passive: '额外 1 支急救针' },
+    { slot: 6, id: 'marksman', roleId: 'marksman', callsign: '鹰眼', name: '精确射手 · 鹰眼', short: '精确射手', label: '精确射手', desc: '接受队长命令；Z 屏息 4 秒稳住后坐力与散布', passive: '远距离击杀更稳定' },
+    { slot: 7, id: 'breacher', roleId: 'breacher', callsign: '破门', name: '爆破手 · 破门', short: '爆破手', label: '爆破手', desc: '接受队长命令；Z 追加 1 枚破片手雷清掩体', passive: '额外 1 枚手雷' },
+    { slot: 8, id: 'rifleman1', roleId: 'rifleman', callsign: '游隼', name: '步枪手 · 游隼', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' },
+    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' }
   ];
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
   const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
@@ -7877,13 +8635,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return { xp: Math.round(m.reward.xp * mult), supply: Math.round(m.reward.supply * mult), intel: Math.round(m.reward.intel * mult), parts: Math.round(m.reward.parts * mult), reputation: Math.round(m.reward.reputation * mult) };
   }
 
+  function setPlayerSlot(slot) {
+    const v = clamp(slot | 0, 0, 9);
+    if (G.save && G.save.progress) { G.save.progress.playerSlot = v; saveNow(); }
+    return v;
+  }
   function prepareMission(missionId, insertionIndex = 0, opts = {}) {
     const def = MISSIONS_BY_ID[missionId]; if (!def) return { ok: false, reason: '未知任务' };
     if (!isMissionUnlocked(missionId) && !opts.force) return { ok: false, reason: '任务尚未解锁' };
     const opId = G.save.selectedOperator; sanitizeLoadout(opId); const lo = getLoadout(opId);
     if (computeLoadoutCost(lo) > budgetTotal()) return { ok: false, reason: '配装超出预算' };
     const ins = def.insertions[clamp(insertionIndex | 0, 0, def.insertions.length - 1)];
+    const playerSlot = clamp((G.save.progress.playerSlot != null ? G.save.progress.playerSlot | 0 : 0), 0, 9);
+    const slotDef = SQUAD_POSITIONS[playerSlot] || SQUAD_POSITIONS[0];
     G.missionDef = def; G.mission = def.id; G.insertion = insertionIndex; G.selectedInsertion = ins; G.loadout = JSON.parse(JSON.stringify(lo)); G.loadout.operator = opId; G.loadout.extraStims = 0;
+    G.loadout.playerSlot = playerSlot; G.loadout.isLeader = playerSlot === 0; G.loadout.playerRoleId = slotDef.roleId; G.loadout.playerRoleLabel = slotDef.label; G.loadout.playerSquadDef = slotDef;
+    if (BP.applyMissionTheme) BP.applyMissionTheme(def.theme || 'night');
     G.threat = G.save.progress.threat || 0;
     G.mods = { enemyViewMul: 1, enemyHpMul: 1, enemySpreadMul: 1, enemyDmgMul: 1, allyDmgMul: 1, bossRage: false, ...(def.modifier || {}) };
     if (G.veteran) { G.mods.enemyHpMul *= 1.25; G.mods.enemyViewMul *= 1.1; G.mods.enemySpreadMul *= 0.85; G.mods.enemyDmgMul *= 1.2; G.mods.veteran = true; }
@@ -7901,7 +8668,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const prog = G.save.progress;
     const acc = s.shots > 0 ? clamp(s.hits / s.shots, 0, 2) : 0;
     const time = G.runTime;
-    const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
+    const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 + (gs.ordersCompleted || 0) * 7 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
     const rating = !success ? 'F' : score >= 250 ? 'S' : score >= 190 ? 'A' : score >= 130 ? 'B' : score >= 70 ? 'C' : 'D';
     const rewardMult = predictedRewardMult(def.id);
     const ratingMult = { S: 1.25, A: 1.12, B: 1.0, C: 0.9, D: 0.82, F: 0 }[rating];
@@ -7988,7 +8755,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   BP.isOperatorUnlocked = isOperatorUnlocked; BP.isAttachmentUnlocked = isAttachmentUnlocked; BP.isMissionUnlocked = isMissionUnlocked; BP.getLoadout = getLoadout;
   BP.setPrimary = setPrimary; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
   BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
-  BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+  BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
 })();
 
 /* ===== 08_ui.js ===== */
@@ -8381,7 +9148,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   function weaponControlValue(s) {
-    return Math.round(clamp(1 - (s.recoilPitch * 155 + s.recoilYaw * 105) - (s.adsTime - .15) * .55, 0.08, 1) * 100);
+    // v8 recoil values are in radians/shot (roughly 4-8x v7 units): normalise so the bar stays meaningful
+    return Math.round(clamp(1 - (s.recoilPitch * 6.2 + s.recoilYaw * 3.8) - (s.adsTime - .15) * .55, 0.08, 1) * 100);
   }
   function weaponDamageValue(s) { return Math.round(s.dmg * (s.pellets > 1 ? s.pellets : 1)); }
   function statBar(label, val, pct, display) {
@@ -8575,6 +9343,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const insIdx = G.deployInsertion; const opId = save().selectedOperator; const lo = BP.getLoadout(); const op = BP.OPERATORS.find(o => o.id === opId) || BP.OPERATORS[0];
     const cost = BP.computeLoadoutCost(lo); const budget = BP.budgetTotal();
     const press = BP.threatPressureText(missionId); const rw = BP.missionRewardPreview(missionId);
+    const playerSlot = clamp((prog().playerSlot != null ? prog().playerSlot | 0 : 0), 0, 9);
+    const slotNow = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[playerSlot]) || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[0]) || { slot: 0, short: '队长', callsign: '顾锋', name: '队长 · 顾锋', label: '队长', desc: '', passive: '' };
+    const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><em>${sp.slot === 0 ? 'CMD' : '0' + sp.slot}</em><b>${esc(sp.short)}</b><span>${esc(sp.callsign)}</span></button>`).join('');
     setHudVisible(false); showSceneFor('hub'); hideOverlay();
     const insCards = m.insertions.map((ins, i) => `<button class="ins-card ${i === insIdx ? 'active' : ''}" data-action="deploy-insertion" data-i="${i}"><div class="ins-top"><b>${esc(ins.name)}</b><em>${esc(ins.sub)}</em></div><p>${esc(ins.desc)}</p><span class="ins-route">${esc(ins.route)}路线</span></button>`).join('');
     const opCards = BP.OPERATORS.map(o => { const un = BP.isOperatorUnlocked(o.id); const ov = o.id === opId ? '当前' : (un ? '可用' : '未解锁'); return `<button class="d-op ${o.id === opId ? 'active' : ''} ${un ? '' : 'locked'}" style="--op-color:${o.color}" data-action="select-op" data-op="${o.id}" data-from="deploy" ${un ? '' : 'disabled'}><em>${esc(o.roleEn)}</em><b>${esc(o.name.split(' / ')[0])}</b><span>${ov}</span></button>`; }).join('');
@@ -8598,6 +9369,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       </div>
       <div class="deploy-grid">
         <div class="deploy-col">
+          <div class="deploy-card"><div class="dc-head"><b>10 人小队 · 我的位置</b><span>SQUAD SLOT · 10 席任选</span></div>
+            <div class="d-slot-grid">${slotCards}</div>
+            <div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}<br><em style="color:var(--muted)">${slotNow.slot === 0 ? '你在指挥链顶端：X 下达指令，队友执行。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度。'}</em></span></div>
+          </div>
           <div class="deploy-card"><div class="dc-head"><b>插入点</b><span>INSERTION · ${m.insertions.length} ROUTES</span></div>${insCards}
             <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖载具 · 靠近后按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>武装直升机：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭<br>巡逻快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
           <div class="deploy-card"><div class="dc-head"><b>干员</b><span>OPERATOR</span></div><div class="d-op-grid">${opCards}</div>
@@ -8625,8 +9400,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         </div>
       </div>
       <div class="deploy-foot">
-        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> 指挥轮 · <kbd>Esc</kbd> 暂停并释放指针。<br>局内流程：枪战约 70% · 战术决策约 30%。</span></div>
-        <div class="df-actions"><span class="launch-hint">${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
+        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式' : '队员模式 · 接受 AI 队长命令'}）</span></div>
+        <div class="df-actions"><span class="launch-hint">${esc(slotNow.short)} · ${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
       </div>
     </div></div>`;
     showOverlay('deploy', html);
@@ -8924,18 +9699,45 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     </div>`;
     showOverlay('command', html);
   }
+  // v8: squad order panel shown to team members (slots 1-9) instead of the commander wheel
+  function renderOrderOverlay() {
+    const p = G.player; const D = BP.Director;
+    const sp = G.playerSquadDef || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[G.playerSlot || 0]) || { label: '队员', short: '队员' };
+    const cmdr = D && D.getCommander ? D.getCommander() : G.aiLeader;
+    const o = G.squadOrder;
+    const sup = (p && p.supports) || { drone: 0, smoke: 0, ammo: 0, turret: 0 };
+    const supName = { drone: '侦察无人机', smoke: '战术烟雾', ammo: '弹药空投', turret: '哨戒机枪塔' };
+    const supBtns = ['drone', 'smoke', 'ammo', 'turret'].map(k => `<button class="cmd-support-btn ${sup[k] > 0 ? '' : 'empty'}" data-action="support-use" data-kind="${k}" ${sup[k] > 0 ? '' : 'disabled'}><b>${supName[k]}</b><em>×${sup[k] || 0}</em></button>`).join('');
+    const pct = o && o.active ? Math.round((o.progress || 0) * 100) : 0;
+    const orderHtml = (o && o.active)
+      ? `<div class="ord-active"><div class="ord-top"><span class="ord-kicker">当前命令 // ACTIVE ORDER</span><b class="ord-time">${Math.ceil(o.timeLeft)}s</b></div><h3>${esc(o.label)}</h3><p>${esc(o.detail || '')}</p><div class="ord-bar"><i style="width:${pct}%"></i></div><div class="ord-foot"><span>执行进度 ${pct}%</span><span>${o.type === 'medic' ? '靠近后按住 F' : o.type === 'drone' ? '按 Z 放飞' : o.type === 'cover' ? '在队长 8 米内停留 4.5 秒' : o.type === 'suppress' ? `已射击 ${Math.min(o.shots || 0, o.needShots || 12)} / ${o.needShots || 12}` : `超时 ${Math.ceil(o.timeLeft)} 秒将计为抗命`}</span></div></div>`
+      : `<div class="ord-active idle"><div class="ord-top"><span class="ord-kicker">等待命令 // STANDBY</span><b class="ord-time">—</b></div><h3>${cmdr ? `${esc(cmdr.roleLabel)} · ${esc(cmdr.name)} 正在观察战场…` : '队长暂时失联，保持位置'}</h3><p>下一道命令会自动出现在左上角与无线电中。可先用支援资产或按 Z 使用岗位技能。</p></div>`;
+    const roster = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.name)}${a.isCommander ? '<b style="color:var(--amber)">队长</b>' : ''}<b>${esc(a.roleLabel || '队员')}</b></span>`).join('');
+    const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.name}` : '队长';
+    const html = `<div class="cmd-shell order-shell">
+      <div class="cmd-head"><div class="kicker">受令面板 // SQUAD ORDER CHAIN</div><h2>接受队长指挥 · ${esc(sp.label)}</h2><p>你不是指挥官：<b style="color:var(--cyan)">${esc(cName)}</b> 会按战场态势用 CPU 实时下令，执行命令可恢复服从度并获得 1 指挥点；超时会扣 12 服从度。</p></div>
+      <div class="ord-wrap">${orderHtml}
+        <div class="ord-chain"><span>指挥链</span><b>上级 OVERSEER</b><i>→</i><b style="color:var(--amber)">${esc(cName)}</b><i>→</i><b style="color:var(--cyan)">你 · ${esc(sp.name || sp.label)}</b><span class="ord-comp">服从度 <b>${G.compliance != null ? G.compliance : 100}</b> / 100</span></div>
+        <div class="ord-tips"><div><kbd>Z</kbd><b>岗位技能：${esc(sp.short)}</b><span>${esc(sp.desc || '')}</span></div><div><kbd>F</kbd><b>靠近倒地队友按住扶起</b><span>卫生员速度更快；任何岗位都可以救起队友。</span></div><div><kbd>X</kbd><b>打开 / 关闭受令面板</b><span>时间流速 0.15×，不会暂停战斗；每道新命令也会在 HUD 左上角与无线电播报。</span></div></div>
+      </div>
+      <div class="cmd-roster"><span>小队分工 // ROLES（含你共 ${G.allies.length + 1} 人）</span>${roster}</div>
+      <div class="cmd-supports"><span>支援资产 // SUPPORT</span>${supBtns}</div>
+      <div class="cmd-close">按 <kbd>X</kbd> 或 <button data-action="close-command">点击关闭</button> 返回战斗（时间流速 0.15×）</div>
+    </div>`;
+    showOverlay('command', html);
+  }
   function openCommandWheel() {
     if (G.mode !== 'playing' || !G.player || G.player.dead) return false;
     G.mode = 'command'; G.timeScale = 0.15; Input.clear(); setScope(false);
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { } }
     const rt = document.getElementById('radio'); if (rt) rt.style.visibility = 'hidden';
     const tt = document.getElementById('toast'); if (tt) tt.className = 'toast';
-    renderCommandOverlay();
+    if (G.playerIsLeader) renderCommandOverlay(); else renderOrderOverlay();
     return true;
   }
   function issueCommandFromWheel(cmd) {
     const ok = BP.Director.issueCommand(cmd);
-    if (ok) closeTransient('command'); else renderCommandOverlay();
+    if (ok) closeTransient('command'); else if (G.playerIsLeader) renderCommandOverlay(); else renderOrderOverlay();
     return ok;
   }
   function useSupportFromWheel(kind) {
@@ -9185,8 +9987,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     setHTML('hudCpPips', pips);
     const sup = p.supports || {}; const supNames = { drone: '无人机', smoke: '烟雾', ammo: '空投', turret: '机枪塔' };
     setHTML('hudSupports', ['drone', 'smoke', 'ammo', 'turret'].map(k => `<span class="sup-chip ${sup[k] > 0 ? '' : 'empty'}">${supNames[k]} <b>×${sup[k] || 0}</b></span>`).join(''));
+    // v8 order chain HUD card (left)
+    const soc = el('squadOrder'); const spDef = G.playerSquadDef || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[G.playerSlot || 0]);
+    if (soc) {
+      toggleClass(soc, 'hidden', false); toggleClass(soc, 'leader', !!G.playerIsLeader); toggleClass(soc, 'urgent', !!(G.squadOrder && G.squadOrder.active && G.squadOrder.timeLeft < 6));
+      if (G.playerIsLeader) {
+        setText('soKicker', '指挥链 // SQUAD COMMANDER');
+        setText('soTitle', `你是指挥官${spDef ? ' · ' + spDef.name : ''}`);
+        setText('soDetail', '按 X 下达推进/固守/集火/压制/撤退/无人机打击 · Z「稳住射击」');
+        const t = el('soTimer'); if (t) t.textContent = '';
+        setBar('soBar', 100); setText('soMeta', `队员 ${G.allies.length} 人听令 · 按 X 指挥`);
+      } else {
+        const so = G.squadOrder; const cmdr = BP.Director && BP.Director.getCommander ? BP.Director.getCommander() : G.aiLeader;
+        setText('soKicker', `队长命令 // ${cmdr ? cmdr.roleLabel : 'SQUAD ORDER'}`);
+        if (so && so.active) {
+          setText('soTitle', so.label);
+          const extra = so.type === 'suppress' ? `（${Math.min(so.shots || 0, so.needShots || 12)}/${so.needShots || 12} 发）` : so.type === 'focus' && so.target && so.target.alive ? `（目标血量 ${Math.max(0, Math.round(so.target.hp / so.target.maxHp * 100))}%）` : '';
+          setText('soDetail', `${so.detail || ''}${extra}`);
+          const t = el('soTimer'); if (t) t.textContent = Math.ceil(so.timeLeft) + 's';
+          setBar('soBar', (so.progress || 0) * 100);
+        } else {
+          setText('soTitle', '等待队长下一道命令…'); setText('soDetail', '保持队形，留意无线电与 HUD 提示');
+          const t = el('soTimer'); if (t) t.textContent = '—'; setBar('soBar', 0);
+        }
+        setText('soMeta', `服从度 ${G.compliance != null ? G.compliance : 100} · 你的岗位：${spDef ? spDef.label : '队员'} · X 受令面板 / Z 技能`);
+      }
+    }
+    const cmdHintEl = el('hudCmdHint');
+    if (cmdHintEl) { const want = G.playerIsLeader ? '<kbd>X</kbd> 指挥轮 · 下令' : '<kbd>X</kbd> 受令面板'; if (state.cmdHint !== want) { state.cmdHint = want; cmdHintEl.innerHTML = want; } }
     // squad
-    setText('hudSquadTitle', G.allies.length >= 9 ? '特种小队 · 10 人 · 分工协同（A/B）' : G.allies.length >= 4 ? '满编小队 · 5 人 · 分工协同' : '火力组 · 3 人');
+    setText('hudSquadTitle', G.allies.length >= 9 ? `特种小队 · 10 人 · ${G.playerSquadDef ? G.playerSquadDef.short : '队长'}` : G.allies.length >= 4 ? '满编小队 · 5 人 · 分工协同' : '火力组 · 3 人');
     // v6 perf: cache row DOM refs & skip unchanged writes (was 27 querySelectors + 18 writes per frame)
     if (!state.allyRows) state.allyRows = Array.from(document.querySelectorAll('#allyList .ally-row')).map(row => ({
       row, nameEl: row.querySelector('.ally-name'), cmdEl: row.querySelector('.ally-cmd'), barEl: row.querySelector('.ally-bar b'), last: { n: '', c: '', b: '', show: null }
@@ -9303,6 +10133,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const ok = BP.selectOperator(ds.op); if (ok) { syncShowGun(); if (ds.from === 'deploy') renderDeploy(G.deployMission); else renderHub(G.hubTab); }
         break;
       }
+      case 'select-slot': BP.setPlayerSlot(parseInt(ds.slot, 10) || 0); AudioSys.ui(); renderDeploy(G.deployMission); break;
       case 'deploy-insertion': G.deployInsertion = parseInt(ds.i, 10) || 0; renderDeploy(G.deployMission); break;
       case 'deploy-back': renderHub('map'); break;
       case 'deploy-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderDeploy(G.deployMission); break;

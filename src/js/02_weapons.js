@@ -33,49 +33,49 @@
     ar: {
       id: 'ar', slot: 'primary', name: 'VK-7「游隼」', short: 'VK-7', cls: '突击步枪', code: 'AR-01', auto: true, bolt: false, pellets: 1,
       dmg: 28, rpm: 600, mag: 30, reserve: 150, reload: 2.15, emptyReload: 2.55, spreadHip: 1.25, spreadAds: 0.18,
-      moveSpread: 0.5, recoilPitch: 0.0086, recoilYaw: 0.0036, recoilRecover: 7.5, adsFov: 54, adsTime: 0.22,
+      moveSpread: 0.5, recoilPitch: 0.024, recoilYaw: 0.0105, recoilRecover: 7.5, spreadBloom: 2.4, bloomCap: 1.35, adsFov: 54, adsTime: 0.22,
       rangeStart: 34, rangeEnd: 62, minMult: 0.62, pen: 0.25, noise: 36, kick: 0.055, inspectTime: 2.2, zoom: 1,
       color: 0x2a343b, accent: 0x49b7bd, tagline: '均衡可靠的全距离主武器', model: 'ar'
     },
     smg: {
       id: 'smg', slot: 'primary', name: 'Kestrel「雀鹰」', short: 'Kestrel', cls: '冲锋枪', code: 'SMG-02', auto: true, bolt: false, pellets: 1,
       dmg: 18, rpm: 860, mag: 32, reserve: 192, reload: 1.65, emptyReload: 2.0, spreadHip: 1.0, spreadAds: 0.32,
-      moveSpread: 0.28, recoilPitch: 0.0058, recoilYaw: 0.0048, recoilRecover: 9, adsFov: 62, adsTime: 0.16,
+      moveSpread: 0.28, recoilPitch: 0.017, recoilYaw: 0.01, recoilRecover: 9, spreadBloom: 2.0, bloomCap: 1.15, adsFov: 62, adsTime: 0.16,
       rangeStart: 16, rangeEnd: 34, minMult: 0.48, pen: 0.15, noise: 30, kick: 0.032, inspectTime: 1.9, zoom: 1,
       color: 0x20262b, accent: 0xe6a23a, tagline: '高射速、强机动的近战清扫器', model: 'smg'
     },
     shotgun: {
       id: 'shotgun', slot: 'primary', name: 'Mako-12「短吻」', short: 'Mako-12', cls: '霰弹枪', code: 'SG-03', auto: false, bolt: false, pump: true, pellets: 9,
       dmg: 11, rpm: 78, mag: 7, reserve: 42, reload: 2.9, emptyReload: 3.25, spreadHip: 5.6, spreadAds: 4.1,
-      moveSpread: 0.4, recoilPitch: 0.036, recoilYaw: 0.012, recoilRecover: 5, adsFov: 68, adsTime: 0.24,
+      moveSpread: 0.4, recoilPitch: 0.085, recoilYaw: 0.028, recoilRecover: 5, spreadBloom: 4.6, bloomCap: 3.2, adsFov: 68, adsTime: 0.24,
       rangeStart: 10, rangeEnd: 24, minMult: 0.16, pen: 0.1, noise: 46, kick: 0.1, inspectTime: 2.3, zoom: 1,
       color: 0x2c2e2b, accent: 0xb7773f, tagline: '室内与拐角的一击清场工具', model: 'shotgun'
     },
     dmr: {
       id: 'dmr', slot: 'primary', name: 'SR-338「苍鹭」', short: 'SR-338', cls: '精确射手步枪', code: 'DMR-04', auto: false, bolt: false, pellets: 1,
       dmg: 48, rpm: 240, mag: 12, reserve: 96, reload: 2.35, emptyReload: 2.72, spreadHip: 2.35, spreadAds: 0.07,
-      moveSpread: 0.75, recoilPitch: 0.016, recoilYaw: 0.005, recoilRecover: 6.5, adsFov: 38, adsTime: 0.26,
+      moveSpread: 0.75, recoilPitch: 0.044, recoilYaw: 0.014, recoilRecover: 6.5, spreadBloom: 2.6, bloomCap: 2.1, adsFov: 38, adsTime: 0.26,
       rangeStart: 55, rangeEnd: 95, minMult: 0.78, pen: 0.5, noise: 42, kick: 0.075, inspectTime: 2.4, zoom: 2,
       color: 0x2c352b, accent: 0x9eaa6b, tagline: '中远距离半自动点杀利器', model: 'dmr'
     },
     sniper: {
       id: 'sniper', slot: 'primary', name: 'Longbow .50「长弓」', short: 'Longbow', cls: '狙击枪', code: 'SR-05', auto: false, bolt: true, pellets: 1,
       dmg: 145, rpm: 46, mag: 5, reserve: 40, reload: 3.1, emptyReload: 3.55, spreadHip: 4.5, spreadAds: 0.012,
-      moveSpread: 1.2, recoilPitch: 0.052, recoilYaw: 0.012, recoilRecover: 4.5, adsFov: 20, adsTime: 0.34,
+      moveSpread: 1.2, recoilPitch: 0.115, recoilYaw: 0.022, recoilRecover: 4.5, spreadBloom: 5.0, bloomCap: 2.8, adsFov: 20, adsTime: 0.34,
       rangeStart: 90, rangeEnd: 140, minMult: 0.85, pen: 0.8, noise: 52, kick: 0.14, inspectTime: 2.8, zoom: 4, scope: true,
       color: 0x171d22, accent: 0x4cd6dc, tagline: '一枪定音的栓动反器材步枪', model: 'sniper'
     },
     lmg: {
       id: 'lmg', slot: 'primary', name: 'Bastion「壁垒」', short: 'Bastion', cls: '轻机枪', code: 'LMG-06', auto: true, bolt: false, pellets: 1,
       dmg: 31, rpm: 560, mag: 80, reserve: 240, reload: 4.4, emptyReload: 5.0, spreadHip: 2.3, spreadAds: 0.35,
-      moveSpread: 0.65, recoilPitch: 0.0075, recoilYaw: 0.006, recoilRecover: 6, adsFov: 52, adsTime: 0.34,
+      moveSpread: 0.65, recoilPitch: 0.021, recoilYaw: 0.013, recoilRecover: 6, spreadBloom: 2.7, bloomCap: 1.45, adsFov: 52, adsTime: 0.34,
       rangeStart: 42, rangeEnd: 75, minMult: 0.7, pen: 0.45, noise: 44, kick: 0.06, inspectTime: 2.6, zoom: 1, moveMul: 0.86,
       color: 0x292824, accent: 0xf0a72e, tagline: '持续压制与穿透掩体的火力核心', model: 'lmg'
     },
     gl: {
       id: 'gl', slot: 'primary', name: 'Mk-19「铁砧」', short: 'Mk-19', cls: '自动榴弹发射器', code: 'GL-07', auto: true, bolt: false, pellets: 1,
       dmg: 130, rpm: 105, mag: 6, reserve: 24, reload: 3.3, emptyReload: 3.7, spreadHip: 2.6, spreadAds: 0.5,
-      moveSpread: 0.8, recoilPitch: 0.02, recoilYaw: 0.008, recoilRecover: 5, adsFov: 58, adsTime: 0.3,
+      moveSpread: 0.8, recoilPitch: 0.052, recoilYaw: 0.018, recoilRecover: 5, spreadBloom: 2.8, bloomCap: 2.2, adsFov: 58, adsTime: 0.3,
       rangeStart: 55, rangeEnd: 80, minMult: 0.75, pen: 0.7, noise: 50, kick: 0.085, inspectTime: 2.6, zoom: 1, moveMul: 0.84,
       special: 'gl', splash: 4.0, speed: 36, gravity: 9,
       color: 0x2f332c, accent: 0xf2a63c, tagline: '曲射面杀伤，专治掩体后的步兵与集群', model: 'gl'
@@ -83,7 +83,7 @@
     at: {
       id: 'at', slot: 'primary', name: '拒马 AT-9「破城」', short: 'AT-9', cls: '反坦克火箭', code: 'AT-08', auto: false, bolt: false, pellets: 1,
       dmg: 360, rpm: 32, mag: 1, reserve: 4, reload: 2.9, emptyReload: 3.25, spreadHip: 3.2, spreadAds: 0.15,
-      moveSpread: 1.1, recoilPitch: 0.042, recoilYaw: 0.012, recoilRecover: 4, adsFov: 38, adsTime: 0.36,
+      moveSpread: 1.1, recoilPitch: 0.095, recoilYaw: 0.026, recoilRecover: 4, spreadBloom: 3.8, bloomCap: 2.4, adsFov: 38, adsTime: 0.36,
       rangeStart: 90, rangeEnd: 150, minMult: 1, pen: 0.95, noise: 60, kick: 0.17, inspectTime: 2.8, zoom: 2, moveMul: 0.9,
       special: 'rocket', splash: 5.0, speed: 52, gravity: 2.2, vehicleMul: 1.8,
       color: 0x3c4634, accent: 0xff9a3c, tagline: '高穿透破甲弹头，打穿主战坦克的正面与引擎舱', model: 'at'
@@ -91,7 +91,7 @@
     swarm: {
       id: 'swarm', slot: 'primary', name: 'SY-12「蜂群」', short: 'SY-12', cls: '无人机蜂群发射器', code: 'UAV-09', auto: false, bolt: false, pellets: 1,
       dmg: 24, rpm: 62, mag: 1, reserve: 2, reload: 4.4, emptyReload: 4.8, spreadHip: 1.3, spreadAds: 0.3,
-      moveSpread: 0.4, recoilPitch: 0.008, recoilYaw: 0.004, recoilRecover: 8, adsFov: 62, adsTime: 0.28,
+      moveSpread: 0.4, recoilPitch: 0.02, recoilYaw: 0.008, recoilRecover: 8, spreadBloom: 1.8, bloomCap: 0.9, adsFov: 62, adsTime: 0.28,
       rangeStart: 45, rangeEnd: 75, minMult: 1, pen: 0.34, noise: 18, kick: 0.035, inspectTime: 2.2, zoom: 1,
       special: 'swarm', swarmCount: 6, swarmDmg: 74, swarmRadius: 2.7, speed: 12,
       color: 0x24362f, accent: 0x6ff0a8, tagline: '一次释放 6 架巡飞微无人机，自动分配目标俯冲攻击', model: 'swarm'
@@ -99,7 +99,7 @@
     pistol: {
       id: 'pistol', slot: 'sidearm', name: 'P9「袖刺」', short: 'P9', cls: '副武器 · 手枪', code: 'PST-07', auto: false, bolt: false, pellets: 1,
       dmg: 27, rpm: 320, mag: 15, reserve: 90, reload: 1.5, emptyReload: 1.85, spreadHip: 1.3, spreadAds: 0.3,
-      moveSpread: 0.3, recoilPitch: 0.012, recoilYaw: 0.004, recoilRecover: 10, adsFov: 62, adsTime: 0.15,
+      moveSpread: 0.3, recoilPitch: 0.034, recoilYaw: 0.011, recoilRecover: 10, spreadBloom: 2.2, bloomCap: 1.5, adsFov: 62, adsTime: 0.15,
       rangeStart: 22, rangeEnd: 45, minMult: 0.55, pen: 0.2, noise: 26, kick: 0.045, inspectTime: 1.8, zoom: 1,
       color: 0x252c31, accent: 0x9aa8b1, tagline: '快速切换的贴身副武器', model: 'pistol'
     }
@@ -147,6 +147,9 @@
     s.spreadAds = +(base.spreadAds * s.spreadAdsMul).toFixed(3);
     s.recoilPitch = +(base.recoilPitch * s.recoilMul * s.recoilPitchMul).toFixed(5);
     s.recoilYaw = +(base.recoilYaw * s.recoilMul * s.recoilYawMul).toFixed(5);
+    // v8: continuous-fire dispersion bloom (degrees of extra cone per shot), capped per weapon
+    s.spreadBloom = +(base.spreadBloom * (0.72 + 0.28 * s.spreadAdsMul)).toFixed(3);
+    s.bloomCap = +(base.bloomCap * (0.8 + 0.2 * s.recoilMul)).toFixed(2);
     s.adsFov = Math.max(14, Math.round(s.adsFov));
     s.adsTime = +(base.adsTime * s.adsTimeMul).toFixed(3);
     s.noise = Math.round(base.noise * s.noiseMul);

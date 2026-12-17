@@ -690,13 +690,13 @@
     const starGeo = new THREE.BufferGeometry(); const sp = [];
     for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 270; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })); scene.add(stars);
     // v6 perf: Phong instead of PBR Standard on the full-screen ocean (cheaper on integrated GPUs)
     const seaMat = new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x8ab1bd, specular: 0x3a626e, shininess: 46 });
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
 
     // ---- Lights (hard capped: hemi + sun + 4 point lights) -----------------
-    scene.add(new THREE.HemisphereLight(0x93bdd4, 0x2a3338, 2.2));
+    const hemi = new THREE.HemisphereLight(0x93bdd4, 0x2a3338, 2.2); scene.add(hemi);
     const sun = new THREE.DirectionalLight(0xb6d2e8, 2.8); sun.position.set(-26, 42, -18); scene.add(sun);
     const rim = new THREE.DirectionalLight(0xffa54a, 0.9); rim.position.set(28, 16, 36); scene.add(rim);
     const lampA = new THREE.PointLight(0xffb24d, 95, 25, 1.7); lampA.position.set(-33.5, 3.4, -6); scene.add(lampA);
@@ -731,6 +731,36 @@
     };
     G.world = world;
     world.extraLights = [lampC, lampD];
+    // v8: mission visual themes (night / storm / dusk) + lightning flashes (cheap CPU, zero extra lights)
+    const THEMES = {
+      night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0105, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
+      storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0175, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
+      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0095, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
+    };
+    world.env = { skyMat: sky.material, hemi, sun, rim, moon, stars, seaMat, lampA, lampB, baseLampA: 95, baseLampB: 105 };
+    world.theme = 'night'; world._flashT = 0; world._nextFlash = 6;
+    world.applyTheme = function (name) {
+      const t = THEMES[name] || THEMES.night; const E = world.env; world.theme = THEMES[name] ? name : 'night'; world._themeBase = t; world._flashT = 0; world._nextFlash = 5 + Math.random() * 6;
+      scene.background.setHex(t.bg); scene.fog.color.setHex(t.fog); scene.fog.density = t.fogD;
+      E.skyMat.uniforms.top.value.setHex(t.top); E.skyMat.uniforms.mid.value.setHex(t.mid); E.skyMat.uniforms.horizon.value.setHex(t.horizon); E.skyMat.uniforms.glow.value.setHex(t.glow);
+      E.hemi.color.setHex(t.hemiSky); E.hemi.groundColor.setHex(t.hemiGround); E.hemi.intensity = t.hemiI;
+      E.sun.color.setHex(t.sunC); E.sun.intensity = t.sunI; E.rim.color.setHex(t.rimC); E.rim.intensity = t.rimI;
+      E.seaMat.color.setHex(t.sea); E.moon.material.color.setHex(t.moonC); E.stars.material.opacity = t.starOp;
+      E.lampA.intensity = E.baseLampA * t.lampI; E.lampB.intensity = E.baseLampB * t.lampI;
+    };
+    world.updateEnvironment = function (dt) {
+      const t = world._themeBase; if (!t || !t.lightning) return; const E = world.env;
+      if (world._flashT > 0) {
+        world._flashT -= dt; const k = Math.max(0, world._flashT / 0.14);
+        E.sun.intensity = t.sunI + 4.5 * k; E.hemi.intensity = t.hemiI + 1.8 * k;
+        if (world._flashT <= 0) { E.sun.intensity = t.sunI; E.hemi.intensity = t.hemiI; }
+      } else {
+        world._nextFlash -= dt;
+        if (world._nextFlash <= 0) { world._flashT = 0.14; world._nextFlash = 5.5 + Math.random() * 7; }
+      }
+    };
+    world.applyTheme('night');
+    world.applyTheme = world.applyTheme.bind(world);
 
     // Materials
     const M = {
@@ -1245,6 +1275,152 @@
       decor(4.6, .65, 2.0, 66.2, -.28, 10.8, M.rubber); decor(1.4, .9, 1.2, 66.8, .1, 10.8, M.darkMetal);
     })();
 
+    // ========================================================================
+    // v8: dense scene dressing — extra cover, emplacements, wrecks, logistics
+    // Added before static merge so draw calls stay low on integrated GPUs.
+    // ========================================================================
+    (function v8DenseProps() {
+      const sbMat = new THREE.MeshStandardMaterial({ color: 0x8d8062, roughness: 0.95, metalness: 0.02 });
+      const tarpMat = new THREE.MeshStandardMaterial({ color: 0x3d4a3c, roughness: 0.92, metalness: 0.02 });
+      const tarpAlt = new THREE.MeshStandardMaterial({ color: 0x4c4336, roughness: 0.92, metalness: 0.02 });
+      const gunMat = new THREE.MeshStandardMaterial({ color: 0x232d2c, roughness: 0.55, metalness: 0.6 });
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false });
+      // sandbag wall: solid low cover + visible individual bag rows
+      function sandbag(x, z, len, alongX = true, h = 1.02) {
+        const w = alongX ? len : 0.85, d = alongX ? 0.85 : len;
+        addBox({ x, z, w, d, h, mat: sbMat, cover: true, kind: 'lowcover', name: 'sandbag' });
+        const rows = Math.max(1, Math.round(h / 0.3));
+        for (let r = 0; r < rows; r++) {
+          const n = Math.max(1, Math.round(len / 0.55));
+          for (let i = 0; i < n; i++) {
+            const t = (i + 0.5) / n * len - len / 2; const xx = alongX ? x + t : x + (r % 2 ? 0.05 : -0.05), zz = alongX ? z + (r % 2 ? 0.05 : -0.05) : z + t;
+            const bag = new THREE.Mesh(new THREE.SphereGeometry(0.27, 7, 5), sbMat); bag.scale.set(alongX ? 1.15 : 1.5, 0.55, alongX ? 1.5 : 1.15); bag.position.set(xx, 0.16 + r * 0.3, zz); scene.add(bag);
+          }
+        }
+      }
+      function tent(x, z, w = 3.2, d = 2.6, mat = tarpMat, h = 1.9) {
+        addBox({ x, z, w: w * 0.72, d: d * 0.72, h: 1.45, mat, cover: true, kind: 'lowcover', name: 'tent' });
+        decor(w, 0.14, d, x, 1.75, z, mat); decor(w + 0.25, 0.1, 0.12, x, 2.05, z, M.darkMetal);
+        decor(0.08, 2.3, 0.08, x - w * 0.44, 1.15, z - d * 0.4, M.steel); decor(0.08, 2.3, 0.08, x + w * 0.44, 1.15, z - d * 0.4, M.steel);
+        decor(0.08, 2.3, 0.08, x - w * 0.44, 1.15, z + d * 0.4, M.steel); decor(0.08, 2.3, 0.08, x + w * 0.44, 1.15, z + d * 0.4, M.steel);
+      }
+      function watchtower(x, z, h = 7.6) {
+        for (const [ox, oz] of [[-1.25, -1.25], [1.25, -1.25], [-1.25, 1.25], [1.25, 1.25]]) {
+          addBox({ x: x + ox * 0.5, z: z + oz * 0.5, w: 0.3, d: 0.3, h, mat: M.darkMetal, cover: false, kind: 'solid', name: 'tower' }); // half-size footprint collision only near center
+        }
+        decor(3.1, 0.22, 3.1, x, h, z, M.steel); decor(3.5, 0.12, 3.5, x, h + 1.7, z, M.darkMetal);
+        for (const [ox, oz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) decor(0.14, 1.7, 0.14, x + ox, h + 0.95, z + oz, M.darkMetal);
+        for (let i = 0; i < 5; i++) decor(0.18, 0.12, 0.75, x + 1.38 + (i % 2) * 0.18, 1.0 + i * 1.25, z - 0.9, M.rust);
+        decor(0.75, 0.42, 0.4, x, h + 0.55, z, gunMat); decor(0.18, 0.18, 0.7, x, h + 0.58, z - 0.35, gunMat); decor(0.38, 0.25, 0.08, x, h + 0.42, z + 0.3, M.glowAmber);
+      }
+      function radarMast(x, z, h = 9.5) {
+        addBox({ x, z, w: 1.8, d: 1.8, h: 0.7, mat: M.concreteDark, cover: true, kind: 'lowcover', name: 'radar base' });
+        decor(0.36, h, 0.36, x, h / 2 + 0.4, z, M.darkMetal);
+        for (let yy = 1.8; yy < h; yy += 1.9) { decor(1.05, 0.1, 0.1, x, yy, z, M.steel); decor(0.1, 0.1, 1.05, x, yy, z, M.steel); }
+        const dish = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 0.5, 0.35, 14), M.steel); dish.rotation.x = Math.PI / 2.4; dish.position.set(x + 0.55, h + 0.85, z - 0.2); scene.add(dish);
+        decor(0.16, 1.1, 0.16, x, h + 0.15, z, M.darkMetal); decor(0.24, 0.2, 0.24, x, h + 0.8, z, M.glowAmber);
+        const cab = decor(1.3, 1.15, 0.85, x, 1.1, z - 1.25, M.concreteDark); decor(0.85, 0.32, 0.05, x, 1.32, z - 1.7, M.glassCyan);
+        decor(0.18, 0.7, 0.18, x + 0.4, 2.0, z - 1.3, M.darkMetal); decor(1.1, 0.06, 0.06, x + 0.7, 2.3, z - 1.3, M.steel);
+      }
+      function truckWreck(x, z, alongX = true, mat = M.rust) {
+        const w = alongX ? 4.8 : 2.15, d = alongX ? 2.15 : 4.8;
+        addBox({ x, z, w, d, h: 1.45, baseY: 0.38, mat, cover: true, kind: 'lowcover', name: 'truck wreck' });
+        decor(alongX ? 1.55 : 1.95, 1.35, alongX ? 1.95 : 1.55, x + (alongX ? 1.65 : 0), 1.35, z + (alongX ? 0 : 1.65), M.darkMetal);
+        decor(alongX ? 0.5 : 1.75, 0.4, alongX ? 1.75 : 0.5, x + (alongX ? 2.1 : 0), 1.8, z + (alongX ? 0 : 2.1), M.glassCyan);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const wx = x + (alongX ? sx * 1.45 : 0), wz = z + (alongX ? 0 : sx * 1.45), ox = alongX ? 0 : sz * 0.88, oz = alongX ? sz * 0.88 : 0;
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 10), M.rubber); wheel.rotation.z = Math.PI / 2; wheel.rotation.y = alongX ? 0 : Math.PI / 2; wheel.position.set(wx + ox, 0.42, wz + oz); scene.add(wheel);
+        }
+        decor(alongX ? 2.9 : 1.8, 0.08, alongX ? 1.8 : 2.9, x, 1.86, z, M.rust);
+      }
+      function generator(x, z) {
+        addBox({ x, z, w: 1.6, d: 1.0, h: 1.15, mat: M.darkMetal, cover: true, kind: 'lowcover', name: 'generator' });
+        decor(0.9, 0.42, 0.06, x - 0.15, 0.68, z + 0.53, M.glassCyan); decor(0.5, 0.3, 0.5, x + 0.45, 0.25, z, M.hazard);
+        decor(0.12, 0.9, 0.12, x + 0.65, 1.5, z - 0.2, M.steel); decor(0.2, 0.2, 0.2, x + 0.65, 1.9, z - 0.2, M.glowAmber);
+      }
+      function barrelStack(x, z, n = 3) {
+        for (let i = 0; i < n; i++) {
+          const bx = x + (i % 2 ? 0.85 : 0), bz = z + (i > 1 ? 0.8 : 0);
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 1.05, 10), i % 3 === 0 ? M.rust : (i % 3 === 1 ? M.hazard : M.steel)); b.position.set(bx, 0.53, bz); scene.add(b);
+          decor(0.82, 0.08, 0.82, bx, 0.78, bz, M.darkMetal);
+          if (i === 0) regCollider(b, bx, bz, 0.78, 0.78, 0, 1.05, { cover: true, kind: 'lowcover', name: 'fuel drums' });
+        }
+      }
+      function aaGun(x, z) {
+        addBox({ x, z, w: 2.4, d: 2.4, h: 0.55, mat: M.concreteDark, cover: true, kind: 'lowcover', name: 'AA pit' });
+        decor(0.85, 0.55, 0.85, x, 0.82, z, gunMat); decor(0.36, 0.3, 1.9, x - 0.2, 1.15, z - 0.25, gunMat); decor(0.36, 0.3, 1.9, x + 0.2, 1.15, z - 0.25, gunMat);
+        decor(0.16, 0.55, 0.16, x, 1.45, z + 0.35, gunMat); decor(1.7, 0.12, 0.3, x, 0.72, z + 0.95, sbMat);
+        sandbag(x - 1.4, z, 2.2, false); sandbag(x + 1.4, z, 2.2, false);
+      }
+      function rockCluster(x, z, n = 3, r = 1.0) {
+        for (let i = 0; i < n; i++) {
+          const a = i * 2.1 + x * 0.13, rr = i === 0 ? 0 : r * 0.85; const sx = x + Math.cos(a) * rr, sz = z + Math.sin(a) * rr, sc = r * (i === 0 ? 1 : 0.55);
+          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(sc, 0), M.concreteDark); rock.scale.set(1.1, 0.78 + (i % 2) * 0.15, 0.95); rock.rotation.set(i * 0.4, a, i * 0.3); rock.position.set(sx, sc * 0.55, sz); scene.add(rock);
+          if (i === 0) regCollider(rock, sx, sz, sc * 1.65, sc * 1.4, 0, sc * 1.2, { cover: true, kind: 'lowcover', name: 'rock' });
+        }
+      }
+      function pillbox(x, z, ry = 0) {
+        // rectangular concrete bunker with firing slit + roof slab
+        addBox({ x, z, w: 3.0, d: 2.2, h: 1.65, mat: M.concreteDark, cover: true, kind: 'wall', name: 'bunker' });
+        decor(3.5, 0.28, 2.7, x, 1.8, z, M.concrete); decor(2.25, 0.24, 0.12, x + Math.sin(ry) * 1.12, 1.25, z + Math.cos(ry) * 1.12, M.rubber);
+        decor(1.8, 0.75, 0.3, x - 1.7, 0.38, z + 0.4, sbMat); sandbag(x + 0.1, z - 1.75, 2.6, true);
+        barrelStack(x + 2.0, z + 0.7, 2);
+      }
+      // ---------------- Harbor: checkpoint, logistics, AA & radar sites ----------------
+      // East pier gate sandbag checkpoints (leave 4 m centre lane open)
+      sandbag(44.3, 14.8, 2.2, true); sandbag(44.3, 19.2, 2.2, true);
+      addCrate(44.1, 13.6, 0.95, 0.85, false, M.wood); barrelStack(43.6, 20.4, 2);
+      // Extra container stacks along south perimeter (outside objective radii)
+      addBox({ x: -14, z: 36.3, w: 5.6, d: 2.5, h: 2.6, mat: containerMat(0x4b5b5f, 'V81'), cover: true, kind: 'container' });
+      decor(5.2, 2.3, 2.3, -14.2, 3.75, 36.2, containerMat(0x6e4f36, 'V82'));
+      addBox({ x: 7.5, z: 36.3, w: 5.4, d: 2.5, h: 2.6, mat: containerMat(0x3d4b55, 'V83'), cover: true, kind: 'container' });
+      decor(4.9, 2.25, 2.3, 7.3, 3.72, 36.3, containerMat(0x5b4634, 'V84'));
+      addBox({ x: 39.2, z: 9.4, w: 2.5, d: 5.2, h: 2.6, mat: containerMat(0x4e4e3c, 'V85'), cover: true, kind: 'container' });
+      // Radar station & comms mast on CMD station east side (9 m from CMD center)
+      radarMast(32.8, 22.8, 9.8); generator(31.0, 24.2); barrelStack(34.2, 24.6, 3);
+      // Watchtowers & searchlights
+      watchtower(45.2, 35.7, 7.2); watchtower(-44.6, -25.2, 7.4);
+      for (const [lx, lz] of [[44.3, -4.5], [-39.0, 35.8]]) { decor(0.26, 5.6, 0.26, lx, 2.8, lz, M.darkMetal); decor(0.8, 0.45, 0.55, lx, 5.75, lz, M.darkMetal); decor(0.58, 0.34, 0.08, lx, 5.75, lz + 0.3, whiteMat); }
+      // Wrecked trucks & extra cover in yard edges
+      truckWreck(-8.5, 27.6, true, M.concreteDark); truckWreck(36.2, -20.5, false, M.rust);
+      // Tents & supply dump near south wall
+      tent(2.2, 33.0, 3.2, 2.6, tarpMat); tent(5.8, 33.4, 2.8, 2.4, tarpAlt); generator(-1.0, 34.0);
+      addCrate(2.6, 30.9, 1.15, 1.05, true, M.wood, false); addCrate(4.3, 31.1, 1.05, 0.95, false, M.wood);
+      barrelStack(0.8, 35.4, 3);
+      // Static AA emplacements covering harbor sea lanes
+      aaGun(42.4, -11.2); aaGun(-22.2, 35.2); aaGun(16.2, -34.4);
+      // Fuel pipes & extra clutter under north tank farm
+      for (let i = 0; i < 4; i++) { decor(0.16, 0.16, 12, 19.3 + i * 7.2, 0.75, -43.4, i % 2 ? M.rust : M.steel); decor(0.34, 0.6, 0.34, 19.3 + i * 7.2, 0.35, -38.6, M.hazard); }
+      // ---------------- Jungle island: bunkers, MG nests, towers, wrecks ----------------
+      pillbox(108.0, 67.6, 0.6); pillbox(117.2, 74.8, -1.1);
+      // MG sandbag nests watching beach and outpost approaches
+      sandbag(111.6, 68.2, 2.4, true); sandbag(111.2, 67.0, 2.1, false);
+      sandbag(119.4, 62.8, 2.4, true); sandbag(120.6, 62.5, 2.0, false);
+      sandbag(126.6, 80.2, 2.2, false); sandbag(125.0, 81.0, 2.4, true);
+      sandbag(115.4, 85.2, 2.3, true); sandbag(114.4, 86.2, 2.0, false);
+      addCrate(112.2, 66.8, 1.05, 1.0, true, M.wood, false); addCrate(119.2, 61.8, 1.0, 0.95, false, M.wood, false);
+      barrelStack(124.2, 80.7, 2); barrelStack(116.5, 86.0, 2);
+      // Watchtowers overlooking outpost and village
+      watchtower(111.5, 64.9, 7.0); watchtower(127.0, 86.4, 7.2);
+      // Comms mast / relay near the jammer trailer but clear of objectives
+      radarMast(124.5, 94.0, 9.2);
+      // Wrecked helicopter near the landing route
+      addBox({ x: 108.6, z: 78.8, w: 3.4, d: 1.8, h: 1.35, baseY: 0.32, mat: M.darkMetal, cover: true, kind: 'lowcover', name: 'heli wreck' });
+      decor(1.9, 0.75, 1.9, 108.4, 1.8, 78.8, M.rust); decor(0.34, 0.34, 5.8, 108.0, 1.25, 81.8, M.darkMetal);
+      for (let i = 0; i < 4; i++) { const ang = i * 1.57 + 0.5; decor(0.16, 0.10, 3.7, 108.4 + Math.cos(ang) * 1.5, 2.2, 78.8 + Math.sin(ang) * 1.5, M.steel); }
+      decor(0.9, 0.7, 0.06, 108.4, 1.88, 78.1, M.glassCyan); decor(0.24, 0.24, 0.24, 108.4, 2.15, 79.8, M.glowAmber);
+      // Village supply pallets / crates / tarps
+      addCrate(115.8, 84.0, 1.15, 1.05, true, M.wood, false); addCrate(123.8, 85.4, 1.1, 1.0, false, M.wood); addCrate(123.0, 93.0, 1.15, 1.05, true, M.wood, false);
+      addCrate(114.4, 90.2, 1.15, 1.0, true, M.wood, false); addCrate(121.5, 95.0, 1.05, 0.95, false, M.wood);
+      tent(110.2, 82.0, 3.0, 2.4, tarpMat); tent(126.2, 91.4, 2.8, 2.3, tarpAlt);
+      // Rock outcrops & fallen logs (cover pockets along jungle routes)
+      rockCluster(105.5, 76.5, 3, 1.25); rockCluster(111.0, 79.2, 2, 1.0); rockCluster(122.8, 70.5, 3, 1.2);
+      rockCluster(132.0, 73.0, 3, 1.3); rockCluster(130.2, 86.0, 2, 1.0); rockCluster(118.5, 96.0, 3, 1.25); rockCluster(109.5, 90.0, 2, 1.1);
+      // Directional signs for landmark readability
+      addSign(scene, 'OUTPOST 07', '东岸前哨 · 指挥终端', '#63e5ea', '#0a1215', 112.0, 2.6, 64.0, 3.2, 0.9, 0.5);
+      addSign(scene, 'VILLAGE', '村落 · 检查站', '#f0ad2f', '#0b1215', 122.6, 2.4, 85.6, 2.8, 0.8, -0.4);
+    })();
+
     buildJungleIsland(world);
     buildColliderIndex(world);
     mergeStaticWorld(world);
@@ -1521,6 +1697,13 @@
     if (gh > f && gh <= currentY + stepUp + 0.030) f = gh;
     return f;
   }
+  // v8: spawn floor — island terrain is a height grid (not collider), so read its true height directly.
+  // Avoids placing new island insertions / enemies below hills when the step-up limit cannot reach terrain.
+  function spawnFloorAt(x, z) {
+    let f = floorAt(x, z, 0.3, 0.42);
+    if (x > 63 && ISLAND.hgrid) { const gh = islandGroundH(x, z); if (gh > f) f = gh; }
+    return f;
+  }
   let _ptStamp = 0;
   // Horizontal collision test at a position with given feet height.
   function collidesAt(x, z, feetY, height, radius = 0.34, stepUp = 0.42) {
@@ -1645,7 +1828,8 @@
   }
 
   BP.initRender = initRender; BP.onResize = onResize; BP.buildWorld = buildWorld; BP.buildShowScene = buildShowScene;
+  BP.applyMissionTheme = function (name) { if (G.world && G.world.applyTheme) G.world.applyTheme(name || 'night'); };
   BP.setShowLayout = setShowLayout; BP.updateShowcase = updateShowcase; BP.setShowWeapon = setShowWeapon;
   BP.navCell = navCell; BP.navBlockedAt = navBlockedAt; BP.navNearestFree = navNearestFree; BP.navLineClear = navLineClear; BP.navFindPath = navFindPath;
-  BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.islandGroundH = islandGroundH; BP.islandMul = islandMul; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
+  BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.spawnFloorAt = spawnFloorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.islandGroundH = islandGroundH; BP.islandMul = islandMul; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
 })();
