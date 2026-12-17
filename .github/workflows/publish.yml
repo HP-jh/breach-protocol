@@ -15,16 +15,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p screenshots qa
-          curl -fsSL "https://aka.doubaocdn.com/s/w5fCQHV1rO" -o BREACH_PROTOCOL.html
-          curl -fsSL "https://aka.doubaocdn.com/s/CgNQFIoCBt" -o /tmp/v7_repo_bundle.tar.bz2
-          tar -xjf /tmp/v7_repo_bundle.tar.bz2 -C .
-          echo "5aa5385513035fbdb4f074cbd4d6a7888d45e84958390398262297ff84b36ab2  BREACH_PROTOCOL.html" | sha256sum -c -
+          curl -fsSL "https://aka.doubaocdn.com/s/WfYBXoQwMg" -o BREACH_PROTOCOL.html
+          curl -fsSL "https://aka.doubaocdn.com/s/gH9HekoZQx" -o /tmp/v8_repo_bundle.tar.bz2
+          tar -xjf /tmp/v8_repo_bundle.tar.bz2 -C .
+          echo "1e0e938ae280146408cc5179fe3af3fefeaa40b1557559cb0fecb5b7b6abf9e6  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
           test -s qa/QA_REPORT.md
-          test -s src/js/12_warfare.js
-          test -s screenshots/v7_01_island_aerial.png
-          test -s screenshots/v7_12_mortar.png
-          grep -q "v7 真实化丛林战场" README.md
+          test -s src/js/03_level.js
+          test -s screenshots/v8_01_deploy_10slots.png
+          test -s screenshots/v8_11_intel_6missions.png
+          grep -q "v8 六大战役" README.md
           rm -f .push-check
           rm -rf .publish
       - name: Commit
@@ -32,5 +32,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "release: v7 真实化丛林战场与战场事件玩法（单文件、README、12 张截图、QA、源码）"
+          git commit -m "release: v8 六大战役、真实后坐力、10人双向指挥链与多轴蜂群（单文件、README、11张截图、QA、源码）"
           git push
