@@ -1,0 +1,6 @@
+v8=c3bc2e01ddce9543052b5fef1a96a37caa59afcf v9=7f3e7602daaeb55a98d422c99f17491f075ae751 v10=ce1a59485c60d6c79b454cc8038d04f33111bde5 head=a74a037e734a9a0e1b2e20e03bf643ca61bd7229 tokenlen=377 repo=HP-jh/breach-protocol
+--- v0.10.0 target=ce1a59485c60d6c79b454cc8038d04f33111bde5 ---
+tag_create v0.10.0 http=403 body={   "message": "Resource not accessible by integration",   "documentation_url": "https://docs.github.com/rest/git/refs#create-a-reference",   "status": "403" } 
+release_get v0.10.0 http=404
+release_create v0.10.0 post=403 body={   "message": "Resource not accessible by integration",   "documentation_url": "https://docs.github.com/rest/releases/releases#create-a-release",   "status": "403" } 
+FAIL=1
