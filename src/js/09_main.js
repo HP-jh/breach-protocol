@@ -152,6 +152,12 @@
 
     window.addEventListener('keydown', e => {
       const code = e.code;
+      if (G.mode === 'requisition') {
+        if (code === 'Escape') { e.preventDefault(); BP.Warfare && BP.Warfare.closeRequisition(); return; }
+        if (!e.repeat && /^(Digit|Numpad)[1-3]$/.test(code)) { e.preventDefault(); BP.Warfare && BP.Warfare.choose(parseInt(code.slice(-1), 10) - 1); return; }
+        if (code === 'Tab' || code === 'KeyX' || code === 'Space') e.preventDefault();
+        return;
+      }
       if (code === 'Tab') {
         if (G.mode === 'playing') { e.preventDefault(); BP.openTactical && BP.openTactical(); return; }
         if (G.mode === 'tactical') { e.preventDefault(); BP.closeTransient && BP.closeTransient('tactical'); return; }
@@ -299,6 +305,9 @@
       renderWorld();
       Input.endFrame();
       return;
+    }
+    if (G.mode === 'requisition') {
+      BP.updateHUD(0); renderWorld(); Input.endFrame(); return;
     }
     if (G.mode === 'tactical' || G.mode === 'command') {
       const dt = dtReal * 0.15; G.runTime += dt;
@@ -482,7 +491,23 @@
     qaSelectHub(tab) { BP.renderHub(tab); return G.hubTab; },
     qaDeployView(mission, ins) { G.deployMission = mission; G.deployInsertion = ins || 0; BP.renderDeploy(mission); return G.mode; },
     qaSettings(tab, ret) { BP.renderSettings(ret || 'menu', tab || 'controls'); return BP.curOverlayMode(); },
-    qaMenu() { quitToMenu(); return G.mode; }
+    qaMenu() { quitToMenu(); return G.mode; },
+    qaWarfare() {
+      try {
+        const W = BP.Warfare, w = G.world, gs = G.stats || {};
+        return { active: W.active, crates: W.crates.map(c => ({ id: c.id, opened: c.opened })), intels: W.intels.map(i => ({ id: i.id, taken: i.taken })), upgrades: W.upgrades.slice(),
+          mortars: W.mortars.length, mortarBarrages: gs.mortarBarrages || 0, mortarShells: gs.mortarShells || 0, mortarHits: gs.mortarHits || 0,
+          jamActive: !!W.jamActive, jammerFlag: !!G.jammerActive, jamHp: w && w.jammer ? Math.round(w.jammer.hp) : 0, jamDestroyed: !!(w && w.jammer && w.jammer.destroyed),
+          jammerDestroyed: gs.jammerDestroyed || 0, bossP2: !!W.bossP2, bossPhase2: gs.bossPhase2 || 0, intelFound: gs.intelFound || 0, fieldUpgrades: gs.fieldUpgrades || 0, heliFlares: gs.heliFlares || 0, pending: !!W.pending };
+      } catch (e) { return { error: String(e && e.stack ? e.stack : e) }; }
+    },
+    qaOpenCrate(i) { try { const W = BP.Warfare; const c = W.crates[i | 0]; if (!c) return false; if (G.mode !== 'playing') return { mode: G.mode }; W.openCrate(c); return { mode: G.mode, options: W.pending ? W.pending.options.map(o => o.id) : [] }; } catch (e) { recordError(e); return String(e); } },
+    qaChoosePerk(i) { try { return BP.Warfare.choose(i | 0); } catch (e) { recordError(e); return false; } },
+    qaMortarAt(x, z, t) { try { const m = BP.Warfare.forceMortarAt(x, z); if (!m) return null; if (t != null) m.t = t; return { x: m.x, z: m.z, t: m.t }; } catch (e) { recordError(e); return null; } },
+    qaDestroyJammer() { try { const jam = G.world && G.world.jammer; if (!jam) return false; jam.hp = 0; jam.destroyed = true; jam.solid = false; jam.blocksBullets = false; jam.mesh.visible = false; return true; } catch (e) { return false; } },
+    qaSetBossHp(pct) { try { let b = G.boss && G.boss.alive ? G.boss : null; if (!b) b = (G.enemies || []).find(e => e.alive && e.tag === 'jungleBoss'); if (!b) return false; b.hp = Math.max(1, b.maxHp * (pct == null ? 0.5 : pct)); return true; } catch (e) { return false; } },
+    qaHomingRocket() { try { const p = G.player, v = p && p.vehicleRef; if (!v) return false; const pos = { x: v.pos.x + 24, y: v.pos.y + 5, z: v.pos.z }; const dx = v.pos.x - pos.x, dy = (v.pos.y + 1) - pos.y, dz = v.pos.z - pos.z; const l = Math.hypot(dx, dy, dz) || 1; const sp = 26; const r = BP.Director.fireRocket(pos, { x: dx / l * sp, y: dy / l * sp, z: dz / l * sp }, { kind: 'ucav', owner: 'enemy', homing: true, speed: sp, turnRate: 1.5, dmg: 35, radius: 3.5, life: 8, fuse: 8, weapon: { name: 'QA 跟踪导弹', pen: 0.5 } }); return !!r; } catch (e) { recordError(e); return false; } },
+    qaRockets() { return (G.rockets || []).map(r => ({ owner: r.owner, homing: !!r.homing, lostLock: !!r.lostLock, kind: r.kind })); }
   });
 
   // ==========================================================================

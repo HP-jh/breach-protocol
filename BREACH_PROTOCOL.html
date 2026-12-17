@@ -845,6 +845,33 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 
 #app.boss-active #radio { top: 172px; }
 
+
+/* ==========================================================================
+   v7: Field requisition (supply crate 3-choice overlay)
+   ========================================================================== */
+.req-overlay{position:fixed;inset:0;z-index:3200;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,rgba(10,26,30,.72),rgba(2,7,9,.9) 72%);backdrop-filter:blur(3px);animation:reqFade .18s ease-out}
+.req-overlay.hidden{display:none!important}
+@keyframes reqFade{from{opacity:0}to{opacity:1}}
+@keyframes reqRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.req-panel{width:min(1040px,calc(100vw - 56px));padding:26px 30px 22px;background:linear-gradient(160deg,rgba(10,24,28,.97),rgba(5,13,16,.98));border:1px solid rgba(240,173,47,.42);box-shadow:0 24px 80px rgba(0,0,0,.62),inset 0 0 0 1px rgba(99,229,234,.08);position:relative;animation:reqRise .22s ease-out}
+.req-panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f0ad2f,#63e5ea)}
+.req-kicker{font:700 11px/1 "Bahnschrift","DejaVu Sans Mono",monospace;letter-spacing:.24em;color:#63e5ea;opacity:.85;margin-bottom:16px}
+.req-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.req-head .req-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:rgba(240,173,47,.14);border:1px solid rgba(240,173,47,.55);color:#f0ad2f;font-size:24px;flex:0 0 46px}
+.req-head h2{margin:0 0 5px;font:800 27px/1.1 "Bahnschrift","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#f3f7f8;letter-spacing:.02em}
+.req-head p{margin:0;font:500 12.5px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#93aab1}
+.req-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.req-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px 16px 16px;background:linear-gradient(170deg,rgba(20,44,50,.92),rgba(9,22,26,.96));border:1px solid rgba(120,175,186,.32);color:#e8f2f3;cursor:pointer;font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;transition:transform .13s ease,border-color .13s ease,background .13s ease,box-shadow .13s ease;overflow:hidden}
+.req-card:hover,.req-card:focus-visible{border-color:#f0ad2f;background:linear-gradient(170deg,rgba(36,62,62,.96),rgba(12,28,30,.98));transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 1px rgba(240,173,47,.28);outline:none}
+.req-card .req-key{position:absolute;right:11px;top:10px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;font:800 13px/1 "DejaVu Sans Mono",monospace;color:#0b1416;background:#f0ad2f;border-radius:2px}
+.req-card .req-glyph{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:23px;color:#f0ad2f;background:rgba(240,173,47,.1);border:1px solid rgba(240,173,47,.4);margin-bottom:2px}
+.req-card .req-tag{font:700 10px/1 "DejaVu Sans Mono",monospace;letter-spacing:.16em;color:#63e5ea;text-transform:uppercase}
+.req-card b{font:800 18px/1.25 "Bahnschrift","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#f4f8f9}
+.req-card small{font:500 12.5px/1.55 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#a9bfc5}
+.req-foot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(120,175,186,.18);font:500 12px/1.4 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#839aa2;text-align:center}
+.req-foot kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 2px;border:1px solid rgba(240,173,47,.6);border-radius:3px;background:rgba(240,173,47,.1);color:#f0ad2f;font:700 11px/1.4 "DejaVu Sans Mono",monospace;text-align:center}
+@media (max-width:820px){.req-cards{grid-template-columns:1fr}.req-panel{padding:20px}}
+
 </style>
 </head>
 <body>
@@ -1909,6 +1936,51 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x.fillStyle = '#06151d'; x.fillRect(0, 0, w, h);
       for (let i = 0; i < 130; i++) { x.strokeStyle = `rgba(70,130,145,${rand(.04, .16)})`; x.lineWidth = rand(.6, 2); x.beginPath(); const yy = rand(h); x.moveTo(rand(-30, w), yy); x.bezierCurveTo(w * .3, yy + rand(-5, 5), w * .6, yy + rand(-5, 5), w + 30, yy + rand(-3, 3)); x.stroke(); }
     }, 16, 16);
+
+    // v7 realistic terrain / foliage / structures textures
+    TEX.sand = ctex(256, 256, (x, w, h) => {
+      x.fillStyle = '#8f8360'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 3200; i++) { const v = randInt(-18, 22); x.fillStyle = `rgba(${143 + v},${131 + v},${96 + v},${rand(.08, .32)})`; const s = rand(1, 3.2); x.fillRect(rand(w), rand(h), s, s); }
+      for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(72,66,48,${rand(.04, .12)})`; x.lineWidth = rand(2, 8); x.beginPath(); const yy = rand(h); x.moveTo(0, yy); x.bezierCurveTo(w * .35, yy + rand(-12, 12), w * .7, yy + rand(-12, 12), w, yy + rand(-8, 8)); x.stroke(); }
+      for (let i = 0; i < 90; i++) { x.fillStyle = 'rgba(224,213,180,.35)'; x.beginPath(); x.arc(rand(w), rand(h), rand(.5, 1.5), 0, 6.283); x.fill(); }
+    }, 1, 1);
+    TEX.jungleGround = ctex(256, 256, (x, w, h) => {
+      x.fillStyle = '#263a25'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 90; i++) { const g = randInt(24, 64); x.fillStyle = `rgba(${g},${g + 22},${g + 8},${rand(.18, .42)})`; x.beginPath(); x.ellipse(rand(w), rand(h), rand(8, 34), rand(5, 18), rand(6.28), 0, 6.283); x.fill(); }
+      for (let i = 0; i < 1800; i++) { x.fillStyle = `rgba(${randInt(18, 76)},${randInt(34, 96)},${randInt(16, 50)},${rand(.2, .5)})`; x.fillRect(rand(w), rand(h), rand(1, 3), rand(1, 3)); }
+      for (let i = 0; i < 90; i++) { const bx = rand(w), by = rand(h), a = rand(6.28), l = rand(4, 12); x.strokeStyle = `rgba(${randInt(88, 132)},${randInt(70, 96)},${randInt(38, 56)},${rand(.35, .7)})`; x.lineWidth = rand(.8, 2); x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.cos(a) * l, by + Math.sin(a) * l); x.stroke(); }
+      for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(12,22,14,${rand(.1, .24)})`; x.beginPath(); x.ellipse(rand(w), rand(h), rand(14, 40), rand(6, 16), rand(6.28), 0, 6.283); x.fill(); }
+    }, 1, 1);
+    TEX.mud = ctex(256, 256, (x, w, h) => {
+      x.fillStyle = '#3a3120'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(${randInt(38, 74)},${randInt(31, 58)},${randInt(18, 34)},${rand(.2, .5)})`; x.beginPath(); x.ellipse(rand(w), rand(h), rand(8, 30), rand(3, 12), rand(3.14), 0, 6.283); x.fill(); }
+      for (let i = 0; i < 16; i++) { x.strokeStyle = `rgba(18,16,10,${rand(.25, .55)})`; x.lineWidth = rand(2, 5); x.beginPath(); const yy = rand(h); x.moveTo(0, yy); x.bezierCurveTo(w * .3, yy + rand(-8, 8), w * .7, yy + rand(-8, 8), w, yy + rand(-5, 5)); x.stroke(); }
+      for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(112,98,62,${rand(.12, .35)})`; x.fillRect(rand(w), rand(h), rand(1, 3), rand(1, 2)); }
+    }, 1, 1);
+    TEX.thatch = ctex(128, 128, (x, w, h) => {
+      x.fillStyle = '#6e5a32'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 240; i++) { x.strokeStyle = `rgba(${randInt(92, 150)},${randInt(74, 118)},${randInt(38, 66)},${rand(.4, .8)})`; x.lineWidth = rand(1, 2.2); const sx = rand(w), sy = rand(h); x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + rand(-4, 4), sy + rand(8, 22)); x.stroke(); }
+      for (let i = 0; i < 4; i++) { x.fillStyle = 'rgba(34,26,14,.55)'; x.fillRect(0, 18 + i * 28, w, 3); }
+    }, 1, 1);
+    TEX.bark = ctex(128, 128, (x, w, h) => {
+      x.fillStyle = '#4a3a29'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 120; i++) { x.strokeStyle = `rgba(${randInt(20, 48)},${randInt(18, 38)},${randInt(12, 26)},${rand(.3, .7)})`; x.lineWidth = rand(1, 3); const sx = rand(w); x.beginPath(); x.moveTo(sx, 0); x.bezierCurveTo(sx + rand(-5, 5), h * .3, sx + rand(-5, 5), h * .7, sx + rand(-4, 4), h); x.stroke(); }
+      for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(96,118,66,${rand(.12, .3)})`; x.fillRect(rand(w), rand(h), rand(2, 8), rand(2, 5)); }
+    }, 1, 1);
+    TEX.camo = ctex(128, 128, (x, w, h) => {
+      x.fillStyle = '#34442e'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) { x.fillStyle = ['#1d281c', '#4d5d3a', '#665b3e', '#293525'][i % 4]; x.beginPath(); x.ellipse(rand(w), rand(h), rand(10, 28), rand(6, 15), rand(6.28), 0, 6.283); x.fill(); }
+    }, 1, 1);
+    TEX.corrugated = ctex(128, 128, (x, w, h) => {
+      x.fillStyle = '#4b5550'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < w; i += 8) { x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(i, 0, 2, h); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(i + 4, 0, 3, h); }
+      for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(112,62,34,${rand(.1, .35)})`; x.fillRect(rand(w), rand(h), rand(2, 5), rand(8, 40)); }
+    }, 1, 1);
+    TEX.leaf = ctex(128, 128, (x, w, h) => {
+      x.fillStyle = '#1e3c26'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(${randInt(22, 62)},${randInt(58, 108)},${randInt(30, 58)},${rand(.3, .7)})`; x.beginPath(); x.ellipse(rand(w), rand(h), rand(6, 18), rand(3, 8), rand(6.28), 0, 6.283); x.fill(); }
+      for (let i = 0; i < 24; i++) { x.strokeStyle = 'rgba(150,190,112,.18)'; x.lineWidth = 1; x.beginPath(); x.moveTo(rand(w), rand(h)); x.lineTo(rand(w), rand(h)); x.stroke(); }
+    }, 1, 1);
     TEX.stripes = null;
   }
   const containerMats = {};
@@ -1974,77 +2046,232 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     x: 122, z: 76, rx: 27.2, rz: 22.2, vx: 29.5, vz: 24.5,
     landing: { x: 99.2, z: 72.2 }, outpost: { x: 114.6, z: 64.5 },
     pad: { x: 128, z: 76 }, lz: { x: 121.5, z: 89.5 },
+    jammer: { x: 126.8, z: 92.2 },
+    crates: [[99.2, 75.8], [110.2, 62.8], [120.8, 92.8]],
+    intel: [[103.8, 82.2], [135.2, 82.6], [116.6, 60.2]],
     ieds: [[103.6, 73.0], [108.6, 66.9], [110.4, 70.8], [118.6, 70.6], [125.8, 71.2], [129.0, 80.8], [124.6, 86.8]]
   };
+  const ISLAND_TRAIL = [[99.2,72.2],[101.8,71.0],[104.5,70.2],[107.2,69.2],[110.2,68.4],[112.6,66.6],[114.6,64.8],[117.4,65.8],[120.0,67.4],[122.6,70.4],[125.2,73.2],[127.2,76.2],[126.2,79.6],[124.2,82.8],[121.8,85.8],[121.5,89.5]];
+  const ISLAND_KNOLLS = [[108.4,84.0,4.3,1.55],[113.6,73.6,3.1,0.95],[133.2,68.6,4.4,1.65],[118.4,58.4,3.2,1.0],[126.6,65.6,3.0,0.85],[115.6,81.4,5.2,1.15]];
+  const ISLAND_FLATS = [[99.2,72.2,7.6],[114.6,64.5,7.8],[128.0,76.0,10.2],[121.5,89.5,8.0]];
+  function islandMul(a) {
+    return 1 + 0.060 * Math.sin(a * 3 + 0.7) + 0.032 * Math.sin(a * 5 - 1.2) + 0.022 * Math.cos(a * 7 + 0.3) + 0.015 * Math.sin(a * 11 + 1.9);
+  }
+  function trailDist(x, z) {
+    let best = 1e9; const T = ISLAND_TRAIL;
+    for (let i = 0; i < T.length - 1; i++) {
+      const a = T[i], b = T[i + 1]; const vx = b[0] - a[0], vz = b[1] - a[1]; const L2 = vx * vx + vz * vz || 1;
+      let t = ((x - a[0]) * vx + (z - a[1]) * vz) / L2; t = Math.max(0, Math.min(1, t));
+      const d = Math.hypot(x - (a[0] + vx * t), z - (a[1] + vz * t)); if (d < best) best = d;
+    }
+    return best;
+  }
   function onLandXZ(x, z) {
-    // harbor apron (ground slab reaches x=49.0) + east pier deck + jungle island ellipse
+    // harbor apron (ground slab reaches x=49.0) + east pier deck + irregular jungle island coast
     if (x >= -47.4 && x <= 49.0 && z >= -40.2 && z <= 40.2) {
-      // east quay wall blocks everything except the pier gate (z 13.7..20.3) past x=47.2
       if (x > 47.2 && (z < 13.7 || z > 20.3)) return false;
       return true;
     }
     if (x >= 48.5 && x <= 62.5 && z >= 13.9 && z <= 20.1) return true;
     const dx = (x - ISLAND.x) / ISLAND.rx, dz = (z - ISLAND.z) / ISLAND.rz;
-    return dx * dx + dz * dz <= 1.0;
+    const r = Math.hypot(dx, dz); if (r > 1.28) return false;
+    const a = Math.atan2(dz, dx);
+    return r <= 0.985 * islandMul(a);
+  }
+  function rawIslandHeight(x, z) {
+    if (!onLandXZ(x, z) || x < 62) return 0;
+    const dx = (x - ISLAND.x) / ISLAND.rx, dz = (z - ISLAND.z) / ISLAND.rz;
+    const r = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
+    const rN = r / (0.985 * islandMul(a));
+    if (rN > 0.985) return 0;
+    let h = 0;
+    for (let i = 0; i < ISLAND_KNOLLS.length; i++) {
+      const k = ISLAND_KNOLLS[i]; const kx = x - k[0], kz = z - k[1];
+      h += k[3] * Math.exp(-(kx * kx + kz * kz) / (k[2] * k[2]) * 1.35);
+    }
+    h += 0.075 * Math.sin(x * 0.42 + z * 0.17) + 0.055 * Math.cos(z * 0.5 - x * 0.13) + 0.045 * Math.sin((x + z) * 0.7);
+    if (h < 0) h = 0;
+    h *= clamp((0.995 - rN) / 0.2, 0, 1); // taper gently to the beach
+    // flatten clearings, trail corridor and built areas so structures / combat stay level
+    let flat = 1;
+    for (let i = 0; i < ISLAND_FLATS.length; i++) { const c = ISLAND_FLATS[i]; const d = Math.hypot(x - c[0], z - c[1]); flat = Math.min(flat, clamp((d - c[2] + 1.0) / 3.2, 0, 1)); }
+    flat = Math.min(flat, clamp((trailDist(x, z) - 1.25) / 2.4, 0, 1));
+    // keep the landing beach / village approaches natural but walkable (cap slope)
+    return Math.min(2.15, h * flat);
+  }
+  function buildIslandHeightGrid() {
+    const g = { x0: 93.5, z0: 51.5, cell: 0.5, cols: 118, rows: 98, data: null };
+    g.data = new Float32Array(g.cols * g.rows);
+    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+      g.data[r * g.cols + c] = rawIslandHeight(g.x0 + c * g.cell, g.z0 + r * g.cell);
+    }
+    ISLAND.hgrid = g; ISLAND.rawHeight = rawIslandHeight;
+  }
+  function islandGroundH(x, z) {
+    const g = ISLAND.hgrid; if (!g) return 0;
+    const fx = (x - g.x0) / g.cell, fz = (z - g.z0) / g.cell;
+    if (fx < 0 || fz < 0 || fx >= g.cols - 1 || fz >= g.rows - 1) return 0;
+    const c0 = Math.floor(fx), r0 = Math.floor(fz), tx = fx - c0, tz = fz - r0;
+    const d = g.data, i = r0 * g.cols + c0;
+    const a = d[i] * (1 - tx) + d[i + 1] * tx, b = d[i + g.cols] * (1 - tx) + d[i + g.cols + 1] * tx;
+    return a * (1 - tz) + b * tz;
   }
 
   function buildJungleIsland(world) {
     const scene = world.scene, M = world.M, IS = ISLAND;
     const decor = (...a) => world.decor(...a);
     const jm = (color, rough = 0.96, metal = 0.02) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
-    const sandMat = jm(0x6b6448, 0.98), grassMat = jm(0x1e3a27, 0.97), mudMat = jm(0x2d2a1c, 0.9, 0.05);
-    const trunkMat = jm(0x3b2b1e, 0.94), leafMat = jm(0x153323, 0.93), leafMat2 = jm(0x244c2f, 0.93);
-    const rockMat = jm(0x3c4642, 0.95), roofMat = jm(0x4a3724, 0.92), tarpMat = jm(0x2d4632, 0.9);
-    const disc = (mat, x, y, z, rx, rz, h, seg = 40) => {
+    const tile = (t, rx, ry) => { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); return c; };
+    buildIslandHeightGrid();
+    const sandMat = new THREE.MeshStandardMaterial({ map: tile(TEX.sand, 0.16, 0.16), color: 0xbfb693, roughness: 0.98, metalness: 0.0 });
+    const wetSandMat = new THREE.MeshStandardMaterial({ map: tile(TEX.sand, 0.14, 0.14), color: 0x7f7a63, roughness: 0.9, metalness: 0.0 });
+    const grassMat = new THREE.MeshStandardMaterial({ map: tile(TEX.jungleGround, 0.115, 0.115), color: 0xc4d0b2, roughness: 0.97, metalness: 0.0 });
+    const mudTrailMat = new THREE.MeshStandardMaterial({ map: tile(TEX.mud, 1, 1), color: 0x9b8b66, roughness: 0.86, metalness: 0.04 });
+    const mudTerrainMat = new THREE.MeshStandardMaterial({ map: tile(TEX.mud, 0.18, 0.18), color: 0x8d7f60, roughness: 0.88, metalness: 0.03 });
+    const puddleMat = new THREE.MeshPhongMaterial({ color: 0x16292b, specular: 0xa7c6cb, shininess: 96, transparent: true, opacity: 0.78 });
+    const trunkMat = new THREE.MeshStandardMaterial({ map: tile(TEX.bark, 1.4, 2.2), color: 0xb8a58c, roughness: 0.95 });
+    const leafMat = new THREE.MeshStandardMaterial({ map: TEX.leaf, color: 0x9fc49d, roughness: 0.93 });
+    const leafMat2 = new THREE.MeshStandardMaterial({ map: TEX.leaf, color: 0xc5d6a8, roughness: 0.93 });
+    const leafDS = new THREE.MeshStandardMaterial({ map: TEX.leaf, color: 0x93b283, roughness: 0.92, side: THREE.DoubleSide });
+    const palmGreen = jm(0x5e8447, 0.94), bambooMat = jm(0x638048, 0.93), tuftMat = jm(0x4d6b39, 0.96);
+    const rockMat = new THREE.MeshStandardMaterial({ map: tile(TEX.concrete, 0.9, 0.9), color: 0x6b766e, roughness: 0.95 });
+    const mossRockMat = jm(0x3d4d3b, 0.97);
+    const thatchMat = new THREE.MeshStandardMaterial({ map: tile(TEX.thatch, 2.2, 1.5), color: 0xc7b382, roughness: 0.96 });
+    const thatchDark = new THREE.MeshStandardMaterial({ map: tile(TEX.thatch, 2.2, 1.5), color: 0x8e7d58, roughness: 0.96 });
+    const camoMat = new THREE.MeshStandardMaterial({ map: TEX.camo, color: 0xb9c3ad, roughness: 0.94 });
+    const corrMat = new THREE.MeshStandardMaterial({ map: TEX.corrugated, color: 0xa8b3ad, roughness: 0.78, metalness: 0.32 });
+    const roofMat = thatchMat, tarpMat = camoMat, woodMat = new THREE.MeshStandardMaterial({ map: TEX.wood, color: 0xbca98a, roughness: 0.9 });
+    const mistMat = new THREE.MeshBasicMaterial({ color: 0xa9c7c4, transparent: true, opacity: 0.05, depthWrite: false, fog: true });
+
+    const disc = (mat, x, y, z, rx, rz, h, seg = 24) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, h, seg), mat);
-      m.scale.set(rx, 1, rz); m.position.set(x, y, z); m.receiveShadow = false; m.castShadow = false; scene.add(m); return m;
+      m.scale.set(rx, 1, rz); m.position.set(x, y, z); scene.add(m); return m;
     };
-    // base island: sand rim (top y=0.0) + grass plateau (top y=0.02)
-    disc(sandMat, IS.x, -0.46, IS.z, IS.vx, IS.vz, 0.92, 48);
-    disc(grassMat, IS.x, -0.43, IS.z, 26.5, 21.5, 0.90, 44);
-    // winding mud trail from the beach through the outpost, pad and LZ
-    const trail = [[99.2,72.2],[101.8,71.0],[104.5,70.2],[107.2,69.2],[110.2,68.4],[112.6,66.6],[114.6,64.8],[117.4,65.8],[120.0,67.4],[122.6,70.4],[125.2,73.2],[127.2,76.2],[126.2,79.6],[124.2,82.8],[121.8,85.8],[121.5,89.5]];
+    const worldAngle = (a, f = 1) => { const m = islandMul(a); return { x: IS.x + Math.cos(a) * IS.rx * f * m, z: IS.z + Math.sin(a) * IS.rz * f * m }; };
+    function shapeFromPolar(fn, mult, n = 104) {
+      const sh = new THREE.Shape();
+      for (let i = 0; i <= n; i++) {
+        const a = (i % n) / n * Math.PI * 2, m = islandMul(a) * mult;
+        const x = IS.x + Math.cos(a) * IS.rx * m, z = IS.z + Math.sin(a) * IS.rz * m;
+        if (i === 0) sh.moveTo(x, -z); else sh.lineTo(x, -z);
+      }
+      return sh;
+    }
+    function flatPoly(mat, mult, y, withFoam = false) {
+      const sh = shapeFromPolar(null, mult);
+      if (withFoam) { const hole = new THREE.Path(); const n = 104; for (let i = 0; i <= n; i++) { const a = (i % n) / n * Math.PI * 2, m = islandMul(a) * (mult - 0.025); const x = IS.x + Math.cos(a) * IS.rx * m, z = IS.z + Math.sin(a) * IS.rz * m; if (i === 0) hole.moveTo(x, -z); else hole.lineTo(x, -z); } sh.holes.push(hole); }
+      const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, mat); mesh.position.y = y; mesh.receiveShadow = false; scene.add(mesh); return mesh;
+    }
+
+    // ---- Irregular coastline: wet sand shelf, sand beach, foam line ----------
+    flatPoly(wetSandMat, 1.075, -0.085);
+    flatPoly(new THREE.MeshBasicMaterial({ color: 0xb9c9c2, transparent: true, opacity: 0.32, depthWrite: false }), 1.035, -0.05, true);
+    flatPoly(sandMat, 1.0, -0.022);
+    // shallow turquoise water ring just off the visible sand
+    flatPoly(new THREE.MeshBasicMaterial({ color: 0x2a5656, transparent: true, opacity: 0.22, depthWrite: false }), 1.115, -0.14, false);
+
+    // ---- Rolling grass plateau with knolls & shoreline taper ---------------
+    {
+      const NA = 64, NR = 12, pos = [], uv = [], idx = [];
+      for (let ri = 0; ri <= NR; ri++) {
+        const f = (ri / NR) * 0.965;
+        for (let ai = 0; ai < NA; ai++) {
+          const a = ai / NA * Math.PI * 2, m = islandMul(a);
+          const x = IS.x + Math.cos(a) * IS.rx * f * m, z = IS.z + Math.sin(a) * IS.rz * f * m;
+          const y = 0.014 + (ri === 0 ? 0 : islandGroundH(x, z));
+          pos.push(x, y, z); uv.push(x * 0.12, z * 0.12);
+        }
+      }
+      for (let ri = 0; ri < NR; ri++) for (let ai = 0; ai < NA; ai++) {
+        const a = ri * NA + ai, b = ri * NA + ((ai + 1) % NA), c = (ri + 1) * NA + ai, d = (ri + 1) * NA + ((ai + 1) % NA);
+        idx.push(a, b, c, b, d, c); // CCW from above so the terrain faces the sky (not backface-culled)
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      const mesh = new THREE.Mesh(g, grassMat); mesh.receiveShadow = false; scene.add(mesh);
+    }
+
+    // ---- Winding mud trail (textured, varied width, planks, puddles) ---------
+    const trail = ISLAND_TRAIL;
     for (let i = 0; i < trail.length - 1; i++) {
       const a = trail[i], b = trail[i + 1];
-      for (let t = 0; t < 1; t += 0.34) {
+      for (let t = 0; t < 1; t += 0.3) {
         const px = a[0] + (b[0] - a[0]) * t, pz = a[1] + (b[1] - a[1]) * t;
-        const mm = disc(mudMat, px, 0.032, pz, 1.35 + (i % 2) * 0.25, 0.9, 0.024, 12); mm.rotation.y = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        const mm = disc(mudTrailMat, px, 0.028 + (i % 3) * 0.004, pz, 1.22 + ((i * 7 + Math.round(t * 10)) % 3) * 0.22, 0.82 + (i % 2) * 0.14, 0.022, 14);
+        mm.rotation.y = Math.atan2(b[1] - a[1], b[0] - a[0]) + ((i % 3) - 1) * 0.05;
       }
     }
-    // small muddy clearing patches
-    [[111.5, 70.8, 2.1, 1.4], [118.6, 70.4, 1.8, 1.2], [127.8, 80.8, 1.7, 1.3], [115.8, 88.6, 2.2, 1.5]].forEach(([x, z, rx, rz]) => disc(mudMat, x, 0.034, z, rx, rz, 0.024, 14));
+    [[111.5, 70.8, 2.1, 1.4], [118.6, 70.4, 1.8, 1.2], [127.8, 80.8, 1.7, 1.3], [115.8, 88.6, 2.2, 1.5]].forEach(([x, z, rx, rz]) => disc(mudTerrainMat, x, 0.034, z, rx, rz, 0.024, 16));
+    // rain puddles & planks along the trail
+    [[104.2, 70.6, 1.1, 0.55, 0.45], [108.0, 69.0, 1.3, 0.6, -0.3], [120.4, 68.2, 1.0, 0.5, 0.7], [125.0, 74.6, 1.3, 0.55, -0.5], [123.2, 84.0, 1.1, 0.5, 0.2]].forEach(([x, z, rx, rz, ry]) => { const p = disc(puddleMat, x, 0.048, z, rx, rz, 0.012, 18); p.rotation.y = ry; });
+    [[105.4, 70.0, 2.2, 0.26, 0.55], [112.0, 67.6, 2.0, 0.24, 0.25], [124.6, 83.6, 2.4, 0.26, 0.5]].forEach(([x, z, w, d, ry]) => {
+      const plank = decor(w, 0.07, d, x, 0.075, z, woodMat); plank.rotation.y = ry;
+      for (let k = -1; k <= 1; k++) { const q = decor(0.16, 0.05, d + 0.16, x + Math.cos(ry) * k * w * 0.32, 0.045, z + Math.sin(ry) * k * w * 0.32, woodMat); q.rotation.y = ry; }
+    });
 
     // ---- Landing beach (west shore) ----------------------------------------
-    disc(sandMat, 95.6, -0.02, 68.6, 5.4, 4.0, 0.08, 18).rotation.y = 0.35;
-    // beached assault craft decor + crates
-    decor(4.6, 0.75, 1.9, 92.9, -0.22, 66.4, M.darkMetal).rotation.y = 0.55;
-    decor(1.5, 0.8, 1.3, 93.4, 0.2, 66.1, M.steel).rotation.y = 0.55;
-    world.addBox({ x: 100.6, z: 74.6, w: 1.3, d: 1.2, h: 1.1, mat: M.wood, cover: true, kind: 'lowcover', name: 'crate' });
-    world.addBox({ x: 97.4, z: 70.2, w: 2.6, d: 0.55, h: 0.95, mat: M.wood, cover: true, kind: 'lowcover', name: 'sandbags' });
-    addSign(scene, 'BEACH 01', '抢滩点 · LANDING ZONE', '#63e5ea', '#0a1215', 95.0, 2.3, 71.2, 3.2, 0.88, -0.7);
+    // beached assault craft, ramp, hedgehogs, wreckage, tide line crates
+    const craft = decor(5.2, 0.85, 2.1, 92.6, -0.18, 66.2, M.darkMetal); craft.rotation.y = 0.55; craft.rotation.z = 0.06;
+    const ramp = decor(2.8, 0.12, 1.7, 95.1, 0.15, 67.6, M.steel); ramp.rotation.y = 0.55; ramp.rotation.x = 0.32;
+    decor(1.6, 0.55, 1.2, 93.0, 0.35, 66.0, M.rust).rotation.y = 0.55;
+    function hedgehog(x, z, ry = 0) {
+      for (let k = 0; k < 3; k++) { const b = decor(0.14, 2.2, 0.14, x, 0.72, z, M.rust); b.rotation.set(0.85, ry + k * 2.09, 0.5); }
+      world.regCollider(null, x, z, 1.2, 1.2, 0, 1.1, { kind: 'lowcover', cover: true, solid: true, blocksBullets: true, navBlock: false, name: 'hedgehog' });
+    }
+    hedgehog(96.2, 68.8, 0.2); hedgehog(95.2, 70.8, 1.1); hedgehog(101.4, 69.0, 0.7);
+    // beached debris & landing supplies
+    decor(2.8, 0.22, 0.34, 97.9, 0.11, 67.2, M.raft ?? M.wood).rotation.y = 0.9;
+    const ropeCoil = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.09, 6, 12), M.rust); ropeCoil.position.set(98.6, 0.1, 68.1); ropeCoil.rotation.x = Math.PI / 2; scene.add(ropeCoil);
+    [97.4, 68.9].forEach((z, i) => { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.0, 12), i ? M.rust : M.darkMetal); d.position.set(98.2 + i * 0.8, 0.5, z); scene.add(d); world.regCollider(d, 98.2 + i * 0.8, z, 0.75, 0.75, 0, 1.0, { kind: 'lowcover', cover: true }); });
+    world.addBox({ x: 100.6, z: 74.6, w: 1.3, d: 1.2, h: 1.1, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' });
+    world.addBox({ x: 97.4, z: 70.2, w: 2.6, d: 0.55, h: 0.95, mat: woodMat, cover: true, kind: 'lowcover', name: 'sandbags' });
+    world.addBox({ x: 101.6, z: 71.3, w: 2.2, d: 0.55, h: 0.9, mat: woodMat, cover: true, kind: 'lowcover', rotY: 0.3, name: 'sandbags' });
+    addSign(scene, 'BEACH 01', '抢滩点 · LANDING ZONE', '#63e5ea', '#0a1215', 95.0, 2.1, 71.2, 3.2, 0.88, -0.7);
+    // beach crater + fallen palm trunk
+    disc(mudTerrainMat, 100.4, 0.012, 68.2, 1.6, 1.2, 0.018, 18);
+    const ftrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 5.4, 7), trunkMat); ftrunk.rotation.z = 1.42; ftrunk.rotation.y = 0.4; ftrunk.position.set(102.2, 0.32, 67.3); scene.add(ftrunk);
+    const ftrunk2 = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 3.2, 6), trashMatSafe()); ftrunk2.rotation.z = 1.3; ftrunk2.rotation.y = -0.5; ftrunk2.position.set(103.0, 0.28, 67.6); scene.add(ftrunk2);
+    function trashMatSafe() { return trunkMat; }
 
     // ---- East-bank Outpost (terminal to hack) -------------------------------
-    const ox = IS.outpost.x, oz = IS.outpost.z;
-    // radio bunker
+    const ox = IS.outpost.x, oz = IS.outpost.z, outpostY = 0.02;
+    // radio bunker with corrugated roof, camo net & generator/fuel
     world.addBox({ x: 117.4, z: 62.4, w: 3.8, d: 3.0, h: 2.6, mat: M.concreteDark, cover: true, kind: 'wall', name: 'bunker' });
-    decor(4.2, 0.26, 3.4, 117.4, 2.72, 62.4, roofMat);
-    decor(0.12, 1.8, 0.12, 118.9, 3.7, 62.6, M.steel); decor(0.55, 0.08, 0.08, 118.7, 4.3, 62.6, M.glowAmber);
-    decor(1.1, 0.55, 0.06, 115.45, 1.5, 62.4, M.glassCyan);
+    decor(4.1, 0.16, 3.3, 117.4, 2.72, 62.4, corrMat).rotation.z = 0.03;
+    decor(4.3, 0.08, 0.18, 117.4, 2.86, 60.8, M.rust);
+    for (let i = 0; i < 4; i++) decor(0.1, 2.5, 0.1, 115.45, 1.25, 60.85 + i * 0.95, M.steel);
+    // camo net over the east side of bunker / command table
+    const net = decor(4.6, 0.06, 3.2, 116.0, 2.35, 63.4, camoMat); net.rotation.y = -0.18; net.rotation.z = 0.05;
+    for (const [nx, nz] of [[113.9, 61.9], [118.1, 61.9], [113.9, 64.9], [118.1, 64.9]]) decor(0.09, 2.35, 0.09, nx, 1.17, nz, M.steel);
+    // antenna mast + guy wires + generator + fuel bladders
+    decor(0.22, 8.4, 0.22, 112.4, 4.2, 62.2, M.steel); decor(1.8, 0.08, 0.08, 112.4, 6.6, 62.2, M.darkMetal); decor(1.2, 0.07, 0.07, 112.4, 7.6, 62.2, M.darkMetal);
+    decor(0.18, 0.18, 0.18, 112.4, 8.5, 62.2, M.glowAmber);
+    [[113.9, 60.6, 112.4, 6.4], [113.2, 63.8, 112.4, 5.2]].forEach(([x0, z0, x1, y1]) => { const len = Math.hypot(x1 - x0, y1 - 0); const w = decor(len, 0.025, 0.025, (x0 + x1) / 2, y1 / 2, (z0 + 61.6) / 2, M.darkMetal); w.rotation.z = Math.atan2(y1, x1 - x0) * 0.18; });
+    decor(0.9, 0.8, 1.1, 113.2, 0.42, 62.4, M.rust); decor(0.7, 0.16, 0.9, 113.2, 0.88, 62.4, M.darkMetal);
+    [[111.6, 61.8], [111.7, 62.9]].forEach(([fx, fz]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 1.25, 12), M.darkMetal); b.position.set(fx, 0.65, fz); scene.add(b); world.regCollider(b, fx, fz, 0.8, 0.8, 0, 1.25, { kind: 'lowcover', cover: true }); });
+    // command terminal & desk (interaction point stays at ox, oz)
     world.addBox({ x: ox, z: oz, w: 1.7, d: 0.85, h: 0.95, mat: M.darkMetal, cover: true, kind: 'lowcover', name: 'terminal' });
-    decor(1.2, 0.72, 0.07, ox, 1.36, oz - 0.02, M.darkMetal); decor(1.05, 0.55, 0.04, ox, 1.36, oz + 0.02, M.glassCyan);
+    decor(1.34, 0.8, 0.07, ox, 1.38, oz - 0.02, M.darkMetal); decor(1.16, 0.6, 0.04, ox, 1.38, oz + 0.02, M.glassCyan);
     decor(0.06, 0.45, 0.06, ox, 1.13, oz - 0.05, M.steel);
-    addSign(scene, 'OUTPOST KESTREL', '东岸前哨 · 指挥终端', '#f0ad2f', '#0b1215', ox - 0.2, 3.1, oz - 2.1, 3.8, 0.95, 0);
-    // antenna mast + generator + sandbags
-    decor(0.22, 8.4, 0.22, 112.4, 4.2, 62.2, M.steel); decor(1.8, 0.08, 0.08, 112.4, 6.6, 62.2, M.darkMetal);
-    decor(0.18, 0.18, 0.18, 112.4, 8.5, 62.2, M.glowAmber); decor(0.7, 0.75, 0.9, 113.0, 0.38, 62.4, M.rust);
-    [[111.2, 66.1, 2.4, 0.2], [116.4, 66.6, 2.6, -0.35], [117.5, 64.0, 1.8, 1.15]].forEach(([x, z, w, ry]) => world.addBox({ x, z, w, d: 0.55, h: 0.92, mat: M.wood, cover: true, kind: 'lowcover', rotY: ry, name: 'sandbags' }));
-    world.addBox({ x: 112.0, z: 64.4, w: 1.15, d: 1.1, h: 1.05, mat: M.wood, cover: true, kind: 'lowcover', name: 'crate' });
-    // wooden watchtower (near outpost)
+    decor(1.5, 0.05, 0.58, ox - 0.2, 1.03, oz + 0.18, woodMat);
+    decor(0.42, 0.36, 0.05, ox + 0.48, 1.22, oz + 0.26, M.glowCyan);
+    for (let k = 0; k < 3; k++) decor(0.06, 0.03, 0.5, ox - 0.9 + k * 0.4, 0.09, oz + 0.9, M.darkMetal);
+    addSign(scene, 'OUTPOST KESTREL', '东岸前哨 · 指挥终端', '#f0ad2f', '#0b1215', ox - 0.2, 3.2, oz - 2.2, 3.8, 0.95, 0);
+    // sandbag ring + crates + ammo boxes
+    [[111.2, 66.1, 2.4, 0.2], [116.4, 66.6, 2.6, -0.35], [117.5, 64.0, 1.8, 1.15], [115.8, 67.5, 2.0, 0.5]].forEach(([x, z, w, ry]) => world.addBox({ x, z, w, d: 0.55, h: 0.92, mat: M.wood, cover: true, kind: 'lowcover', rotY: ry, name: 'sandbags' }));
+    for (const [x, z, w, ry] of [[111.2, 66.5], [116.4, 67.0]]) { const top = decor(w * 0.9, 0.16, 0.6, x, 0.98, z, woodMat); top.rotation.y = ry; }
+    world.addBox({ x: 112.0, z: 64.4, w: 1.15, d: 1.1, h: 1.05, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' });
+    decor(0.9, 0.18, 0.42, 112.0, 1.15, 64.4, M.rust);
+    world.addBox({ x: 110.6, z: 65.2, w: 0.95, d: 0.7, h: 0.55, mat: M.darkMetal, cover: false, kind: 'lowcover', name: 'ammo' });
+    // watchtower (near outpost) — timber frame, ladder, pitched corrugated roof
     (function watchtower(tx, tz) {
-      for (const [lx, lz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) decor(0.16, 3.4, 0.16, tx + lx, 1.7, tz + lz, trunkMat);
-      decor(2.2, 0.18, 2.2, tx, 3.25, tz, M.wood); decor(2.5, 0.14, 2.5, tx, 5.0, tz, roofMat);
-      for (const [lx, lz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) decor(0.1, 1.35, 0.1, tx + lx, 3.95, tz + lz, M.wood);
-      decor(0.05, 1.45, 0.09, tx - 1.1, 0.8, tz + 1.05, M.darkMetal).rotation.x = 0.22;
+      for (const [lx, lz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) decor(0.16, 3.6, 0.16, tx + lx, 1.8, tz + lz, trunkMat);
+      for (const yy of [1.3, 2.4]) { decor(1.7, 0.09, 0.09, tx, yy, tz - 0.8, M.wood); decor(1.7, 0.09, 0.09, tx, yy, tz + 0.8, M.wood); decor(0.09, 0.09, 1.7, tx - 0.8, yy, tz, M.wood); decor(0.09, 0.09, 1.7, tx + 0.8, yy, tz, M.wood); }
+      decor(2.35, 0.16, 2.35, tx, 3.35, tz, woodMat); decor(2.65, 0.12, 1.55, tx, 5.0, tz - 0.65, corrMat).rotation.x = 0.42; const rf2 = decor(2.65, 0.12, 1.55, tx, 5.0, tz + 0.65, corrMat); rf2.rotation.x = -0.42;
+      for (const [lx, lz] of [[-1.0, -1.0], [1.0, -1.0], [-1.0, 1.0], [1.0, 1.0]]) decor(0.09, 1.35, 0.09, tx + lx, 4.12, tz + lz, M.wood);
+      decor(2.05, 0.08, 0.08, tx, 4.82, tz - 1.0, M.wood); decor(2.05, 0.08, 0.08, tx, 4.82, tz + 1.0, M.wood);
+      decor(0.05, 1.5, 0.09, tx - 1.1, 0.8, tz + 1.05, M.darkMetal).rotation.x = 0.22;
+      for (let r = 0; r < 5; r++) decor(0.07, 0.07, 0.58, tx + 0.92, 0.45 + r * 0.55, tz + 0.95, M.wood);
       world.regCollider(null, tx, tz, 1.3, 1.3, 0, 1.4, { kind: 'solid', solid: true, cover: false });
     })(119.6, 60.4);
 
@@ -2055,77 +2282,222 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     decor(0.42, 0.03, 4.0, px - 1.25, 0.105, pz, M.glowCyan); decor(0.42, 0.03, 4.0, px + 1.25, 0.105, pz, M.glowCyan); decor(2.9, 0.03, 0.42, px, 0.105, pz, M.glowCyan);
     for (const [lx, lz] of [[-5.6, -4.6], [5.6, -4.6], [-5.6, 4.6], [5.6, 4.6]]) { decor(0.22, 0.7, 0.22, px + lx, 0.35, pz + lz, M.darkMetal); decor(0.22, 0.2, 0.22, px + lx, 0.78, pz + lz, M.glowAmber); }
     addSign(scene, 'JUNGLE PAD 04', '雨林停机坪 · 直-9 备勤', '#63e5ea', '#0a1215', px, 2.6, pz - 5.3, 3.8, 0.9, 0);
+    // lean-to with corrugated roof + camo side tarp
     world.addBox({ x: px + 7.2, z: pz - 4.2, w: 3.2, d: 2.6, h: 2.1, mat: tarpMat, cover: true, kind: 'wall', name: 'tent' });
-    world.addBox({ x: px - 6.8, z: pz + 4.0, w: 1.3, d: 1.1, h: 1.05, mat: M.wood, cover: true, kind: 'lowcover', name: 'crate' });
-    world.addBox({ x: px - 7.2, z: pz + 5.4, w: 2.2, d: 0.55, h: 0.9, mat: M.wood, cover: true, kind: 'lowcover', name: 'sandbags' });
+    decor(3.7, 0.1, 3.0, px + 7.2, 2.3, pz - 4.2, corrMat).rotation.z = -0.08;
+    for (const [lx, lz] of [[5.7, -5.5], [8.7, -5.5], [5.7, -2.9], [8.7, -2.9]]) decor(0.1, 2.35, 0.1, px + lx, 1.17, pz + lz, M.steel);
+    // fuel drums, windsock, revetment
+    [[px - 6.8, pz + 4.0, 'crate'], [px - 7.2, pz + 5.4, 'sandbag']].forEach(([cx, cz, kind]) => {
+      if (kind === 'crate') { world.addBox({ x: cx, z: cz, w: 1.3, d: 1.1, h: 1.05, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' }); }
+      else world.addBox({ x: cx, z: cz, w: 2.2, d: 0.55, h: 0.9, mat: woodMat, cover: true, kind: 'lowcover', name: 'sandbags' });
+    });
+    for (const [dx, dz] of [[-6.5, -3.6], [-7.4, -4.5], [-6.8, 3.2]]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.08, 12), M.rust); d.position.set(px + dx, 0.56, pz + dz); scene.add(d); world.regCollider(d, px + dx, pz + dz, 0.8, 0.8, 0, 1.08, { kind: 'lowcover', cover: true }); }
+    decor(0.1, 5.2, 0.1, px + 7.9, 2.6, pz + 2.6, M.steel);
+    const sock = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.9, 8, 1, true), M.rust); sock.rotation.z = 1.25; sock.rotation.y = 0.6; sock.position.set(px + 7.3, 5.05, pz + 2.4); scene.add(sock);
+    for (const [sx, sz, w, ry] of [[px - 3.4, pz + 5.8, 3.2, 0.2], [px + 3.6, pz + 5.8, 3.4, -0.15]]) world.addBox({ x: sx, z: sz, w, d: 0.55, h: 0.9, mat: M.wood, cover: true, kind: 'lowcover', rotY: ry, name: 'sandbags' });
 
-    // ---- Jungle LZ + village huts (boss + extraction) ------------------------
+    // ---- Jungle LZ + stilt village (boss + extraction) ----------------------
     const lx = IS.lz.x, lz = IS.lz.z;
     for (const [sx, sz] of [[-4.0, -3.2], [4.0, -3.2], [-4.0, 3.2], [4.0, 3.2]]) { decor(0.18, 1.7, 0.18, lx + sx, 0.85, lz + sz, M.darkMetal); decor(0.3, 0.3, 0.3, lx + sx, 1.85, lz + sz, M.glowCyan); }
     decor(6.4, 0.028, 0.26, lx, 0.045, lz - 3.9, M.hazard); decor(6.4, 0.028, 0.26, lx, 0.045, lz + 3.9, M.hazard);
+    decor(6.4, 0.028, 0.26, lx - 3.9, 0.045, lz, M.hazard).rotation.y = Math.PI / 2; decor(6.4, 0.028, 0.26, lx + 3.9, 0.045, lz, M.hazard).rotation.y = Math.PI / 2;
     addSign(scene, 'LZ JUNGLE 04', '丛林撤离点 · EXTRACTION', '#8ddf9a', '#0a1215', lx - 3.6, 2.2, lz - 4.6, 3.4, 0.9, 0.25);
-    // village huts
-    [[115.4, 92.0, 3.2, 2.5, 2.5, 0.12], [125.3, 84.3, 3.0, 2.4, 2.4, -0.28]].forEach(([hx, hz, hw, hd, hh, ry]) => {
-      world.addBox({ x: hx, z: hz, w: hw, d: hd, h: hh, mat: M.wood, cover: true, kind: 'wall', rotY: ry, navBlock: true, name: 'hut' });
-      decor(hw + 0.8, 0.2, hd + 0.8, hx, hh + 0.1, hz, roofMat).rotation.y = ry;
-      decor(0.9, 0.9, 0.06, hx, 1.1, hz + hd / 2 + 0.02, M.darkMetal).rotation.y = ry;
-    });
-    world.addBox({ x: 123.4, z: 87.6, w: 1.25, d: 1.15, h: 1.1, mat: M.wood, cover: true, kind: 'lowcover', name: 'crate' });
+    function stiltHut(hx, hz, hw, hd, hh, ry, thatch) {
+      const cs = Math.cos(ry), sn = Math.sin(ry);
+      const tr = (ox2, oz2) => ({ x: hx + ox2 * cs + oz2 * sn, z: hz - ox2 * sn + oz2 * cs });
+      // stilts & platform
+      for (const [ox2, oz2] of [[-hw / 2 + 0.14, -hd / 2 + 0.14], [hw / 2 - 0.14, -hd / 2 + 0.14], [-hw / 2 + 0.14, hd / 2 - 0.14], [hw / 2 - 0.14, hd / 2 - 0.14]]) { const q = tr(ox2, oz2); decor(0.14, 0.55, 0.14, q.x, 0.28 + outpostY, q.z, trunkMat); }
+      const plat = decor(hw + 0.55, 0.13, hd + 0.55, hx, 0.58 + outpostY, hz, woodMat); plat.rotation.y = ry;
+      // wall body (collider aligned to world box for gameplay)
+      world.addBox({ x: hx, z: hz, w: hw, d: hd, h: hh, baseY: 0.55, mat: woodMat, cover: true, kind: 'wall', rotY: ry, navBlock: true, name: 'hut' });
+      // dark doorway & window
+      const door = decor(0.82, 1.5, 0.07, 0, 0, hd / 2 + 0.03, M.darkMetal); door.position.set(hx - sn * (hd / 2 + 0.04) + cs * 0.1, 1.45, hz - cs * (hd / 2 + 0.04) - sn * 0.1); door.rotation.y = ry;
+      const win = decor(0.62, 0.55, 0.06, 0, 0, -hd / 2 - 0.03, M.glowAmber); win.position.set(hx + sn * (hd / 2 + 0.03), 1.85, hz + cs * (hd / 2 + 0.03)); win.rotation.y = ry;
+      // hip thatch roof (4-sided cone) + ridge overhang
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(hw, hd) * 0.78, 1.5, 4), thatch); roof.rotation.y = ry + Math.PI / 4; roof.position.set(hx, 0.55 + hh + 0.72, hz); scene.add(roof);
+      const eave = decor(hw + 1.0, 0.1, hd + 1.0, hx, 0.55 + hh + 0.12, hz, thatchDark); eave.rotation.y = ry;
+      // porch steps
+      for (let k = 0; k < 2; k++) { const st = tr(0, hd / 2 + 0.5 + k * 0.32); decor(1.0, 0.14, 0.34, st.x, 0.46 - k * 0.2, st.z, woodMat).rotation.y = ry; }
+      // porch lamp
+      const lp = tr(hw * 0.32, hd / 2 + 0.15); decor(0.16, 0.22, 0.16, lp.x, 2.35, lp.z, M.glowAmber);
+    }
+    stiltHut(115.4, 92.0, 3.2, 2.5, 2.35, 0.12, thatchMat);
+    stiltHut(125.3, 84.3, 3.0, 2.4, 2.25, -0.28, thatchDark);
+    stiltHut(124.6, 94.0, 2.6, 2.1, 2.15, -0.12, thatchMat);
+    stiltHut(117.2, 94.6, 2.5, 2.1, 2.1, 0.24, thatchDark);
+    // village cover, bamboo fence, campfire, drying rack
+    world.addBox({ x: 123.4, z: 87.6, w: 1.25, d: 1.15, h: 1.1, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' });
     world.addBox({ x: 117.2, z: 86.4, w: 2.8, d: 0.55, h: 0.92, mat: M.wood, cover: true, kind: 'lowcover', rotY: -0.4, name: 'sandbags' });
     world.addBox({ x: 125.8, z: 90.8, w: 2.4, d: 0.55, h: 0.92, mat: M.wood, cover: true, kind: 'lowcover', rotY: 0.35, name: 'sandbags' });
-    world.addBox({ x: 111.8, z: 87.2, w: 1.3, d: 1.2, h: 1.1, mat: M.wood, cover: true, kind: 'lowcover', name: 'crate' });
-    world.addBox({ x: 127.8, z: 88.0, w: 1.25, d: 1.1, h: 1.05, mat: M.wood, cover: true, kind: 'lowcover', name: 'crate' });
+    world.addBox({ x: 111.8, z: 87.2, w: 1.3, d: 1.2, h: 1.1, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' });
+    world.addBox({ x: 127.8, z: 88.0, w: 1.25, d: 1.1, h: 1.05, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' });
+    // bamboo fence segments around village (visual + low cover)
+    [[113.2, 90.4, 3.2, 0.9], [113.4, 93.6, 3.0, 0.15], [128.8, 86.0, 2.8, -0.25], [120.0, 97.6, 4.0, 0.05]].forEach(([fx, fz, fw, ry]) => {
+      const c = Math.cos(ry), s = Math.sin(ry); const f = decor(fw, 0.78, 0.07, fx, 0.42, fz, bambooMat); f.rotation.y = ry;
+      for (let k = -1; k <= 1; k++) decor(0.1, 1.05, 0.1, fx + c * k * fw * 0.46, 0.55, fz - s * k * fw * 0.46, woodMat);
+      world.regCollider(null, fx, fz, fw, 0.28, 0, 0.95, { kind: 'lowcover', cover: true, solid: true, blocksBullets: true, navBlock: false, name: 'fence' });
+    });
+    // campfire with embers & cooking tripod
+    disc(mudTerrainMat, 120.6, 0.026, 91.4, 1.1, 0.85, 0.022, 16);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28; const st = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 4), mossRockMat); st.position.set(120.6 + Math.cos(a) * 0.55, 0.12, 91.4 + Math.sin(a) * 0.55); scene.add(st); }
+    for (let k = 0; k < 3; k++) { const lg = decor(0.14, 0.14, 0.95, 120.6, 0.15, 91.4, trunkMat); lg.rotation.set(0.2, k * 1.05, 0.15); }
+    decor(0.26, 0.16, 0.26, 120.6, 0.12, 91.4, M.glowAmber);
+    for (const [px2, pz2] of [[-0.7, -0.5], [0.7, -0.5], [0, 0.8]]) { const pole = decor(0.06, 1.5, 0.06, 120.6 + px2, 0.75, 91.4 + pz2, M.darkMetal); pole.rotation.z = px2 * 0.3; }
+    // drying rack / tarp
+    decor(2.4, 0.07, 0.07, 123.0, 1.85, 91.2, trunkMat); decor(0.07, 1.9, 0.07, 121.8, 0.95, 91.2, trunkMat); decor(0.07, 1.9, 0.07, 124.2, 0.95, 91.2, trunkMat);
+    decor(1.0, 0.85, 0.05, 122.4, 1.38, 91.2, camoMat); decor(0.9, 0.8, 0.05, 123.6, 1.4, 91.2, tarpMat);
 
-    // ---- Dense jungle canopy (merged by mergeStaticWorld; colliders only on trunks) ----
+    // ---- Enemy radio jammer trailer (hidden except boss stage; shoot to destroy) ----
+    {
+      const jx = IS.jammer.x, jz = IS.jammer.z;
+      const jam = world.addBox({ x: jx, z: jz, w: 1.6, d: 1.1, h: 1.55, mat: M.rust, cover: false, kind: 'solid', destructible: true, hp: 150, name: 'radio jammer', navBlock: false });
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6), M.darkMetal); mast.position.set(0.4, 1.4, 0); jam.mesh.add(mast);
+      const dish = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.35, 8, 1, true), M.steel); dish.rotation.x = 1.1; dish.rotation.z = -0.5; dish.position.set(0.4, 2.75, 0.12); jam.mesh.add(dish);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), M.glowAmber); lamp.position.set(0.4, 3.12, 0); jam.mesh.add(lamp);
+      const wheelG = new THREE.CylinderGeometry(0.34, 0.34, 0.22, 10);
+      for (const sx of [-0.55, 0.55]) { const wh = new THREE.Mesh(wheelG, M.rubber); wh.rotation.z = Math.PI / 2; wh.position.set(sx, -0.62, 0.42); jam.mesh.add(wh); }
+      jam.mesh.visible = false; jam.solid = false; jam.blocksBullets = false; jam.destroyed = false; jam.hp = jam.maxHp;
+      IS.jammerCollider = jam; world.jammer = jam;
+    }
+
+    // ---- Dense tropical canopy: layered broadleaf trees, palms, bamboo, ferns ----
     let seed = 0x5eed1337;
     const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    const clearings = [[IS.landing.x, IS.landing.z, 7.4], [ox, oz, 7.8], [px, pz, 9.6], [lx, lz, 7.8]];
-    const nearTrail = (x, z, r) => { for (let i = 0; i < trail.length - 1; i++) { const a = trail[i], b = trail[i + 1]; const vx = b[0] - a[0], vz = b[1] - a[1]; const L2 = vx * vx + vz * vz || 1; let t = ((x - a[0]) * vx + (z - a[1]) * vz) / L2; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - (a[0] + vx * t), z - (a[1] + vz * t)) < r) return true; } return false; };
+    const clearings = [[IS.landing.x, IS.landing.z, 7.6], [ox, oz, 7.8], [px, pz, 10.2], [lx, lz, 8.0]];
+    const nearTrail = (x, z, r) => trailDist(x, z) < r;
     const nearIed = (x, z, r) => IS.ieds.some(p => Math.hypot(x - p[0], z - p[1]) < r);
-    const treeClear = (x, z) => {
+    const nearKnoll = (x, z, pad) => ISLAND_KNOLLS.some(k => Math.hypot(x - k[0], z - k[1]) < k[2] + pad);
+    const treeClear = (x, z, allowKnoll = false) => {
       if (!onLandXZ(x, z)) return false;
-      const dx = (x - IS.x) / IS.rx, dz = (z - IS.z) / IS.rz; if (dx * dx + dz * dz > 0.93) return false;
+      const dx = (x - IS.x) / IS.rx, dz = (z - IS.z) / IS.rz; if (Math.hypot(dx, dz) > 0.93) return false;
       for (const c of clearings) if (Math.hypot(x - c[0], z - c[1]) < c[2]) return false;
-      if (nearTrail(x, z, 1.9) || nearIed(x, z, 2.8)) return false;
+      if (nearTrail(x, z, 2.0) || nearIed(x, z, 3.0)) return false;
+      if (!allowKnoll && nearKnoll(x, z, -0.5)) return false;
       return true;
     };
     const treePts = [];
-    const addTree = (x, z, big = 1) => {
-      const th = (4.8 + rnd() * 3.2) * big, tr = 0.17 + rnd() * 0.14;
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.25, 1, 6), trunkMat); trunk.scale.set(tr, th, tr); trunk.position.set(x, th / 2, z); scene.add(trunk);
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 7, 5), rnd() < 0.5 ? leafMat : leafMat2); const s1 = (2.0 + rnd() * 1.3) * big; leaf.scale.set(s1, 1.55 + rnd() * 0.8, s1); leaf.position.set(x, th + 0.35, z); scene.add(leaf);
-      const leaf2 = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 4), rnd() < 0.5 ? leafMat2 : leafMat); const s2 = s1 * (0.62 + rnd() * 0.2); leaf2.scale.set(s2, s2 * 0.75, s2); leaf2.position.set(x + (rnd() - .5) * 1.5 * big, th + 1.1 * big, z + (rnd() - .5) * 1.5 * big); scene.add(leaf2);
-      world.regCollider(null, x, z, 0.62, 0.62, 0, 1.3, { kind: 'tree', cover: false, navBlock: true });
+    function addBroadleaf(x, z, big = 1) {
+      const by = islandGroundH(x, z);
+      const th = (4.6 + rnd() * 3.4) * big, tr = 0.2 + rnd() * 0.15;
+      const lean = (rnd() - 0.5) * 0.1;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(tr * 0.78, tr * 1.28, th, 8), trunkMat); trunk.position.set(x, by + th / 2, z); trunk.rotation.z = lean; trunk.rotation.x = (rnd() - 0.5) * 0.08; scene.add(trunk);
+      // buttress roots
+      for (let k = 0; k < 4; k++) { const a = k * 1.57 + rnd() * 0.6; const rt = new THREE.Mesh(new THREE.ConeGeometry(tr * 0.52, 1.05, 5), trunkMat); rt.position.set(x + Math.cos(a) * tr * 1.25, by + 0.36, z + Math.sin(a) * tr * 1.25); rt.rotation.z = Math.cos(a) * 0.5; rt.rotation.x = -Math.sin(a) * 0.5; scene.add(rt); }
+      const crownY = by + th;
+      const s1 = (2.15 + rnd() * 1.45) * big;
+      const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), rnd() < 0.5 ? leafMat : leafMat2); leaf.scale.set(s1, 1.45 + rnd() * 0.8, s1); leaf.position.set(x + lean * th, crownY + 0.32, z); leaf.rotation.y = rnd() * 3; scene.add(leaf);
+      for (let k = 0; k < 2; k++) {
+        const a = rnd() * 6.28, rr = s1 * (0.55 + rnd() * 0.28); const l2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), k ? leafMat2 : leafMat);
+        const s2 = s1 * (0.52 + rnd() * 0.22); l2.scale.set(s2, s2 * 0.72, s2); l2.position.set(x + Math.cos(a) * rr, crownY + (0.7 + rnd() * 0.7) * big, z + Math.sin(a) * rr); scene.add(l2);
+      }
+      // hanging vines
+      if (rnd() < 0.55) for (let k = 0; k < 2; k++) { const a = rnd() * 6.28, rr = s1 * 0.52; const vl = 1.6 + rnd() * 1.8; const v = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, vl, 4), palmGreen); v.position.set(x + Math.cos(a) * rr, crownY - vl / 2 + 0.15, z + Math.sin(a) * rr); scene.add(v); }
+      world.regCollider(null, x, z, 0.66, 0.66, by, 1.35, { kind: 'tree', cover: false, navBlock: true });
       treePts.push({ x, z });
-    };
-    // perimeter ring
-    for (let k = 0; k < 42; k++) {
-      const a = (k / 42) * Math.PI * 2 + 0.08, rr = 0.84 + (k % 3) * 0.03;
-      const x = IS.x + Math.cos(a) * IS.rx * rr, z = IS.z + Math.sin(a) * IS.rz * rr;
-      if (treeClear(x, z) && !treePts.some(p => Math.hypot(p.x - x, p.z - z) < 2.5)) addTree(x, z, 1.05);
+    }
+    // palm frond geometry (drooping, tapered)
+    const frondGeo = (() => {
+      const pos = [], uv = [], idx = []; const rows = 5, len = 3.25;
+      for (let r = 0; r <= rows; r++) {
+        const t = r / rows, z = t * len, yy = -0.62 * t * t * t - 0.05 * t; const w = Math.sin(Math.PI * Math.min(1, t * 1.05 + 0.07)) * 0.42 + 0.05;
+        pos.push(-w, yy, z, w, yy, z); uv.push(0, t, 1, t);
+      }
+      for (let r = 0; r < rows; r++) { const a = r * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+    })();
+    function addPalm(x, z, big = 1) {
+      const by = islandGroundH(x, z);
+      const H = (4.2 + rnd() * 1.8) * big, segs = 5; let cx = x, cz = z; const bendA = rnd() * 6.28, bend = 0.35 + rnd() * 0.45;
+      for (let i = 0; i < segs; i++) {
+        const sh = H / segs, r0 = 0.2 - i * 0.022, r1 = 0.2 - (i + 1) * 0.022;
+        const sx = x + Math.cos(bendA) * bend * (i / segs) * (i / segs), sz = z + Math.sin(bendA) * bend * (i / segs) * (i / segs);
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(r1 * big, r0 * big, sh * 1.04, 7), trunkMat); seg.position.set(sx, by + sh * (i + 0.5), sz); seg.rotation.z = Math.cos(bendA) * 0.08; seg.rotation.x = -Math.sin(bendA) * 0.08; scene.add(seg);
+      }
+      const tx = x + Math.cos(bendA) * bend, tz = z + Math.sin(bendA) * bend, ty = by + H;
+      for (let k = 0; k < 8; k++) {
+        const fr = new THREE.Mesh(frondGeo, leafDS); fr.position.set(tx, ty, tz); fr.rotation.order = 'YXZ'; fr.rotation.y = (k / 8) * Math.PI * 2 + rnd() * 0.35; fr.rotation.x = -0.28 + rnd() * 0.28; fr.scale.setScalar(0.95 + rnd() * 0.35); scene.add(fr);
+      }
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.3, 6, 4), palmGreen); core.position.set(tx, ty, tz); scene.add(core);
+      world.regCollider(null, x, z, 0.55, 0.55, by, 1.25, { kind: 'tree', cover: false, navBlock: true });
+      treePts.push({ x, z });
+    }
+    function addBamboo(x, z) {
+      const by = islandGroundH(x, z); const n = 5 + Math.floor(rnd() * 3);
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * 6.28, rr = rnd() * 0.65, bx = x + Math.cos(a) * rr, bz = z + Math.sin(a) * rr, bh = 4.4 + rnd() * 2.8;
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, bh, 5), bambooMat); st.position.set(bx, by + bh / 2, bz); st.rotation.z = (rnd() - 0.5) * 0.08; scene.add(st);
+        const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), leafMat2); lf.scale.set(0.75 + rnd() * 0.4, 0.6, 0.75 + rnd() * 0.4); lf.position.set(bx + (rnd() - .5) * 0.5, by + bh - 0.25, bz + (rnd() - .5) * 0.5); scene.add(lf);
+      }
+    }
+    function addFerns(x, z, sc = 1) {
+      const by = islandGroundH(x, z);
+      for (let k = 0; k < 5; k++) {
+        const a = k / 5 * 6.28 + rnd(); const fr = new THREE.Mesh(frondGeo, leafDS); fr.position.set(x, by + 0.08, z); fr.rotation.order = 'YXZ'; fr.rotation.y = a; fr.rotation.x = -0.05 + rnd() * 0.2; fr.scale.set(0.38 * sc, 0.34 * sc, 0.42 * sc); scene.add(fr);
+      }
+    }
+    // perimeter ring of broadleaf trees
+    for (let k = 0; k < 46; k++) {
+      const a = (k / 46) * Math.PI * 2 + 0.08, rr = 0.82 + (k % 3) * 0.035;
+      const p = worldAngle(a, rr);
+      if (treeClear(p.x, p.z) && !treePts.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 2.6)) addBroadleaf(p.x, p.z, 1.02);
     }
     // interior clusters
     let tries = 0;
-    while (treePts.length < 58 && tries++ < 220) {
-      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.86;
-      const x = IS.x + Math.cos(a) * IS.rx * rr, z = IS.z + Math.sin(a) * IS.rz * rr;
-      if (!treeClear(x, z) || treePts.some(p => Math.hypot(p.x - x, p.z - z) < 3.1)) continue;
-      addTree(x, z, 0.9 + rnd() * 0.2);
+    while (treePts.length < 66 && tries++ < 320) {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 0.84; const p = worldAngle(a, rr);
+      if (!treeClear(p.x, p.z) || treePts.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 3.0)) continue;
+      addBroadleaf(p.x, p.z, 0.88 + rnd() * 0.24);
     }
-    // undergrowth bushes (no colliders)
+    // palms: shoreline & clearing edges
+    const palmSpots = [[97.8, 78.6], [101.8, 79.6], [105.2, 61.6], [121.0, 57.0], [137.4, 70.2], [138.6, 82.6], [131.6, 94.2], [108.6, 91.8], [118.6, 96.2], [129.6, 62.4], [101.0, 64.2], [139.4, 77.0]];
+    for (const [x, z] of palmSpots) { if (!treeClear(x, z, true)) continue; if (treePts.some(q => Math.hypot(q.x - x, q.z - z) < 2.2)) continue; addPalm(x, z, 0.9 + rnd() * 0.25); }
+    // bamboo & knoll vegetation
+    const bambooSpots = [[109.8, 86.2], [106.4, 80.8], [114.2, 76.0], [119.6, 57.4], [128.6, 63.8], [135.2, 71.6], [134.0, 86.0], [119.2, 97.4]];
+    for (const [x, z] of bambooSpots) { if (onLandXZ(x, z)) addBamboo(x, z); }
+    // undergrowth ferns, bushes, grass tufts (merged)
+    for (let k = 0; k < 90; k++) {
+      const a = rnd() * 6.28, rr = 0.16 + rnd() * 0.78; const p = worldAngle(a, rr);
+      if (!onLandXZ(p.x, p.z) || nearTrail(p.x, p.z, 1.05)) continue;
+      if (clearings.some(c => Math.hypot(p.x - c[0], p.z - c[1]) < c[2] - 1.2)) continue;
+      const roll = rnd();
+      if (roll < 0.42) addFerns(p.x, p.z, 0.8 + rnd() * 0.5);
+      else if (roll < 0.82) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), rnd() < 0.5 ? leafMat : leafMat2); const sc = 0.55 + rnd() * 0.75; b.scale.set(sc * 1.25, sc * 0.62, sc); b.position.set(p.x, islandGroundH(p.x, p.z) + sc * 0.44, p.z); b.rotation.y = rnd() * 3; scene.add(b); }
+      else { const t = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.9, 4), tuftMat); t.position.set(p.x, islandGroundH(p.x, p.z) + 0.4, p.z); scene.add(t); }
+    }
+    // extra grass tufts near trails & clearings edges
     for (let k = 0; k < 70; k++) {
-      const a = rnd() * Math.PI * 2, rr = 0.15 + rnd() * 0.74;
-      const x = IS.x + Math.cos(a) * IS.rx * rr, z = IS.z + Math.sin(a) * IS.rz * rr;
-      if (!onLandXZ(x, z)) continue; if (nearTrail(x, z, 1.1)) continue;
-      if (clearings.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] - 1.2)) continue;
-      const b = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 4), rnd() < 0.5 ? leafMat : leafMat2); const sc = 0.55 + rnd() * 0.7; b.scale.set(sc * 1.25, sc * 0.65, sc); b.position.set(x, 0.02 + sc * 0.5, z); scene.add(b);
+      const a = rnd() * 6.28, rr = 0.2 + rnd() * 0.74; const p = worldAngle(a, rr);
+      if (!onLandXZ(p.x, p.z) || nearTrail(p.x, p.z, 1.15) || nearTrail(p.x, p.z, 4.5) === false) continue;
+      if (clearings.some(c => Math.hypot(p.x - c[0], p.z - c[1]) < c[2] - 0.6)) continue;
+      const t = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.72, 4), tuftMat); t.position.set(p.x, islandGroundH(p.x, p.z) + 0.32, p.z); scene.add(t);
     }
-    // shoreline rocks
-    [[95.8, 79.6, 1.6], [99.4, 84.2, 1.2], [143.6, 86.4, 2.0], [146.0, 72.2, 1.5], [138.2, 96.4, 1.8], [106.2, 55.6, 1.4], [121.6, 54.0, 1.9], [102.8, 62.4, 1.3]].forEach(([x, z, sc]) => {
-      const rk = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.0, 1, 7), rockMat); rk.scale.set(sc, sc * 1.1, sc); rk.position.set(x, sc * 0.25, z); rk.rotation.y = x; scene.add(rk);
-      if (sc >= 1.5) world.regCollider(null, x, z, sc * 1.3, sc * 1.3, 0, sc * 0.9, { kind: 'rock', cover: false, navBlock: true });
+    // rock outcrops on knolls & shoreline
+    function boulder(x, z, sc, mossy = false, collide = false) {
+      const by = islandGroundH(x, z);
+      const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(sc, 0), mossy ? mossRockMat : rockMat); rk.scale.set(1, sc > 1.2 ? 0.8 : 0.95, 0.8 + rnd() * 0.3); rk.position.set(x, by + sc * 0.42, z); rk.rotation.set(rnd() * 0.4, rnd() * 6.28, rnd() * 0.3); scene.add(rk);
+      if (collide) world.regCollider(null, x, z, sc * 1.25, sc * 1.05, by, sc * 1.0, { kind: 'rock', cover: true, navBlock: true, name: 'boulder' });
+    }
+    ISLAND_KNOLLS.forEach((k, i) => {
+      boulder(k[0], k[1], 0.95 + (i % 2) * 0.25, true, true);
+      boulder(k[0] + k[2] * 0.46, k[1] + k[2] * 0.12, 0.6, true, false);
+      boulder(k[0] - k[2] * 0.35, k[1] - k[2] * 0.3, 0.55, false, false);
     });
+    [[95.4, 79.2, 1.35], [99.6, 84.8, 1.05], [143.6, 86.4, 1.7], [145.2, 72.2, 1.35], [138.2, 96.0, 1.5], [106.2, 56.2, 1.15], [121.6, 54.2, 1.55], [102.8, 62.4, 1.15], [143.0, 79.6, 1.2], [100.6, 88.6, 1.0]].forEach(([x, z, sc]) => boulder(x, z, sc, rnd() < 0.4, sc >= 1.4));
+    // fallen logs (waist-high cover)
+    [[107.4, 76.8, 2.8, 0.55], [120.4, 75.4, 3.0, -0.35], [130.8, 84.2, 2.6, 0.8]].forEach(([x, z, len, ry]) => {
+      const c = Math.cos(ry), s = Math.sin(ry); const by = islandGroundH(x, z);
+      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, len, 8), trunkMat); log.rotation.z = Math.PI / 2; log.rotation.y = ry; log.position.set(x, by + 0.42, z); scene.add(log);
+      const moss = new THREE.Mesh(new THREE.BoxGeometry(len * 0.8, 0.12, 0.42), mossRockMat); moss.rotation.y = ry; moss.position.set(x, by + 0.7, z); scene.add(moss);
+      world.regCollider(null, x, z, len, 0.85, by, 0.86, { kind: 'lowcover', cover: true, solid: true, blocksBullets: true, navBlock: true, name: 'log' });
+    });
+    // ground mist layers (subtle, transparent, not merged)
+    [[107, 71, 9, 5], [118, 78, 11, 6], [130, 71, 9, 5], [112, 89, 8, 5], [128, 87, 8, 5]].forEach(([mx, mz, rx, rz]) => {
+      const mst = new THREE.Mesh(new THREE.CircleGeometry(1, 20), mistMat); mst.rotation.x = -Math.PI / 2; mst.scale.set(rx, rz, 1); mst.position.set(mx, 0.75, mz); mst.renderOrder = 2; scene.add(mst);
+    });
+
     // map metadata
+    IS.shapePts = []; IS.grassPts = [];
+    for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, m = islandMul(a); IS.shapePts.push({ x: IS.x + Math.cos(a) * IS.vx * m, z: IS.z + Math.sin(a) * IS.vz * m }); IS.grassPts.push({ x: IS.x + Math.cos(a) * IS.rx * 0.965 * m, z: IS.z + Math.sin(a) * IS.rz * 0.965 * m }); }
     world.island = IS; world.treePts = treePts;
     world.routes.push({ name: '丛林渗透路线', color: '#8fdc6a', pts: trail });
     world.zones.LZ = { id: 'LZ', name: '丛林撤离点', x: lx, z: lz, r: 5.0 };
@@ -2978,6 +3350,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (i0 === i1) { const b = list.buckets[i0]; for (let j = 0; j < b.length; j++) cb(b[j]); }
       else { const seen = ++_ptStamp; for (let ci = i0; ci <= i1; ci++) { const b = list.buckets[ci]; for (let j = 0; j < b.length; j++) { const c = b[j]; if (c._ps === seen) continue; c._ps = seen; cb(c); } } }
     } else { const cols = G.world.colliders; for (let i = 0; i < cols.length; i++) cb(cols[i]); }
+    const gh = islandGroundH(x, z);
+    if (gh > f && gh <= currentY + stepUp + 0.030) f = gh;
     return f;
   }
   let _ptStamp = 0;
@@ -3106,7 +3480,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   BP.initRender = initRender; BP.onResize = onResize; BP.buildWorld = buildWorld; BP.buildShowScene = buildShowScene;
   BP.setShowLayout = setShowLayout; BP.updateShowcase = updateShowcase; BP.setShowWeapon = setShowWeapon;
   BP.navCell = navCell; BP.navBlockedAt = navBlockedAt; BP.navNearestFree = navNearestFree; BP.navLineClear = navLineClear; BP.navFindPath = navFindPath;
-  BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
+  BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.islandGroundH = islandGroundH; BP.islandMul = islandMul; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
 })();
 
 /* ===== 04_fx.js ===== */
@@ -3654,7 +4028,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const en = hitEnemy, zone = hitZone;
           const falloff = this.falloff(eT, s);
           const zoneMul = zone === 'head' ? (en.isBoss ? 1.55 : 2.0) : zone === 'limb' ? 0.72 : 1.0;
-          const dmg = s.dmg * zoneMul * falloff;
+          const dmg = s.dmg * (this.dmgMul || 1) * zoneMul * falloff;
           const res = en.takeDamage(dmg, zone, { point: endPoint, weapon: s, dir: { x: dx, y: dy, z: dz }, source: this, sourceType: 'player' });
           if (res && res.dealt > 0) {
             anyHit = true; hitEnemies.add(en); if (zone === 'head' && res.dealt > dmg * 0.9) anyHead = true;
@@ -3775,7 +4149,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
       const dir = new THREE.Vector3(-Math.sin(this.yaw) * cp, sp, -Math.cos(this.yaw) * cp);
       const origin = new THREE.Vector3(this.pos.x + dir.x * 0.5, this.pos.y + this.eyeHeight - 0.12, this.pos.z + dir.z * 0.5);
-      if (BP.Director) BP.Director.spawnGrenade(origin, new THREE.Vector3(dir.x * 11 + this.vel.x * .4, dir.y * 11 + 3.6, dir.z * 11 + this.vel.z * .4), 2.2, 'player');
+      const gs = 11 * (this.grenadeRangeMul || 1);
+      if (BP.Director) BP.Director.spawnGrenade(origin, new THREE.Vector3(dir.x * gs + this.vel.x * .4, dir.y * gs + 3.6, dir.z * gs + this.vel.z * .4), 2.2, 'player');
       this.throwing = 0.55; AudioSys.switchWeapon();
       return true;
     }
@@ -3877,7 +4252,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let wishX = fwdX * iz + rightX * ix, wishZ = fwdZ * iz + rightZ * ix; const wl = Math.hypot(wishX, wishZ);
       if (wl > 0.001) { wishX /= wl; wishZ /= wl; }
       this.sprinting = wantSprint && iz > 0 && wl > 0 && !this.crouched && !this.sliding && !this.dead && this.healing <= 0 && (this.adsActive === false || this.adsT < 0.2) && this.meleeT < 0;
-      const spdMul = (w.s.moveMul || 1) * (this.skillBuffT > 0 ? 1.25 : 1) * (this.healing > 0 ? 0.8 : 1) * (this.adsT > 0.5 ? 0.72 : 1) * (this.sprinting ? 1 : 1);
+      const spdMul = (w.s.moveMul || 1) * (this.moveBonus || 1) * (this.skillBuffT > 0 ? 1.25 : 1) * (this.healing > 0 ? 0.8 : 1) * (this.adsT > 0.5 ? 0.72 : 1) * (this.sprinting ? 1 : 1);
       let maxSpeed = this.sliding ? 10.4 : this.crouched ? CROUCH : this.sprinting ? SPRINT : WALK;
       maxSpeed *= spdMul;
       if (this.sliding) {
@@ -5899,6 +6274,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       g.visible = false; G.world.scene.add(g); this._uavMesh = g; return g;
     },
     deploySquadUAV(op) {
+      if (G.jammerActive) return false;
       const sq = G.squadTactics; if (!sq || sq.uavActive > 0.8) return false;
       sq.uavActive = 5.6; sq.uavT = 0; sq.uavOp = op || null;
       BP.radio && BP.radio('无人机操控手 · ' + (op ? op.name : '小队'), '小型侦察机升空，前方热源标记中。', 2300);
@@ -6118,6 +6494,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       SquadTactics.reset();
       FX.reset();
       if (BP.Jungle) BP.Jungle.reset();
+      if (BP.Warfare) BP.Warfare.reset();
+      G.jammerActive = false;
       this.airTargets = []; this.prompt = ''; this.detail = '';
       this.droneStrikeCd = 0;
     },
@@ -6125,7 +6503,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.reset();
       G.missionDef = missionDef; G.mission = missionDef.id;
       G.stats = G.stats || {};
-      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0;
+      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.jammerActive = false;
       G.focusTarget = null; G.boss = null; G.command = 'advance';
       G.smokes = [];
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
@@ -6164,6 +6542,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       // v6: prepare jungle IEDs / hazards for this mission
       if (BP.Jungle) BP.Jungle.prepare(missionDef);
+      if (BP.Warfare) BP.Warfare.prepare(missionDef);
       // stage begin
       this.beginStage(0);
     },
@@ -6262,6 +6641,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (BP.VehicleSys) BP.VehicleSys.update(dt);
       SquadTactics.update(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
+      if (BP.Warfare) BP.Warfare.update(dt);
       // update enemies & keep per-frame movement for animation
       for (const e of G.enemies) {
         if (e.alive) { const before = e.lastPos; const bx = e.pos.x, bz = e.pos.z; before.copy(e.pos); e.update(dt); e._vx = e.moving ? Math.sin(e.yaw) * e.def.speed : 0; e._vz = e.moving ? Math.cos(e.yaw) * e.def.speed : 0; updateEnemyMovementVisuals(e, dt); e.lastPos.set(bx, e.pos.y, bz); }
@@ -6283,6 +6663,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!this.stageActive || !this.stage) return;
       this.updateStage(dt);
       if (BP.Jungle && BP.Jungle.prompt) { this.prompt = this.prompt ? (BP.Jungle.prompt + ' · ' + this.prompt) : BP.Jungle.prompt; }
+      if (BP.Warfare && BP.Warfare.prompt) { this.prompt = this.prompt ? (BP.Warfare.prompt + ' · ' + this.prompt) : BP.Warfare.prompt; }
       if (this.stageFlash > 0) this.stageFlash = Math.max(0, this.stageFlash - dt * 1.2);
     },
     updateStage(dt) {
@@ -6600,7 +6981,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // UCAV missile: steer toward player with limited turn rate; smoke screen or loss of sight breaks lock
         if (r.homing && r.owner === 'enemy' && p && !p.dead) {
           const tx = p.pos.x, ty = p.pos.y + 0.95, tz = p.pos.z;
-          if (BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
+          if (p.vehicleRef && p.vehicleRef.type === 'heli' && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+          else if (BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
           else {
             const cur = r.vel.length() || sp.speed || 26;
             let dx = tx - r.pos.x, dy = ty - r.pos.y, dz = tz - r.pos.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
@@ -7075,6 +7457,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     issueCommand(cmd) {
       const p = G.player; if (!p || p.dead) return false;
       if (cmd === 'drone') {
+        if (G.jammerActive) { BP.toast('无线电干扰中 · 无人机打击链路离线（先摧毁村东干扰站）', 'warn', 2400); AudioSys.dryFire(); return false; }
         const op = G.allies.find(a => a.alive && !a.downed && a.roleId === 'drone');
         if (!op) { BP.toast('无人机操控手倒地 · 无法执行打击指令', 'warn', 2000); AudioSys.dryFire(); return false; }
         if ((this.droneStrikeCd || 0) > 0) { BP.toast(`无人机操控手装填中 · ${Math.ceil(this.droneStrikeCd)}s`, 'warn', 1800); AudioSys.dryFire(); return false; }
@@ -7312,11 +7695,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     },
     {
       id: 'tidal', num: '04', name: '潮汐夺岛', en: 'TIDAL ASSAULT', tag: '海战 / 抢滩 / 空战 / 丛林战', difficulty: '极高威胁 · 三栖纵深突击',
-      desc: 'OP-04：击沉旗舰「黑鲨」→ 驾艇抢滩东岸丛林岛 → 渗透夺取东岸前哨终端 → 登机迎战敌机夺回雨林上空 → 徒步进入丛林清剿诡雷与伏击 → 击毙头目「蝮蛇」→ 林间 LZ 撤离。',
-      longDesc: '按 F 登乘/离开载具。坦克：W/S 行驶、A/D 转向、鼠标操炮、左键 125mm 主炮。直升机：鼠标控制航向与俯仰，W/S/A/D 机动，空格上升 / Ctrl 下降，左键 30mm 机炮，右键 AKD-9 火箭。快艇：鼠标控制航向，W 加速，左键甲板炮，右键 76mm 舰炮。丛林内按住 F 拆除非触发诡雷；重武器手负责对空/压制，反装甲手打载具，无人机操控手自动放侦察 UAV 并听你调遣「无人机打击」。',
+      desc: 'OP-04：击沉旗舰「黑鲨」→ 驾艇抢滩东岸丛林岛 → 渗透夺取东岸前哨终端 → 登机迎战敌机夺回雨林上空 → 徒步进入丛林（战地补给三选一 / 隐藏情报 / 红圈迫击炮弹幕 / 敌方无线电干扰站）→ 击毙头目「蝮蛇」→ 林间 LZ 撤离。',
+      longDesc: '按 F 登乘/离开载具。坦克：W/S 行驶、A/D 转向、鼠标操炮、左键 125mm 主炮。直升机：鼠标控制航向与俯仰，W/S/A/D 机动，空格上升 / Ctrl 下降，左键 30mm 机炮，右键 AKD-9 火箭。快艇：鼠标控制航向，W 加速，左键甲板炮，右键 76mm 舰炮。丛林内按住 F 拆除非触发诡雷；滩头/前哨/村落有 3 个补给箱，按住 F 开箱三选一战地强化（穿甲弹芯/防弹插板/急救包/指挥链路/肾上腺素/爆破手背包）；林间藏有 3 份情报物，按 F 拾取可 +1 指挥点并标记周边敌情。第 5-6 阶段进入迫击炮观察哨覆盖区，红圈落点约 2.3 秒后落地，必须持续移动或借茅屋/岩石遮挡；头目战开始敌方会启动干扰站让无人机打击离线，先摧毁村东干扰天线拖车。直升机按 C 释放热诱弹可诱骗来袭跟踪导弹。',
       threatDelta: 2, rewardMult: 1.55, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3,
       reward: { xp: 1520, supply: 440, intel: 140, parts: 70, reputation: 240 },
-      enemySummary: '港区守军 ·「秃鹫」武直 ×4 ·「海东青」攻击机 ×4 ·「水蛭」快艇 ×5 · 旗舰「黑鲨」×1 · 丛林武装分子 ×5 · 头目「蝮蛇」×1 · 诡雷 ×7',
+      enemySummary: '港区守军 ·「秃鹫」武直 ×4 ·「海东青」攻击机 ×4 ·「水蛭」快艇 ×5 · 旗舰「黑鲨」×1 · 丛林武装分子 ×5 · 头目「蝮蛇」×1 · 自爆无人机×2（二阶段）· 无线电干扰站 ×1 · 迫击炮观察哨 · 诡雷 ×7',
       enemyComp: [
         ['「秃鹫」武装直升机', 4, '绕圈猎杀：30mm 机炮扫射 + 视线锁定的跟踪导弹；岛上空战阶段 2 架 + 港区 2 架'],
         ['「海东青」攻击机', 4, '高速攻击航线：掠过扫射并释放空地导弹；岛上空战阶段 2 架 + 港区 2 架'],
@@ -7324,18 +7707,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         ['指挥艇「黑鲨」', 1, '双倍血量的旗舰快艇；击沉后开放东岸抢滩阶段'],
         ['丛林武装分子', 5, '丛林伏击组：SMG 近战、依托沙袋/木屋/树干掩护，与头目「蝮蛇」组成口袋阵'],
         ['头目「蝮蛇」', 1, '560HP 丛林头目：轻机枪持续压制，不撤退，被击毙后开放 LZ 撤离'],
-        ['诡雷 IED', 7, '滩头→前哨→停机坪→LZ 小径上的诱爆炸弹：靠近 2 米触发，0.55 秒蜂鸣后爆炸（半径 5.5m/55 伤害）；3.4m 内按住 F 可提前拆除']
+        ['诡雷 IED', 7, '滩头→前哨→停机坪→LZ 小径上的诱爆炸弹：靠近 2 米触发，0.55 秒蜂鸣后爆炸（半径 5.5m/55 伤害）；3.4m 内按住 F 可提前拆除'],
+        ['迫击炮观察哨', 1, '第 5-6 阶段岛内警戒炮击：红圈预警 2.3 秒后落弹（半径约 4m，伤害 52 对玩家 / 46 对队友 / 66 对敌人），移动即可脱离'],
+        ['无线电干扰站', 1, '头目战激活，压制小队侦察 UAV 与「无人机打击」指令（指挥轮盘会提示离线）；位于村东（126.8, 92.2），150HP 可摧毁，摧毁后链路恢复'],
+        ['自爆无人机 ×2', 2, '头目「蝮蛇」血量低于 52% 的二阶段增援：从两翼低空扑来，优先用自动武器击落']
       ],
-      modifier: { name: '三栖纵深', desc: '海战→抢滩→渗透夺点→直升机空战→丛林伏击/IED→头目→LZ 撤离；10 人小队分工协同（火力组长/重武器手/反装甲手/无人机操控手/卫生员/精确射手/爆破手/步枪手）。', allyDmgMul: 1.05, enemySpreadMul: 0.95 },
-      recommended: '先登乘快艇或直升机击沉「黑鲨」；抢滩后让重武器手架枪、无人机手放 UAV 侦察；前哨终端按 F 交互；空战阶段登上停机坪的直-9「雨林」；下机进丛林时走小径两侧、注意蜂鸣声，看到诡雷提前按住 F。',
+      modifier: { name: '三栖纵深', desc: '海战→抢滩→渗透夺点→直升机空战→丛林伏击/IED/补给三选一/情报收集/红圈迫击炮→干扰站+头目二阶段→LZ 撤离；10 人小队分工协同（火力组长/重武器手/反装甲手/无人机操控手/卫生员/精确射手/爆破手/步枪手）。', allyDmgMul: 1.05, enemySpreadMul: 0.95 },
+      recommended: '先登乘快艇或直升机击沉「黑鲨」；抢滩后沿小径拾取 3 份情报物（+指挥点并标记敌人）并开启 3 个补给箱（优先防弹插板/指挥链路/穿甲弹芯）；前哨终端按 F 交互；空战登上直-9「雨林」，导弹告警时按 C 放热诱弹。进丛林后红圈炮击不断落地，别在开阔地停留；头目战先绕东摧毁干扰站恢复无人机打击，再把「蝮蛇」打至半血应对两架自爆无人机。',
       opening: 'OVERSEER → 破阵：敌旗舰「黑鲨」还在港外锚地，东边丛林岛就是他们的退路。先夺海，再抢滩，把岛上的前哨、天空和丛林一并拿下来。',
       opord: {
         situation: '敌海上编队以旗舰「黑鲨」为核心在港外锚地集结，东侧丛林岛设有东岸前哨指挥终端、「雨林」停机坪与林间 LZ。敌武装直升机、攻击机与丛林武装分子在岛上布防，小径埋设了诡雷，头目「蝮蛇」藏身于 LZ 附近村落。',
         mission: '十人小队先在东栈桥登乘载具，于港外锚地击沉旗舰「黑鲨」；随后驶向东岸滩头登陆，渗透东岸前哨夺取终端数据；在雨林停机坪登乘直-9「雨林」，击落来袭的 2 架武直与 2 架攻击机；最后下机徒步进入丛林，清除或规避 IED，击毙头目「蝮蛇」，从林间 LZ 撤离。',
-        execution: '阶段 1 海战：巡游艇 76mm/直升机火箭集火「黑鲨」。阶段 2 抢滩：快艇驶入滩头 12.5m 圈即自动离艇登陆。阶段 3 渗透：小队传送至滩头，沿小径抵达东岸前哨终端并按住 F 完成 3.2 秒入侵。阶段 4 空战：停机坪上直-9「雨林」可用，击落全部来袭敌机。阶段 5 徒步：在 LZ 北侧空地降落并下机，进入丛林集结点。阶段 6 清剿：击毙「蝮蛇」；阶段 7 在 LZ 守 1.8 秒撤离。',
-        intent: '目的：彻底拔除 Port Azure 东侧海上与丛林纵深支点；关键任务：注意载具血量，快艇冲滩后会留在滩头；丛林小径的诡雷会同时伤害敌我，善用无人机侦察与重武器手压制。',
+        execution: '阶段 1 海战：巡游艇 76mm/直升机火箭集火「黑鲨」。阶段 2 抢滩：快艇驶入滩头 12.5m 圈即自动离艇登陆。阶段 3 渗透：沿小径抵达东岸前哨终端并按住 F 完成 3.2 秒入侵；沿路可开滩头/前哨补给箱三选一强化并拾取隐藏情报物。阶段 4 空战：停机坪直-9「雨林」可用，按 C 释放热诱弹诱骗跟踪导弹、击落全部来袭敌机。阶段 5 徒步：LZ 北侧空地降落并下机，进入丛林集结点，途中红色炮击圈约 2.3 秒后落地。阶段 6 清剿：先摧毁村东干扰站恢复无人机链路，击毙头目「蝮蛇」（半血进入二阶段召唤 2 架自爆无人机）；阶段 7 在 LZ 守 1.8 秒撤离。',
+        intent: '目的：彻底拔除 Port Azure 东侧海上与丛林纵深支点；关键任务：注意载具血量，快艇冲滩后会留在滩头；丛林小径的诡雷与迫击炮弹幕会同时伤害敌我；补给箱三选一、3 份情报物、村东干扰站是 v7 的战场变量，善用它们。',
         support: '10 人小队分工随队：重武器手对空对地压制，反装甲手自动打载具/敌机，无人机操控手周期放侦察 UAV 并响应「无人机打击」，卫生员周期救治，组长存活提供全队伤害加成。支援空投/烟幕照常可用。',
-        signal: '频道 OPS-1。海情/空情/丛林敌情由 OVERSEER 逐阶段通报；HUD 右侧显示 10 人分工与状态，X 键指挥轮盘可下达 6 条指令。'
+        signal: '频道 OPS-1。海情/空情/丛林敌情由 OVERSEER 逐阶段通报；HUD 右侧显示 10 人分工与状态，X 键指挥轮盘可下达 6 条指令；补给箱开箱时按 1/2/3 选择强化，按 Esc 放弃。'
       },
       storyTitle: '潮汐夺岛',
       epilogue: 'OVERSEER：旗舰沉没、前哨失守、雨林上空清空，头目「蝮蛇」被确认击毙。直-9 从林间 LZ 拉起，丛林岛重新沉入夜色。Port Azure 的潮水，终于回到了联合特遣队这一边。干得漂亮，破阵。',
@@ -7350,17 +7736,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         { type: 'reach', title: '抢滩登陆：驶向东岸滩头', detail: '驾驶快艇或直升机抵达丛林岛西岸滩头（半径 12.5m，自动离艇登陆）', radio: 'FRAGO：「黑鲨」沉了，但他们的指挥终端还在东岸丛林岛！立刻转向东北，驶向东岸滩头抢滩，全队准备登陆渗透。',
           point: [96.8, 70.5], radius: 12.5, autoBeach: true,
           spawn: [ { type: 'boat', x: 103, z: 48, alerted: true }, { type: 'heli', x: 94, z: 56, name: '「秃鹫」武直 · 滩头游猎', alerted: true } ] },
-        { type: 'hack', title: '渗透东岸前哨，夺取指挥终端', detail: '沿丛林小径抵达东岸前哨终端，按住 F 入侵 3.2 秒（注意小径诡雷）', radio: '滩头暂时安全。沿泥泞小径向东北渗透东岸前哨，终端里有「蝮蛇」和岛上防御部署的全部数据。注意脚下诡雷，看到可疑装置提前按住 F 拆除。',
-          point: [114.6, 64.5], radius: 3.4, hold: 3.2, approach: '前往东岸前哨的指挥终端',
+        { type: 'hack', title: '渗透东岸前哨，夺取指挥终端', detail: '沿丛林小径抵达东岸前哨终端，按住 F 入侵 3.2 秒（注意小径诡雷）', radio: '滩头暂时安全。沿泥泞小径向东北渗透东岸前哨，终端里有「蝮蛇」和岛上防御部署的全部数据。注意脚下诡雷，看到可疑装置提前按住 F 拆除。滩头、前哨和村里各有一个空投补给箱（按住 F 开箱，按 1/2/3 三选一战术强化）；林间还藏着 3 份情报物，按 F 拾取可补充指挥点并标记周围敌人。',
+          point: [114.6, 64.5], radius: 3.4, hold: 3.2, approach: '前往东岸前哨的指挥终端（沿途按住 F 开补给箱 / 拾取情报物）',
           spawn: [ { type: 'insurgent', x: 112.8, z: 66.6, alerted: false, tag: 'outpostGuard' }, { type: 'insurgent', x: 117.6, z: 66.0, alerted: false, tag: 'outpostGuard' }, { type: 'rifleman', x: 119.2, z: 62.8, alerted: false, tag: 'outpostGuard' } ] },
-        { type: 'airclear', title: '雨林上空清场：击落来袭敌机', detail: '登乘停机坪上的直-9「雨林」，击落 2 架「秃鹫」武直与 2 架「海东青」攻击机', radio: 'FRAGO：终端数据已回传！敌方增援机群正扑向丛林岛——停机坪上留了一架直-9「雨林」，立刻登机升空，把雨林上空夺回来！',
+        { type: 'airclear', title: '雨林上空清场：击落来袭敌机', detail: '登乘停机坪上的直-9「雨林」，击落 2 架「秃鹫」武直与 2 架「海东青」攻击机（C 热诱弹 ×3）', radio: 'FRAGO：终端数据已回传！敌方增援机群正扑向丛林岛——停机坪上留了一架直-9「雨林」，立刻登机升空，把雨林上空夺回来！空战中被跟踪导弹咬住时按 C 释放热诱弹。',
           point: [128, 76], radius: 6.5,
           spawn: [ { type: 'heli', x: 144, z: 64, name: '「秃鹫」武直 · 雨林一号', alerted: true }, { type: 'heli', x: 140, z: 94, name: '「秃鹫」武直 · 雨林二号', alerted: true }, { type: 'jet', x: 150, z: 78, name: '「海东青」攻击机 · 雨林三号', alerted: true }, { type: 'jet', x: 118, z: 104, name: '「海东青」攻击机 · 雨林四号', alerted: true } ] },
-        { type: 'reach', title: '下机徒步，进入丛林集结点', detail: '在 LZ 北侧空地降落并按 F 离机，徒步进入丛林集结点（半径 4.5m，必须下机）', radio: '空情清空，干得漂亮！但「蝮蛇」还躲在南边丛林里——在 LZ 北侧空地降落，全员下机，徒步进入丛林搜剿。',
+        { type: 'reach', title: '下机徒步，进入丛林集结点', detail: '在 LZ 北侧空地降落并按 F 离机，徒步进入丛林集结点（半径 4.5m，必须下机；红圈迫击炮会持续落地）', radio: '空情清空，干得漂亮！但「蝮蛇」还躲在南边丛林里——在 LZ 北侧空地降落，全员下机，徒步进入丛林搜剿。警告：武装分子有迫击炮观察哨，丛林里出现红圈就立刻转移！',
           point: [121.5, 83.0], radius: 4.5, requireFoot: true,
           spawn: [ { type: 'insurgent', x: 116.2, z: 86.6, alerted: false, tag: 'jungleAmbusher' }, { type: 'insurgent', x: 125.2, z: 85.6, alerted: false, tag: 'jungleAmbusher' } ] },
-        { type: 'kill', title: '击毙丛林头目「蝮蛇」', targetId: 'jungleBoss', radio: '热源确认：头目「蝮蛇」就在 LZ 附近村落！他手里有轻机枪，周围都是伏击组和诡雷。利用树干和沙袋掩护，让重武器手压制、无人机先侦察。',
-          point: [119.6, 88.4], radius: 8.0, fragoMid: 'FRAGO：「蝮蛇」受伤后在木屋和沙袋之间转移，别追进诡雷区！先清掉侧翼武装分子，再集火头目。',
+        { type: 'kill', title: '击毙丛林头目「蝮蛇」', targetId: 'jungleBoss', radio: '热源确认：头目「蝮蛇」就在 LZ 附近村落！他手里有轻机枪，周围都是伏击组和诡雷。小心——村里有敌方无线电干扰站，会压掉无人机链路；先摧毁村东的干扰天线拖车（地图东南），再让重武器手压制、无人机侦察。',
+          point: [119.6, 88.4], radius: 8.0, fragoMid: 'FRAGO：「蝮蛇」受伤后在木屋和沙袋之间转移，别追进诡雷区！他进入狂暴二阶段会放出两架自爆无人机，先打无人机再集火头目；干扰站没拆的话无人机打击仍然离线。',
           spawn: [ { type: 'warlord', x: 118.6, z: 88.2, tag: 'jungleBoss', name: '头目「蝮蛇」', alerted: true, hpMul: 1.0 }, { type: 'insurgent', x: 122.8, z: 86.6, alerted: true, tag: 'jungleViper' }, { type: 'insurgent', x: 124.0, z: 90.8, alerted: true, tag: 'jungleViper' }, { type: 'insurgent', x: 117.2, z: 92.6, alerted: true, tag: 'jungleViper' }, { type: 'insurgent', x: 120.6, z: 93.4, alerted: true, tag: 'jungleViper' }, { type: 'sniper', x: 112.8, z: 88.4, alerted: true, tag: 'jungleViper' } ] },
         { type: 'extract', title: '丛林 LZ 登机撤离', detail: '在 LZ 圈内坚守 1.8 秒，等待救援直升机接应撤离', radio: '「蝮蛇」已被击毙！武装分子正在溃散，救援直升机已转向 LZ——进入撤离圈，守住 1.8 秒，我们回家。',
           point: [121.5, 89.5], radius: 5.2, hold: 1.8, forbidSpawn: true }
@@ -7578,7 +7964,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id),
       best: prog.best[def.id] || null, timestamp: Date.now(),
       epilogue: success ? (def.epilogue || '') : 'OVERSEER：行动失败。小队重新集结，整理教训后再来一次——Port Azure 还没关灯。',
-      squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null
+      squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null, warStats: gs
     };
     G.result = result;
     G.save.lastResult = { success, rating, score: result.score, xpGain, resGain, unlocks };
@@ -7674,10 +8060,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (ISL) {
       const [ix, iy] = W2M(ISL.x, ISL.z);
       x.save();
-      x.fillStyle = 'rgba(112, 102, 70, .85)'; x.strokeStyle = 'rgba(190, 172, 110, .55)'; x.lineWidth = 2;
-      x.beginPath(); x.ellipse(ix, iy, ISL.vx * MAP_SCALE, ISL.vz * MAP_SCALE, 0, 0, Math.PI * 2); x.fill(); x.stroke();
-      x.fillStyle = '#1c3826'; x.beginPath(); x.ellipse(ix, iy, 26.4 * MAP_SCALE, 21.4 * MAP_SCALE, 0, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = 'rgba(130, 190, 140, .28)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+      const polyPts = (pts, sx = 1) => { x.beginPath(); pts.forEach((p, i) => { const px2 = ISL.x + (p.x - ISL.x) * sx, pz2 = ISL.z + (p.z - ISL.z) * sx; const [mx, my] = W2M(px2, pz2); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); }); x.closePath(); };
+      if (ISL.shapePts && ISL.shapePts.length) {
+        // v7: irregular coastline — shallow shelf halo, wet sand, textured-looking plateau, interior knolls & rocky rim
+        polyPts(ISL.shapePts, 1.13); x.fillStyle = 'rgba(42, 104, 110, .30)'; x.fill();
+        polyPts(ISL.shapePts, 1.045); x.fillStyle = 'rgba(122, 116, 88, .55)'; x.fill();
+        polyPts(ISL.shapePts, 1); x.fillStyle = 'rgba(152, 137, 95, .92)'; x.fill(); x.strokeStyle = 'rgba(206, 185, 122, .68)'; x.lineWidth = 2; x.stroke();
+        polyPts(ISL.grassPts || ISL.shapePts, 0.9); x.fillStyle = '#1c3826'; x.fill(); x.strokeStyle = 'rgba(130, 190, 140, .30)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+        if (ISL.grassPts) { polyPts(ISL.grassPts, 0.78); x.fillStyle = 'rgba(38, 74, 46, .55)'; x.fill(); }
+        // interior hill / knoll shading blobs
+        [[108.4, 84.0, 4.3], [113.6, 73.6, 3.1], [133.2, 68.6, 4.4], [118.4, 58.4, 3.2], [126.6, 65.6, 3.0], [115.6, 81.4, 5.2]].forEach(([hx2, hz2, hr], i) => {
+          const [mx, my] = W2M(hx2, hz2); x.fillStyle = `rgba(74, 112, 64, ${0.20 + (i % 2) * 0.06})`; x.beginPath(); x.ellipse(mx, my, hr * MAP_SCALE * 0.9, hr * MAP_SCALE * 0.66, 0.4 * i, 0, Math.PI * 2); x.fill();
+          x.strokeStyle = 'rgba(126, 166, 104, .22)'; x.lineWidth = 1; x.stroke();
+        });
+        // scattered rocks on the rim
+        [[143.6, 86.4], [145.2, 72.2], [138.2, 96.0], [121.6, 54.2], [95.4, 79.2]].forEach(([rx, rz]) => { const [mx, my] = W2M(rx, rz); x.fillStyle = 'rgba(84, 96, 86, .8)'; x.beginPath(); x.arc(mx, my, 2.6, 0, Math.PI * 2); x.fill(); });
+      } else {
+        x.fillStyle = 'rgba(112, 102, 70, .85)'; x.strokeStyle = 'rgba(190, 172, 110, .55)'; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(ix, iy, ISL.vx * MAP_SCALE, ISL.vz * MAP_SCALE, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+        x.fillStyle = '#1c3826'; x.beginPath(); x.ellipse(ix, iy, 26.4 * MAP_SCALE, 21.4 * MAP_SCALE, 0, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = 'rgba(130, 190, 140, .28)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+      }
       const jr = (G.world.routes || []).find(r => r.name === '丛林渗透路线');
       if (jr) { x.strokeStyle = 'rgba(160, 130, 82, .65)'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); jr.pts.forEach((p, i) => { const [mx, my] = W2M(p[0], p[1]); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); }); x.stroke(); }
       for (const t of (G.world.treePts || [])) { const [tx, ty] = W2M(t.x, t.z); x.fillStyle = 'rgba(46, 96, 62, .82)'; x.beginPath(); x.arc(tx, ty, 1.7, 0, Math.PI * 2); x.fill(); }
@@ -8364,7 +8767,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const html = `<div class="results-shell"><div class="results-inner">
       <div class="results-top ${ok ? '' : 'fail'}">
         <div><div class="kicker">${ok ? '行动成功 // AFTER ACTION REPORT' : '行动失败 // SIGNAL LOST'}</div><h2>${ok ? `<em>行动成功</em>` : `<em>行动失败</em>`} <span style="color:#e9f1f2;font-size:.56em;font-family:var(--mono);letter-spacing:.06em">OP-${esc(BP.MISSIONS_BY_ID[res.missionId] ? BP.MISSIONS_BY_ID[res.missionId].num : '--')} · ${esc(res.missionName)}</span></h2>
-          <p class="results-sub">${ok ? `${res.veteran ? '【老兵协议】' : ''}${esc(res.operatorName || '')} 小队（${res.squadSize || 10} 人编制）完成 ${res.objectives} 个阶段目标，击倒 ${res.kills} 名敌军。${res.squadRoleStats ? `接敌 ${res.squadRoleStats.contacts || 0} 次 · 交替掩护跃进 ${res.squadRoleStats.bounds || 0} 次 · 压制 ${res.squadRoleStats.suppressBursts || 0} 发${res.squadRoleStats.tankKills ? ` · 击毁坦克 ${res.squadRoleStats.tankKills}` : ''}${res.squadRoleStats.droneKills ? ` · 击落无人机 ${res.squadRoleStats.droneKills}` : ''}${res.squadRoleStats.airKills ? ` · 击落战机/武直 ${res.squadRoleStats.airKills}` : ''}${res.squadRoleStats.boatKills ? ` · 击沉快艇 ${res.squadRoleStats.boatKills}` : ''}${res.squadRoleStats.atRockets ? ` · 反装甲火箭 ${res.squadRoleStats.atRockets}` : ''}${res.squadRoleStats.droneStrikes ? ` · 无人机打击 ${res.squadRoleStats.droneStrikes}` : ''}${res.squadRoleStats.medicHeals ? ` · 卫生员救治 ${res.squadRoleStats.medicHeals}` : ''}${res.squadRoleStats.uavSorties ? ` · 侦察无人机 ${res.squadRoleStats.uavSorties} 架次` : ''}。` : ''}<br><b style="color:var(--cyan)">${esc(res.epilogue || '')}</b>` : `${esc(res.epilogue || '小队失去联系。威胁等级下降 1，可调整干员、配件与插入点后重新部署。')}`}</p></div>
+          <p class="results-sub">${ok ? `${res.veteran ? '【老兵协议】' : ''}${esc(res.operatorName || '')} 小队（${res.squadSize || 10} 人编制）完成 ${res.objectives} 个阶段目标，击倒 ${res.kills} 名敌军。${res.squadRoleStats ? `接敌 ${res.squadRoleStats.contacts || 0} 次 · 交替掩护跃进 ${res.squadRoleStats.bounds || 0} 次 · 压制 ${res.squadRoleStats.suppressBursts || 0} 发${res.squadRoleStats.tankKills ? ` · 击毁坦克 ${res.squadRoleStats.tankKills}` : ''}${res.squadRoleStats.droneKills ? ` · 击落无人机 ${res.squadRoleStats.droneKills}` : ''}${res.squadRoleStats.airKills ? ` · 击落战机/武直 ${res.squadRoleStats.airKills}` : ''}${res.squadRoleStats.boatKills ? ` · 击沉快艇 ${res.squadRoleStats.boatKills}` : ''}${res.squadRoleStats.atRockets ? ` · 反装甲火箭 ${res.squadRoleStats.atRockets}` : ''}${res.squadRoleStats.droneStrikes ? ` · 无人机打击 ${res.squadRoleStats.droneStrikes}` : ''}${res.squadRoleStats.medicHeals ? ` · 卫生员救治 ${res.squadRoleStats.medicHeals}` : ''}${res.squadRoleStats.uavSorties ? ` · 侦察无人机 ${res.squadRoleStats.uavSorties} 架次` : ''}。` : ''}${res.warStats && (res.warStats.intelFound || res.warStats.fieldUpgrades || res.warStats.mortarBarrages || res.warStats.jammerDestroyed || res.warStats.heliFlares) ? `<br><span style="color:var(--amber)">v7 战场统计：</span> 战地强化 ${res.warStats.fieldUpgrades || 0} 次 · 情报物 ${res.warStats.intelFound || 0}/3 · 迫击炮落弹 ${res.warStats.mortarShells || 0} 发 · 干扰站摧毁 ${res.warStats.jammerDestroyed || 0} · 自爆二阶段 ${res.warStats.bossPhase2 || 0} · 热诱弹 ${res.warStats.heliFlares || 0}` : ''}<br><b style="color:var(--cyan)">${esc(res.epilogue || '')}</b>` : `${esc(res.epilogue || '小队失去联系。威胁等级下降 1，可调整干员、配件与插入点后重新部署。')}`}</p></div>
         <div class="results-rating"><div class="rating-letter ${ok ? '' : 'fail'}">${esc(res.rating)}<small>RATING</small></div><div class="rating-meta"><b>综合评分 ${res.score}</b><span>用时 ${fmtTime(res.time)} · 命中率 ${(res.accuracy * 100).toFixed(1)}%</span><span>${res.best ? `该任务最佳 ${res.best.rating} · ${res.best.score}` : '首次完成记录'}</span></div></div>
       </div>
       <div class="results-grid">
@@ -8476,6 +8879,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x.strokeStyle = 'rgba(240,173,47,.45)'; x.lineWidth = 1.5; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(px, py); x.lineTo(tx, ty); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(240,173,47,.9)'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText('目标', tx, ty - 17);
     }
+    drawWarfareMapMarks(x, S, 0.92);
     // corner data
     const D = BP.Director; const objTxt = D.stage ? D.stage.title : ''; const pr = D.detail || D.prompt || '';
     x.save(); x.fillStyle = 'rgba(5,10,12,.78)'; x.fillRect(ox + 10, oy + 10, 300, 50); x.strokeStyle = 'rgba(150,190,200,.25)'; x.strokeRect(ox + 10.5, oy + 10.5, 299, 49);
@@ -8626,6 +9030,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (G.reconT > 0 && d <= 32) return true;
     return false;
   }
+
+  // v7: dynamic battlefield markers (supply crates, intel documents, jammer trailer, mortar warning circles)
+  function drawWarfareMapMarks(x, S, unit) {
+    const W = BP.Warfare; if (!W || !W.active) return;
+    for (const c of W.crates) {
+      if (c.opened) continue; const [mx, my] = S(c.x, c.z); const r = 5.2 * unit;
+      x.save(); x.translate(mx, my); x.rotate(Math.PI / 4); x.fillStyle = '#f0ad2f'; x.strokeStyle = '#1a1208'; x.lineWidth = 1.4 * unit; x.fillRect(-r, -r, r * 2, r * 2); x.strokeRect(-r, -r, r * 2, r * 2); x.restore();
+      x.fillStyle = '#1a1208'; x.font = `900 ${Math.round(8 * unit + 1)}px "DejaVu Sans Mono",monospace`; x.textAlign = 'center'; x.fillText('+', mx, my + 2.5 * unit);
+    }
+    for (const it of W.intels) {
+      if (it.taken) continue; const [mx, my] = S(it.x, it.z); const r = 4.6 * unit;
+      x.save(); x.translate(mx, my); x.rotate(Math.PI / 4); x.strokeStyle = '#63e5ea'; x.lineWidth = 1.6 * unit; x.strokeRect(-r, -r, r * 2, r * 2); x.restore();
+      x.fillStyle = '#63e5ea'; x.fillRect(mx - 1.6 * unit, my - 1.6 * unit, 3.2 * unit, 3.2 * unit);
+    }
+    const jam = G.world && G.world.jammer;
+    if (jam && W.jamActive) {
+      const [mx, my] = S(jam.mesh.position.x, jam.mesh.position.z); const r = 6.4 * unit; const pulse = 1 + Math.sin(G.time * 7) * 0.25;
+      x.save(); x.strokeStyle = '#ff5a4a'; x.fillStyle = '#ff5a4a'; x.lineWidth = 1.8 * unit;
+      x.beginPath(); x.arc(mx, my, r * pulse, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.moveTo(mx, my - r * 0.65); x.lineTo(mx + r * 0.6, my + r * 0.5); x.lineTo(mx - r * 0.6, my + r * 0.5); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(255,90,74,.7)'; x.lineWidth = 1.2 * unit; x.beginPath(); x.arc(mx, my, r * 1.75 * pulse, -0.9, 0.9); x.stroke();
+      x.beginPath(); x.arc(mx, my, r * 2.5 * pulse, -0.8, 0.8); x.stroke();
+      x.restore();
+      x.fillStyle = '#ff8b7c'; x.font = `700 ${Math.round(9 * unit + 1)}px "DejaVu Sans Mono",monospace`; x.textAlign = 'center'; x.fillText('干扰站', mx, my - r * 2.7);
+    }
+    for (const m of W.mortars) {
+      const [mx, my] = S(m.x, m.z); const rr = 4.0 * MAP_SCALE * (unit > 0.8 ? 1 : 0.72);
+      x.save(); x.strokeStyle = 'rgba(255,74,58,.85)'; x.fillStyle = 'rgba(255,74,58,.14)'; x.lineWidth = 1.8 * unit; x.beginPath(); x.arc(mx, my, rr, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore();
+    }
+  }
   function drawMinimap() {
     const canvas = document.getElementById('minimap'); const p = G.player; if (!canvas || !p) return;
     const S = 220; const x = canvas.getContext('2d'); x.clearRect(0, 0, S, S);
@@ -8652,6 +9086,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, 0, 7 * pulse, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -4.5); x.lineTo(4.5, 0); x.lineTo(0, 4.5); x.lineTo(-4.5, 0); x.closePath(); x.fill(); x.restore();
     }
+    drawWarfareMapMarks(x, M, 0.58);
     // enemies
     for (const e of G.enemies) {
       if (!enemyMiniVisible(e, p)) continue; const [ex, ey] = M(e.pos.x, e.pos.z); const r = e.isBoss ? 4.5 : e.isVehicle ? 5.4 : e.isUCAV ? 3.6 : e.isKamikaze ? 2.3 : e.elite ? 3.6 : 2.7;
@@ -9089,6 +9524,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     window.addEventListener('keydown', e => {
       const code = e.code;
+      if (G.mode === 'requisition') {
+        if (code === 'Escape') { e.preventDefault(); BP.Warfare && BP.Warfare.closeRequisition(); return; }
+        if (!e.repeat && /^(Digit|Numpad)[1-3]$/.test(code)) { e.preventDefault(); BP.Warfare && BP.Warfare.choose(parseInt(code.slice(-1), 10) - 1); return; }
+        if (code === 'Tab' || code === 'KeyX' || code === 'Space') e.preventDefault();
+        return;
+      }
       if (code === 'Tab') {
         if (G.mode === 'playing') { e.preventDefault(); BP.openTactical && BP.openTactical(); return; }
         if (G.mode === 'tactical') { e.preventDefault(); BP.closeTransient && BP.closeTransient('tactical'); return; }
@@ -9236,6 +9677,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       renderWorld();
       Input.endFrame();
       return;
+    }
+    if (G.mode === 'requisition') {
+      BP.updateHUD(0); renderWorld(); Input.endFrame(); return;
     }
     if (G.mode === 'tactical' || G.mode === 'command') {
       const dt = dtReal * 0.15; G.runTime += dt;
@@ -9419,7 +9863,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     qaSelectHub(tab) { BP.renderHub(tab); return G.hubTab; },
     qaDeployView(mission, ins) { G.deployMission = mission; G.deployInsertion = ins || 0; BP.renderDeploy(mission); return G.mode; },
     qaSettings(tab, ret) { BP.renderSettings(ret || 'menu', tab || 'controls'); return BP.curOverlayMode(); },
-    qaMenu() { quitToMenu(); return G.mode; }
+    qaMenu() { quitToMenu(); return G.mode; },
+    qaWarfare() {
+      try {
+        const W = BP.Warfare, w = G.world, gs = G.stats || {};
+        return { active: W.active, crates: W.crates.map(c => ({ id: c.id, opened: c.opened })), intels: W.intels.map(i => ({ id: i.id, taken: i.taken })), upgrades: W.upgrades.slice(),
+          mortars: W.mortars.length, mortarBarrages: gs.mortarBarrages || 0, mortarShells: gs.mortarShells || 0, mortarHits: gs.mortarHits || 0,
+          jamActive: !!W.jamActive, jammerFlag: !!G.jammerActive, jamHp: w && w.jammer ? Math.round(w.jammer.hp) : 0, jamDestroyed: !!(w && w.jammer && w.jammer.destroyed),
+          jammerDestroyed: gs.jammerDestroyed || 0, bossP2: !!W.bossP2, bossPhase2: gs.bossPhase2 || 0, intelFound: gs.intelFound || 0, fieldUpgrades: gs.fieldUpgrades || 0, heliFlares: gs.heliFlares || 0, pending: !!W.pending };
+      } catch (e) { return { error: String(e && e.stack ? e.stack : e) }; }
+    },
+    qaOpenCrate(i) { try { const W = BP.Warfare; const c = W.crates[i | 0]; if (!c) return false; if (G.mode !== 'playing') return { mode: G.mode }; W.openCrate(c); return { mode: G.mode, options: W.pending ? W.pending.options.map(o => o.id) : [] }; } catch (e) { recordError(e); return String(e); } },
+    qaChoosePerk(i) { try { return BP.Warfare.choose(i | 0); } catch (e) { recordError(e); return false; } },
+    qaMortarAt(x, z, t) { try { const m = BP.Warfare.forceMortarAt(x, z); if (!m) return null; if (t != null) m.t = t; return { x: m.x, z: m.z, t: m.t }; } catch (e) { recordError(e); return null; } },
+    qaDestroyJammer() { try { const jam = G.world && G.world.jammer; if (!jam) return false; jam.hp = 0; jam.destroyed = true; jam.solid = false; jam.blocksBullets = false; jam.mesh.visible = false; return true; } catch (e) { return false; } },
+    qaSetBossHp(pct) { try { let b = G.boss && G.boss.alive ? G.boss : null; if (!b) b = (G.enemies || []).find(e => e.alive && e.tag === 'jungleBoss'); if (!b) return false; b.hp = Math.max(1, b.maxHp * (pct == null ? 0.5 : pct)); return true; } catch (e) { return false; } },
+    qaHomingRocket() { try { const p = G.player, v = p && p.vehicleRef; if (!v) return false; const pos = { x: v.pos.x + 24, y: v.pos.y + 5, z: v.pos.z }; const dx = v.pos.x - pos.x, dy = (v.pos.y + 1) - pos.y, dz = v.pos.z - pos.z; const l = Math.hypot(dx, dy, dz) || 1; const sp = 26; const r = BP.Director.fireRocket(pos, { x: dx / l * sp, y: dy / l * sp, z: dz / l * sp }, { kind: 'ucav', owner: 'enemy', homing: true, speed: sp, turnRate: 1.5, dmg: 35, radius: 3.5, life: 8, fuse: 8, weapon: { name: 'QA 跟踪导弹', pen: 0.5 } }); return !!r; } catch (e) { recordError(e); return false; } },
+    qaRockets() { return (G.rockets || []).map(r => ({ owner: r.owner, homing: !!r.homing, lostLock: !!r.lostLock, kind: r.kind })); }
   });
 
   // ==========================================================================
@@ -9572,7 +10032,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         pos: new THREE.Vector3(cfg.x, cfg.y != null ? cfg.y : 0, cfg.z), yaw: cfg.yaw || 0, roll: 0, pitch: 0,
         hp: maxHp, maxHp, armor, radius, alive: true, occupied: false, speedCur: 0, velX: 0, velZ: 0, velY: 0,
         fireCd: 0, secondaryCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'boat' ? 520 : 0, shots: 0,
-        recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99
+        recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99,
+        flares: 3, flareCd: 0, flareT: 0, lockWarn: false
       };
       m.root.position.copy(v.pos); m.root.rotation.order = 'YXZ'; m.root.rotation.y = v.yaw;
       m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
@@ -9794,6 +10255,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       // shared timers & status
       v.fireCd = Math.max(0, v.fireCd - dt); v.secondaryCd = Math.max(0, v.secondaryCd - dt);
+      if (v.flareCd > 0) v.flareCd = Math.max(0, v.flareCd - dt); if (v.flareT > 0) v.flareT = Math.max(0, v.flareT - dt); v.lockWarn = false;
       if (v.reloadT > 0) { v.reloadT -= dt; if (v.reloadT <= 0) { v.ammo = v.type === 'heli' ? 350 : 520; BP.toast && BP.toast(v.type === 'heli' ? '30mm 机炮装填完毕' : '甲板炮装填完毕', 'info', 1100); } }
       p.shake = Math.max(0, p.shake - dt * 1.8); p.suppressed = Math.max(0, p.suppressed - dt * 1.6);
       for (const d of p.damageDirs) d.t -= dt; p.damageDirs = p.damageDirs.filter(d => d.t > 0);
@@ -9881,6 +10343,29 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const r of v.rotors) r.rotation.y += dt * (v.reloadT > 0 ? 24 : 48);
       if (v.tailRotor) v.tailRotor.rotation.x += dt * 70;
       if (v.shadowLocal) v.shadowLocal.position.y = -(v.pos.y - 0.05) - 0.05; // shadow hugs ground
+      // v7: missile warning + countermeasure flares (KeyC breaks incoming homing locks)
+      let lockWarn = false;
+      for (const r of (G.rockets || [])) { if (r.alive !== false && r.owner === 'enemy' && r.homing) { const dx0 = r.pos.x - v.pos.x, dy0 = r.pos.y - v.pos.y, dz0 = r.pos.z - v.pos.z; if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < 58 * 58) { lockWarn = true; break; } } }
+      if (lockWarn !== !!v._prevLockWarn) { v._prevLockWarn = lockWarn; v.hudT = 0; }
+      v.lockWarn = lockWarn;
+      if (lockWarn && G.runTime - (v._lockToastT || -99) > 3.0) { v._lockToastT = G.runTime; BP.toast && BP.toast('导弹告警！按 C 释放热诱弹', 'danger', 1700); try { AudioSys.stun && AudioSys.stun(); } catch (e) { } }
+      if (Input.justKeys && Input.justKeys.has('KeyC') && v.justBoarded <= 0) {
+        if (v.flares > 0 && v.flareCd <= 0) {
+          v.flares--; v.flareCd = 4.2; v.flareT = 2.6; v.hudT = 0;
+          if (G.stats) G.stats.heliFlares = (G.stats.heliFlares || 0) + 1;
+          let broken = 0;
+          for (const r of (G.rockets || [])) {
+            if (r.owner === 'enemy' && r.homing) { const dd = Math.hypot(r.pos.x - v.pos.x, r.pos.y - v.pos.y, r.pos.z - v.pos.z); if (dd < 75) { r.homing = false; r.lostLock = true; broken++; } }
+          }
+          try {
+            FX.flash({ x: v.pos.x, y: v.pos.y - 0.2, z: v.pos.z }, 85, 0.2, 0xffc06a);
+            FX.sparkBurst({ x: v.pos.x, y: v.pos.y - 0.3, z: v.pos.z }, { x: 0, y: 1, z: 0 }, 22, 0xffd27a, 11, 0.085, 2.6, 0.9, 0.8);
+          } catch (e) { }
+          try { AudioSys.enemyShot && AudioSys.enemyShot('ucav', 0, 2); } catch (e) { }
+          BP.toast && BP.toast(`热诱弹发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2300);
+        } else if (v.flareCd > 0) BP.toast && BP.toast(`热诱弹装填中 ${v.flareCd.toFixed(1)}s`, 'warn', 1200);
+        else BP.toast && BP.toast('热诱弹已耗尽', 'warn', 1400);
+      }
       // 30mm autocannon
       if (Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
         if (v.ammo <= 0) { v.reloadT = 3.0; v.hudT = 0; BP.toast && BP.toast('30mm 机炮装填中…', 'info', 1200); try { AudioSys.reload && AudioSys.reload(); } catch (e) { } }
@@ -9999,7 +10484,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const hp = Math.max(0, Math.round(v.hp));
       let txt = '';
       if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
-      else if (v.type === 'heli') txt = `直-9「海鹞」武装直升机 · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 30mm 机炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/350'}</b> · 火箭 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> &nbsp;·&nbsp; W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · F 降落`;
+      else if (v.type === 'heli') txt = `${v.name} · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 30mm 机炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/350'}</b> · 火箭 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}C 热诱弹 ×${v.flares}${v.flareCd > 0 ? ' (' + v.flareCd.toFixed(1) + 's)' : ''}</b> &nbsp;·&nbsp; W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · C 热诱弹 · F 降落`;
       else txt = `「海燕」巡逻快艇 · 艇体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 甲板炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/520'}</b> · 76mm <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> &nbsp;·&nbsp; 鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮 · F 靠泊离艇`;
       this.hudEl.innerHTML = txt;
     }
@@ -10152,6 +10637,420 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   };
   BP.Jungle = Jungle;
+})();
+
+
+/* ===== 12_warfare.js ===== */
+// --------------------------------------------------------------------------
+// v7: Battlefield systems — field requisition upgrades, intel pickups, mortar
+// barrages, radio jammer objective, jungle boss phase-2, rain & gunship flares.
+// All logic runs on the CPU main thread; visuals are pooled / minimal draw calls.
+// --------------------------------------------------------------------------
+(function () {
+  'use strict';
+  const BP = window.BP, G = BP.G;
+  const THREE = window.THREE;
+  const clamp = BP.clamp;
+
+  const PERKS = [
+    { id: 'ap', name: '穿甲弹芯', icon: '◈', tag: '弹药', desc: '全武器穿透与伤害 +22%', apply: p => { p.dmgMul = (p.dmgMul || 1) * 1.22; } },
+    { id: 'plates', name: '防弹插板', icon: '▣', tag: '防护', desc: '护甲上限 +50，并立刻充满', apply: p => { p.maxArmor = (p.maxArmor || 100) + 50; p.armor = p.maxArmor; } },
+    { id: 'trauma', name: '战地急救包', icon: '✚', tag: '生存', desc: '生命上限 +20，回复 45 生命并获得 2 支刺激剂', apply: p => { p.maxHp += 20; p.hp = Math.min(p.maxHp, p.hp + 45); p.stims += 2; } },
+    { id: 'uplink', name: '指挥链路', icon: '⌁', tag: '指挥', desc: '指挥点上限 +2，立即补充 2 点并重置巡飞弹冷却', apply: p => { p.maxCp += 2; p.cp = Math.min(p.maxCp, p.cp + 2); if (BP.Director) BP.Director.droneStrikeCd = 0; } },
+    { id: 'adrenaline', name: '战斗肾上腺素', icon: '⚡', tag: '机动', desc: '战术技能冷却 -28%，冲刺与移动速度 +8%', apply: p => { p.skillMax = Math.max(8, (p.skillMax || 22) * 0.72); p.skillCd = 0; p.moveBonus = (p.moveBonus || 1) * 1.08; } },
+    { id: 'grenadier', name: '爆破手背包', icon: '✦', tag: '爆破', desc: '破片手雷 +2，投掷距离更远', apply: p => { p.grenades += 2; p.grenadeRangeMul = (p.grenadeRangeMul || 1) * 1.18; } }
+  ];
+
+  const INTEL = [
+    { id: 'ledger', name: '蝮蛇的走私账本', desc: '记账本显示武器经东栈桥与快艇泊位流入丛林，头目「蝮蛇」在村口布置了无线电干扰车。', x: 103.8, z: 82.2 },
+    { id: 'mine_map', name: '东岸雷区手绘图', desc: '雷区图标注了滩头与林间小径的诡雷绊线，以及前哨和停机坪的换岗时间。', x: 135.2, z: 82.6 },
+    { id: 'codebook', name: '武装分子电台密码本', desc: '密码本记录了迫击炮观察哨的呼号——他们能呼叫炮火覆盖林间开阔地。', x: 116.6, z: 60.2 }
+  ];
+
+  const CRATE_DEFS = [
+    { id: 'beach', title: '滩头补给箱', x: 99.2, z: 75.8 },
+    { id: 'outpost', title: '前哨补给箱', x: 110.2, z: 62.8 },
+    { id: 'village', title: '村落补给箱', x: 120.8, z: 92.8 }
+  ];
+
+  function bump(key, n = 1) { if (G.stats) G.stats[key] = (G.stats[key] || 0) + n; }
+  function setText(id, txt) { const el = document.getElementById(id); if (el) el.textContent = txt; }
+
+  const Warfare = {
+    active: false, prompt: '', upgrades: [], pending: null, _scene: null, _domBuilt: false,
+    crates: [], intels: [], mortars: [], mortarT: 7.0,
+    bossP2: false, jamActive: false, jammerHintT: 0,
+    rain: null, rainDrops: null, rainPos: null,
+    PERKS, INTEL,
+
+    reset() {
+      this.active = false; this.prompt = ''; this.upgrades = []; this.pending = null;
+      this.clearMortars();
+      if (G.jammerActive) G.jammerActive = false;
+      this.jamActive = false; this.bossP2 = false;
+      if (this._ov) this._ov.classList.add('hidden');
+    },
+
+    ensureDom() {
+      if (this._ov) return;
+      let ov = document.getElementById('reqOverlay');
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'reqOverlay'; ov.className = 'req-overlay hidden';
+        document.body.appendChild(ov);
+      }
+      this._ov = ov;
+      this._ov.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-req-idx]') : null;
+        if (btn) this.choose(parseInt(btn.getAttribute('data-req-idx'), 10));
+      });
+    },
+
+    ensureObjects() {
+      const scene = G.world && G.world.scene; if (!scene) return;
+      this.ensureDom();
+      if (this._scene === scene) return;
+      this._scene = scene;
+      const M = G.world.M || {};
+      const wood = M.wood, dark = M.darkMetal, amber = M.glowAmber, cyan = M.glowCyan;
+      this.crates = CRATE_DEFS.map((def, i) => {
+        const root = new THREE.Group();
+        const gy = BP.islandGroundH ? BP.islandGroundH(def.x, def.z) : 0;
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.7, 0.9), wood); body.position.y = gy + 0.38;
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.1, 0.98), dark); lid.position.y = gy + 0.77;
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.08, 1.02), amber); strip.position.y = gy + 0.62;
+        const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), amber); beacon.position.y = gy + 1.3;
+        root.add(body, lid, strip, beacon); root.position.set(def.x, 0, def.z); scene.add(root);
+        return { id: def.id, title: def.title, x: def.x, z: def.z, root, beacon, opened: false, hold: 0 };
+      });
+      this.intels = INTEL.map((def, i) => {
+        const root = new THREE.Group();
+        const gy = BP.islandGroundH ? BP.islandGroundH(def.x, def.z) : 0;
+        const cs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.3), dark); cs.position.y = gy + 0.32;
+        const gl = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.2), cyan); gl.position.y = gy + 0.47;
+        const mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), cyan); mark.position.y = gy + 1.05;
+        root.add(cs, gl, mark); root.position.set(def.x, 0, def.z); scene.add(root);
+        return { id: def.id, name: def.name, desc: def.desc, x: def.x, z: def.z, root, mark, markY: gy + 1.05, taken: false };
+      });
+      this.ensureRain(scene);
+    },
+
+    ensureRain(scene) {
+      if (this.rain) { if (this.rain.parent !== scene) scene.add(this.rain); return; }
+      const N = 220;
+      const pos = new Float32Array(N * 6);
+      this.rainDrops = new Array(N);
+      for (let i = 0; i < N; i++) {
+        const d = { x: (Math.random() - 0.5) * 34, z: (Math.random() - 0.5) * 34, y: 1 + Math.random() * 16, sp: 15 + Math.random() * 9, len: 0.45 + Math.random() * 0.55 };
+        this.rainDrops[i] = d;
+        pos[i * 6] = d.x; pos[i * 6 + 1] = d.y; pos[i * 6 + 2] = d.z;
+        pos[i * 6 + 3] = d.x + 0.16; pos[i * 6 + 4] = d.y + d.len; pos[i * 6 + 5] = d.z + 0.04;
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.LineBasicMaterial({ color: 0xb8d8dc, transparent: true, opacity: 0.24, depthWrite: false });
+      const rain = new THREE.LineSegments(geo, mat); rain.frustumCulled = false; rain.visible = false; rain.renderOrder = 4;
+      this.rain = rain; this.rainPos = pos; scene.add(rain);
+    },
+
+    prepare(missionDef) {
+      this.active = !!(missionDef && missionDef.id === 'tidal' && G.world && G.world.island);
+      this.prompt = ''; this.upgrades = []; this.pending = null;
+      this.clearMortars();
+      this.mortarT = 7.0; this.bossP2 = false; this.jamActive = false; this.jammerHintT = 0;
+      G.jammerActive = false;
+      if (this._ov) this._ov.classList.add('hidden');
+      this.ensureObjects();
+      for (const c of this.crates) { c.opened = false; c.hold = 0; c.root.visible = this.active; }
+      for (const it of this.intels) { it.taken = false; it.root.visible = this.active; }
+      const jam = G.world && G.world.jammer;
+      if (jam) { jam.mesh.visible = false; jam.solid = false; jam.blocksBullets = false; jam.destroyed = false; jam.hp = jam.maxHp || 150; }
+      if (this.rain) this.rain.visible = false;
+    },
+
+    clearMortars() {
+      for (const m of this.mortars) {
+        if (m.ring && m.ring.parent) m.ring.parent.remove(m.ring);
+        if (m.disc && m.disc.parent) m.disc.parent.remove(m.disc);
+        if (m.ring) m.ring.material.dispose();
+        if (m.disc) m.disc.material.dispose();
+      }
+      this.mortars.length = 0;
+    },
+
+    showRequisition(crate, options) {
+      this.ensureDom();
+      const ov = this._ov;
+      ov.innerHTML = `<div class="req-panel">
+        <div class="req-kicker">FIELD REQUISITION // 战地补给</div>
+        <div class="req-head"><span class="req-icon">▤</span><div><h2>${BP.esc(crate.title)}</h2><p>从补给箱中选择一项战术强化 · 全队仅你可使用，选择后补给箱关闭</p></div></div>
+        <div class="req-cards">${options.map((o, i) => `<button class="req-card" data-req-idx="${i}" type="button">
+          <span class="req-key">${i + 1}</span><span class="req-glyph">${o.icon}</span>
+          <span class="req-tag">${o.tag}</span><b>${o.name}</b><small>${o.desc}</small>
+        </button>`).join('')}</div>
+        <div class="req-foot">按 <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> 选择 · <kbd>Esc</kbd> 放弃本次强化</div>
+      </div>`;
+      ov.classList.remove('hidden');
+    },
+
+    openCrate(crate) {
+      if (G.mode !== 'playing' || crate.opened || !this.active) return;
+      const pool = PERKS.slice(), options = [];
+      while (options.length < 3 && pool.length) options.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+      crate.opened = true; crate.hold = 0; crate.root.visible = false;
+      this.pending = { crate, options };
+      G.mode = 'requisition'; G.timeScale = 1;
+      BP.Input.clear && BP.Input.clear();
+      this.showRequisition(crate, options);
+      try { BP.AudioSys && BP.AudioSys.uiBig && BP.AudioSys.uiBig(); } catch (e) { }
+    },
+
+    choose(idx) {
+      if (G.mode !== 'requisition' || !this.pending) return false;
+      const opt = this.pending.options[idx]; if (!opt) return false;
+      const p = G.player; if (!p) return false;
+      try { opt.apply(p); } catch (e) { console.warn('perk apply failed', e); }
+      this.upgrades.push(opt.id); bump('fieldUpgrades');
+      this.pending = null;
+      this.closeRequisition();
+      BP.toast && BP.toast(`战术强化：${opt.name} · ${opt.desc}`, 'good', 3200);
+      BP.radio && BP.radio('OVERSEER // 顾岚', `补给已领取——${opt.name}。继续保持压力，别让敌人重新组织防线。`, 3200);
+      try { BP.AudioSys && BP.AudioSys.objective && BP.AudioSys.objective(); } catch (e) { }
+      return true;
+    },
+
+    closeRequisition(silent = false) {
+      const wasPending = !!this.pending;
+      this.pending = null;
+      if (this._ov) this._ov.classList.add('hidden');
+      if (G.mode === 'requisition') { G.mode = 'playing'; G.timeScale = 1; BP.Input.clear && BP.Input.clear(); }
+      if (wasPending && !silent) BP.toast && BP.toast('已放弃本次强化', 'info', 1600);
+    },
+
+    forceMortarAt(x, z) {
+      const m = this.makeMortar(x, z);
+      if (m) bump('mortarBarrages');
+      return m;
+    },
+
+    makeMortar(x, z, t = 2.35) {
+      const scene = G.world && G.world.scene; if (!scene) return null;
+      if (BP.onLand && !BP.onLand(x, z)) return null;
+      const gy = BP.islandGroundH ? BP.islandGroundH(x, z) : 0;
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xff4433, transparent: true, opacity: 0.78, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      const discMat = new THREE.MeshBasicMaterial({ color: 0xff6a3c, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(3.55, 3.92, 40), ringMat);
+      ring.rotation.x = -Math.PI / 2; ring.position.set(x, gy + 0.55, z); ring.renderOrder = 5;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(3.9, 32), discMat);
+      disc.rotation.x = -Math.PI / 2; disc.position.set(x, gy + 0.5, z); disc.renderOrder = 4;
+      scene.add(ring); scene.add(disc);
+      const m = { x, z, y: gy, t, dur: t, ring, disc };
+      this.mortars.push(m);
+      return m;
+    },
+
+    spawnBarrage() {
+      const p = G.player; if (!p || p.dead || p.vehicleRef) return 0;
+      const pts = [];
+      const add = (x, z) => {
+        if (!BP.onLand || !BP.onLand(x, z)) return;
+        if (pts.some(q => Math.hypot(q.x - x, q.z - z) < 4.2)) return;
+        if (Math.hypot(x - p.pos.x, z - p.pos.z) < 0.8) return;
+        pts.push({ x, z });
+      };
+      // lead the player's current movement a little, but leave escape room
+      add(p.pos.x + clamp((p.vel ? p.vel.x : 0) * 0.55, -2.6, 2.6), p.pos.z + clamp((p.vel ? p.vel.z : 0) * 0.55, -2.6, 2.6));
+      const a2 = Math.random() * Math.PI * 2, d2 = 6.5 + Math.random() * 5.0;
+      add(p.pos.x + Math.cos(a2) * d2, p.pos.z + Math.sin(a2) * d2);
+      let anchor = null;
+      for (const a of G.allies) { if (!a.alive || a.downed) continue; const d = Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z); if (d > 4 && d < 22) { anchor = a; break; } }
+      if (anchor) { const a3 = Math.random() * Math.PI * 2, d3 = 1.5 + Math.random() * 2.8; add(anchor.pos.x + Math.cos(a3) * d3, anchor.pos.z + Math.sin(a3) * d3); }
+      else { const a3 = Math.random() * Math.PI * 2, d3 = 8 + Math.random() * 7; add(p.pos.x + Math.cos(a3) * d3, p.pos.z + Math.sin(a3) * d3); }
+      for (const q of pts) this.makeMortar(q.x, q.z, 2.35);
+      if (pts.length) {
+        bump('mortarBarrages');
+        BP.toast && BP.toast('迫击炮来袭！立刻离开红圈落点', 'danger', 2600);
+        BP.radio && BP.radio('OVERSEER // 顾岚', '侦测到迫击炮弹道！红圈是落点——别停在同一位置，利用茅屋和岩石遮挡！', 3200);
+        try { BP.AudioSys && BP.AudioSys.radio && BP.AudioSys.radio(); } catch (e) { }
+      }
+      return pts.length;
+    },
+
+    explodeMortar(m) {
+      const gy = m.y || 0.2;
+      const center = { x: m.x, y: gy + 0.35, z: m.z };
+      BP.FX && BP.FX.explosion(center, 4.3);
+      try { BP.AudioSys && BP.AudioSys.explosion && BP.AudioSys.explosion(0, 0.2); } catch (e) { }
+      bump('mortarShells');
+      const p = G.player;
+      if (p && !p.dead && !p.vehicleRef) {
+        const d = Math.hypot(p.pos.x - m.x, p.pos.z - m.z);
+        if (d < 4.4) {
+          const f = clamp(1 - d / 5.4, 0.25, 1);
+          p.takeDamage(52 * f, center, { zone: 'body', sourceType: 'mortar' });
+          p.shake = Math.min(1, (p.shake || 0) + 0.55 * f);
+          bump('mortarHits');
+        }
+      }
+      for (const a of G.allies) {
+        if (!a.alive || a.downed) continue;
+        const d = Math.hypot(a.pos.x - m.x, a.pos.z - m.z);
+        if (d < 4.4) a.takeDamage(46 * Math.max(0.2, 1 - d / 5.2), center);
+      }
+      for (const e of G.enemies) {
+        if (!e.alive || e.def.fly || e.isBoat || e.isHeli || e.isJet || e.speed === undefined) continue;
+        const d = Math.hypot(e.pos.x - m.x, e.pos.z - m.z);
+        if (d < 4.4) e.takeDamage(66 * Math.max(0.2, 1 - d / 5.2), 'chest', { weapon: { name: '迫击炮', pen: 0.5 }, sourceType: 'explosion' });
+      }
+    },
+
+    updateJammer(D, p) {
+      const w = G.world; const jam = w && w.jammer; if (!jam) return;
+      const tidal = G.missionDef && G.missionDef.id === 'tidal';
+      const inStage = tidal && D.stageIndex === 6;
+      if (inStage) {
+        if (!this.jamActive && !jam.destroyed) {
+          jam.mesh.visible = true; jam.solid = true; jam.blocksBullets = true; jam.destroyed = false; jam.hp = jam.maxHp || 150;
+          this.jamActive = true; G.jammerActive = true; this.jammerHintT = 16;
+          if (G.squadTactics) G.squadTactics.uavActive = 0;
+          D.hq && D.hq('FRAGO：敌方启动无线电干扰站！无人机链路被压制——摧毁村东的干扰天线拖车，恢复操控手的巡飞弹与侦察机。', 6000);
+          BP.toast && BP.toast('无线电干扰启动 · 无人机打击暂时离线（摧毁村东干扰站）', 'danger', 3800);
+          try { BP.AudioSys && BP.AudioSys.stun && BP.AudioSys.stun(); } catch (e) { }
+        } else if (this.jamActive) {
+          if (jam.destroyed || jam.hp <= 0) {
+            jam.destroyed = true; jam.solid = false; jam.blocksBullets = false; jam.mesh.visible = false; jam.hp = 0;
+            this.jamActive = false; G.jammerActive = false; bump('jammerDestroyed');
+            const jx = jam.mesh.position.x, jz = jam.mesh.position.z;
+            BP.FX && BP.FX.explosion({ x: jx, y: 1.1, z: jz }, 3.4);
+            try { BP.AudioSys && BP.AudioSys.explosion && BP.AudioSys.explosion(0, 0.2); } catch (e) { }
+            BP.toast && BP.toast('无线电干扰站已摧毁 · 无人机链路恢复', 'good', 2800);
+            BP.radio && BP.radio('OVERSEER // 顾岚', '干扰源已清除，操控手重新上线！巡飞弹与侦察机恢复可用，干掉蝮蛇！', 4200);
+            try { BP.AudioSys && BP.AudioSys.objective && BP.AudioSys.objective(); } catch (e) { }
+          } else if (this.jammerHintT > 0) {
+            this.jammerHintT -= 1;
+            if (this.jammerHintT <= 0 && (D.droneStrikeCd || 0) <= 0) BP.toast && BP.toast('无人机链路被干扰 · 先摧毁村东的干扰天线拖车', 'warn', 2600);
+          }
+        }
+      } else if (this.jamActive || G.jammerActive) {
+        this.jamActive = false; G.jammerActive = false; jam.mesh.visible = false; jam.solid = false; jam.blocksBullets = false;
+      }
+    },
+
+    updateBoss(D) {
+      if (this.bossP2) return;
+      if (!(G.missionDef && G.missionDef.id === 'tidal' && D.stageIndex === 6)) return;
+      let boss = (G.boss && G.boss.alive) ? G.boss : null;
+      if (!boss && G.enemies) { for (const e of G.enemies) { if (e.alive && e.tag === 'jungleBoss') { boss = e; break; } } }
+      if (!boss || boss.hp > boss.maxHp * 0.52) return;
+      this.bossP2 = true; bump('bossPhase2');
+      try { BP.AudioSys && BP.AudioSys.stun && BP.AudioSys.stun(); } catch (e) { }
+      BP.toast && BP.toast('蝮蛇进入狂暴二阶段 · 自爆无人机从两翼扑来！', 'danger', 3400);
+      D.hq && D.hq('FRAGO：蝮蛇负伤进入狂暴！他放出两架自爆无人机——先用轻武器清无人机，再集火头目；注意东侧干扰车！', 5200);
+      const spots = [[126.6, 84.2], [113.8, 91.0]];
+      spots.forEach((s, k) => {
+        const nf = BP.navNearestFree ? BP.navNearestFree(s[0], s[1], 4) : { x: s[0], z: s[1] };
+        const e = D.spawnEnemy('loiter', nf.x, nf.z, { alerted: true, name: '自爆无人机', hpMul: 0.85 });
+        if (e) { e.pos.y = 2.4; e.revealT = G.runTime + 20; }
+      });
+    },
+
+    updateRain(dt, p) {
+      const rain = this.rain; if (!rain) return;
+      const q = (G.settings && G.settings.quality) || 'medium';
+      const vis = this.active && q !== 'low' && p && !p.dead && p.pos.x > 62 && (G.mode === 'playing' || G.mode === 'tactical' || G.mode === 'requisition' || G.mode === 'command');
+      rain.visible = vis; if (!vis) return;
+      const cam = G.camera; const cx = cam ? cam.position.x : p.pos.x, cy = cam ? cam.position.y : p.pos.y + 2, cz = cam ? cam.position.z : p.pos.z;
+      rain.position.set(cx, 0, cz);
+      const pos = this.rainPos, drops = this.rainDrops; const top = Math.max(14, cy + 9);
+      for (let i = 0; i < drops.length; i++) {
+        const d = drops[i]; d.y -= d.sp * dt; d.x -= dt * 1.6;
+        if (d.y < Math.max(0.2, cy - 12)) { d.y = top; d.x = (Math.random() - 0.5) * 34; d.z = (Math.random() - 0.5) * 34; }
+        if (d.x < -17) d.x += 34;
+        const o = i * 6;
+        pos[o] = d.x; pos[o + 1] = d.y; pos[o + 2] = d.z;
+        pos[o + 3] = d.x + 0.16; pos[o + 4] = d.y + d.len; pos[o + 5] = d.z + 0.04;
+      }
+      rain.geometry.attributes.position.needsUpdate = true;
+    },
+
+    update(dt) {
+      this.prompt = '';
+      if (!this.active) return;
+      const p = G.player, D = BP.Director, w = G.world;
+      if (!p || !w || !w.island) return;
+      if (G.mode !== 'playing' && G.mode !== 'tactical' && G.mode !== 'command') { this.updateRain(dt, p); return; }
+
+      // intel & crate marker animation
+      const t = G.runTime || 0;
+      for (const it of this.intels) {
+        if (it.taken) continue;
+        it.mark.rotation.y += dt * 2.2; it.mark.position.y = it.markY + Math.sin(t * 2.4 + it.x) * 0.12;
+      }
+      for (const c of this.crates) {
+        if (c.opened) continue;
+        c.beacon.rotation.y -= dt * 1.6; c.beacon.position.y = (BP.islandGroundH ? BP.islandGroundH(c.x, c.z) : 0) + 1.3 + Math.sin(t * 2.8 + c.z) * 0.09;
+      }
+
+      this.updateRain(dt, p);
+
+      // mortar barrage during foot approach / village fight (stages 5 & 6)
+      const stIdx = D.stageIndex === undefined ? -1 : D.stageIndex;
+      if ((stIdx === 5 || stIdx === 6) && !p.dead && !p.vehicleRef && (BP.onLand ? BP.onLand(p.pos.x, p.pos.z) : true)) {
+        this.mortarT -= dt;
+        if (this.mortarT <= 0) { this.spawnBarrage(); this.mortarT = 19 + Math.random() * 7; }
+      } else if (stIdx >= 5) {
+        this.mortarT = Math.min(this.mortarT > 0 ? this.mortarT : 6.5, 6.5);
+      }
+      for (let i = this.mortars.length - 1; i >= 0; i--) {
+        const m = this.mortars[i]; m.t -= dt; const k = clamp(m.t / m.dur, 0, 1);
+        if (m.ring) { m.ring.material.opacity = 0.48 + 0.34 * Math.abs(Math.sin(t * 16)); m.ring.scale.setScalar(1 + k * 0.16); }
+        if (m.disc) m.disc.material.opacity = 0.06 + 0.17 * (1 - k);
+        if (m.t <= 0) {
+          if (m.ring && m.ring.parent) m.ring.parent.remove(m.ring);
+          if (m.disc && m.disc.parent) m.disc.parent.remove(m.disc);
+          if (m.ring) m.ring.material.dispose();
+          if (m.disc) m.disc.material.dispose();
+          this.mortars.splice(i, 1);
+          this.explodeMortar(m);
+        }
+      }
+
+      if (G.mode !== 'playing') return;
+      this.updateJammer(D, p);
+      this.updateBoss(D);
+
+      // on-foot field interactions
+      if (!p.dead && !p.vehicleRef) {
+        let bestCrate = null, bc = 2.5;
+        for (const c of this.crates) { if (c.opened) continue; const d = Math.hypot(p.pos.x - c.x, p.pos.z - c.z); if (d < bc) { bc = d; bestCrate = c; } }
+        let bestIntel = null, bi = 2.2;
+        for (const it of this.intels) { if (it.taken) continue; const d = Math.hypot(p.pos.x - it.x, p.pos.z - it.z); if (d < bi) { bi = d; bestIntel = it; } }
+        if (bestIntel) {
+          this.prompt = `按 F 拾取情报物：${bestIntel.name}`;
+          if (BP.Input.justKeys && BP.Input.justKeys.has('KeyF')) {
+            BP.Input.justKeys.delete('KeyF');
+            bestIntel.taken = true; bestIntel.root.visible = false;
+            bump('intelFound');
+            p.cp = Math.min(p.maxCp, (p.cp || 0) + 1);
+            p.scanT = Math.max(p.scanT || 0, 6);
+            for (const e of G.enemies) { if (!e.alive) continue; const d = Math.hypot(e.pos.x - bestIntel.x, e.pos.z - bestIntel.z); if (d < 42) { e.revealT = Math.max(e.revealT || 0, G.runTime + 8); e.markSpotted && e.markSpotted(); } }
+            BP.toast && BP.toast(`情报已回收：${bestIntel.name} · 指挥点 +1 · 周围敌情已标记`, 'good', 3200);
+            BP.radio && BP.radio('情报分析 · 小队频道', bestIntel.desc, 4600);
+            try { BP.AudioSys && BP.AudioSys.objective && BP.AudioSys.objective(); } catch (e) { }
+            return;
+          }
+        }
+        if (bestCrate) {
+          this.prompt = `按住 F 开启${bestCrate.title}（${Math.round(clamp(bestCrate.hold / 0.5, 0, 1) * 100)}%）`;
+          if (BP.Input.down && BP.Input.down('KeyF')) {
+            bestCrate.hold += dt;
+            if (bestCrate.hold >= 0.5) { this.openCrate(bestCrate); return; }
+          } else if (bestCrate.hold > 0) bestCrate.hold = Math.max(0, bestCrate.hold - dt * 2.2);
+        }
+      }
+    }
+  };
+
+  BP.Warfare = Warfare;
+  window.Warfare = Warfare;
 })();
 
 

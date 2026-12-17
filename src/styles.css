@@ -836,3 +836,30 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 .d-right-intel { font-size: 11px; line-height: 1.55; }
 
 #app.boss-active #radio { top: 172px; }
+
+
+/* ==========================================================================
+   v7: Field requisition (supply crate 3-choice overlay)
+   ========================================================================== */
+.req-overlay{position:fixed;inset:0;z-index:3200;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,rgba(10,26,30,.72),rgba(2,7,9,.9) 72%);backdrop-filter:blur(3px);animation:reqFade .18s ease-out}
+.req-overlay.hidden{display:none!important}
+@keyframes reqFade{from{opacity:0}to{opacity:1}}
+@keyframes reqRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.req-panel{width:min(1040px,calc(100vw - 56px));padding:26px 30px 22px;background:linear-gradient(160deg,rgba(10,24,28,.97),rgba(5,13,16,.98));border:1px solid rgba(240,173,47,.42);box-shadow:0 24px 80px rgba(0,0,0,.62),inset 0 0 0 1px rgba(99,229,234,.08);position:relative;animation:reqRise .22s ease-out}
+.req-panel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#f0ad2f,#63e5ea)}
+.req-kicker{font:700 11px/1 "Bahnschrift","DejaVu Sans Mono",monospace;letter-spacing:.24em;color:#63e5ea;opacity:.85;margin-bottom:16px}
+.req-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.req-head .req-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:rgba(240,173,47,.14);border:1px solid rgba(240,173,47,.55);color:#f0ad2f;font-size:24px;flex:0 0 46px}
+.req-head h2{margin:0 0 5px;font:800 27px/1.1 "Bahnschrift","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#f3f7f8;letter-spacing:.02em}
+.req-head p{margin:0;font:500 12.5px/1.5 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#93aab1}
+.req-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.req-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;padding:18px 16px 16px;background:linear-gradient(170deg,rgba(20,44,50,.92),rgba(9,22,26,.96));border:1px solid rgba(120,175,186,.32);color:#e8f2f3;cursor:pointer;font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;transition:transform .13s ease,border-color .13s ease,background .13s ease,box-shadow .13s ease;overflow:hidden}
+.req-card:hover,.req-card:focus-visible{border-color:#f0ad2f;background:linear-gradient(170deg,rgba(36,62,62,.96),rgba(12,28,30,.98));transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 1px rgba(240,173,47,.28);outline:none}
+.req-card .req-key{position:absolute;right:11px;top:10px;width:23px;height:23px;display:flex;align-items:center;justify-content:center;font:800 13px/1 "DejaVu Sans Mono",monospace;color:#0b1416;background:#f0ad2f;border-radius:2px}
+.req-card .req-glyph{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:23px;color:#f0ad2f;background:rgba(240,173,47,.1);border:1px solid rgba(240,173,47,.4);margin-bottom:2px}
+.req-card .req-tag{font:700 10px/1 "DejaVu Sans Mono",monospace;letter-spacing:.16em;color:#63e5ea;text-transform:uppercase}
+.req-card b{font:800 18px/1.25 "Bahnschrift","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#f4f8f9}
+.req-card small{font:500 12.5px/1.55 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#a9bfc5}
+.req-foot{margin-top:18px;padding-top:12px;border-top:1px solid rgba(120,175,186,.18);font:500 12px/1.4 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#839aa2;text-align:center}
+.req-foot kbd{display:inline-block;min-width:18px;padding:1px 5px;margin:0 2px;border:1px solid rgba(240,173,47,.6);border-radius:3px;background:rgba(240,173,47,.1);color:#f0ad2f;font:700 11px/1.4 "DejaVu Sans Mono",monospace;text-align:center}
+@media (max-width:820px){.req-cards{grid-template-columns:1fr}.req-panel{padding:20px}}

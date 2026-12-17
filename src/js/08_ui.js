@@ -66,10 +66,27 @@
     if (ISL) {
       const [ix, iy] = W2M(ISL.x, ISL.z);
       x.save();
-      x.fillStyle = 'rgba(112, 102, 70, .85)'; x.strokeStyle = 'rgba(190, 172, 110, .55)'; x.lineWidth = 2;
-      x.beginPath(); x.ellipse(ix, iy, ISL.vx * MAP_SCALE, ISL.vz * MAP_SCALE, 0, 0, Math.PI * 2); x.fill(); x.stroke();
-      x.fillStyle = '#1c3826'; x.beginPath(); x.ellipse(ix, iy, 26.4 * MAP_SCALE, 21.4 * MAP_SCALE, 0, 0, Math.PI * 2); x.fill();
-      x.strokeStyle = 'rgba(130, 190, 140, .28)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+      const polyPts = (pts, sx = 1) => { x.beginPath(); pts.forEach((p, i) => { const px2 = ISL.x + (p.x - ISL.x) * sx, pz2 = ISL.z + (p.z - ISL.z) * sx; const [mx, my] = W2M(px2, pz2); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); }); x.closePath(); };
+      if (ISL.shapePts && ISL.shapePts.length) {
+        // v7: irregular coastline — shallow shelf halo, wet sand, textured-looking plateau, interior knolls & rocky rim
+        polyPts(ISL.shapePts, 1.13); x.fillStyle = 'rgba(42, 104, 110, .30)'; x.fill();
+        polyPts(ISL.shapePts, 1.045); x.fillStyle = 'rgba(122, 116, 88, .55)'; x.fill();
+        polyPts(ISL.shapePts, 1); x.fillStyle = 'rgba(152, 137, 95, .92)'; x.fill(); x.strokeStyle = 'rgba(206, 185, 122, .68)'; x.lineWidth = 2; x.stroke();
+        polyPts(ISL.grassPts || ISL.shapePts, 0.9); x.fillStyle = '#1c3826'; x.fill(); x.strokeStyle = 'rgba(130, 190, 140, .30)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+        if (ISL.grassPts) { polyPts(ISL.grassPts, 0.78); x.fillStyle = 'rgba(38, 74, 46, .55)'; x.fill(); }
+        // interior hill / knoll shading blobs
+        [[108.4, 84.0, 4.3], [113.6, 73.6, 3.1], [133.2, 68.6, 4.4], [118.4, 58.4, 3.2], [126.6, 65.6, 3.0], [115.6, 81.4, 5.2]].forEach(([hx2, hz2, hr], i) => {
+          const [mx, my] = W2M(hx2, hz2); x.fillStyle = `rgba(74, 112, 64, ${0.20 + (i % 2) * 0.06})`; x.beginPath(); x.ellipse(mx, my, hr * MAP_SCALE * 0.9, hr * MAP_SCALE * 0.66, 0.4 * i, 0, Math.PI * 2); x.fill();
+          x.strokeStyle = 'rgba(126, 166, 104, .22)'; x.lineWidth = 1; x.stroke();
+        });
+        // scattered rocks on the rim
+        [[143.6, 86.4], [145.2, 72.2], [138.2, 96.0], [121.6, 54.2], [95.4, 79.2]].forEach(([rx, rz]) => { const [mx, my] = W2M(rx, rz); x.fillStyle = 'rgba(84, 96, 86, .8)'; x.beginPath(); x.arc(mx, my, 2.6, 0, Math.PI * 2); x.fill(); });
+      } else {
+        x.fillStyle = 'rgba(112, 102, 70, .85)'; x.strokeStyle = 'rgba(190, 172, 110, .55)'; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(ix, iy, ISL.vx * MAP_SCALE, ISL.vz * MAP_SCALE, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+        x.fillStyle = '#1c3826'; x.beginPath(); x.ellipse(ix, iy, 26.4 * MAP_SCALE, 21.4 * MAP_SCALE, 0, 0, Math.PI * 2); x.fill();
+        x.strokeStyle = 'rgba(130, 190, 140, .28)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+      }
       const jr = (G.world.routes || []).find(r => r.name === '丛林渗透路线');
       if (jr) { x.strokeStyle = 'rgba(160, 130, 82, .65)'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); jr.pts.forEach((p, i) => { const [mx, my] = W2M(p[0], p[1]); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); }); x.stroke(); }
       for (const t of (G.world.treePts || [])) { const [tx, ty] = W2M(t.x, t.z); x.fillStyle = 'rgba(46, 96, 62, .82)'; x.beginPath(); x.arc(tx, ty, 1.7, 0, Math.PI * 2); x.fill(); }
@@ -756,7 +773,7 @@
     const html = `<div class="results-shell"><div class="results-inner">
       <div class="results-top ${ok ? '' : 'fail'}">
         <div><div class="kicker">${ok ? '行动成功 // AFTER ACTION REPORT' : '行动失败 // SIGNAL LOST'}</div><h2>${ok ? `<em>行动成功</em>` : `<em>行动失败</em>`} <span style="color:#e9f1f2;font-size:.56em;font-family:var(--mono);letter-spacing:.06em">OP-${esc(BP.MISSIONS_BY_ID[res.missionId] ? BP.MISSIONS_BY_ID[res.missionId].num : '--')} · ${esc(res.missionName)}</span></h2>
-          <p class="results-sub">${ok ? `${res.veteran ? '【老兵协议】' : ''}${esc(res.operatorName || '')} 小队（${res.squadSize || 10} 人编制）完成 ${res.objectives} 个阶段目标，击倒 ${res.kills} 名敌军。${res.squadRoleStats ? `接敌 ${res.squadRoleStats.contacts || 0} 次 · 交替掩护跃进 ${res.squadRoleStats.bounds || 0} 次 · 压制 ${res.squadRoleStats.suppressBursts || 0} 发${res.squadRoleStats.tankKills ? ` · 击毁坦克 ${res.squadRoleStats.tankKills}` : ''}${res.squadRoleStats.droneKills ? ` · 击落无人机 ${res.squadRoleStats.droneKills}` : ''}${res.squadRoleStats.airKills ? ` · 击落战机/武直 ${res.squadRoleStats.airKills}` : ''}${res.squadRoleStats.boatKills ? ` · 击沉快艇 ${res.squadRoleStats.boatKills}` : ''}${res.squadRoleStats.atRockets ? ` · 反装甲火箭 ${res.squadRoleStats.atRockets}` : ''}${res.squadRoleStats.droneStrikes ? ` · 无人机打击 ${res.squadRoleStats.droneStrikes}` : ''}${res.squadRoleStats.medicHeals ? ` · 卫生员救治 ${res.squadRoleStats.medicHeals}` : ''}${res.squadRoleStats.uavSorties ? ` · 侦察无人机 ${res.squadRoleStats.uavSorties} 架次` : ''}。` : ''}<br><b style="color:var(--cyan)">${esc(res.epilogue || '')}</b>` : `${esc(res.epilogue || '小队失去联系。威胁等级下降 1，可调整干员、配件与插入点后重新部署。')}`}</p></div>
+          <p class="results-sub">${ok ? `${res.veteran ? '【老兵协议】' : ''}${esc(res.operatorName || '')} 小队（${res.squadSize || 10} 人编制）完成 ${res.objectives} 个阶段目标，击倒 ${res.kills} 名敌军。${res.squadRoleStats ? `接敌 ${res.squadRoleStats.contacts || 0} 次 · 交替掩护跃进 ${res.squadRoleStats.bounds || 0} 次 · 压制 ${res.squadRoleStats.suppressBursts || 0} 发${res.squadRoleStats.tankKills ? ` · 击毁坦克 ${res.squadRoleStats.tankKills}` : ''}${res.squadRoleStats.droneKills ? ` · 击落无人机 ${res.squadRoleStats.droneKills}` : ''}${res.squadRoleStats.airKills ? ` · 击落战机/武直 ${res.squadRoleStats.airKills}` : ''}${res.squadRoleStats.boatKills ? ` · 击沉快艇 ${res.squadRoleStats.boatKills}` : ''}${res.squadRoleStats.atRockets ? ` · 反装甲火箭 ${res.squadRoleStats.atRockets}` : ''}${res.squadRoleStats.droneStrikes ? ` · 无人机打击 ${res.squadRoleStats.droneStrikes}` : ''}${res.squadRoleStats.medicHeals ? ` · 卫生员救治 ${res.squadRoleStats.medicHeals}` : ''}${res.squadRoleStats.uavSorties ? ` · 侦察无人机 ${res.squadRoleStats.uavSorties} 架次` : ''}。` : ''}${res.warStats && (res.warStats.intelFound || res.warStats.fieldUpgrades || res.warStats.mortarBarrages || res.warStats.jammerDestroyed || res.warStats.heliFlares) ? `<br><span style="color:var(--amber)">v7 战场统计：</span> 战地强化 ${res.warStats.fieldUpgrades || 0} 次 · 情报物 ${res.warStats.intelFound || 0}/3 · 迫击炮落弹 ${res.warStats.mortarShells || 0} 发 · 干扰站摧毁 ${res.warStats.jammerDestroyed || 0} · 自爆二阶段 ${res.warStats.bossPhase2 || 0} · 热诱弹 ${res.warStats.heliFlares || 0}` : ''}<br><b style="color:var(--cyan)">${esc(res.epilogue || '')}</b>` : `${esc(res.epilogue || '小队失去联系。威胁等级下降 1，可调整干员、配件与插入点后重新部署。')}`}</p></div>
         <div class="results-rating"><div class="rating-letter ${ok ? '' : 'fail'}">${esc(res.rating)}<small>RATING</small></div><div class="rating-meta"><b>综合评分 ${res.score}</b><span>用时 ${fmtTime(res.time)} · 命中率 ${(res.accuracy * 100).toFixed(1)}%</span><span>${res.best ? `该任务最佳 ${res.best.rating} · ${res.best.score}` : '首次完成记录'}</span></div></div>
       </div>
       <div class="results-grid">
@@ -868,6 +885,7 @@
       x.strokeStyle = 'rgba(240,173,47,.45)'; x.lineWidth = 1.5; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(px, py); x.lineTo(tx, ty); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(240,173,47,.9)'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText('目标', tx, ty - 17);
     }
+    drawWarfareMapMarks(x, S, 0.92);
     // corner data
     const D = BP.Director; const objTxt = D.stage ? D.stage.title : ''; const pr = D.detail || D.prompt || '';
     x.save(); x.fillStyle = 'rgba(5,10,12,.78)'; x.fillRect(ox + 10, oy + 10, 300, 50); x.strokeStyle = 'rgba(150,190,200,.25)'; x.strokeRect(ox + 10.5, oy + 10.5, 299, 49);
@@ -1018,6 +1036,36 @@
     if (G.reconT > 0 && d <= 32) return true;
     return false;
   }
+
+  // v7: dynamic battlefield markers (supply crates, intel documents, jammer trailer, mortar warning circles)
+  function drawWarfareMapMarks(x, S, unit) {
+    const W = BP.Warfare; if (!W || !W.active) return;
+    for (const c of W.crates) {
+      if (c.opened) continue; const [mx, my] = S(c.x, c.z); const r = 5.2 * unit;
+      x.save(); x.translate(mx, my); x.rotate(Math.PI / 4); x.fillStyle = '#f0ad2f'; x.strokeStyle = '#1a1208'; x.lineWidth = 1.4 * unit; x.fillRect(-r, -r, r * 2, r * 2); x.strokeRect(-r, -r, r * 2, r * 2); x.restore();
+      x.fillStyle = '#1a1208'; x.font = `900 ${Math.round(8 * unit + 1)}px "DejaVu Sans Mono",monospace`; x.textAlign = 'center'; x.fillText('+', mx, my + 2.5 * unit);
+    }
+    for (const it of W.intels) {
+      if (it.taken) continue; const [mx, my] = S(it.x, it.z); const r = 4.6 * unit;
+      x.save(); x.translate(mx, my); x.rotate(Math.PI / 4); x.strokeStyle = '#63e5ea'; x.lineWidth = 1.6 * unit; x.strokeRect(-r, -r, r * 2, r * 2); x.restore();
+      x.fillStyle = '#63e5ea'; x.fillRect(mx - 1.6 * unit, my - 1.6 * unit, 3.2 * unit, 3.2 * unit);
+    }
+    const jam = G.world && G.world.jammer;
+    if (jam && W.jamActive) {
+      const [mx, my] = S(jam.mesh.position.x, jam.mesh.position.z); const r = 6.4 * unit; const pulse = 1 + Math.sin(G.time * 7) * 0.25;
+      x.save(); x.strokeStyle = '#ff5a4a'; x.fillStyle = '#ff5a4a'; x.lineWidth = 1.8 * unit;
+      x.beginPath(); x.arc(mx, my, r * pulse, 0, Math.PI * 2); x.stroke();
+      x.beginPath(); x.moveTo(mx, my - r * 0.65); x.lineTo(mx + r * 0.6, my + r * 0.5); x.lineTo(mx - r * 0.6, my + r * 0.5); x.closePath(); x.fill();
+      x.strokeStyle = 'rgba(255,90,74,.7)'; x.lineWidth = 1.2 * unit; x.beginPath(); x.arc(mx, my, r * 1.75 * pulse, -0.9, 0.9); x.stroke();
+      x.beginPath(); x.arc(mx, my, r * 2.5 * pulse, -0.8, 0.8); x.stroke();
+      x.restore();
+      x.fillStyle = '#ff8b7c'; x.font = `700 ${Math.round(9 * unit + 1)}px "DejaVu Sans Mono",monospace`; x.textAlign = 'center'; x.fillText('干扰站', mx, my - r * 2.7);
+    }
+    for (const m of W.mortars) {
+      const [mx, my] = S(m.x, m.z); const rr = 4.0 * MAP_SCALE * (unit > 0.8 ? 1 : 0.72);
+      x.save(); x.strokeStyle = 'rgba(255,74,58,.85)'; x.fillStyle = 'rgba(255,74,58,.14)'; x.lineWidth = 1.8 * unit; x.beginPath(); x.arc(mx, my, rr, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore();
+    }
+  }
   function drawMinimap() {
     const canvas = document.getElementById('minimap'); const p = G.player; if (!canvas || !p) return;
     const S = 220; const x = canvas.getContext('2d'); x.clearRect(0, 0, S, S);
@@ -1044,6 +1092,7 @@
       x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, 0, 7 * pulse, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -4.5); x.lineTo(4.5, 0); x.lineTo(0, 4.5); x.lineTo(-4.5, 0); x.closePath(); x.fill(); x.restore();
     }
+    drawWarfareMapMarks(x, M, 0.58);
     // enemies
     for (const e of G.enemies) {
       if (!enemyMiniVisible(e, p)) continue; const [ex, ey] = M(e.pos.x, e.pos.z); const r = e.isBoss ? 4.5 : e.isVehicle ? 5.4 : e.isUCAV ? 3.6 : e.isKamikaze ? 2.3 : e.elite ? 3.6 : 2.7;

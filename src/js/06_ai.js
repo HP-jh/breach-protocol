@@ -1788,6 +1788,7 @@
       g.visible = false; G.world.scene.add(g); this._uavMesh = g; return g;
     },
     deploySquadUAV(op) {
+      if (G.jammerActive) return false;
       const sq = G.squadTactics; if (!sq || sq.uavActive > 0.8) return false;
       sq.uavActive = 5.6; sq.uavT = 0; sq.uavOp = op || null;
       BP.radio && BP.radio('无人机操控手 · ' + (op ? op.name : '小队'), '小型侦察机升空，前方热源标记中。', 2300);
@@ -2007,6 +2008,8 @@
       SquadTactics.reset();
       FX.reset();
       if (BP.Jungle) BP.Jungle.reset();
+      if (BP.Warfare) BP.Warfare.reset();
+      G.jammerActive = false;
       this.airTargets = []; this.prompt = ''; this.detail = '';
       this.droneStrikeCd = 0;
     },
@@ -2014,7 +2017,7 @@
       this.reset();
       G.missionDef = missionDef; G.mission = missionDef.id;
       G.stats = G.stats || {};
-      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0;
+      G.stats.totalKills = 0; G.stats.allyKills = 0; G.stats.allyDowns = 0; G.stats.grenadesThrown = 0; G.stats.coversDestroyed = 0; G.stats.timesHit = 0; G.stats.spotted = 0; G.stats.bossKills = 0; G.stats.bossPhase = 0; G.stats.bossShocks = 0; G.stats.stageReached = 0; G.stats.objectives = 0; G.stats.tankShots = 0; G.stats.ucavMissiles = 0; G.stats.ucavShared = 0; G.stats.enemyDroneHits = 0; G.stats.tankEngineHits = 0; G.stats.tankKills = 0; G.stats.droneKills = 0; G.stats.swarmLaunches = 0; G.stats.rocketKills = 0; G.stats.airKills = 0; G.stats.boatKills = 0; G.stats.flagshipKilled = 0; G.stats.heliMissiles = 0; G.stats.jetMissiles = 0; G.stats.boatShots = 0; G.stats.playerTankShots = 0; G.stats.playerHeliShots = 0; G.stats.playerBoatShots = 0; G.stats.vehicleBoards = 0; G.stats.vehicleKills = 0; G.stats.airKills = 0; G.stats.droneStrikes = 0; G.stats.medicHeals = 0; G.stats.atRockets = 0; G.stats.uavSorties = 0; G.stats.iedsDefused = 0; G.stats.iedsTriggered = 0; G.stats.jungleBossKills = 0; G.stats.fieldUpgrades = 0; G.stats.intelFound = 0; G.stats.mortarBarrages = 0; G.stats.mortarShells = 0; G.stats.mortarHits = 0; G.stats.jammerDestroyed = 0; G.stats.bossPhase2 = 0; G.stats.heliFlares = 0; G.jammerActive = false;
       G.focusTarget = null; G.boss = null; G.command = 'advance';
       G.smokes = [];
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
@@ -2053,6 +2056,7 @@
       }
       // v6: prepare jungle IEDs / hazards for this mission
       if (BP.Jungle) BP.Jungle.prepare(missionDef);
+      if (BP.Warfare) BP.Warfare.prepare(missionDef);
       // stage begin
       this.beginStage(0);
     },
@@ -2151,6 +2155,7 @@
       if (BP.VehicleSys) BP.VehicleSys.update(dt);
       SquadTactics.update(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
+      if (BP.Warfare) BP.Warfare.update(dt);
       // update enemies & keep per-frame movement for animation
       for (const e of G.enemies) {
         if (e.alive) { const before = e.lastPos; const bx = e.pos.x, bz = e.pos.z; before.copy(e.pos); e.update(dt); e._vx = e.moving ? Math.sin(e.yaw) * e.def.speed : 0; e._vz = e.moving ? Math.cos(e.yaw) * e.def.speed : 0; updateEnemyMovementVisuals(e, dt); e.lastPos.set(bx, e.pos.y, bz); }
@@ -2172,6 +2177,7 @@
       if (!this.stageActive || !this.stage) return;
       this.updateStage(dt);
       if (BP.Jungle && BP.Jungle.prompt) { this.prompt = this.prompt ? (BP.Jungle.prompt + ' · ' + this.prompt) : BP.Jungle.prompt; }
+      if (BP.Warfare && BP.Warfare.prompt) { this.prompt = this.prompt ? (BP.Warfare.prompt + ' · ' + this.prompt) : BP.Warfare.prompt; }
       if (this.stageFlash > 0) this.stageFlash = Math.max(0, this.stageFlash - dt * 1.2);
     },
     updateStage(dt) {
@@ -2489,7 +2495,8 @@
         // UCAV missile: steer toward player with limited turn rate; smoke screen or loss of sight breaks lock
         if (r.homing && r.owner === 'enemy' && p && !p.dead) {
           const tx = p.pos.x, ty = p.pos.y + 0.95, tz = p.pos.z;
-          if (BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
+          if (p.vehicleRef && p.vehicleRef.type === 'heli' && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+          else if (BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
           else {
             const cur = r.vel.length() || sp.speed || 26;
             let dx = tx - r.pos.x, dy = ty - r.pos.y, dz = tz - r.pos.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
@@ -2964,6 +2971,7 @@
     issueCommand(cmd) {
       const p = G.player; if (!p || p.dead) return false;
       if (cmd === 'drone') {
+        if (G.jammerActive) { BP.toast('无线电干扰中 · 无人机打击链路离线（先摧毁村东干扰站）', 'warn', 2400); AudioSys.dryFire(); return false; }
         const op = G.allies.find(a => a.alive && !a.downed && a.roleId === 'drone');
         if (!op) { BP.toast('无人机操控手倒地 · 无法执行打击指令', 'warn', 2000); AudioSys.dryFire(); return false; }
         if ((this.droneStrikeCd || 0) > 0) { BP.toast(`无人机操控手装填中 · ${Math.ceil(this.droneStrikeCd)}s`, 'warn', 1800); AudioSys.dryFire(); return false; }

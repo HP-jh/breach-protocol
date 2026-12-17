@@ -251,3 +251,42 @@ V2 · 优化 + 补充玩法 + 本机真机实测（2026-12-16）
 - **跨任务与 v6.1 功能回归（`/tmp/qa_v6_regress.py`）**：silent(3 阶段)/harbor(4)/blackout(4)/tidal(8) 全部启动 allies=9、errors=[]；仅 tidal 有 7 枚 IED；指挥轮盘打开成功、`issueCommand('drone')` 消耗 1 CP/冷却≈12s/`droneStrikes=1`；坦克登乘前进 5.59m；直升机升空 y 0.62→4.84；水面阻挡（85,55 阻挡 / 港区 & 岛内可走）通过；全程 `errors=[]`。
 - **截图（`qa/`）**：`68_deploy_tidal_v6.png`（OP-04 部署页）、`69_island_map_v6.png`（战术地图含丛林岛/小径/IED/OUTPOST/LZ/PAD/H）、`70_beach_landing_v6.png`（抢滩登陆滩头 + 10 人小队进入丛林小径）、`71_ied_defuse_v6.png`（诡雷拆除提示）、`72_outpost_terminal_v6.png`（东岸前哨终端接入）、`73_airclear_pad_v6.png`（停机坪直-9「雨林」与队友）、`74_heli_airbattle_v6.png`（直-9「雨林」雨林上空空战）、`75_jungle_boss_v6.png`（丛林村落头目「蝮蛇」与武装分子）、`76_lz_extract_v6.png`（LZ 撤离 56%）、`77_island_aerial_v6.png`（直升机俯瞰丛林岛全貌）。
 - **未做**：VM 无真实 GPU，未在 P 真机采 GPU 帧率；性能结论以 v6.1 优化 + 本轮结构指标（354 colliders / 133×94 nav / 52 树）为准，不伪造真机数据。
+
+## v7 玩法丰富化 + 地图真实化（最终构建 1,502,008 bytes，sha256 `5aa5385513035fbdb4f074cbd4d6a7888d45e84958390398262297ff84b36ab2`，modules=13）
+
+### v7 新增内容
+- **新模块 `12_warfare.js`（`BP.Warfare`）**：战地补给箱 ×3（滩头 99.2,75.8 / 东岸前哨 110.2,62.8 / 林间村落 120.8,92.8）——按住 F 0.6 秒打开 `#reqOverlay`，随机三选一（6 种强化：穿甲弹芯 `dmgMul×1.22`、防弹插板 `maxArmor+50`、战地急救包 `maxHp+20/回复45/stims+2`、指挥链路 `maxCp+2/立即+2 CP/重置巡飞弹 CD`、战斗肾上腺素 `skillMax×0.72/moveBonus×1.08`、爆破手背包 `手雷+2/投掷距离×1.18`）；数字键 1/2/3 或点击选择，Esc 放弃。
+- **情报物 ×3**：蝮蛇的走私账本（103.8,82.2）、雷区部署图（135.2,82.6）、港口密码本（116.6,60.2）；F 拾取 → +1 CP、6 秒扫描（标记 42m 内敌人）、`stats.intelFound`。
+- **迫击炮弹幕**：`tidal` 第 5/6 阶段且玩家在岛上步行时动态生成；红圈预警 2.35 秒、爆炸半径约 4.4m；伤害 玩家 52×衰减 / 队友 46 / 敌人 66；`stats.mortarBarrages/mortarShells/mortarHits`。
+- **无线电干扰站**：世界对象 `world.jammer`（126.8,92.2，150HP，stage 6 激活）；激活时禁止 `issueCommand('drone')`、`deploySquadUAV` 返回 false、终止现有 UAV；摧毁后恢复链路并 `stats.jammerDestroyed+1`。
+- **头目「蝮蛇」二阶段**：血量 ≤52% 触发；FRAGO 播报 + 两翼召唤 2 架自爆无人机（nav 吸附后约 128.4,84.5 与 113.0,92.0，y=2.3，reveal 20 秒）；`stats.bossPhase2`。
+- **直-9 热诱弹**：`C` 键；`flares=3`、CD 4.2 秒、窗口 2.6 秒；58m 内敌方跟踪火箭 → HUD「⚠ 导弹告警」+ toast + 告警音；释放清除 75m 内 homing 火箭的锁定（`lostLock=true`）；登机 0.28 秒内不响应以防误触；`stats.heliFlares`。
+- **雨林天气/氛围**：x>62 且非 `low` 画质时 220 条跟随雨丝 + 5 片林间薄雾。
+- **地图真实化（`03_level.js`）**：`islandMul(angle)` 不规则海岸（湿沙/泡沫/浅水环/草地共用轮廓）；`islandGroundH(x,z)` 0.5m 高度网格 + 6 座圆丘 + 4 处平整区接入 `floorAt()`；程序化 Canvas 纹理 `sand/jungleGround/mud/thatch/bark/camo/corrugated/leaf`；重写 `buildJungleIsland`：登陆艇残骸/跳板/拒马/油桶/沙袋/标牌、地堡+铁皮顶+伪装网+天线+发电机+油囊+终端桌+观察塔前哨、停机坪+风向袋+伪装帐篷、5 间高脚茅屋+竹篱+篝火+晾架、干扰拖车、约 50 阔叶树+12 棕榈+8 竹林+90 蕨灌草+70 草簇+巨石+倒木；修复极坐标草地地形索引绕序（背面剔除导致整片草地不可见）。
+- **UI/策略接入**：`07_strategy.js` 的 OP-04 文案/敌情/OPORD/FRAGO 全面更新；`08_ui.js` 战术地图按 72 点轮廓绘制不规则岛并新增补给箱（琥珀菱形+）、情报（青色菱形）、干扰站（红圈+波纹）、迫击炮红圈，结算页新增 v7 战场统计行。
+- **性能取向**：v7 新系统全部为 CPU 逻辑 + 复用现有 FX；雨丝 `low` 画质关闭；岛区静态场景合并 1,947 个源 mesh → 29 批（`savedCalls=1918`）；无新增外部资源。
+
+### v7 功能 QA（最终构建，vm Playwright Chromium 1440×900，`/tmp/qa_v7_final_check.py` 等）
+- **启动/场景 smoke**：`page errors=[]`、`__BP.errors=[]`；`tidal` 10 人启动成功；`shapePts=72 / grassPts=72 / treePts=50`、`colliders=381`；关键点 `onLand=true`；`Warfare.active=true`，3 补给箱 / 3 情报 / jammer hp150。
+- **补给箱**：靠近前哨补给箱出现「按住 F 开启前哨补给箱（0%）」；按 F 0.62 秒 → `mode='requisition'`、`#reqOverlay` 显示 3 张卡片（`opts=['plates','ap','uplink']` 等随机三选一）；`Esc` → 回到 `playing`、`pending=false`、`crate.opened=true`、`upgrades=[]`；另一轮按数字键选择 `plates` → `maxArmor/armor 100→150`、`upgrades=['plates']`、`fieldUpgrades=1`；最终构建按 Digit1 选 `uplink` → `mode='playing'`、`upgrades=['uplink']`、`fieldUpgrades=1`。真实 `pg.keyboard.press('Digit1'/'Escape')` 触发 keydown 拦截通过。
+- **情报物**：靠近出现「按 F 拾取情报物：蝮蛇的走私账本」；按 F → `taken=true`、图标隐藏、`intelFound=1`、CP 4→5（另一轮 6→7）、`scanT=5.98`。
+- **迫击炮**：强制落点后 `ring.visible=true`；6m 外落弹玩家 HP 100→100（不受伤）、`shells=1`；中心直击 HP 100→78.2、`hits=1`；`barrages=2 / shells=2`。
+- **干扰站与二阶段**：推进至 stage 6 后 `jamActive=true`、jammer 可见且 solid、hp150；`issueCommand('drone')` 返回 `false`；`qaSetBossHp(0.5)` 后 `bossP2=true`、`stats.bossPhase2=1`、新增 2 架 `loiter`（nav 落点 128.4,84.5 / 113.0,92.0，y=2.3）；`qaDestroyJammer()` 后 `jamActive=false`、`jamDestroyed=true`、`jammerDestroyed=1`，再下达 `drone` 返回 `true`、生成 3 架友方巡飞弹、CP 3→2。
+- **直-9 热诱弹**：登机等待 0.35 秒后生成前方 24m 敌方跟踪火箭 → `lockWarn=true`、HUD 出现「⚠ 导弹告警」；按 C → `flares 3→2`、`flareT=2.54`、`flareCd=4.14`、`heliFlares=1`，火箭变为 `homing=false/lostLock=true`；toast「热诱弹发射 · 剩余 ×2 · 已诱骗 1 枚导弹」；HUD 显示「C 热诱弹 ×2 (4.2s)」。
+- **完整结算闭环**：累计补给强化 + 情报 + 迫击炮 + 摧毁干扰站 + 触发头目二阶段后清敌，推进到 stage 7 进入 LZ 坚守 1.8 秒 → `mode='results'`；结算文字包含「v7 战场统计：战地强化 1 次 · 情报物 1/3 · 迫击炮落弹 1 发 · 干扰站摧毁 1 · 自爆二阶段 1 · 热诱弹 0」；全程 `page errors=[] / __BP.errors=[]`。
+
+### 测试中发现并修复的问题（v7）
+1. `12_warfare.js` 未引入 `clamp`（模块作用域隔离）→ 补给箱交互触发 `ReferenceError: clamp is not defined`；已在模块顶部 `const clamp = BP.clamp`，重建后补给箱流程通过。
+2. OP-04 头目「蝮蛇」使用 `warlord` 类型（`elite:true`）而非 `boss:true`，`G.boss` 为空 → 实战中二阶段永不触发；`Warfare.updateBoss` 与 `qaSetBossHp` 改为回退按 `tag==='jungleBoss'` 查找存活头目，QA 验证二阶段正常触发。
+3. 导弹告警出现时载具 HUD 最多延迟一个节流周期（约 0.25s）才刷新 → `lockWarn` 状态变化时强制 `v.hudT=0`，告警立即显示。
+4. 首轮截图 `79_landing_beach_v7.png` 视角朝外海、`86_jammer_trailer_v7.png` 被茅屋遮挡 → 重拍滩头地面视角（沿泥径望向前哨/密林）并从东侧近距拍干扰拖车（展示天线杆+青色终端），采用 `/tmp/jam_c.png` 作为 86。
+
+### v7 截图（vm，最终构建 1440×900）
+- 场景：`qa/78_island_aerial_v7.png`（空中俯瞰不规则海岸/圆丘/沙滩/密林）、`qa/79_landing_beach_v7.png`（滩头小径地面视角）、`qa/80_outpost_v7.png`（前哨地堡/标牌/观察塔/雨丝）、`qa/81_village_v7.png`（高脚茅屋村落/LZ/停机坪）、`qa/82_pad_v7.png`（停机坪/风向袋/伪装帐篷/远眺灯塔）。
+- 玩法：`qa/83_requisition_overlay_v7.png`（战地补给三选一界面）、`qa/84_boss_phase2_v7.png`（头目二阶段村落混战 + FRAGO + 头目血条 280/560）、`qa/85_heli_flares_v7.png`（雨林上空直-9 热诱弹诱骗导弹 + HUD 热诱弹 ×2）、`qa/86_jammer_trailer_v7.png`（村东干扰天线拖车与无线电压制提示）、`qa/87_tactical_map_v7.png`（不规则岛 + 补给/情报/干扰/迫击炮标记的战术地图）、`qa/88_intel_pickup_v7.png`（情报物拾取提示）、`qa/89_mortar_warning_v7.png`（村落迫击炮红圈预警）、`qa/90_results_v7.png`（含 v7 战场统计的结算页）。
+- 发布用重命名：`78→v7_01_island_aerial.png`、`79→v7_02_landing_beach.png`、`80→v7_03_outpost.png`、`81→v7_04_village.png`、`82→v7_05_pad.png`、`83→v7_06_requisition.png`、`84→v7_07_boss_phase2.png`、`85→v7_08_heli_flares.png`、`86→v7_09_jammer.png`、`87→v7_10_tactical_map.png`、`88→v7_11_intel.png`、`89→v7_12_mortar.png`（90 仅保留于 `qa/`）。
+
+### v7 已知限制 / 未做
+- VM 无真实 GPU（SwiftShader 软件渲染），v7 未新增真机 GPU 帧率/手感采样；延迟与核显表现以 v6.1 优化与 v7 零新增 GPU 负载的结构保证为准，不伪造真机数据。
+- 迫击炮红圈/干扰站/头目二阶段/热诱弹为游戏化机制；`openCrate` 放弃后箱子仍算开启（设计如此，避免反复刷强化）。
+- 已归档源码、QA 脚本与备份：`/tmp/qa_v7_*.py`、`/tmp/*.v6.bak.*` 为构建过程文件，未进入发布仓库。

@@ -115,7 +115,8 @@
         pos: new THREE.Vector3(cfg.x, cfg.y != null ? cfg.y : 0, cfg.z), yaw: cfg.yaw || 0, roll: 0, pitch: 0,
         hp: maxHp, maxHp, armor, radius, alive: true, occupied: false, speedCur: 0, velX: 0, velZ: 0, velY: 0,
         fireCd: 0, secondaryCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'boat' ? 520 : 0, shots: 0,
-        recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99
+        recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99,
+        flares: 3, flareCd: 0, flareT: 0, lockWarn: false
       };
       m.root.position.copy(v.pos); m.root.rotation.order = 'YXZ'; m.root.rotation.y = v.yaw;
       m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
@@ -337,6 +338,7 @@
       }
       // shared timers & status
       v.fireCd = Math.max(0, v.fireCd - dt); v.secondaryCd = Math.max(0, v.secondaryCd - dt);
+      if (v.flareCd > 0) v.flareCd = Math.max(0, v.flareCd - dt); if (v.flareT > 0) v.flareT = Math.max(0, v.flareT - dt); v.lockWarn = false;
       if (v.reloadT > 0) { v.reloadT -= dt; if (v.reloadT <= 0) { v.ammo = v.type === 'heli' ? 350 : 520; BP.toast && BP.toast(v.type === 'heli' ? '30mm 机炮装填完毕' : '甲板炮装填完毕', 'info', 1100); } }
       p.shake = Math.max(0, p.shake - dt * 1.8); p.suppressed = Math.max(0, p.suppressed - dt * 1.6);
       for (const d of p.damageDirs) d.t -= dt; p.damageDirs = p.damageDirs.filter(d => d.t > 0);
@@ -424,6 +426,29 @@
       for (const r of v.rotors) r.rotation.y += dt * (v.reloadT > 0 ? 24 : 48);
       if (v.tailRotor) v.tailRotor.rotation.x += dt * 70;
       if (v.shadowLocal) v.shadowLocal.position.y = -(v.pos.y - 0.05) - 0.05; // shadow hugs ground
+      // v7: missile warning + countermeasure flares (KeyC breaks incoming homing locks)
+      let lockWarn = false;
+      for (const r of (G.rockets || [])) { if (r.alive !== false && r.owner === 'enemy' && r.homing) { const dx0 = r.pos.x - v.pos.x, dy0 = r.pos.y - v.pos.y, dz0 = r.pos.z - v.pos.z; if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < 58 * 58) { lockWarn = true; break; } } }
+      if (lockWarn !== !!v._prevLockWarn) { v._prevLockWarn = lockWarn; v.hudT = 0; }
+      v.lockWarn = lockWarn;
+      if (lockWarn && G.runTime - (v._lockToastT || -99) > 3.0) { v._lockToastT = G.runTime; BP.toast && BP.toast('导弹告警！按 C 释放热诱弹', 'danger', 1700); try { AudioSys.stun && AudioSys.stun(); } catch (e) { } }
+      if (Input.justKeys && Input.justKeys.has('KeyC') && v.justBoarded <= 0) {
+        if (v.flares > 0 && v.flareCd <= 0) {
+          v.flares--; v.flareCd = 4.2; v.flareT = 2.6; v.hudT = 0;
+          if (G.stats) G.stats.heliFlares = (G.stats.heliFlares || 0) + 1;
+          let broken = 0;
+          for (const r of (G.rockets || [])) {
+            if (r.owner === 'enemy' && r.homing) { const dd = Math.hypot(r.pos.x - v.pos.x, r.pos.y - v.pos.y, r.pos.z - v.pos.z); if (dd < 75) { r.homing = false; r.lostLock = true; broken++; } }
+          }
+          try {
+            FX.flash({ x: v.pos.x, y: v.pos.y - 0.2, z: v.pos.z }, 85, 0.2, 0xffc06a);
+            FX.sparkBurst({ x: v.pos.x, y: v.pos.y - 0.3, z: v.pos.z }, { x: 0, y: 1, z: 0 }, 22, 0xffd27a, 11, 0.085, 2.6, 0.9, 0.8);
+          } catch (e) { }
+          try { AudioSys.enemyShot && AudioSys.enemyShot('ucav', 0, 2); } catch (e) { }
+          BP.toast && BP.toast(`热诱弹发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2300);
+        } else if (v.flareCd > 0) BP.toast && BP.toast(`热诱弹装填中 ${v.flareCd.toFixed(1)}s`, 'warn', 1200);
+        else BP.toast && BP.toast('热诱弹已耗尽', 'warn', 1400);
+      }
       // 30mm autocannon
       if (Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
         if (v.ammo <= 0) { v.reloadT = 3.0; v.hudT = 0; BP.toast && BP.toast('30mm 机炮装填中…', 'info', 1200); try { AudioSys.reload && AudioSys.reload(); } catch (e) { } }
@@ -542,7 +567,7 @@
       const hp = Math.max(0, Math.round(v.hp));
       let txt = '';
       if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
-      else if (v.type === 'heli') txt = `直-9「海鹞」武装直升机 · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 30mm 机炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/350'}</b> · 火箭 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> &nbsp;·&nbsp; W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · F 降落`;
+      else if (v.type === 'heli') txt = `${v.name} · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 30mm 机炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/350'}</b> · 火箭 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}C 热诱弹 ×${v.flares}${v.flareCd > 0 ? ' (' + v.flareCd.toFixed(1) + 's)' : ''}</b> &nbsp;·&nbsp; W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · C 热诱弹 · F 降落`;
       else txt = `「海燕」巡逻快艇 · 艇体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 甲板炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/520'}</b> · 76mm <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> &nbsp;·&nbsp; 鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮 · F 靠泊离艇`;
       this.hudEl.innerHTML = txt;
     }

@@ -349,7 +349,7 @@
           const en = hitEnemy, zone = hitZone;
           const falloff = this.falloff(eT, s);
           const zoneMul = zone === 'head' ? (en.isBoss ? 1.55 : 2.0) : zone === 'limb' ? 0.72 : 1.0;
-          const dmg = s.dmg * zoneMul * falloff;
+          const dmg = s.dmg * (this.dmgMul || 1) * zoneMul * falloff;
           const res = en.takeDamage(dmg, zone, { point: endPoint, weapon: s, dir: { x: dx, y: dy, z: dz }, source: this, sourceType: 'player' });
           if (res && res.dealt > 0) {
             anyHit = true; hitEnemies.add(en); if (zone === 'head' && res.dealt > dmg * 0.9) anyHead = true;
@@ -470,7 +470,8 @@
       const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
       const dir = new THREE.Vector3(-Math.sin(this.yaw) * cp, sp, -Math.cos(this.yaw) * cp);
       const origin = new THREE.Vector3(this.pos.x + dir.x * 0.5, this.pos.y + this.eyeHeight - 0.12, this.pos.z + dir.z * 0.5);
-      if (BP.Director) BP.Director.spawnGrenade(origin, new THREE.Vector3(dir.x * 11 + this.vel.x * .4, dir.y * 11 + 3.6, dir.z * 11 + this.vel.z * .4), 2.2, 'player');
+      const gs = 11 * (this.grenadeRangeMul || 1);
+      if (BP.Director) BP.Director.spawnGrenade(origin, new THREE.Vector3(dir.x * gs + this.vel.x * .4, dir.y * gs + 3.6, dir.z * gs + this.vel.z * .4), 2.2, 'player');
       this.throwing = 0.55; AudioSys.switchWeapon();
       return true;
     }
@@ -572,7 +573,7 @@
       let wishX = fwdX * iz + rightX * ix, wishZ = fwdZ * iz + rightZ * ix; const wl = Math.hypot(wishX, wishZ);
       if (wl > 0.001) { wishX /= wl; wishZ /= wl; }
       this.sprinting = wantSprint && iz > 0 && wl > 0 && !this.crouched && !this.sliding && !this.dead && this.healing <= 0 && (this.adsActive === false || this.adsT < 0.2) && this.meleeT < 0;
-      const spdMul = (w.s.moveMul || 1) * (this.skillBuffT > 0 ? 1.25 : 1) * (this.healing > 0 ? 0.8 : 1) * (this.adsT > 0.5 ? 0.72 : 1) * (this.sprinting ? 1 : 1);
+      const spdMul = (w.s.moveMul || 1) * (this.moveBonus || 1) * (this.skillBuffT > 0 ? 1.25 : 1) * (this.healing > 0 ? 0.8 : 1) * (this.adsT > 0.5 ? 0.72 : 1) * (this.sprinting ? 1 : 1);
       let maxSpeed = this.sliding ? 10.4 : this.crouched ? CROUCH : this.sprinting ? SPRINT : WALK;
       maxSpeed *= spdMul;
       if (this.sliding) {
