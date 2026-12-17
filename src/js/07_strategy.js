@@ -1,0 +1,495 @@
+/* ==========================================================================
+   07_strategy.js  Operators, missions, loadouts, saves, results & meta loop
+   ========================================================================== */
+(function () {
+  'use strict';
+  const BP = window.BP;
+  const { clamp, rand, G, AudioSys } = BP;
+
+  const DEFAULT_SETTINGS = {
+    sensitivity: 1.0, invertY: false, fov: 88, adsToggle: false, damageNumbers: true, screenShake: 1.0,
+    masterVolume: 0.7, quality: 'auto', showFps: false, colorblind: false, reducedMotion: false, hudScale: 1.0, hudOpacity: 1.0
+  };
+  const OPERATORS = [
+    { id: 'assault', role: '突击', roleEn: 'ASSAULT', name: '雷隼 / KESTREL', callsign: 'KESTREL', passive: '破门本能：换弹速度 +15%', skillName: '突进脉冲', skill: '8 秒内移动速度 +25%，后坐力 -30%。', cooldown: 22, color: '#f0ad2f', req: null, reqText: '初始可用' },
+    { id: 'recon', role: '侦察', roleEn: 'RECON', name: '夜枭 / NIGHTOWL', callsign: 'NIGHTOWL', passive: '热迹：小地图持续显示 22 米内的敌军', skillName: '鹰眼扫描', skill: '标记 28 米内全部敌军 8 秒，并提升威胁感知。', cooldown: 20, color: '#54dfe5', req: 'complete:silent', reqText: '完成「静默插入」解锁' },
+    { id: 'support', role: '支援', roleEn: 'SUPPORT', name: '磐石 / ANVIL', callsign: 'ANVIL', passive: '战地急救：刺激剂 +1，脱战回血上限提高到 85', skillName: '补给脉冲', skill: '当前武器备弹 +30%，护甲 +30，附近队友回复 25 生命。', cooldown: 26, color: '#8ddf9a', req: null, reqText: '初始可用' },
+    { id: 'expert', role: '专家', roleEn: 'SPECIALIST', name: '幽灵 / SPECTER', callsign: 'SPECTER', passive: '轻装：开镜与切枪速度 +18%', skillName: '电磁干扰', skill: '瘫痪 12 米内敌军 5 秒（Boss 1.5 秒）。', cooldown: 28, color: '#b0a4ff', req: 'complete:harbor', reqText: '完成「港口风暴」解锁' }
+  ];
+  const COMMANDER = { name: '顾岚', en: 'OVERSEER', callsign: 'OVERSEER', title: '上级指挥官 · 特遣指挥舰 AEGIS-7' };
+  const STORY_ARCHIVE = [
+    { id: 'prologue', tag: '序章', title: '阿苏尔港失联', text: '2147 年，私人港口城市 Port Azure 的自治当局突然切断了与联合特遣队的全部上行链路。情报显示，前海关情报官「灰鹭」正在向不明买家出售港口通行名单与冷链封条记录。特遣队指挥舰 AEGIS-7 在夜幕后抵达外海，你被授权接管「破阵」小队。' },
+    { id: 'silent', tag: 'OP-01', title: '静默插入 · 名单', req: 'silent', text: '西仓库终端里的名单比预想更长：除了货主，还有四名自治当局的现役军官。灰鹭在终端被接入前就试图从北侧货架撤离，最终被小队截停。OVERSEER 将名单封存，要求在港口风暴行动前完成对指挥站的正面施压。' },
+    { id: 'harbor', tag: 'OP-02', title: '港口风暴 · 三处支点', req: 'harbor', text: '控制点 A/B/C 被依次拿下。堆场里那辆「铁砧」坦克和头顶的「鹞鹰」无人机说明敌方已经动用合成兵种，但指挥站上行链路的最后一段日志显示：所有被切断的信道都指向同一个重装信号「WARDEN-09」。它不是雇佣兵，而是港口旧防务系统留下的半自主指挥核心，仍在执行封锁协议。' },
+    { id: 'blackout', tag: 'OP-03', title: '断线 · 典狱长', req: 'blackout', text: '数据回传完成后，WARDEN-09 启动「断线」预案：宁可让整座港口失联，也不交出上行链路。小队在指挥站中庭顶住巡飞弹蜂群与装甲反扑，击倒典狱长，为 AEGIS-7 打开了进入 Port Azure 的主信道。' },
+    { id: 'tidal', tag: 'OP-04', title: '潮汐制空 · 三栖突击', req: 'tidal', text: '东栈桥泊位上的坦克、武装直升机与巡逻快艇同时投入战斗。十人小队击沉「黑鲨」后驾艇抢滩东岸丛林岛，渗透东岸前哨夺取终端数据，再登上「雨林」直-9 与来袭敌机争夺雨林上空；随后徒步进入丛林，在诡雷与武装分子的伏击里击毙头目「蝮蛇」，从林间 LZ 撤离。' }
+  ];
+  const COMMS = {
+    contact: [
+      '接敌！全体寻找掩体，A 组压制，B 组准备跃进。',
+      '敌方开火了。压制组先钉住他们，机动组不要走直线！',
+      '雷达上出现交火热源。按交替掩护程序推进，别让一侧火力断档。'
+    ],
+    half: [
+      'FRAGO：阶段过半。敌方预备队可能从翼侧摸上来，留一只眼睛看小地图。',
+      'FRAGO：干得不错，但别停火。交替跃进，先占住下一个掩体再换弹。'
+    ],
+    allyDown: [
+      '有人倒下了！先清掉压制点，队友 15 秒后会重新归队。',
+      '注意伤员位置，压制组加大火力，给救援留出窗口。'
+    ],
+    lowHp: [
+      '你的生命信号在掉！找掩体，用刺激剂，别单独冲。',
+      'OVERSEER 提醒：先活下来，再完成任务。退到掩体后重整小队。'
+    ],
+    bossPhase2: [
+      'FRAGO：WARDEN-09 进入过载阶段，射速和机动都在上升！保持距离，集火核心。',
+      '典狱长过载了！冲击波会击退附近单位——拉开 7 米，用掩体卡视角。'
+    ],
+    wave: [
+      'FRAGO：敌方增援正在接近，交替掩护守住当前位置。',
+      'FRAGO：侦测到新热源，敌方小队分两翼压上，注意侧翼报告。'
+    ],
+    tank: [
+      'FRAGO：敌方主战坦克进场！轻武器只会跳弹——用 AT-9 破甲弹打正面，或绕到车体后方打引擎舱。它被压制时会放烟转移，别追烟。',
+      'FRAGO：装甲目标「铁砧」进入战区！步兵先散开，别和坦克停在同一条直线上；烟幕能遮断它的炮手视线，AT-9 瞄准车体后部收益最高。'
+    ],
+    ucav: [
+      'FRAGO：高空发现「鹞鹰」察打无人机！它在给地面敌军校射，导弹靠视线锁定——进建筑、放烟幕，或者集火把它打下来。',
+      'FRAGO：敌机在头顶盘旋并共享我方位置！别在开阔地停留，烟雾弹能让它的导弹丢失锁定，重武器可将其击落。'
+    ],
+    swarm: [
+      'FRAGO：巡飞弹蜂群接近！它们血薄但会分散包抄，别让一架逼近到三米内；用自动武器或榴弹逐个击落，掩体和烟幕也能干扰近炸。',
+      'FRAGO：多架巡飞弹从不同方向压上来！保持移动、背靠掩体，把火力分配到最近的两架，别在原地换弹。'
+    ],
+    heli: [
+      'FRAGO：敌「秃鹫」武装直升机进入战区！它的 30mm 机炮会扫射开阔地，导弹靠视线锁定——用武装直升机机炮/火箭反打，或借掩体让坦克主炮解决它。',
+      'FRAGO：头顶有旋翼声！「秃鹫」武直在绕圈猎杀，别站在空地中央；听到导弹告警立刻横向机动或拉烟。'
+    ],
+    jet: [
+      'FRAGO：高速空情！「海东青」攻击机正在建立攻击航线，导弹几秒后发射；放烟幕、躲进建筑，或者升空用机炮/火箭迎头截击。',
+      'FRAGO：敌攻击机掠过头顶！它转弯半径大，抓住它脱离的窗口输出；烟幕能切断导弹锁定。'
+    ],
+    boat: [
+      'FRAGO：海面发现「水蛭」突击快艇！它们会绕着你转圈打炮，别在栈桥尽头停留——按 F 登乘巡逻艇，用甲板炮和 76mm 舰炮迎击。',
+      'FRAGO：快艇编队从港外压上来了！它们的主炮是曲射弹道，航行时保持横向机动；坦克主炮和直升机火箭也能反舰。'
+    ]
+  };
+  const INS_NORTH = [
+    { id: 'gate', name: '北闸门', sub: 'NORTH GATE', desc: '正面进入中央堆场，掩体多，接敌最快。', x: 0, z: -37, yaw: Math.PI, route: '中线' },
+    { id: 'west', name: '西侧通道', sub: 'SERVICE LANE', desc: '贴近西仓库北门，适合潜入或绕后。', x: -42, z: -33.5, yaw: -2.73, route: '西线' },
+    { id: 'pier', name: '东栈桥', sub: 'EAST PIER', desc: '进入集装箱区北口，可利用堆叠箱体掩护。', x: 42.5, z: -35, yaw: 2.36, route: '东线' }
+  ];
+  const INS_SOUTH = [
+    { id: 'cmd_north', name: '指挥站北门', sub: 'CMD NORTH', desc: '直接进入指挥站主入口，最快接管上行链路。', x: 23, z: 17.4, yaw: Math.PI, route: '中线' },
+    { id: 'yard_west', name: '西南转运区', sub: 'SERVICE YARD', desc: '从西侧通道接近指挥站侧门，避开正面火力。', x: -13, z: 25, yaw: -1.66, route: '西线' },
+    { id: 'cmd_east', name: '东侧码头', sub: 'EAST QUAY', desc: '沿栈桥进入指挥站东门，便于最终撤离。', x: 44, z: 20, yaw: 2.03, route: '东线' }
+  ];
+  // v5: littoral / vehicle-bay insertions (east pier gate, tank bay, helicopter pad)
+  const INS_TIDE = [
+    { id: 'tide_pier', name: '东栈桥闸口', sub: 'EAST PIER GATE', desc: '东栈桥泊位旁：巡逻快艇就在泊位外侧，坦克与直升机在港区南道 / 西南停机坪泊位，靠近后按 F 直接登乘。', x: 44.2, z: 17.2, yaw: -Math.PI / 2, route: '东线' },
+    { id: 'tide_tank', name: '南道坦克泊位', sub: 'TANK BAY', desc: '出生在主战坦克旁：沿南侧大道即可驾车推进，或直接驶向港区腹地。', x: 29.0, z: 37.0, yaw: 1.57, route: '东线' },
+    { id: 'tide_heli', name: '西南停机坪', sub: 'HELI PAD', desc: '紧邻武装直升机停机位，起飞即可进入空战航线。', x: -27.5, z: 31.5, yaw: -2.58, route: '西线' }
+  ];
+  const MISSIONS = [
+    {
+      id: 'silent', num: '01', name: '静默插入', en: 'SILENT INSERT', tag: '渗透 / 情报 / 暗杀', difficulty: '低威胁',
+      desc: '夜间从北侧泊位渗入 Port Azure。接入西仓库的海关情报终端，清除叛变情报官「灰鹭」，随后从东南停机坪撤离。',
+      longDesc: '三条进入路线均可抵达西仓库。建议压低姿态、利用消音器与仓库立柱掩护；一旦触发警报，敌方小队会相互呼叫并尝试侧翼包抄。',
+      threatDelta: 0, rewardMult: 1.0, req: null, reqText: '初始可用', threatBase: 1,
+      reward: { xp: 480, supply: 130, intel: 40, parts: 14, reputation: 60 },
+      enemySummary: '步枪兵 ×6 · 突击兵 ×2 · 狙击手 ×1 · 目标「灰鹭」×1 · 撤离阶段巡飞弹蜂群 ×4',
+      enemyComp: [['步枪兵', 6, '中距离点射，会找掩体并盲射压制'], ['突击兵', 2, '快速侧翼贴近，近距离高射速'], ['狙击手', 1, '红外预警激光，远距离高伤害'], ['目标「灰鹭」', 1, '精英目标，护甲提高，击杀后掉落补给'], ['巡飞弹蜂群', 4, '撤离阶段从下方逼近，分散包抄、近炸；可被任意武器击落']],
+      modifier: { name: '夜色掩护', desc: '敌方基础视野 -12%，但中弹后压制更难恢复。', enemyViewMul: 0.88, enemySpreadMul: 1.06 },
+      recommended: '主武器：VK-7「游隼」 / SY-12「蜂群」；配件：红点 + 补偿器；支援：烟雾（可遮断无人机）。',
+      opening: 'OVERSEER → 破阵：夜幕后从北泊位渗入 Port Azure，接入海关终端、清除「灰鹭」并带回名单。动作要轻，但别把命丢在仓库里。',
+      opord: {
+        situation: 'Port Azure 自治当局切断上行链路已 14 小时。前情报官「灰鹭」藏在西仓库，携带港口通行名单；北侧泊位守备薄弱，东栈桥有狙击手观察哨。',
+        mission: '小队于 04:20 前从北侧渗入，接入西仓库情报终端，清除「灰鹭」，从东南停机坪撤离。',
+        execution: '先接入终端，再根据名单定位灰鹭。全程利用掩体与交替掩护：A 组压制，B 组跃进。撤离阶段会遭遇巡飞弹蜂群：分散移动、用自动火力或 SY-12 蜂群抢先反制，烟雾可干扰近炸。',
+        intent: '目的：夺回名单并切断敌方情报网；关键任务：终端数据完整回传、灰鹭无法带走副本。终端被触发后敌方会迅速警觉，不必强求无声。',
+        support: '消音器、烟雾弹与侦察无人机能降低接敌压力；面对蜂群时可换用 SY-12 蜂群发射器以蜂制蜂。',
+        signal: '无线电频道 OPS-1 全程在线；接敌按 3D 格式报告，指挥轮 X 下达指令，Tab 查看战术图。'
+      },
+      storyTitle: '名单',
+      epilogue: 'OVERSEER：名单已封存。灰鹭的市场买家里有四名现役军官——这不是走私，而是一次里应外合的夺港行动。休息十分钟，下个目标：正面突入港口。',
+      insertions: INS_NORTH,
+      stages: [
+        { type: 'hack', title: '潜入西仓库，接入情报终端', radio: '北侧泊位已突破。西仓库终端在冷库东侧，接入并下载海关名单。', point: [-40.0, -5.2], radius: 3.4, hold: 3.0, fragoMid: 'FRAGO：红外热源靠近西仓库。敌方巡逻队会沿中线与北门搜索，继续接入，别惊动外围。',
+          spawn: [
+            { type: 'rifleman', x: -32.5, z: -13.5, yaw: 2.4 }, { type: 'rifleman', x: -29.0, z: 3.5, yaw: 3.5 },
+            { type: 'assault', x: -7.5, z: -21.0, yaw: Math.PI }, { type: 'rifleman', x: 6.5, z: -7.5, yaw: Math.PI },
+            { type: 'sniper', x: 39.5, z: 1.5, yaw: 0.9 }
+          ] },
+        { type: 'kill', title: '清除目标：情报官「灰鹭」', targetId: 'hvt', radio: '终端数据确认「灰鹭」藏在仓库北侧货架后。清除他，别让他带走名单。', point: [-41.0, -14.0], radius: 4.0, fragoMid: 'FRAGO：灰鹭有贴身护卫，交火后敌方会向仓库北侧机动包抄，卡住通道。',
+          spawn: [
+            { type: 'hvt', x: -41.2, z: -14.8, tag: 'hvt', yaw: 0.9 }, { type: 'assault', x: -36.5, z: -6.5, yaw: 2.2 },
+            { type: 'rifleman', x: -29.0, z: -15.5, yaw: 2.8 }
+          ] },
+        { type: 'extract', title: '前往东南停机坪撤离', radio: '名单已回传。撤离直升机正在东南停机坪待命，沿东侧栈桥或西南转运区撤离。', point: [40, 34], radius: 4.4, fragoMid: 'FRAGO：撤离区上空发现巡飞弹蜂群！它们血薄但会分散俯冲，别在一处停留，用自动火力逐个击落。',
+          spawn: [ { type: 'assault', x: 30.5, z: 5.5, yaw: 3.6 }, { type: 'rifleman', x: 37.5, z: 16.5, yaw: 3.0 }, { type: 'swarm', x: 35, z: 21, count: 4, alerted: true } ] }
+      ]
+    },
+    {
+      id: 'harbor', num: '02', name: '港口风暴', en: 'HARBOR STORM', tag: '正面突击 / 区域控制', difficulty: '中威胁',
+      desc: '对 Port Azure 发起正面强攻。依次压制西仓库入口、集装箱堆场与南侧指挥站，建立三个控制点后从停机坪撤离。',
+      longDesc: '三个控制区必须肃清区域内敌军后才会开始累积控制进度。敌方会呼叫增援并主动侧翼，指挥小队交替推进能显著降低队友倒地概率。',
+      threatDelta: 1, rewardMult: 1.15, req: 'complete:silent', reqText: '完成「静默插入」解锁', threatBase: 2,
+      reward: { xp: 720, supply: 190, intel: 55, parts: 24, reputation: 95 },
+      enemySummary: '步枪兵 ×8 · 突击兵 ×7 · 狙击手 ×1 · 重装兵 ×2 · 主战坦克 ×1 · 察打无人机 ×1 · 巡飞弹蜂群 ×3 · 增援若干',
+      enemyComp: [['步枪兵', 8, '中距离火力与压制'], ['突击兵', 7, '近距侧翼与冲点'], ['重装兵', 2, '高护甲、长点射压制'], ['狙击手', 1, '封锁东侧集装箱通道'], ['「铁砧」主战坦克', 1, 'B 点守备：高护甲、主炮范围杀伤；轻武器跳弹，绕后打引擎舱'], ['「鹞鹰」察打无人机', 1, 'C 点上空盘旋校射，发射可被烟幕打断锁定的导弹'], ['巡飞弹蜂群', 3, '撤离阶段多向俯冲自爆']],
+      modifier: { name: '强攻节奏', desc: '敌方生命 +5%，但友军伤害 +10%，控制区奖励更高。', enemyHpMul: 1.05, enemySpreadMul: 0.96, allyDmgMul: 1.1 },
+      recommended: '主武器：拒马 AT-9（打坦克）或 Mk-19 榴弹；副选 Bastion；支援：烟雾 + 弹药空投；干员：专家（EMP 可瘫痪无人机与坦克观瞄）。',
+      opening: 'OVERSEER → 破阵：这次不藏了。从北侧打进去，依次拿下 A/B/C 三个支点，给敌方一点真正的压力。我会看着你们的侧翼。',
+      opord: {
+        situation: '名单暴露后敌方加强了堆场与指挥站守备：西仓库入口机枪封锁，东部集装箱区有狙击手和重装兵，南侧指挥站三门前均筑有掩体。',
+        mission: '小队强攻 Port Azure，依次控制西仓库入口（A）、集装箱堆场（B）、南侧指挥站（C），随后从东南停机坪撤离。',
+        execution: '每个控制区先清内部守军再占点。B 点坦克：AT-9 正面两发或绕后打引擎舱一发，它残血放烟时停火听声辨位；C 点先打 UCAV 或放烟断锁；蜂群用 Mk-19/自动火力清。敌方投弹时立刻散开。',
+        intent: '目的：让敌方相信我方主攻在正面，为后续接管上行链路创造条件。关键任务：十人小队的交叉火力不能断，优先击杀侧翼突击兵与狙击手。',
+        support: '烟雾能同时遮断坦克炮手与 UCAV 导弹锁定；哨戒机枪塔可补足侧门火力；弹药空投保证反装甲弹药不断档。',
+        signal: '频道 OPS-1；每阶段开始 OVERSEER 会下发 FRAGO，注意看屏幕上方无线电与目标栏。'
+      },
+      storyTitle: '三处支点',
+      epilogue: 'OVERSEER：三个支点都拿下了。指挥站日志里全指向同一个代号——WARDEN-09。它不是人。下轮任务：接管上行链路，把它逼出来。',
+      insertions: INS_NORTH,
+      stages: [
+        { type: 'capture', title: '压制西仓库入口（控制点 A）', zone: 'A', radio: '行动开始。先拿下西仓库入口，肃清区域内敌军后保持站位。', point: [-14.5, -9.5], radius: 5.2, hold: 5.5, fragoMid: 'FRAGO：A 点守军在呼叫增援！留下一组压制侧门，别让他们从背面进来。',
+          spawn: [ { type: 'rifleman', x: -31.5, z: -11.0, yaw: 1.3 }, { type: 'assault', x: -24.0, z: -3.5, yaw: 1.8 }, { type: 'rifleman', x: -11.5, z: -19.0, yaw: 2.8 }, { type: 'assault', x: -2.5, z: -22.0, yaw: 3.2 }, { type: 'heavy', x: -16.0, z: -26.0, yaw: 3.1 } ] },
+        { type: 'capture', title: '夺取集装箱堆场（控制点 B）', zone: 'B', radio: 'A 点已控制。下个目标：东侧集装箱堆场，注意高处与箱体间通道。', point: [27, -12], radius: 5.5, hold: 6.5, fragoMid: 'FRAGO：B 点有一辆「铁砧」坦克顶在堆场中央！轻武器跳弹——换 AT-9 打正面，或让机动组绕到车体后方打引擎舱；别和坦克待在同一直线上。',
+          spawn: [ { type: 'rifleman', x: 22.5, z: -19.0, yaw: 2.7 }, { type: 'assault', x: 34.0, z: -16.5, yaw: 1.7 }, { type: 'rifleman', x: 37.0, z: -1.5, yaw: 1.1 }, { type: 'assault', x: 19.0, z: -14.0, yaw: 1.6 }, { type: 'heavy', x: 33.8, z: 7.0, yaw: 0.3 }, { type: 'sniper', x: 43.0, z: 12.0, yaw: 0.7 }, { type: 'tank', x: 24.2, z: -12.2, yaw: 1.45, alerted: true } ] },
+        { type: 'capture', title: '控制南侧指挥站（控制点 C）', zone: 'C', radio: 'B 点已控制。指挥站有三个入口，清掉里面的守军并夺回上行链路。', point: [24, 27], radius: 5.0, hold: 7.0, fragoMid: 'FRAGO：指挥站上空有「鹞鹰」无人机校射！地面守军会得到精确方位，进建筑或放烟断锁，用重火力把它打下来。',
+          spawn: [ { type: 'rifleman', x: 17.0, z: 22.5, yaw: 3.8 }, { type: 'assault', x: 31.0, z: 23.5, yaw: 3.7 }, { type: 'rifleman', x: 28.5, z: 31.5, yaw: 4.2 }, { type: 'assault', x: 18.5, z: 32.0, yaw: 4.6 }, { type: 'heavy', x: 24.0, z: 19.0, yaw: 3.14 }, { type: 'sniper', x: 44.0, z: 14.0, yaw: 0.5 }, { type: 'ucav', x: 30.5, z: 30.0, alerted: true } ] },
+        { type: 'extract', title: '前往东南停机坪撤离', radio: '指挥站已控制。全员撤往东南停机坪，保持站位直到直升机确认。', point: [40, 34], radius: 4.4,
+          spawn: [ { type: 'assault', x: 39.0, z: 18.5, yaw: 3.0 }, { type: 'rifleman', x: 36.5, z: 31.5, yaw: 4.2 }, { type: 'assault', x: 45.0, z: 27.0, yaw: 4.4 }, { type: 'swarm', x: 38, z: 23, count: 3, alerted: true } ] }
+      ]
+    },
+    {
+      id: 'blackout', num: '03', name: '断线', en: 'DEAD AIR', tag: '防守 / 撤离 / BOSS', difficulty: '高威胁',
+      desc: '接管南侧指挥站的上行链路，在上传窗口内守住三波进攻。数据回传后，重装指挥官「典狱长 WARDEN-09」将进入战场。',
+      longDesc: '防守阶段只有站在上行链路 5 米范围内才会推进上传进度。BOSS 在生命低于 50% 后进入第二阶段：射速提升、机动力增强，并周期性释放范围冲击波。',
+      threatDelta: 2, rewardMult: 1.3, req: 'complete:harbor', reqText: '完成「港口风暴」解锁', threatBase: 3,
+      reward: { xp: 980, supply: 300, intel: 90, parts: 42, reputation: 150 },
+      enemySummary: '三波守军（约 14 人）· 主战坦克 ×1 · 巡飞弹蜂群 ×4 · 察打无人机 ×1 · 双阶段 Boss「WARDEN-09」· 护卫无人机 ×2',
+      enemyComp: [['三波混编守军', 14, '突击兵与步枪兵交替压入，第二波带坦克、第三波带巡飞弹蜂群'], ['「铁砧」主战坦克', 1, '第二波从东门压入；用 AT-9 或绕后引擎舱'], ['巡飞弹蜂群', 4, '第三波与 Boss 阶段从多向俯冲自爆'], ['「鹞鹰」察打无人机', 1, 'Boss 阶段高空校射并发射导弹'], ['典狱长 WARDEN-09', 1, '阶段一重机枪压制；阶段二过载、加速并释放冲击波'], ['护卫无人机', 2, '绕飞骚扰，血薄但难以命中']],
+      modifier: { name: '上行链路过载', desc: '防守持续 40 秒；Boss 阶段二射速 +22%，冲击波会造成击退。', enemySpreadMul: 0.92, bossRage: true },
+      recommended: '主武器：拒马 AT-9（应对第二波坦克）或 Bastion；备选 Mk-19 清蜂群；支援：弹药空投 + 侦察无人机；干员：专家 / 支援。',
+      opening: 'OVERSEER → 破阵：指挥站里有一台还在执行封锁协议的老机器。接管上行链路、守住 40 秒，它会亲自来阻止你们。',
+      opord: {
+        situation: 'WARDEN-09 是旧港口防务网络的半自主指挥核心，控制南侧指挥站的中庭上行链路。它正在周期性向外部发送「断线」指令，三波守军已在附近集结。',
+        mission: '小队从南侧进入指挥站，接管上行链路并固守 40 秒，击败 WARDEN-09，随后从东南停机坪撤离。',
+        execution: '守住链路 5 米圈。第二波坦克从东门压入：AT-9 正面或绕后引擎舱，残血烟幕时听声辨位；第三波蜂群贴近前击落；Boss 阶段先打掉头顶 UCAV 或放烟断锁，再拉开距离集火核心。',
+        intent: '目的：保住主信道直到数据回传完成；关键任务：别让敌人站进链路圈，Boss 过载时小队要分散但不能脱节。',
+        support: '弹药空投、侦察无人机与哨戒机枪塔优先；支援干员的补给脉冲可救活被压制的队友。',
+        signal: '频道 OPS-1；Boss 进入二阶段时我会立刻下达 FRAGO，留意无线电。'
+      },
+      storyTitle: '典狱长',
+      epilogue: 'OVERSEER：WARDEN-09 已离线，主信道打开。Port Azure 的夜还很长——但今晚，这座港口重新听到了我们的频道。行动结束，带回你的小队。',
+      insertions: INS_SOUTH,
+      stages: [
+        { type: 'reach', title: '进入南侧指挥站，接管上行链路', radio: '南侧指挥站仍在敌方控制下。从任意入口进入中庭，靠近上行链路终端。', point: [24, 27], radius: 5.0, spawn: [ { type: 'assault', x: 29.5, z: 22.5, yaw: 4.0, alerted: true }, { type: 'rifleman', x: 19.0, z: 31.0, yaw: 4.5, alerted: true }, { type: 'rifleman', x: 31.0, z: 31.0, yaw: 4.8, alerted: true } ] },
+        { type: 'defend', title: '守住上行链路，等待数据回传', radio: '上行链路接管完成。固守终端，数据回传完成前不要让敌人靠近。', point: [24, 27], radius: 5.0, duration: 40, fragoMid: 'FRAGO：上传过半！敌方正经北门与东门压入——东门有主战坦克，北门有重装兵，分组交替守住射界，反装甲武器留给坦克！',
+          waves: [
+            { at: 0, radio: '第一波敌军从北门和东门压入！', spawn: [ { type: 'assault', x: 20.0, z: 18.2, yaw: 3.14, alerted: true }, { type: 'rifleman', x: 28.0, z: 18.2, yaw: 3.14, alerted: true }, { type: 'rifleman', x: 36.5, z: 26.5, yaw: 4.71, alerted: true } ] },
+            { at: 12, radio: '第二波增援接近，东门有装甲目标！', spawn: [ { type: 'assault', x: 18.8, z: 18.2, yaw: 3.2, alerted: true }, { type: 'assault', x: 23.5, z: 18.2, yaw: 3.14, alerted: true }, { type: 'rifleman', x: 36.2, z: 28.5, yaw: 4.7, alerted: true }, { type: 'tank', x: 39.4, z: 26.6, yaw: 4.71, alerted: true } ] },
+            { at: 25, radio: '最后一波：北门重装兵，上空有巡飞弹蜂群！', spawn: [ { type: 'heavy', x: 23.0, z: 18.0, yaw: 3.14, alerted: true }, { type: 'assault', x: 11.2, z: 25.5, yaw: 1.57, alerted: true }, { type: 'rifleman', x: 36.1, z: 26.0, yaw: 4.71, alerted: true }, { type: 'assault', x: 30.0, z: 18.2, yaw: 3.14, alerted: true }, { type: 'swarm', x: 25, z: 20, count: 4, alerted: true } ] }
+          ], spawn: [] },
+        { type: 'boss', title: '击败「典狱长」WARDEN-09', targetId: 'boss', radio: '数据回传完成——但重型信号正在逼近。是「典狱长」，击倒他！', point: [24, 31.5], radius: 6.0, fragoMid: 'FRAGO：典狱长的装甲正在过载，注意冲击波击退；头顶有「鹞鹰」校射，先放烟或把它打下来，再拉开距离打核心！',
+          spawn: [ { type: 'boss', x: 15.6, z: 31.4, tag: 'boss', yaw: -1.4, alerted: true, hpMul: 1.0 }, { type: 'drone', x: 18.2, z: 28.6, alerted: true }, { type: 'drone', x: 31.0, z: 29.0, alerted: true }, { type: 'ucav', x: 33.0, z: 33.0, alerted: true } ] },
+        { type: 'extract', title: '前往东南停机坪撤离', radio: 'WARDEN-09 已失联！所有单位撤往东南停机坪。', point: [40, 34], radius: 4.4,
+          spawn: [ { type: 'assault', x: 39.5, z: 19.0, yaw: 3.1 }, { type: 'rifleman', x: 42.8, z: 27.0, yaw: 4.2 }, { type: 'swarm', x: 36, z: 26, count: 3, alerted: true } ] }
+      ]
+    },
+    {
+      id: 'tidal', num: '04', name: '潮汐夺岛', en: 'TIDAL ASSAULT', tag: '海战 / 抢滩 / 空战 / 丛林战', difficulty: '极高威胁 · 三栖纵深突击',
+      desc: 'OP-04：击沉旗舰「黑鲨」→ 驾艇抢滩东岸丛林岛 → 渗透夺取东岸前哨终端 → 登机迎战敌机夺回雨林上空 → 徒步进入丛林清剿诡雷与伏击 → 击毙头目「蝮蛇」→ 林间 LZ 撤离。',
+      longDesc: '按 F 登乘/离开载具。坦克：W/S 行驶、A/D 转向、鼠标操炮、左键 125mm 主炮。直升机：鼠标控制航向与俯仰，W/S/A/D 机动，空格上升 / Ctrl 下降，左键 30mm 机炮，右键 AKD-9 火箭。快艇：鼠标控制航向，W 加速，左键甲板炮，右键 76mm 舰炮。丛林内按住 F 拆除非触发诡雷；重武器手负责对空/压制，反装甲手打载具，无人机操控手自动放侦察 UAV 并听你调遣「无人机打击」。',
+      threatDelta: 2, rewardMult: 1.55, req: null, reqText: '常设行动 · 随时可部署', threatBase: 3,
+      reward: { xp: 1520, supply: 440, intel: 140, parts: 70, reputation: 240 },
+      enemySummary: '港区守军 ·「秃鹫」武直 ×4 ·「海东青」攻击机 ×4 ·「水蛭」快艇 ×5 · 旗舰「黑鲨」×1 · 丛林武装分子 ×5 · 头目「蝮蛇」×1 · 诡雷 ×7',
+      enemyComp: [
+        ['「秃鹫」武装直升机', 4, '绕圈猎杀：30mm 机炮扫射 + 视线锁定的跟踪导弹；岛上空战阶段 2 架 + 港区 2 架'],
+        ['「海东青」攻击机', 4, '高速攻击航线：掠过扫射并释放空地导弹；岛上空战阶段 2 架 + 港区 2 架'],
+        ['「水蛭」突击快艇', 5, '绕圈游走，主炮曲射；会绕开丛林岛岸线，可被舰炮/直升机火箭击沉'],
+        ['指挥艇「黑鲨」', 1, '双倍血量的旗舰快艇；击沉后开放东岸抢滩阶段'],
+        ['丛林武装分子', 5, '丛林伏击组：SMG 近战、依托沙袋/木屋/树干掩护，与头目「蝮蛇」组成口袋阵'],
+        ['头目「蝮蛇」', 1, '560HP 丛林头目：轻机枪持续压制，不撤退，被击毙后开放 LZ 撤离'],
+        ['诡雷 IED', 7, '滩头→前哨→停机坪→LZ 小径上的诱爆炸弹：靠近 2 米触发，0.55 秒蜂鸣后爆炸（半径 5.5m/55 伤害）；3.4m 内按住 F 可提前拆除']
+      ],
+      modifier: { name: '三栖纵深', desc: '海战→抢滩→渗透夺点→直升机空战→丛林伏击/IED→头目→LZ 撤离；10 人小队分工协同（火力组长/重武器手/反装甲手/无人机操控手/卫生员/精确射手/爆破手/步枪手）。', allyDmgMul: 1.05, enemySpreadMul: 0.95 },
+      recommended: '先登乘快艇或直升机击沉「黑鲨」；抢滩后让重武器手架枪、无人机手放 UAV 侦察；前哨终端按 F 交互；空战阶段登上停机坪的直-9「雨林」；下机进丛林时走小径两侧、注意蜂鸣声，看到诡雷提前按住 F。',
+      opening: 'OVERSEER → 破阵：敌旗舰「黑鲨」还在港外锚地，东边丛林岛就是他们的退路。先夺海，再抢滩，把岛上的前哨、天空和丛林一并拿下来。',
+      opord: {
+        situation: '敌海上编队以旗舰「黑鲨」为核心在港外锚地集结，东侧丛林岛设有东岸前哨指挥终端、「雨林」停机坪与林间 LZ。敌武装直升机、攻击机与丛林武装分子在岛上布防，小径埋设了诡雷，头目「蝮蛇」藏身于 LZ 附近村落。',
+        mission: '十人小队先在东栈桥登乘载具，于港外锚地击沉旗舰「黑鲨」；随后驶向东岸滩头登陆，渗透东岸前哨夺取终端数据；在雨林停机坪登乘直-9「雨林」，击落来袭的 2 架武直与 2 架攻击机；最后下机徒步进入丛林，清除或规避 IED，击毙头目「蝮蛇」，从林间 LZ 撤离。',
+        execution: '阶段 1 海战：巡游艇 76mm/直升机火箭集火「黑鲨」。阶段 2 抢滩：快艇驶入滩头 12.5m 圈即自动离艇登陆。阶段 3 渗透：小队传送至滩头，沿小径抵达东岸前哨终端并按住 F 完成 3.2 秒入侵。阶段 4 空战：停机坪上直-9「雨林」可用，击落全部来袭敌机。阶段 5 徒步：在 LZ 北侧空地降落并下机，进入丛林集结点。阶段 6 清剿：击毙「蝮蛇」；阶段 7 在 LZ 守 1.8 秒撤离。',
+        intent: '目的：彻底拔除 Port Azure 东侧海上与丛林纵深支点；关键任务：注意载具血量，快艇冲滩后会留在滩头；丛林小径的诡雷会同时伤害敌我，善用无人机侦察与重武器手压制。',
+        support: '10 人小队分工随队：重武器手对空对地压制，反装甲手自动打载具/敌机，无人机操控手周期放侦察 UAV 并响应「无人机打击」，卫生员周期救治，组长存活提供全队伤害加成。支援空投/烟幕照常可用。',
+        signal: '频道 OPS-1。海情/空情/丛林敌情由 OVERSEER 逐阶段通报；HUD 右侧显示 10 人分工与状态，X 键指挥轮盘可下达 6 条指令。'
+      },
+      storyTitle: '潮汐夺岛',
+      epilogue: 'OVERSEER：旗舰沉没、前哨失守、雨林上空清空，头目「蝮蛇」被确认击毙。直-9 从林间 LZ 拉起，丛林岛重新沉入夜色。Port Azure 的潮水，终于回到了联合特遣队这一边。干得漂亮，破阵。',
+      insertions: INS_TIDE,
+      stages: [
+        { type: 'reach', title: '抵达东栈桥登乘区', detail: '穿过码头闸口，前往东栈桥中段', radio: '东栈桥在指挥站正东，穿过码头闸口就是载具泊位。靠近坦克/直升机/快艇按 F 登乘，先到栈桥中段集合。',
+          point: [53, 17], radius: 6.0,
+          spawn: [ { type: 'heli', x: 78, z: 22, alerted: true }, { type: 'jet', x: 86, z: 54, alerted: true }, { type: 'boat', x: 88, z: 28, alerted: true }, { type: 'rifleman', x: 45.0, z: 11.0, alerted: true }, { type: 'assault', x: 41.6, z: 21.8, alerted: true }, { type: 'heavy', x: 42.2, z: 26.4, alerted: true } ] },
+        { type: 'kill', title: '击沉指挥快艇「黑鲨」', targetId: 'flagship', radio: '港外锚地发现敌旗舰「黑鲨」！它带着两条突击快艇和空中掩护。用巡逻艇 76mm 舰炮、直升机火箭或坦克主炮击沉它。',
+          point: [86, 18], radius: 10, fragoMid: 'FRAGO：「黑鲨」正在转向逃窜！保持追击，先清掉护航快艇，别让空中单位咬住尾巴。',
+          spawn: [ { type: 'boat', x: 86, z: 18, tag: 'flagship', name: '指挥快艇「黑鲨」', hpMul: 2.1, alerted: true }, { type: 'boat', x: 78, z: 34, alerted: true }, { type: 'boat', x: 96, z: 30, alerted: true }, { type: 'heli', x: 72, z: 44, name: '「秃鹫」武直 · 猎手', alerted: true }, { type: 'jet', x: 82, z: -12, alerted: true }, { type: 'rifleman', x: 45.6, z: 22.8, alerted: true } ] },
+        { type: 'reach', title: '抢滩登陆：驶向东岸滩头', detail: '驾驶快艇或直升机抵达丛林岛西岸滩头（半径 12.5m，自动离艇登陆）', radio: 'FRAGO：「黑鲨」沉了，但他们的指挥终端还在东岸丛林岛！立刻转向东北，驶向东岸滩头抢滩，全队准备登陆渗透。',
+          point: [96.8, 70.5], radius: 12.5, autoBeach: true,
+          spawn: [ { type: 'boat', x: 103, z: 48, alerted: true }, { type: 'heli', x: 94, z: 56, name: '「秃鹫」武直 · 滩头游猎', alerted: true } ] },
+        { type: 'hack', title: '渗透东岸前哨，夺取指挥终端', detail: '沿丛林小径抵达东岸前哨终端，按住 F 入侵 3.2 秒（注意小径诡雷）', radio: '滩头暂时安全。沿泥泞小径向东北渗透东岸前哨，终端里有「蝮蛇」和岛上防御部署的全部数据。注意脚下诡雷，看到可疑装置提前按住 F 拆除。',
+          point: [114.6, 64.5], radius: 3.4, hold: 3.2, approach: '前往东岸前哨的指挥终端',
+          spawn: [ { type: 'insurgent', x: 112.8, z: 66.6, alerted: false, tag: 'outpostGuard' }, { type: 'insurgent', x: 117.6, z: 66.0, alerted: false, tag: 'outpostGuard' }, { type: 'rifleman', x: 119.2, z: 62.8, alerted: false, tag: 'outpostGuard' } ] },
+        { type: 'airclear', title: '雨林上空清场：击落来袭敌机', detail: '登乘停机坪上的直-9「雨林」，击落 2 架「秃鹫」武直与 2 架「海东青」攻击机', radio: 'FRAGO：终端数据已回传！敌方增援机群正扑向丛林岛——停机坪上留了一架直-9「雨林」，立刻登机升空，把雨林上空夺回来！',
+          point: [128, 76], radius: 6.5,
+          spawn: [ { type: 'heli', x: 144, z: 64, name: '「秃鹫」武直 · 雨林一号', alerted: true }, { type: 'heli', x: 140, z: 94, name: '「秃鹫」武直 · 雨林二号', alerted: true }, { type: 'jet', x: 150, z: 78, name: '「海东青」攻击机 · 雨林三号', alerted: true }, { type: 'jet', x: 118, z: 104, name: '「海东青」攻击机 · 雨林四号', alerted: true } ] },
+        { type: 'reach', title: '下机徒步，进入丛林集结点', detail: '在 LZ 北侧空地降落并按 F 离机，徒步进入丛林集结点（半径 4.5m，必须下机）', radio: '空情清空，干得漂亮！但「蝮蛇」还躲在南边丛林里——在 LZ 北侧空地降落，全员下机，徒步进入丛林搜剿。',
+          point: [121.5, 83.0], radius: 4.5, requireFoot: true,
+          spawn: [ { type: 'insurgent', x: 116.2, z: 86.6, alerted: false, tag: 'jungleAmbusher' }, { type: 'insurgent', x: 125.2, z: 85.6, alerted: false, tag: 'jungleAmbusher' } ] },
+        { type: 'kill', title: '击毙丛林头目「蝮蛇」', targetId: 'jungleBoss', radio: '热源确认：头目「蝮蛇」就在 LZ 附近村落！他手里有轻机枪，周围都是伏击组和诡雷。利用树干和沙袋掩护，让重武器手压制、无人机先侦察。',
+          point: [119.6, 88.4], radius: 8.0, fragoMid: 'FRAGO：「蝮蛇」受伤后在木屋和沙袋之间转移，别追进诡雷区！先清掉侧翼武装分子，再集火头目。',
+          spawn: [ { type: 'warlord', x: 118.6, z: 88.2, tag: 'jungleBoss', name: '头目「蝮蛇」', alerted: true, hpMul: 1.0 }, { type: 'insurgent', x: 122.8, z: 86.6, alerted: true, tag: 'jungleViper' }, { type: 'insurgent', x: 124.0, z: 90.8, alerted: true, tag: 'jungleViper' }, { type: 'insurgent', x: 117.2, z: 92.6, alerted: true, tag: 'jungleViper' }, { type: 'insurgent', x: 120.6, z: 93.4, alerted: true, tag: 'jungleViper' }, { type: 'sniper', x: 112.8, z: 88.4, alerted: true, tag: 'jungleViper' } ] },
+        { type: 'extract', title: '丛林 LZ 登机撤离', detail: '在 LZ 圈内坚守 1.8 秒，等待救援直升机接应撤离', radio: '「蝮蛇」已被击毙！武装分子正在溃散，救援直升机已转向 LZ——进入撤离圈，守住 1.8 秒，我们回家。',
+          point: [121.5, 89.5], radius: 5.2, hold: 1.8, forbidSpawn: true }
+      ]
+    }
+  ];
+  const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+  const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
+  const START_UNLOCKED_ATTS = ['rds', 'holo', 'compensator', 'angled', 'vertical', 'extended', 'quickdraw', 'light'];
+  const DEFAULT_LOADOUTS = {
+    assault: { primary: 'ar', atts: { optic: 'rds', muzzle: 'compensator', grip: 'angled', mag: 'extended', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] },
+    recon: { primary: 'dmr', atts: { optic: 'rds', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['drone'] },
+    support: { primary: 'lmg', atts: { optic: 'holo', muzzle: 'compensator', grip: 'vertical', mag: 'extended', stock: 'light' }, sidearmAtts: {}, supports: ['ammo'] },
+    expert: { primary: 'smg', atts: { optic: 'holo', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] }
+  };
+
+  function defaultSave() {
+    const s = {
+      version: 1, settings: { ...DEFAULT_SETTINGS },
+      progress: {
+        level: 1, xp: 0, resources: { supply: 260, intel: 45, parts: 18 }, reputation: 0, completed: {}, best: {},
+        unlockedAtts: [...START_UNLOCKED_ATTS], unlockedOps: ['assault', 'support'], threat: 0, extraBudget: 0,
+        operatorLevels: { assault: 1, recon: 1, support: 1, expert: 1 }, operatorXp: { assault: 0, recon: 0, support: 0, expert: 0 },
+        weaponLevels: {}, weaponXp: {}, lastMission: 'silent', deployCount: 0, totalMissions: 0, fails: 0, picks: {}, squadSize: 10, _v5mig: true
+      },
+      loadouts: JSON.parse(JSON.stringify(DEFAULT_LOADOUTS)), selectedOperator: 'assault'
+    };
+    return s;
+  }
+  function mergeSave(base, raw) {
+    if (!raw || typeof raw !== 'object') return base;
+    if (raw.settings) Object.assign(base.settings, raw.settings);
+    if (raw.progress) {
+      const p = base.progress; for (const k of Object.keys(raw.progress)) {
+        const v = raw.progress[k];
+        if (['resources', 'completed', 'best', 'operatorLevels', 'operatorXp', 'weaponLevels', 'weaponXp', 'picks'].includes(k) && v && typeof v === 'object') p[k] = { ...p[k], ...v };
+        else if (v !== undefined) p[k] = v;
+      }
+      // ensure arrays
+      for (const k of ['unlockedAtts', 'unlockedOps']) if (!Array.isArray(p[k])) p[k] = base.progress[k];
+      if (!p.unlockedAtts.includes('rds')) p.unlockedAtts.push('rds');
+      if (!p.unlockedOps.includes('assault')) p.unlockedOps.push('assault');
+      // v5: 10-man Special Forces squad by default; old saves are lifted once to 10, after that 10/5/3 is the player's choice
+      // NOTE: check the RAW save flag — base.progress already has _v5mig=true, so checking p._v5mig would never migrate.
+      if (!raw.progress._v5mig) { p.squadSize = 10; p._v5mig = true; }
+      if (p.squadSize !== 10 && p.squadSize !== 5 && p.squadSize !== 3) p.squadSize = 10;
+    }
+    if (raw.loadouts) for (const op of OPERATORS.map(o => o.id)) if (raw.loadouts[op]) base.loadouts[op] = { ...base.loadouts[op], ...raw.loadouts[op], atts: { ...(raw.loadouts[op].atts || {}) }, supports: Array.isArray(raw.loadouts[op].supports) ? raw.loadouts[op].supports : ['smoke'] };
+    if (raw.selectedOperator && OPERATORS.some(o => o.id === raw.selectedOperator)) base.selectedOperator = raw.selectedOperator;
+    base.settings = { ...DEFAULT_SETTINGS, ...base.settings };
+    return base;
+  }
+  function initSave() {
+    const base = defaultSave(); const raw = BP.loadSave();
+    G.save = mergeSave(base, raw); G.settings = G.save.settings;
+    // sanitize selected loadout based on locked attachments/operators
+    for (const op of OPERATORS.map(o => o.id)) sanitizeLoadout(op);
+    if (!isOperatorUnlocked(base.selectedOperator)) base.selectedOperator = 'assault';
+    if (!MISSIONS_BY_ID[base.progress.lastMission]) base.progress.lastMission = 'silent';
+    saveNow();
+    return G.save;
+  }
+  function saveNow() { return BP.writeSave(G.save); }
+  function xpNeedLevel(lv) { return 700 + (lv - 1) * 260; }
+  function opXpNeed(lv) { return 360 + (lv - 1) * 150; }
+  function wpXpNeed(lv) { return 300 + (lv - 1) * 140; }
+  function budgetTotal() { return 8 + Math.min(2, G.save.progress.extraBudget || 0); }
+  function computeLoadoutCost(loadout) { return BP.attachmentCost(loadout.atts || {}) + (loadout.supports || []).length * 2; }
+  function sanitizeLoadout(opId) {
+    const lo = G.save.loadouts[opId]; if (!lo) return;
+    if (!BP.WEAPONS[lo.primary] || lo.primary === 'pistol') lo.primary = 'ar';
+    const unlocked = G.save.progress.unlockedAtts || [];
+    const a = lo.atts || {}; for (const slot of Object.keys(a)) { if (!a[slot]) { delete a[slot]; continue; } const att = BP.getAttachment(a[slot]); if (!att || att.slot !== slot || !unlocked.includes(a[slot])) delete a[slot]; }
+    lo.atts = a;
+    if (!Array.isArray(lo.supports)) lo.supports = [];
+    lo.supports = [...new Set(lo.supports.filter(s => ['drone', 'smoke', 'ammo', 'turret'].includes(s)))].slice(0, 3);
+    // trim supports if over budget
+    let guard = 0; while (computeLoadoutCost(lo) > budgetTotal() && guard++ < 6) { if (lo.supports.length) lo.supports.pop(); else { const keys = Object.keys(lo.atts); if (keys.length) delete lo.atts[keys[keys.length - 1]]; else break; } }
+    return lo;
+  }
+  function isOperatorUnlocked(id) { const op = OPERATORS.find(o => o.id === id); if (!op) return false; if (!op.req) return true; if (op.req.startsWith('complete:')) return !!G.save.progress.completed[op.req.slice(9)]; return (G.save.progress.unlockedOps || []).includes(id); }
+  function isAttachmentUnlocked(id) { return (G.save.progress.unlockedAtts || []).includes(id); }
+  function isMissionUnlocked(id) { const m = MISSIONS_BY_ID[id]; if (!m) return false; if (!m.req) return true; if (m.req.startsWith('complete:')) return !!G.save.progress.completed[m.req.slice(9)]; return true; }
+  function getLoadout(opId) { return G.save.loadouts[opId || G.save.selectedOperator]; }
+  function setSquadSize(n) { const v = n === 10 ? 10 : n === 5 ? 5 : 3; if (G.save && G.save.progress) { G.save.progress.squadSize = v; G.save.progress._v5mig = true; saveNow(); } return v; }
+  function setPrimary(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary = weaponId; saveNow(); } }
+  function setAttachment(slot, attId) {
+    const lo = getLoadout(); if (attId && !isAttachmentUnlocked(attId)) { BP.toast('该配件尚未解锁', 'warn'); return false; }
+    const att = attId ? BP.getAttachment(attId) : null; if (att && att.slot !== slot) return false;
+    const old = lo.atts[slot]; if (attId) lo.atts[slot] = attId; else delete lo.atts[slot];
+    if (computeLoadoutCost(lo) > budgetTotal()) { if (attId) lo.atts[slot] = old; else if (old) lo.atts[slot] = old; BP.toast('部署预算不足 · 先移除其他配件或支援资产', 'warn', 2000); AudioSys.dryFire(); return false; }
+    saveNow(); return true;
+  }
+  function applyPreset(presetId) {
+    const preset = BP.PRESETS.find(p => p.id === presetId); if (!preset) return;
+    const lo = getLoadout(); const old = JSON.parse(JSON.stringify(lo.atts)); lo.atts = {}; let skipped = 0;
+    for (const slot of Object.keys(preset.atts)) { const id = preset.atts[slot]; if (isAttachmentUnlocked(id)) lo.atts[slot] = id; else skipped++; }
+    if (computeLoadoutCost(lo) > budgetTotal()) { lo.atts = old; BP.toast('该预设超出当前部署预算', 'warn'); return; }
+    saveNow(); BP.toast(skipped ? `已应用「${preset.name}」，跳过 ${skipped} 个未解锁配件` : `已应用「${preset.name}」`, skipped ? 'info' : 'good', 2000);
+  }
+  function toggleSupport(kind) {
+    if (!['drone', 'smoke', 'ammo', 'turret'].includes(kind)) return false;
+    const lo = getLoadout(); const i = lo.supports.indexOf(kind);
+    if (i >= 0) { lo.supports.splice(i, 1); saveNow(); return true; }
+    if (lo.supports.length >= 2) { BP.toast('最多携带 2 项支援资产', 'warn'); return false; }
+    lo.supports.push(kind);
+    if (computeLoadoutCost(lo) > budgetTotal()) { lo.supports.pop(); BP.toast('部署预算不足 · 每项支援资产消耗 2 点预算', 'warn'); return false; }
+    saveNow(); return true;
+  }
+  function selectOperator(id) {
+    if (!isOperatorUnlocked(id)) { BP.toast('该干员尚未解锁', 'warn'); return false; }
+    G.save.selectedOperator = id; sanitizeLoadout(id); saveNow(); return true;
+  }
+  function upgradeBudget() {
+    const p = G.save.progress; if ((p.extraBudget || 0) >= 2) { BP.toast('小队预算已达上限（10 点）', 'info'); return false; }
+    if (p.resources.supply < 120) { BP.toast('军需资源不足（需要 120）', 'warn'); return false; }
+    p.resources.supply -= 120; p.extraBudget = (p.extraBudget || 0) + 1; saveNow(); AudioSys.uiBig(); BP.toast(`后勤升级完成：部署预算 +1（当前 ${budgetTotal()}）`, 'good'); return true;
+  }
+  function predictedThreat(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 0; return clamp((G.save.progress.threat || 0) + (m.threatDelta || 0), 0, 5); }
+  function predictedRewardMult(missionId) { const m = MISSIONS_BY_ID[missionId]; if (!m) return 1; return +(m.rewardMult * (1 + (G.save.progress.threat || 0) * 0.12) * (G.veteran ? 1.35 : 1)).toFixed(2); }
+  function toggleVeteran() { G.veteran = !G.veteran; return !!G.veteran; }
+  function threatPressureText(missionId) {
+    const t = G.save.progress.threat || 0, d = MISSIONS_BY_ID[missionId] ? MISSIONS_BY_ID[missionId].threatDelta : 0;
+    return { before: t, delta: d, after: clamp(t + d, 0, 5) };
+  }
+  function missionRewardPreview(missionId) {
+    const m = MISSIONS_BY_ID[missionId]; const mult = predictedRewardMult(missionId);
+    return { xp: Math.round(m.reward.xp * mult), supply: Math.round(m.reward.supply * mult), intel: Math.round(m.reward.intel * mult), parts: Math.round(m.reward.parts * mult), reputation: Math.round(m.reward.reputation * mult) };
+  }
+
+  function prepareMission(missionId, insertionIndex = 0, opts = {}) {
+    const def = MISSIONS_BY_ID[missionId]; if (!def) return { ok: false, reason: '未知任务' };
+    if (!isMissionUnlocked(missionId) && !opts.force) return { ok: false, reason: '任务尚未解锁' };
+    const opId = G.save.selectedOperator; sanitizeLoadout(opId); const lo = getLoadout(opId);
+    if (computeLoadoutCost(lo) > budgetTotal()) return { ok: false, reason: '配装超出预算' };
+    const ins = def.insertions[clamp(insertionIndex | 0, 0, def.insertions.length - 1)];
+    G.missionDef = def; G.mission = def.id; G.insertion = insertionIndex; G.selectedInsertion = ins; G.loadout = JSON.parse(JSON.stringify(lo)); G.loadout.operator = opId; G.loadout.extraStims = 0;
+    G.threat = G.save.progress.threat || 0;
+    G.mods = { enemyViewMul: 1, enemyHpMul: 1, enemySpreadMul: 1, enemyDmgMul: 1, allyDmgMul: 1, bossRage: false, ...(def.modifier || {}) };
+    if (G.veteran) { G.mods.enemyHpMul *= 1.25; G.mods.enemyViewMul *= 1.1; G.mods.enemySpreadMul *= 0.85; G.mods.enemyDmgMul *= 1.2; G.mods.veteran = true; }
+    G.runTime = 0; G.result = null; G.stats = {}; G.missionRuntime = { missionId: def.id, insertionIndex };
+    const p = BP.Director.begin(def, G.loadout, ins, G.player);
+    G.save.progress.deployCount = (G.save.progress.deployCount || 0) + 1; G.save.progress.lastMission = def.id; saveNow();
+    return { ok: true, def, insertion: ins, loadout: G.loadout };
+  }
+
+  function finishMission(success) {
+    if (G.result && G.result._active) return G.result;
+    const def = G.missionDef; if (!def) return null;
+    const p = G.player; const s = p ? p.stats : { kills: 0, headshots: 0, shots: 0, hits: 0, damage: 0, damageTaken: 0, grenadeKills: 0, meleeKills: 0, cpSpent: 0, supportsUsed: 0, stimsUsed: 0, armorUsed: 0 };
+    const gs = G.stats || {};
+    const prog = G.save.progress;
+    const acc = s.shots > 0 ? clamp(s.hits / s.shots, 0, 2) : 0;
+    const time = G.runTime;
+    const score = Math.round(s.kills * 10 + s.headshots * 16 + acc * 85 + (gs.objectives || 0) * 28 + (gs.allyKills || 0) * 6 - Math.max(0, Math.floor((time - 480) / 15)) - (gs.allyDowns || 0) * 8);
+    const rating = !success ? 'F' : score >= 250 ? 'S' : score >= 190 ? 'A' : score >= 130 ? 'B' : score >= 70 ? 'C' : 'D';
+    const rewardMult = predictedRewardMult(def.id);
+    const ratingMult = { S: 1.25, A: 1.12, B: 1.0, C: 0.9, D: 0.82, F: 0 }[rating];
+    const xpGain = success ? Math.round(def.reward.xp * rewardMult * ratingMult) : Math.round(def.reward.xp * 0.12);
+    const resGain = success ? {
+      supply: Math.round(def.reward.supply * rewardMult * ratingMult * (0.82 + acc * 0.28)),
+      intel: Math.round(def.reward.intel * rewardMult * ratingMult),
+      parts: Math.round(def.reward.parts * rewardMult * ratingMult)
+    } : { supply: 18, intel: 4, parts: 0 };
+    const repGain = success ? Math.round(def.reward.reputation * ratingMult) : 0;
+    const before = { level: prog.level, threat: prog.threat || 0, operatorLevel: prog.operatorLevels[G.loadout.operator] || 1, resources: { ...prog.resources } };
+    // ---- apply progression ----
+    prog.xp += xpGain; let leveled = false;
+    while (prog.level < 30 && prog.xp >= xpNeedLevel(prog.level)) { prog.xp -= xpNeedLevel(prog.level); prog.level++; leveled = true; }
+    if (prog.level >= 30) prog.xp = Math.min(prog.xp, xpNeedLevel(30));
+    prog.resources.supply += resGain.supply; prog.resources.intel += resGain.intel; prog.resources.parts += resGain.parts;
+    prog.reputation = (prog.reputation || 0) + repGain;
+    // operator xp
+    const opXpGain = success ? Math.round(xpGain * 0.9) : Math.round(xpGain * 0.4);
+    prog.operatorXp[G.loadout.operator] = (prog.operatorXp[G.loadout.operator] || 0) + opXpGain;
+    let opLevelUp = false;
+    while ((prog.operatorLevels[G.loadout.operator] || 1) < 30 && prog.operatorXp[G.loadout.operator] >= opXpNeed(prog.operatorLevels[G.loadout.operator] || 1)) {
+      prog.operatorXp[G.loadout.operator] -= opXpNeed(prog.operatorLevels[G.loadout.operator] || 1); prog.operatorLevels[G.loadout.operator] = (prog.operatorLevels[G.loadout.operator] || 1) + 1; opLevelUp = true;
+    }
+    // weapon xp
+    const wid = G.loadout.primary;
+    prog.weaponXp[wid] = (prog.weaponXp[wid] || 0) + (success ? s.kills * 34 + s.hits * 9 + 40 : 25);
+    let wLevel = prog.weaponLevels[wid] || 1;
+    while (wLevel < 20 && prog.weaponXp[wid] >= wpXpNeed(wLevel)) { prog.weaponXp[wid] -= wpXpNeed(wLevel); wLevel++; }
+    prog.weaponLevels[wid] = wLevel;
+    // challenges
+    prog.challenges = prog.challenges || { headshots: 0, kills: 0, boss: 0 };
+    prog.challenges.kills = (prog.challenges.kills || 0) + s.kills;
+    prog.challenges.headshots = (prog.challenges.headshots || 0) + s.headshots;
+    prog.challenges.boss = (prog.challenges.boss || 0) + (gs.bossKills || 0);
+    if (success) {
+      prog.completed[def.id] = true; prog.totalMissions = (prog.totalMissions || 0) + 1;
+      const prev = prog.best[def.id]; if (!prev || score > prev.score) prog.best[def.id] = { rating, score, time: Math.round(time), accuracy: +(acc * 100).toFixed(1) };
+      prog.threat = clamp((prog.threat || 0) + (def.threatDelta || 0), 0, 5);
+    } else { prog.fails = (prog.fails || 0) + 1; prog.threat = Math.max(0, (prog.threat || 0) - 1); }
+    // unlock checks
+    const unlocks = [];
+    const unlockAtt = (id, cond, reason) => { if (cond && !prog.unlockedAtts.includes(id)) { prog.unlockedAtts.push(id); unlocks.push({ kind: 'attachment', id, name: BP.getAttachment(id).name, desc: BP.getAttachment(id).desc, reason }); } };
+    const unlockOp = (id, cond, reason) => { if (cond && !prog.unlockedOps.includes(id)) { prog.unlockedOps.push(id); const op = OPERATORS.find(o => o.id === id); unlocks.push({ kind: 'operator', id, name: op.name, desc: op.skillName + ' · ' + op.passive, reason }); } };
+    unlockAtt('acog', prog.challenges.headshots >= 5, '累计 5 次爆头');
+    unlockAtt('suppressor', prog.challenges.kills >= 15, '累计击杀 15 名敌人');
+    unlockAtt('muzzlebrake', !!prog.completed.harbor, '完成「港口风暴」');
+    unlockAtt('heavy', prog.challenges.boss >= 1, '击败 Boss「典狱长」');
+    unlockOp('recon', !!prog.completed.silent, '完成「静默插入」');
+    unlockOp('expert', !!prog.completed.harbor, '完成「港口风暴」');
+    const opAfter = prog.operatorLevels[G.loadout.operator] || 1;
+    const after = { level: prog.level, threat: prog.threat || 0, operatorLevel: opAfter, resources: { ...prog.resources } };
+    const nextMission = MISSIONS.find(m => m.num > def.num && isMissionUnlocked(m.id)) || MISSIONS.find(m => m.id !== def.id && isMissionUnlocked(m.id) && !prog.completed[m.id]) || def;
+    const result = {
+      _active: true, success, veteran: !!G.veteran, missionId: def.id, missionName: def.name, missionEn: def.en, rating, score: Math.max(0, score), accuracy: acc, time,
+      kills: s.kills, headshots: s.headshots, shots: s.shots, hits: s.hits, damage: Math.round(s.damage), damageTaken: Math.round(s.damageTaken || 0),
+      assists: Math.round(gs.allyKills || 0), objectives: gs.objectives || 0, allyDowns: gs.allyDowns || 0, bossKills: gs.bossKills || 0,
+      coversDestroyed: gs.coversDestroyed || 0, cpSpent: s.cpSpent || 0, supportsUsed: s.supportsUsed || 0,
+      xpGain, opXpGain, resGain, repGain, unlocks, before, after, leveled, opLevelUp, opId: G.loadout.operator, operatorName: (OPERATORS.find(o => o.id === G.loadout.operator) || {}).name,
+      weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id),
+      best: prog.best[def.id] || null, timestamp: Date.now(),
+      epilogue: success ? (def.epilogue || '') : 'OVERSEER：行动失败。小队重新集结，整理教训后再来一次——Port Azure 还没关灯。',
+      squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null
+    };
+    G.result = result;
+    G.save.lastResult = { success, rating, score: result.score, xpGain, resGain, unlocks };
+    saveNow();
+    G.mode = 'results'; G.timeScale = 1;
+    if (BP.showResults) BP.showResults(result);
+    return result;
+  }
+  function unlockAll() {
+    const p = G.save.progress; for (const a of BP.ATTACHMENTS) if (!p.unlockedAtts.includes(a.id)) p.unlockedAtts.push(a.id);
+    for (const o of OPERATORS) if (!p.unlockedOps.includes(o.id)) p.unlockedOps.push(o.id);
+    if (!p.completed.silent) p.completed.silent = true; if (!p.completed.harbor) p.completed.harbor = true;
+    saveNow(); return true;
+  }
+
+  BP.DEFAULT_SETTINGS = DEFAULT_SETTINGS; BP.OPERATORS = OPERATORS; BP.MISSIONS = MISSIONS; BP.MISSIONS_BY_ID = MISSIONS_BY_ID; BP.PRESET_IDS = PRESET_IDS;
+  BP.DEFAULT_LOADOUTS = DEFAULT_LOADOUTS;
+  BP.COMMANDER = COMMANDER; BP.STORY_ARCHIVE = STORY_ARCHIVE; BP.COMMS = COMMS; BP.setSquadSize = setSquadSize;
+  BP.initSave = initSave; BP.saveNow = saveNow; BP.defaultSave = defaultSave; BP.xpNeedLevel = xpNeedLevel; BP.opXpNeed = opXpNeed; BP.wpXpNeed = wpXpNeed;
+  BP.budgetTotal = budgetTotal; BP.computeLoadoutCost = computeLoadoutCost; BP.sanitizeLoadout = sanitizeLoadout;
+  BP.isOperatorUnlocked = isOperatorUnlocked; BP.isAttachmentUnlocked = isAttachmentUnlocked; BP.isMissionUnlocked = isMissionUnlocked; BP.getLoadout = getLoadout;
+  BP.setPrimary = setPrimary; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
+  BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
+  BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+})();

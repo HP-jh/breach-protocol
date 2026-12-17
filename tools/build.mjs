@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Build script: inline CSS, body, Three.js r158 and all game modules into a single offline HTML file.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const template = read('src/index.template.html');
+const styles = read('src/styles.css');
+const body = read('src/body.html');
+let three = read('vendor/three.min.js');
+
+// The UMD build starts with: console.warn('... deprecated ...'),  followed by the factory expression.
+// Strip the deprecation warning but keep the comma-expression intact (replace the call with `void 0`).
+if (/^console\.warn\(/.test(three)) {
+  const m = three.match(/^console\.warn\([^\n]*\),\n/);
+  if (!m) throw new Error('three.min.js: unexpected deprecation header');
+  three = 'void 0,\n' + three.slice(m[0].length);
+}
+if (!/function\(t,e\)/.test(three.slice(0, 800))) throw new Error('three.min.js unexpected header');
+if (/<\/script/i.test(three)) throw new Error('three.min.js contains a closing script tag');
+
+const jsDir = path.join(root, 'src/js');
+const files = fs.readdirSync(jsDir).filter(f => /^\d\d_.+\.js$/.test(f)).sort();
+const expected = ['00_core.js', '01_audio.js', '02_weapons.js', '03_level.js', '04_fx.js', '05_player.js', '06_ai.js', '07_strategy.js', '08_ui.js', '09_main.js', '10_vehicles.js', '11_jungle.js'];
+if (files.join(',') !== expected.join(',')) throw new Error('Unexpected module list: ' + files.join(','));
+let scripts = '';
+for (const f of files) {
+  scripts += `\n/* ===== ${f} ===== */\n` + fs.readFileSync(path.join(jsDir, f), 'utf8') + '\n';
+  if (/<\/script/i.test(scripts)) throw new Error('Game scripts contain a closing script tag');
+}
+
+let html = template;
+const put = (marker, value) => { if (!html.includes(marker)) throw new Error('Missing marker ' + marker); html = html.replace(marker, () => value); };
+put('/*__STYLES__*/', styles);
+put('<!--__BODY__-->', body);
+put('/*__THREE__*/', three);
+put('/*__SCRIPTS__*/', scripts);
+
+const outPath = path.join(root, 'BREACH_PROTOCOL.html');
+fs.writeFileSync(outPath, html, 'utf8');
+const st = fs.statSync(outPath);
+const sha = crypto.createHash('sha256').update(html).digest('hex');
+console.log(JSON.stringify({ out: outPath, bytes: st.size, kb: +(st.size / 1024).toFixed(1), mb: +(st.size / 1048576).toFixed(2), sha256: sha.slice(0, 16), modules: files.length }, null, 2));

@@ -1,0 +1,1327 @@
+/* ==========================================================================
+   08_ui.js  Menus, operations hub, deployment, HUD, tactical map, settings
+   ========================================================================== */
+(function () {
+  'use strict';
+  const BP = window.BP;
+  const { G, clamp, esc, fmtTime, Input } = BP;
+  const $ = BP.$;
+  const $$ = BP.$$;
+  const AS = window.AudioSys;
+
+  // v5: expanded theater — harbor + east pier + outer roadstead / lighthouse (204m x 160m) at 5 px per metre
+  const MAP_X0 = -52, MAP_Z0 = -56, MAP_X1 = 152, MAP_Z1 = 104, MAP_SCALE = 5;
+  const MAP_W = (MAP_X1 - MAP_X0) * MAP_SCALE, MAP_H = (MAP_Z1 - MAP_Z0) * MAP_SCALE, MAP_PAD = 4;
+  const W2M = (x, z) => [(x - MAP_X0) * MAP_SCALE, (z - MAP_Z0) * MAP_SCALE];
+  const state = {
+    overlay: null, hud: null, cache: {}, mapArt: null, hmTimer: 0, flash: 0, wheelReturn: null, apAnnounced: {}
+  };
+  const hudEls = {};
+
+  function el(id) { return hudEls[id] || (hudEls[id] = document.getElementById(id)); }
+  function setText(id, val) {
+    val = val == null ? '' : String(val);
+    if (state.cache[id] === val) return;
+    state.cache[id] = val; const e = el(id); if (e) e.textContent = val;
+  }
+  function setHTML(id, val) {
+    if (state.cache[id] === val) return;
+    state.cache[id] = val; const e = el(id); if (e) e.innerHTML = val;
+  }
+  function setBar(id, pct) {
+    const v = clamp(pct, 0, 100).toFixed(1) + '%';
+    if (state.cache[id] === v) return; state.cache[id] = v; const e = el(id); if (e) e.style.width = v;
+  }
+  function toggleClass(e, cls, on) { if (!e) return; if (e.classList.contains(cls) !== !!on) e.classList.toggle(cls, !!on); }
+  function uiSound(big) { try { if (!AS) return; AS.init(); if (big) AS.uiBig(); else AS.ui(); } catch (e) { /* audio optional */ } }
+  function settings() { return G.settings || BP.DEFAULT_SETTINGS; }
+  function save() { return G.save; }
+  function prog() { return G.save.progress; }
+
+  // ==========================================================================
+  // Static map artwork (cached offscreen canvas, used by minimap / thumbs / tac)
+  // ==========================================================================
+  function buildMapArt() {
+    if (state.mapArt) return state.mapArt;
+    const c = document.createElement('canvas'); c.width = MAP_W; c.height = MAP_H; const x = c.getContext('2d');
+    // base
+    const g = x.createLinearGradient(0, 0, MAP_W, MAP_H); g.addColorStop(0, '#081419'); g.addColorStop(.5, '#0a171c'); g.addColorStop(1, '#071115');
+    x.fillStyle = g; x.fillRect(0, 0, MAP_W, MAP_H);
+    // water hatch beyond bounds
+    x.save(); x.fillStyle = '#06131a'; x.fillRect(0, 0, MAP_W, MAP_H);
+    x.strokeStyle = 'rgba(75, 135, 150, .09)'; x.lineWidth = 1;
+    for (let i = -MAP_H; i < MAP_W + MAP_H; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + MAP_H, MAP_H); x.stroke(); }
+    x.restore();
+    // playable apron
+    const a0 = W2M(G.world.bounds.minX, G.world.bounds.minZ);
+    const ax = a0[0], az = a0[1], aw = (G.world.bounds.maxX - G.world.bounds.minX) * MAP_SCALE, ah = (G.world.bounds.maxZ - G.world.bounds.minZ) * MAP_SCALE;
+    x.fillStyle = '#0d1b20'; x.fillRect(ax, az, aw, ah);
+    x.strokeStyle = 'rgba(150, 200, 210, .22)'; x.lineWidth = 2; x.strokeRect(ax, az, aw, ah);
+    // ground grid (across the whole theater, subtle in the sea area)
+    x.strokeStyle = 'rgba(130, 170, 180, .07)'; x.lineWidth = 1;
+    for (let gx = -49; gx <= 147; gx += 7) { const mx = W2M(gx, 0)[0]; x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, MAP_H); x.stroke(); }
+    for (let gz = -49; gz <= 98; gz += 7) { const my = W2M(0, gz)[1]; x.beginPath(); x.moveTo(0, my); x.lineTo(MAP_W, my); x.stroke(); }
+    // v6: jungle island terrain (sand rim, grass plateau, trail, canopy dots, IED markers)
+    const ISL = (G.world && G.world.island) || (typeof BP.ISLAND !== 'undefined' ? BP.ISLAND : null);
+    if (ISL) {
+      const [ix, iy] = W2M(ISL.x, ISL.z);
+      x.save();
+      x.fillStyle = 'rgba(112, 102, 70, .85)'; x.strokeStyle = 'rgba(190, 172, 110, .55)'; x.lineWidth = 2;
+      x.beginPath(); x.ellipse(ix, iy, ISL.vx * MAP_SCALE, ISL.vz * MAP_SCALE, 0, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.fillStyle = '#1c3826'; x.beginPath(); x.ellipse(ix, iy, 26.4 * MAP_SCALE, 21.4 * MAP_SCALE, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = 'rgba(130, 190, 140, .28)'; x.lineWidth = 1.2; x.setLineDash([5, 4]); x.stroke(); x.setLineDash([]);
+      const jr = (G.world.routes || []).find(r => r.name === '丛林渗透路线');
+      if (jr) { x.strokeStyle = 'rgba(160, 130, 82, .65)'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); jr.pts.forEach((p, i) => { const [mx, my] = W2M(p[0], p[1]); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); }); x.stroke(); }
+      for (const t of (G.world.treePts || [])) { const [tx, ty] = W2M(t.x, t.z); x.fillStyle = 'rgba(46, 96, 62, .82)'; x.beginPath(); x.arc(tx, ty, 1.7, 0, Math.PI * 2); x.fill(); }
+      // helipad square + H mark
+      { const [hx, hy] = W2M(ISL.pad.x, ISL.pad.z); x.fillStyle = 'rgba(20, 34, 40, .9)'; x.strokeStyle = 'rgba(99, 229, 234, .65)'; x.lineWidth = 1.5; x.fillRect(hx - 30, hy - 25, 60, 50); x.strokeRect(hx - 30, hy - 25, 60, 50); x.strokeStyle = '#63e5ea'; x.lineWidth = 3; x.beginPath(); x.moveTo(hx - 10, hy - 12); x.lineTo(hx - 10, hy + 12); x.moveTo(hx + 10, hy - 12); x.lineTo(hx + 10, hy + 12); x.moveTo(hx - 10, hy); x.lineTo(hx + 10, hy); x.stroke(); }
+      // IED markers (only when prepped)
+      if (typeof BP.Jungle !== 'undefined' && BP.Jungle.ieds) for (const ied of BP.Jungle.ieds) { if (ied.removed) continue; const [mx, my] = W2M(ied.x, ied.z); x.fillStyle = '#f0ad2f'; x.beginPath(); x.arc(mx, my, 2.6, 0, Math.PI * 2); x.fill(); }
+      x.restore();
+    }
+    // large painted sector labels
+    x.font = '700 15px "Bahnschrift","Arial Narrow","DejaVu Sans",sans-serif'; x.fillStyle = 'rgba(150, 195, 205, .12)'; x.textAlign = 'left';
+    { const [lx, ly] = W2M(-45, -29); x.fillText('WEST WAREHOUSE', lx, ly); }
+    { const [lx, ly] = W2M(-22, -4); x.fillText('CENTRAL YARD', lx, ly); }
+    { const [lx, ly] = W2M(10, -20); x.fillText('CONTAINER STACK', lx, ly); }
+    { const [lx, ly] = W2M(-4, 28); x.fillText('COMMAND STATION', lx, ly); }
+    { const [lx, ly] = W2M(27, 36); x.fillText('HELIPAD', lx, ly); }
+    { const [lx, ly] = W2M(45, 24); x.fillStyle = 'rgba(240, 173, 47, .16)'; x.fillText('EAST PIER 07', lx, ly); }
+    { const [lx, ly] = W2M(82, 58); x.fillStyle = 'rgba(120, 190, 210, .15)'; x.fillText('OUTER ROADSTEAD', lx, ly); }
+    { const [lx, ly] = W2M(99, 20); x.fillStyle = 'rgba(240, 173, 47, .15)'; x.fillText('LIGHTHOUSE', lx, ly); }
+    { const [lx, ly] = W2M(103, 63); x.fillStyle = 'rgba(140, 215, 150, .18)'; x.fillText('JUNGLE ISLAND', lx, ly); }
+    { const [lx, ly] = W2M(109.2, 61.2); x.fillStyle = 'rgba(240, 173, 47, .22)'; x.font = '700 11px "Bahnschrift","DejaVu Sans",sans-serif'; x.fillText('OUTPOST', lx, ly); }
+    { const [lx, ly] = W2M(119.5, 96.2); x.fillStyle = 'rgba(141, 223, 154, .24)'; x.fillText('LZ', lx, ly); }
+    { const [lx, ly] = W2M(132.6, 72.2); x.fillStyle = 'rgba(99, 229, 234, .24)'; x.fillText('PAD 04', lx, ly); }
+    // rects: sort by height ascending
+    const rects = (G.world.mapRects || []).slice().sort((a, b) => (a.h || 0) - (b.h || 0));
+    for (const r of rects) {
+      const [mx, my] = W2M(r.x - r.w / 2, r.z - r.d / 2); const mw = r.w * MAP_SCALE, md = r.d * MAP_SCALE;
+      let fill = '#24343a', stroke = '#4b636c';
+      if (r.kind === 'container') { fill = '#1f3e49'; stroke = '#4f8a99'; }
+      else if (r.kind === 'cover' || r.kind === 'lowcover') { fill = '#3d4f54'; stroke = '#6f878e'; }
+      else if (r.kind === 'destructible') { fill = '#5e472c'; stroke = '#a47a44'; }
+      else if (r.kind === 'wall' || r.kind === 'building') { fill = '#263840'; stroke = '#57717b'; }
+      else if (r.kind === 'roof') { fill = 'rgba(50,72,80,.55)'; stroke = 'rgba(110,145,155,.35)'; }
+      x.fillStyle = fill; x.strokeStyle = stroke; x.lineWidth = 1;
+      if (r.kind === 'roof') { x.save(); x.setLineDash([3, 3]); x.fillRect(mx, my, mw, md); x.strokeRect(mx, my, mw, md); x.restore(); }
+      else { x.fillRect(mx, my, mw, md); x.strokeRect(mx + .5, my + .5, mw - 1, md - 1); }
+    }
+    // routes
+    for (const rt of G.world.routes || []) {
+      x.save(); x.strokeStyle = rt.color; x.globalAlpha = .5; x.lineWidth = 3; x.lineJoin = 'round'; x.lineCap = 'round'; x.setLineDash([12, 7]);
+      x.beginPath(); rt.pts.forEach((p, i) => { const [mx, my] = W2M(p[0], p[1]); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); }); x.stroke(); x.restore();
+    }
+    // zones
+    for (const k of Object.keys(G.world.zones || {})) {
+      const zn = G.world.zones[k]; const [mx, my] = W2M(zn.x, zn.z); const rr = zn.r * MAP_SCALE;
+      x.save(); const zc = k === 'EX' ? '#62dde3' : k === 'LZ' ? '#8ddf9a' : k === 'PAD' ? '#63e5ea' : '#f0ad2f'; x.strokeStyle = zc; x.globalAlpha = .72; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.arc(mx, my, rr, 0, Math.PI * 2); x.stroke();
+      x.setLineDash([]); x.globalAlpha = .9; x.fillStyle = zc; x.font = '700 13px "Bahnschrift","DejaVu Sans",sans-serif'; x.textAlign = 'center'; x.fillText(k === 'UPLINK' ? 'UPL' : k, mx, my - rr - 5);
+      x.restore();
+    }
+    // compass + scale
+    x.save(); x.translate(40, 44); x.strokeStyle = 'rgba(180,215,222,.6)'; x.fillStyle = 'rgba(180,215,222,.8)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(0, 14); x.lineTo(0, -18); x.stroke(); x.beginPath(); x.moveTo(0, -22); x.lineTo(-6, -10); x.lineTo(6, -10); x.closePath(); x.fill();
+    x.font = '700 13px "DejaVu Sans",sans-serif'; x.textAlign = 'center'; x.fillText('N', 0, -26); x.restore();
+    x.save(); x.fillStyle = 'rgba(170,200,208,.55)'; x.fillRect(24, MAP_H - 30, 150, 4); x.fillRect(24, MAP_H - 35, 2, 14); x.fillRect(174, MAP_H - 35, 2, 14); x.font = '10px "DejaVu Sans Mono",monospace'; x.fillText('30m', 86, MAP_H - 38); x.restore();
+    state.mapArt = c; return c;
+  }
+
+  function missionStagePoints(m) {
+    const pts = [];
+    for (const st of m.stages) if (st.point) pts.push({ x: st.point[0], z: st.point[1], kind: st.type });
+    if (m.id === 'silent') { pts.push({ x: -41.2, z: -14.8, kind: 'kill' }); }
+    return pts;
+  }
+
+  function drawMissionMap(canvas, missionId, mode) {
+    const m = BP.MISSIONS_BY_ID[missionId]; if (!m || !canvas) return;
+    const art = buildMapArt();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = canvas.clientWidth || (mode === 'thumb' ? 284 : 560), ch = canvas.clientHeight || (mode === 'thumb' ? 176 : 260);
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    const x = canvas.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, cw, ch);
+    x.fillStyle = '#071013'; x.fillRect(0, 0, cw, ch);
+    let s, ox, oy;
+    if (mode === 'thumb') { s = Math.max(cw / MAP_W, ch / MAP_H) * 1.0; ox = (cw - MAP_W * s) / 2; oy = (ch - MAP_H * s) / 2 - 6; }
+    else { s = Math.min((cw - 16) / MAP_W, (ch - 16) / MAP_H); ox = (cw - MAP_W * s) / 2; oy = (ch - MAP_H * s) / 2; }
+    x.drawImage(art, ox, oy, MAP_W * s, MAP_H * s);
+    const accent = m.id === 'silent' ? '#57dce2' : m.id === 'harbor' ? '#f0ad2f' : '#ff7a63';
+    // dark vignette at edge
+    if (mode === 'thumb') { const g = x.createLinearGradient(0, 0, cw, 0); g.addColorStop(0, 'rgba(4,9,11,.45)'); g.addColorStop(.55, 'rgba(4,9,11,0)'); g.addColorStop(1, 'rgba(4,9,11,.2)'); x.fillStyle = g; x.fillRect(0, 0, cw, ch); }
+    // stage path
+    const pts = missionStagePoints(m);
+    if (pts.length > 1) {
+      x.save(); x.strokeStyle = accent; x.globalAlpha = .8; x.lineWidth = mode === 'thumb' ? 2 : 2.4; x.setLineDash([7, 5]); x.lineJoin = 'round';
+      x.beginPath(); pts.forEach((p, i) => { const [mx, my] = W2M(p.x, p.z); const px = ox + mx * s, py = oy + my * s; if (i === 0) x.moveTo(px, py); else x.lineTo(px, py); }); x.stroke(); x.restore();
+    }
+    pts.forEach((p, i) => {
+      const [mx, my] = W2M(p.x, p.z); const px = ox + mx * s, py = oy + my * s; const rr = mode === 'thumb' ? 5.5 : 9;
+      x.save(); x.fillStyle = 'rgba(5,10,12,.86)'; x.strokeStyle = accent; x.lineWidth = 2; x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.fillStyle = accent; x.font = `700 ${mode === 'thumb' ? 8 : 10}px "DejaVu Sans Mono",monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), px, py + .5); x.restore();
+    });
+    // insertion markers
+    m.insertions.forEach((ins, i) => { const [mx, my] = W2M(ins.x, ins.z); const px = ox + mx * s, py = oy + my * s; x.save(); x.fillStyle = '#eaf6f8'; x.beginPath(); x.moveTo(px, py - 5); x.lineTo(px + 5, py + 4); x.lineTo(px - 5, py + 4); x.closePath(); x.fill(); x.restore(); });
+  }
+
+  // ==========================================================================
+  // Scene / overlay plumbing
+  // ==========================================================================
+  function showOverlay(mode, html) {
+    state.overlay.dataset.mode = mode; state.overlay.innerHTML = html; state.overlay.scrollTop = 0;
+  }
+  function hideOverlay() {
+    state.overlay.dataset.mode = 'none'; state.overlay.innerHTML = '';
+  }
+  function curOverlayMode() { return state.overlay ? state.overlay.dataset.mode : 'none'; }
+  function setHudVisible(v) {
+    if (!state.hud) return;
+    state.hud.classList.toggle('hidden', !v);
+    if (!v) { setScope(false); const rh = el('reloadHint'); if (rh) rh.classList.add('hidden'); const cm = el('centerMsg'); if (cm) cm.classList.add('hidden'); }
+  }
+  function setScope(on) { const s = document.getElementById('scopeOverlay'); if (s) s.classList.toggle('show', !!on); }
+  function syncShowGun() {
+    const lo = BP.getLoadout(); if (!lo) return;
+    if (BP.setShowWeapon) BP.setShowWeapon(lo.primary, lo.atts || {});
+  }
+  function showSceneFor(layout) {
+    G.sceneKind = 'show'; if (BP.setShowLayout) BP.setShowLayout(layout || 'menu'); syncShowGun();
+  }
+  function missionById(id) { return BP.MISSIONS_BY_ID[id] || BP.MISSIONS[0]; }
+  function relTime(sec) { sec = Math.max(0, Math.floor(sec || 0)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+
+  // ==========================================================================
+  // MAIN MENU
+  // ==========================================================================
+  function renderMenu() {
+    G.mode = 'menu'; G.timeScale = 1; G.sceneKind = 'show'; if (BP.setShowLayout) BP.setShowLayout('menu'); syncShowGun();
+    setHudVisible(false);
+    const p = prog(); const lo = BP.getLoadout();
+    const unlockedOps = BP.OPERATORS.filter(o => BP.isOperatorUnlocked(o.id)).length;
+    const unlockedMissions = BP.MISSIONS.filter(m => BP.isMissionUnlocked(m.id)).length;
+    const lastM = missionById(p.lastMission);
+    const playLabel = (p.totalMissions || 0) > 0 ? '继续行动' : '进入行动中心';
+    const html = `
+    <div class="menu-screen">
+      <div class="menu-left">
+        <div class="menu-brand">
+          <div class="brand-mark"><span>BP</span></div>
+          <div class="brand-text"><b>BLACKWATER PORT AUTHORITY</b><span>TACTICAL OPERATIONS DIVISION // PORT AZURE</span></div>
+        </div>
+        <div class="menu-hero">
+          <div class="menu-eyebrow"><i></i><span class="kicker">TACTICAL FPS VERTICAL SLICE · 单机 PvE</span></div>
+          <h1 class="menu-title"><span>BREACH</span><span class="outline">PROTOCOL</span></h1>
+          <div class="menu-cn-row"><span class="menu-cn">破阵协议</span><span class="menu-cn-rule"></span><span class="menu-cn-code">SLICE-01 / PORT AZURE</span></div>
+          <p class="menu-tagline">近未来黑色行动战术射击。在上级指挥官 OVERSEER 的命令下渗入 Port Azure，指挥 10 人特种小队交替掩护，并可驾驶坦克、武装直升机与巡逻快艇打空战海战——先赢下交火，再谈策略。</p>
+          <div class="menu-actions">
+            <button class="btn btn-primary" data-action="enter-hub" data-tab="map"><span class="left"><span class="idx">01</span>${playLabel}</span><span class="btn-sub">OPERATIONS HUB →</span></button>
+            <button class="btn btn-ghost" data-action="goto-deploy" data-mission="${esc(lastM.id)}"><span class="left"><span class="idx">02</span>快速部署 · ${esc(lastM.name)}</span><span class="arrow">→</span></button>
+            <div class="menu-mini-row">
+              <button class="btn btn-ghost" data-action="enter-hub" data-tab="armory">3D 军械库</button>
+              <button class="btn btn-ghost" data-action="enter-hub" data-tab="barracks">干员</button>
+              <button class="btn btn-ghost" data-action="open-settings" data-return="menu">设置</button>
+            </div>
+          </div>
+          <div class="menu-save-state"><i></i><span>本地存档已就绪 · 等级 ${p.level} · 威胁等级 ${p.threat || 0} / 5 · 点击任意按钮后启用音频</span></div>
+        </div>
+        <div class="menu-foot">
+          <div class="menu-foot-left">
+            <div class="foot-stat"><b>${unlockedOps} / 4</b><span>干员</span></div>
+            <div class="foot-stat"><b>${unlockedMissions} / ${BP.MISSIONS.length}</b><span>任务</span></div>
+            <div class="foot-stat"><b>${(p.unlockedAtts || []).length} / 12</b><span>配件</span></div>
+            <div class="foot-stat"><b>${p.reputation || 0}</b><span>声望</span></div>
+            <div class="foot-stat"><b>${esc(lo.primary.toUpperCase())}</b><span>当前主武器</span></div>
+          </div>
+          <div class="menu-build"><b>THREE.JS r158 · 单文件离线构建</b><br>NO NETWORK · PROCEDURAL ASSETS<br>BUILD ${esc(BP.VERSION || '0.1.0')}</div>
+        </div>
+      </div>
+      <div class="menu-side">
+        <div class="mode-pill"><i></i>SINGLE-PLAYER · PVE · 10-MAN SQUAD</div>
+        <div class="side-coords">31°14′N 121°29′E // 04:20 LOCAL<br>WIND 3.2 M/S · VISIBILITY 400M</div>
+        <div class="hero-caption"><span>LIVE 3D ARMORY PREVIEW</span><b>${esc(BP.WEAPONS[lo.primary].name)}</b></div>
+      </div>
+    </div>`;
+    showOverlay('menu', html);
+  }
+
+  // ==========================================================================
+  // OPERATIONS HUB
+  // ==========================================================================
+  const HUB_TABS = [
+    { id: 'map', name: '行动地图', code: 'OPS-01', ic: '▦' },
+    { id: 'armory', name: '军械库', code: 'ARM-02', ic: '◫' },
+    { id: 'intel', name: '情报室', code: 'INT-03', ic: '◎' },
+    { id: 'barracks', name: '兵营', code: 'BRK-04', ic: '◉' },
+    { id: 'logistics', name: '后勤', code: 'LOG-05', ic: '▣' }
+  ];
+
+  function hubTopHTML() {
+    const p = prog();
+    const need = BP.xpNeedLevel(p.level);
+    return `
+    <div class="hub-top">
+      <div class="hub-brand"><div class="brand-mark"><span>BP</span></div><div><b>行动中心 // OPERATIONS HUB</b><span>PORT AZURE · BLACKWATER COMMAND</span></div></div>
+      <div class="hub-res">
+        <div class="res-chip supply"><i></i><span>军需</span><b>${p.resources.supply}</b></div>
+        <div class="res-chip intel"><i></i><span>情报</span><b>${p.resources.intel}</b></div>
+        <div class="res-chip parts"><i></i><span>零件</span><b>${p.resources.parts}</b></div>
+      </div>
+      <div class="hub-lv">
+        <div class="lv-badge">${p.level}</div>
+        <div class="lv-info"><b>LV ${p.level} / 30</b><span>${p.xp} / ${need} XP</span><div class="hub-levelbar"><i style="width:${clamp(p.xp / need * 100, 0, 100)}%"></i></div></div>
+      </div>
+      <button class="hub-close" data-action="back-menu" title="返回主菜单">✕</button>
+    </div>`;
+  }
+  function hubRailHTML(active) {
+    const p = prog();
+    return `<div class="hub-rail">
+      ${HUB_TABS.map(t => `<button class="rail-btn ${t.id === active ? 'active' : ''}" data-action="hub-tab" data-tab="${t.id}"><span class="rail-ic">${t.ic}</span><span class="rail-name">${t.name}</span><span class="rail-code">${t.code}</span></button>`).join('')}
+      <div class="rail-spacer"></div>
+      <div class="rail-threat"><span>THREAT</span><b>${p.threat || 0}</b><em>威胁等级 / 5</em></div>
+    </div>`;
+  }
+
+  function renderHub(tab) {
+    if (!HUB_TABS.some(t => t.id === tab)) tab = G.hubTab || 'map';
+    if (tab === 'map' && !G.hubMission) G.hubMission = (prog().lastMission && BP.MISSIONS_BY_ID[prog().lastMission]) ? prog().lastMission : 'silent';
+    G.mode = 'hub'; G.hubTab = tab; G.timeScale = 1;
+    setHudVisible(false);
+    if (tab === 'armory') { showSceneFor('hub'); } else { showSceneFor('hub'); }
+    if (tab === 'intel' && !G.intelMission) G.intelMission = G.hubMission || prog().lastMission || 'silent';
+    const isArmory = tab === 'armory';
+    let content = '';
+    if (tab === 'map') content = hubMapHTML();
+    else if (tab === 'armory') content = hubArmoryHTML();
+    else if (tab === 'intel') content = hubIntelHTML();
+    else if (tab === 'barracks') content = hubBarracksHTML();
+    else content = hubLogisticsHTML();
+    const extra = isArmory ? `<div class="armory-corner"><b>3D ARMORY VIEW</b><span>所有枪械与配件均为程序化 3D 网格。<br>安装配件会实时改变模型。</span></div><div class="armory-caption"><b>PORT AZURE // ARMORY</b><span>LIVE PROCEDURAL WEAPON PREVIEW</span></div>` : '';
+    const html = `${hubTopHTML()}<div class="hub-body">${hubRailHTML(tab)}${extra}<div class="hub-main"><div class="hub-main-inner">${content}</div></div></div>`;
+    state.overlay.classList.toggle('hub-shell', false);
+    showOverlay('hub', `<div class="hub-shell ${isArmory ? 'armory-mode no-dim' : 'no-dim'}" style="${isArmory ? '' : 'background:linear-gradient(90deg,rgba(4,8,10,.94),rgba(4,8,10,.84));'}">${html}</div>`);
+    // draw embedded canvases after layout
+    requestAnimationFrame(() => {
+      $$('[data-thumb]', state.overlay).forEach(cv => drawMissionMap(cv, cv.dataset.thumb, 'thumb'));
+      $$('[data-intelmap]', state.overlay).forEach(cv => drawMissionMap(cv, cv.dataset.intelmap, 'intel'));
+    });
+  }
+
+  function missionCardHTML(m, selected) {
+    const unlocked = BP.isMissionUnlocked(m.id);
+    const best = prog().best[m.id];
+    const press = BP.threatPressureText(m.id);
+    const rw = BP.missionRewardPreview(m.id);
+    return `<button class="mission-card ${selected ? 'active' : ''} ${unlocked ? '' : 'locked'}" data-action="hub-mission" data-mission="${m.id}">
+      <div class="m-thumb-wrap"><canvas data-thumb="${m.id}"></canvas><span class="m-num">OP-${m.num}</span><span class="m-state">${best ? '最佳评级 ' + best.rating : (unlocked ? '可部署' : '未解锁')}</span></div>
+      <div class="m-info">
+        <div class="m-en">${esc(m.en)} // ${esc(m.tag)}</div>
+        <h3>${esc(m.name)}</h3>
+        <p>${esc(m.desc)}</p>
+        <div class="m-tags"><span class="tag ${unlocked ? 'amber' : ''}">${esc(m.difficulty)}</span><span class="tag">${m.stages.length} 阶段</span><span class="tag cyan">奖励 ×${BP.predictedRewardMult(m.id).toFixed(2)}</span>${p_threat(unlocked, press)}</div>
+      </div>
+      <div class="m-side">
+        ${best ? `<div class="m-rating">${best.rating}<small>${best.score} 分</small></div>` : `<div class="m-rating" style="color:var(--dim);font-size:20px;font-weight:700">×${(rw.supply)}<small>军需奖励</small></div>`}
+        <div class="m-threat">预计威胁<br><span class="hl">${press.before} → ${press.after}</span></div>
+      </div>
+    </button>`;
+    function p_threat() { return ''; }
+  }
+
+  function hubMapHTML() {
+    const selected = G.hubMission;
+    const m = missionById(selected);
+    const unlocked = BP.isMissionUnlocked(m.id);
+    const best = prog().best[m.id];
+    const press = BP.threatPressureText(m.id);
+    const rewards = BP.missionRewardPreview(m.id);
+    const comp = (m.enemyComp || []).map(c => `<div class="enemy-row"><b>${esc(c[0])}</b><span class="cnt">×${c[1]}</span><span>${esc(c[2])}</span></div>`).join('');
+    return `
+    <div class="section-head">
+      <div><div class="kicker">行动地图 // OPERATION MAP</div><h2>Port Azure 行动总览</h2><p>选择任务查看敌情、修正与奖励。完成任务会提高下一战威胁与奖励倍率，也会解锁新的干员与配件。</p></div>
+      <div class="head-right"><div class="kicker cyan">当前威胁等级</div><div style="font-family:var(--head);font-size:34px;line-height:1.1;color:var(--amber);font-weight:800">${prog().threat || 0} <span style="font-size:13px;color:var(--muted);font-family:var(--mono)">/ 5</span></div></div>
+    </div>
+    <div class="hub-grid-map">
+      <div class="mission-list">${BP.MISSIONS.map(x => missionCardHTML(x, x.id === selected)).join('')}
+        <div class="panel panel-pad" style="margin-top:3px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div><div class="kicker cyan">行动循环</div><div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:4px">战前部署 → 枪战与指挥 → 战后结算 → 解锁 → 下一战。所有配装与进度保存在本地浏览器。</div></div>
+          <button class="btn btn-ghost btn-sm" data-action="hub-tab" data-tab="logistics">后勤与挑战 →</button>
+        </div>
+      </div>
+      <div class="intel-panel">
+        <div class="intel-hero"><canvas data-intelmap="${m.id}"></canvas><div class="ih-overlay"><span class="ih-code">OP-${m.num} // ${esc(m.en)}</span><div><h3>${esc(m.name)}</h3><span>${esc(m.tag)} · ${esc(m.difficulty)} · 预计威胁 ${press.before} → ${press.after}</span></div></div></div>
+        <div class="panel intel-body">
+          <p>${esc(m.desc)}</p>
+          <div class="intel-stats">
+            <div class="intel-stat"><span>完成状态</span><b>${best ? '评级 ' + best.rating + ' · ' + best.score : (unlocked ? '待执行' : '未解锁')}</b></div>
+            <div class="intel-stat"><span>完成后威胁</span><b>${prog().threat || 0} → ${press.after}</b></div>
+            <div class="intel-stat"><span>奖励倍率</span><b>×${BP.predictedRewardMult(m.id).toFixed(2)}</b></div>
+          </div>
+          <div class="mod-box"><b>修正 · ${esc(m.modifier.name)}</b><span>${esc(m.modifier.desc)}</span></div>
+          <div class="enemy-table">${comp}</div>
+          <div class="intel-actions">
+            <button class="btn btn-ghost btn-sm" data-action="hub-intel" data-mission="${m.id}">完整情报</button>
+            <button class="btn btn-primary btn-sm" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '部署任务 →' : '尚未解锁'}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function weaponControlValue(s) {
+    return Math.round(clamp(1 - (s.recoilPitch * 155 + s.recoilYaw * 105) - (s.adsTime - .15) * .55, 0.08, 1) * 100);
+  }
+  function weaponDamageValue(s) { return Math.round(s.dmg * (s.pellets > 1 ? s.pellets : 1)); }
+  function statBar(label, val, pct, display) {
+    return `<div class="armory-stat"><span>${label}<b>${display != null ? display : val}</b></span><div class="bar"><i style="width:${clamp(pct, 0, 100)}%"></i></div></div>`;
+  }
+  function attChipHTML(a, slot, lo, lockedFn, actionName) {
+    const active = lo.atts[slot] === a.id;
+    const unlocked = lockedFn ? !!lockedFn(a.id) : BP.isAttachmentUnlocked(a.id);
+    if (unlocked) return `<button class="att-chip ${active ? 'active' : ''}" data-action="${actionName || 'toggle-att'}" data-slot="${slot}" data-att="${a.id}" title="${esc(a.desc)}">${esc(a.name)}<span class="cost">${a.cost}</span></button>`;
+    return `<button class="att-chip locked" data-action="att-locked" data-att="${a.id}">${esc(a.name)}</button>`;
+  }
+
+  function hubArmoryHTML() {
+    const opId = save().selectedOperator; const op = BP.OPERATORS.find(o => o.id === opId) || BP.OPERATORS[0];
+    const lo = BP.getLoadout(); const st = BP.computeWeaponStats(lo.primary, lo.atts || {});
+    const cost = BP.computeLoadoutCost(lo); const budget = BP.budgetTotal();
+    const pills = BP.PRIMARY_IDS.map(id => { const w = BP.WEAPONS[id]; return `<button class="wpill ${lo.primary === id ? 'active' : ''}" data-action="hub-weapon" data-weapon="${id}"><div class="wp-top"><b>${esc(w.short)}</b><em>${esc(w.code)}</em></div><span>${esc(w.cls)}</span></button>`; }).join('');
+    const dmg = weaponDamageValue(st);
+    const attRows = BP.ATT_SLOTS.map(slot => {
+      const list = BP.ATTACHMENTS.filter(a => a.slot === slot.id);
+      return `<div class="att-slot-row"><div class="att-slot-label"><b>${slot.label}</b><span>${slot.code}</span></div><div class="att-chips">
+        <button class="att-chip none ${!lo.atts[slot.id] ? 'active' : ''}" data-action="toggle-att" data-slot="${slot.id}" data-att="">无</button>
+        ${list.map(a => attChipHTML(a, slot.id, lo)).join('')}
+      </div></div>`;
+    }).join('');
+    const presets = BP.PRESETS.map(p => {
+      const lockedN = Object.values(p.atts).filter(id => !BP.isAttachmentUnlocked(id)).length;
+      return `<button class="preset-btn" data-action="apply-preset" data-preset="${p.id}"><b>${esc(p.name)}${lockedN ? ` · 缺${lockedN}` : ''}</b><span>${esc(p.desc)}</span></button>`;
+    }).join('');
+    return `
+    <div class="section-head">
+      <div><div class="kicker">3D 军械库 // ARMORY</div><h2>${esc(op.name.split(' / ')[0])} · 配装台</h2>
+      <p>9 把主武器、1 把手枪、12 个配件。配件同时改变武器数值与 3D 模型；额外还可在部署页配置反装甲配装与载具出击。</p></div>
+    </div>
+    <div class="weapon-pills">${pills}</div>
+    <div class="panel panel-pad" style="padding:14px 15px">
+      <div class="panel-title"><b>${esc(st.name)} <span style="font-family:var(--mono);font-size:9px;color:var(--amber);letter-spacing:.08em">${esc(st.code)} · ${esc(st.cls)}</span></b><span>${esc(st.tagline)}</span></div>
+      <div class="armory-summary">
+        ${statBar('伤害', dmg, dmg / 160 * 100, dmg + (st.pellets > 1 ? ' × ' + st.pellets + ' 弹丸' : ''))}
+        ${statBar('射速', st.rpm, st.rpm / 900 * 100, st.rpm + ' RPM')}
+        ${statBar('控制', weaponControlValue(st), weaponControlValue(st), weaponControlValue(st) + ' / 100')}
+        ${statBar('有效射程', st.rangeEnd, st.rangeEnd / 140 * 100, st.rangeStart + '–' + st.rangeEnd + 'm')}
+      </div>
+      <div class="armory-summary" style="margin-bottom:2px">
+        <div class="armory-stat"><span>弹匣容量<b>${st.mag} + ${st.reserve}</b></span><span style="margin-top:5px">换弹<b>${st.reload.toFixed(2)}s / 空仓 ${st.emptyReload.toFixed(2)}s</b></span></div>
+        <div class="armory-stat"><span>开镜视野<b>${st.adsFov}°</b></span><span style="margin-top:5px">开镜时间<b>${Math.round(st.adsTime * 1000)}ms</b></span></div>
+      </div>
+      <div class="att-block">${attRows}</div>
+      <div class="att-desc-box"><b>当前装配：</b>${st.mods.length ? esc(st.mods.join(' · ')) : '未安装配件（基础构型）'}<br>点击配件槽切换；再次点击已装配配件可卸下。</div>
+      <div class="att-block"><div class="panel-title" style="margin-bottom:6px"><b style="font-size:13px">推荐配装</b><span style="flex:1;height:1px;background:var(--line);display:block"></span><span>3 PRESETS</span></div><div class="preset-row">${presets}</div></div>
+      <div class="budget-line ${cost >= budget ? 'full' : ''}"><span>部署预算 · 配件 ${BP.attachmentCost(lo.atts || {})} / 支援 ${(lo.supports || []).length * 2}</span><b>${cost} / ${budget}</b></div>
+      <div style="display:flex;gap:8px;margin-top:11px">
+        <button class="btn btn-ghost btn-sm" style="flex:1" data-action="hub-tab" data-tab="barracks">切换干员 / 兵营</button>
+        <button class="btn btn-primary btn-sm" style="flex:1.3" data-action="goto-deploy" data-mission="${esc(prog().lastMission || 'silent')}">前往战前部署 →</button>
+      </div>
+    </div>`;
+  }
+
+  function hubIntelHTML() {
+    const sel = G.intelMission || G.hubMission || 'silent'; G.intelMission = sel;
+    const m = missionById(sel); const unlocked = BP.isMissionUnlocked(sel);
+    const press = BP.threatPressureText(sel); const rw = BP.missionRewardPreview(sel);
+    const side = BP.MISSIONS.map(x => { const u = BP.isMissionUnlocked(x.id); const b = prog().best[x.id]; return `<button class="mission-side-btn ${x.id === sel ? 'active' : ''} ${u ? '' : 'locked'}" data-action="intel-select" data-mission="${x.id}"><span class="ms-num">${x.num}</span><div><b>${esc(x.name)}</b><span>${esc(x.en)} // ${b ? '最佳 ' + b.rating : (u ? '待执行' : '未解锁')}</span></div></button>`; }).join('');
+    const comp = (m.enemyComp || []).map(c => `<div class="enemy-row"><b>${esc(c[0])}</b><span class="cnt">×${c[1]}</span><span>${esc(c[2])}</span></div>`).join('');
+    const ins = m.insertions.map((i, k) => `<div class="enemy-row" style="grid-template-columns:24px 1fr 2fr"><b style="color:var(--amber)">${k + 1}</b><b>${esc(i.name)}</b><span>${esc(i.desc)}</span></div>`).join('');
+    const routeLeg = (G.world.routes || []).map(r => `<div class="route-legend-row"><i style="background:${r.color}"></i><b style="color:#dbe8ea;font-weight:600">${esc(r.name)}</b><span style="color:var(--muted)">— 三条主攻路线之一，每个战斗空间至少 3 个进入方向</span></div>`).join('');
+    return `
+    <div class="section-head"><div><div class="kicker cyan">情报室 // INTELLIGENCE</div><h2>任务情报档案</h2><p>敌人构成、修正条件、插入点与路线。情报会直接影响部署选择。</p></div>
+      <div class="head-right"><div class="kicker">情报储备</div><div style="font-family:var(--head);font-size:28px;color:var(--cyan);font-weight:800">${prog().resources.intel}</div></div></div>
+    <div class="hub-intel-grid">
+      <div><div class="mission-side-list">${side}</div>
+        <div class="panel panel-pad" style="margin-top:10px"><div class="panel-title"><b>三条主攻路线</b><span>PORT AZURE</span></div><div class="route-legend">${routeLeg}</div>
+        <div class="logi-note">战术提示：室内战斗空间拥有多个门洞；高架龙门走道可步行登顶，获得俯射角度。可破坏木箱能挡住轻武器，但会被穿射或爆炸摧毁。</div></div>
+      </div>
+      <div class="panel panel-pad">
+        <div class="panel-title"><b>OP-${m.num} · ${esc(m.name)}</b><span>${esc(m.en)}</span></div>
+        <div class="intel-mapbox"><canvas data-intelmap="${m.id}"></canvas><div class="im-label">ROUTE OVERVIEW // STAGE ORDER 1 → ${m.stages.length}</div></div>
+        <div class="opord-box"><div class="opord-head"><b>上级指挥官命令 // OPORD</b><span>${esc(BP.COMMANDER ? BP.COMMANDER.callsign + ' · ' + BP.COMMANDER.name : 'OVERSEER')} · ${esc(BP.COMMANDER ? BP.COMMANDER.title : '')}</span></div>
+          <div class="opord-quote">“${esc(m.opening || '')}”</div>
+          <div class="opord-grid">
+            <div><span>SITUATION · 态势</span><p>${esc(m.opord.situation)}</p></div>
+            <div><span>MISSION · 任务</span><p>${esc(m.opord.mission)}</p></div>
+            <div><span>EXECUTION · 执行</span><p>${esc(m.opord.execution)}</p></div>
+            <div class="intent"><span>COMMANDER'S INTENT · 指挥官意图</span><p>${esc(m.opord.intent)}</p></div>
+            <div><span>SERVICE SUPPORT · 保障</span><p>${esc(m.opord.support)}</p></div>
+            <div><span>COMMAND &amp; SIGNAL · 指挥与通信</span><p>${esc(m.opord.signal)}</p></div>
+          </div>
+        </div>
+        <div class="story-box"><div class="opord-head"><b>战情档案 // STORY ARCHIVE</b><span>PORT AZURE 2147</span></div>
+          <div class="story-list">${(BP.STORY_ARCHIVE || []).map(ch => { const locked = ch.req && !prog().completed[ch.req]; return `<div class="story-item ${locked ? 'locked' : ''}"><div class="si-top"><b>${esc(ch.tag)} · ${esc(ch.title)}</b><span>${locked ? '完成对应行动后解密' : '已归档'}</span></div><p>${locked ? '████████ ████ ██████ ████████' : esc(ch.text)}</p></div>`; }).join('')}</div>
+        </div>
+        <div class="intel-detail-grid" style="margin-top:14px">
+          <div>
+            <div class="kicker">任务简报</div>
+            <p style="font-size:12.5px;line-height:1.8;color:#b1c0c4;margin-top:7px">${esc(m.longDesc || m.desc)}</p>
+            <div class="mod-box"><b>修正 · ${esc(m.modifier.name)}</b><span>${esc(m.modifier.desc)}</span></div>
+            <div class="intel-stats"><div class="intel-stat"><span>威胁变化</span><b>${press.before} → ${press.after}</b></div><div class="intel-stat"><span>奖励倍率</span><b>×${BP.predictedRewardMult(m.id).toFixed(2)}</b></div><div class="intel-stat"><span>最佳成绩</span><b>${prog().best[m.id] ? prog().best[m.id].rating + ' · ' + prog().best[m.id].score : '—'}</b></div></div>
+            <div class="d-reward" style="grid-template-columns:repeat(4,1fr)"><div><span>经验</span><b>${rw.xp}</b></div><div><span>军需</span><b>${rw.supply}</b></div><div><span>情报</span><b>${rw.intel}</b></div><div><span>零件</span><b>${rw.parts}</b></div></div>
+          </div>
+          <div>
+            <div class="kicker">敌情构成</div>
+            <div class="enemy-table">${comp}</div>
+            <div class="kicker" style="margin-top:14px">插入点 / 进入方向</div>
+            <div class="enemy-table">${ins}</div>
+            <div class="att-desc-box" style="margin-top:12px"><b>推荐装备：</b>${esc(m.recommended)}</div>
+          </div>
+        </div>
+        <div class="intel-actions"><button class="btn btn-ghost" data-action="hub-tab" data-tab="map">返回行动地图</button><button class="btn btn-primary" data-action="goto-deploy" data-mission="${m.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '部署任务 →' : '完成前置任务后解锁'}</button></div>
+      </div>
+    </div>`;
+  }
+
+  function hubBarracksHTML() {
+    const sel = save().selectedOperator;
+    const cards = BP.OPERATORS.map(op => {
+      const unlocked = BP.isOperatorUnlocked(op.id); const lv = prog().operatorLevels[op.id] || 1; const xp = prog().operatorXp[op.id] || 0; const need = BP.opXpNeed(lv);
+      return `<div class="op-card ${op.id === sel ? 'active' : ''} ${unlocked ? '' : 'locked'}" style="--op-color:${op.color}">
+        <div class="op-top"><div><div class="op-role">${esc(op.roleEn)} // ${esc(op.role)}</div><div class="op-name">${esc(op.name.split(' / ')[0])}</div><div class="op-en">${esc(op.callsign)} · ${esc(op.role)}</div></div><div class="op-lv">LV<b>${lv}</b>${xp} / ${need}</div></div>
+        <div class="op-passive"><b>被动</b><span>${esc(op.passive)}</span></div>
+        <div class="op-skill"><div class="op-skill-head"><b>E · ${esc(op.skillName)}</b><span>冷却 ${op.cooldown}s</span></div><p>${esc(op.skill)}</p></div>
+        ${unlocked ? `<div class="op-foot"><div class="op-xp"><div>干员经验 ${xp} / ${need}</div><div class="bar cyan"><i style="width:${clamp(xp / need * 100, 0, 100)}%"></i></div></div>${op.id === sel ? '<span class="tag amber">当前干员</span>' : `<button class="btn btn-ghost btn-sm" data-action="select-op" data-op="${op.id}" data-from="barracks">设为当前</button>`}</div>`
+        : `<div class="op-lock-note">未解锁 · ${esc(op.reqText)}</div>`}
+      </div>`;
+    }).join('');
+    return `
+    <div class="section-head"><div><div class="kicker">兵营 // BARRACKS</div><h2>干员小队</h2><p>4 名干员各有 1 个被动与 1 个战术技能（E 键）。局内另有 9 名 AI 队友与你组成 A/B 两组十人特种小队（部署页可切换 10 / 5 / 3 人编制）。</p></div>
+      <div class="head-right"><div class="kicker cyan">已解锁</div><div style="font-family:var(--head);font-size:30px;color:var(--cyan);font-weight:800">${BP.OPERATORS.filter(o => BP.isOperatorUnlocked(o.id)).length} / 4</div></div></div>
+    <div class="op-grid">${cards}</div>
+    <div class="panel panel-pad" style="margin-top:13px;padding:12px 15px;font-size:11.5px;color:var(--muted);line-height:1.7">干员等级上限 30。任务结算会同时结算玩家、当前干员与主武器经验；解锁新的干员不需要付费或抽箱，只需完成对应任务。</div>`;
+  }
+
+  function hubLogisticsHTML() {
+    const p = prog(); const lv = p.level; const need = BP.xpNeedLevel(lv);
+    const ch = p.challenges || { headshots: 0, kills: 0, boss: 0 };
+    const attName = id => BP.getAttachment(id) ? BP.getAttachment(id).name : id;
+    const chal = [
+      { id: 'acog', name: '神射手', desc: `累计 5 次爆头（当前 ${Math.min(5, ch.headshots || 0)} / 5）`, cur: ch.headshots || 0, max: 5 },
+      { id: 'suppressor', name: '静默猎手', desc: `累计击杀 15 名敌人（当前 ${Math.min(15, ch.kills || 0)} / 15）`, cur: ch.kills || 0, max: 15 },
+      { id: 'muzzlebrake', name: '港口清道夫', desc: '完成「港口风暴」', cur: p.completed.harbor ? 1 : 0, max: 1 },
+      { id: 'heavy', name: '典狱长终结者', desc: `击败 Boss「典狱长」（当前 ${Math.min(1, ch.boss || 0)} / 1）`, cur: ch.boss || 0, max: 1 }
+    ].map(c => {
+      const unlocked = (p.unlockedAtts || []).includes(c.id); const done = unlocked || c.cur >= c.max;
+      return `<div class="challenge-row ${done ? 'done' : ''}"><div><b>${c.name} · 解锁「${esc(attName(c.id))}」</b><span>${esc(c.desc)}</span><div class="bar ${done ? 'green' : ''}"><i style="width:${clamp(c.cur / c.max * 100, 0, 100)}%"></i></div></div><div class="challenge-reward"><b>${done ? '已解锁' : '进行中'}</b></div></div>`;
+    }).join('');
+    const extra = p.extraBudget || 0; const canBuy = extra < 2; const canPay = p.resources.supply >= 120;
+    return `
+    <div class="section-head"><div><div class="kicker">后勤 // LOGISTICS</div><h2>资源与挑战</h2><p>3 类资源：军需、情报、零件。没有 loot box，也没有付费加速；解锁来自任务与挑战。</p></div></div>
+    <div class="logi-grid">
+      <div>
+        <div class="panel panel-pad">
+          <div class="panel-title"><b>资源储备</b><span>RESOURCES</span></div>
+          <div class="resource-cards">
+            <div class="res-card supply"><span>军需 SUPPLY</span><b>${p.resources.supply}</b><em>解锁预算、后勤升级</em></div>
+            <div class="res-card intel"><span>情报 INTEL</span><b>${p.resources.intel}</b><em>任务奖励与档案</em></div>
+            <div class="res-card parts"><span>零件 PARTS</span><b>${p.resources.parts}</b><em>武器维护与挑战</em></div>
+          </div>
+          <div class="divider"></div>
+          <div class="panel-title"><b>小队部署预算</b><span>${BP.budgetTotal()} / 10 点</span></div>
+          <p style="font-size:11.8px;color:var(--muted);line-height:1.65">基础 8 点。每个配件 1 点，每项支援资产 2 点（最多携带 2 项）。预算越高，可同时安装的配件与支援越多。</p>
+          <div class="budget-line"><span>已购买预算扩展 ${extra} / 2</span><b>${BP.budgetTotal()} 点</b></div>
+          <button class="btn ${canBuy && canPay ? 'btn-primary' : 'btn-ghost'} btn-sm" style="margin-top:10px;width:100%" data-action="upgrade-budget" ${canBuy ? '' : 'disabled'}><span>${canBuy ? `购买预算 +1 · 消耗 120 军需` : '预算扩展已满级'}</span><span class="btn-sub">${canBuy ? (canPay ? '' : '军需不足') : 'MAX'}</span></button>
+          <div class="logi-note">玩家等级 ${lv} / 30 · ${p.xp} / ${need} XP · 声望 ${p.reputation || 0} · 已完成任务 ${p.totalMissions || 0} 次 · 失败 ${p.fails || 0} 次</div>
+        </div>
+      </div>
+      <div>
+        <div class="panel panel-pad">
+          <div class="panel-title"><b>配件挑战</b><span>CHALLENGES · 4</span></div>
+          ${chal}
+          <div class="logi-note">挑战进度在每次任务结算时更新。已解锁配件在军械库与战前部署中可自由装配。</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ==========================================================================
+  // PRE-BATTLE DEPLOYMENT
+  // ==========================================================================
+  const SUPPORT_DEFS = [
+    { id: 'drone', name: '侦察无人机', desc: '升空 14 秒，标记 30 米内敌军热迹', cost: 2 },
+    { id: 'smoke', name: '战术烟雾', desc: '在准星方向部署 13 秒烟幕，阻断敌方视线', cost: 2 },
+    { id: 'ammo', name: '弹药空投', desc: '主副武器备弹 +60%，刺激剂 +1', cost: 2 },
+    { id: 'turret', name: '哨戒机枪塔', desc: '部署自动索敌机枪塔 20 秒，压制 27 米内敌军', cost: 2 }
+  ];
+
+  function renderDeploy(missionId) {
+    if (!missionId) missionId = G.deployMission || prog().lastMission || 'silent';
+    const m = missionById(missionId);
+    if (!BP.isMissionUnlocked(missionId)) { BP.toast('任务尚未解锁', 'warn'); renderHub('map'); return; }
+    G.mode = 'deploy'; G.deployMission = missionId; G.timeScale = 1;
+    if (G.deployInsertion == null) G.deployInsertion = 0; G.deployInsertion = clamp(G.deployInsertion | 0, 0, m.insertions.length - 1);
+    const insIdx = G.deployInsertion; const opId = save().selectedOperator; const lo = BP.getLoadout(); const op = BP.OPERATORS.find(o => o.id === opId) || BP.OPERATORS[0];
+    const cost = BP.computeLoadoutCost(lo); const budget = BP.budgetTotal();
+    const press = BP.threatPressureText(missionId); const rw = BP.missionRewardPreview(missionId);
+    setHudVisible(false); showSceneFor('hub'); hideOverlay();
+    const insCards = m.insertions.map((ins, i) => `<button class="ins-card ${i === insIdx ? 'active' : ''}" data-action="deploy-insertion" data-i="${i}"><div class="ins-top"><b>${esc(ins.name)}</b><em>${esc(ins.sub)}</em></div><p>${esc(ins.desc)}</p><span class="ins-route">${esc(ins.route)}路线</span></button>`).join('');
+    const opCards = BP.OPERATORS.map(o => { const un = BP.isOperatorUnlocked(o.id); const ov = o.id === opId ? '当前' : (un ? '可用' : '未解锁'); return `<button class="d-op ${o.id === opId ? 'active' : ''} ${un ? '' : 'locked'}" style="--op-color:${o.color}" data-action="select-op" data-op="${o.id}" data-from="deploy" ${un ? '' : 'disabled'}><em>${esc(o.roleEn)}</em><b>${esc(o.name.split(' / ')[0])}</b><span>${ov}</span></button>`; }).join('');
+    const weaponCards = BP.PRIMARY_IDS.map(id => { const w = BP.WEAPONS[id]; return `<button class="d-weapon ${lo.primary === id ? 'active' : ''}" data-action="deploy-weapon" data-weapon="${id}"><div class="dw-top"><b>${esc(w.short)}</b><em>${esc(w.code)}</em></div><span>${esc(w.cls)}</span></button>`; }).join('');
+    const attEditor = BP.ATT_SLOTS.map(slot => {
+      const list = BP.ATTACHMENTS.filter(a => a.slot === slot.id);
+      return `<div class="d-att-row"><span>${slot.label}</span><button class="att-chip none ${!lo.atts[slot.id] ? 'active' : ''}" data-action="toggle-att" data-slot="${slot.id}" data-att="">无</button>${list.map(a => attChipHTML(a, slot.id, lo)).join('')}</div>`;
+    }).join('');
+    const presetBtns = BP.PRESETS.map(p => `<button class="preset-btn" data-action="apply-preset" data-preset="${p.id}" style="padding:6px 8px"><b style="font-size:12px">${esc(p.name)}</b><span style="margin-top:1px">${Object.values(p.atts).filter(id => !BP.isAttachmentUnlocked(id)).length ? '含未解锁' : '一键装配'}</span></button>`).join('');
+    const supportRows = SUPPORT_DEFS.map(s => { const on = (lo.supports || []).includes(s.id); const cnt = (lo.supports || []).filter(x => x === s.id).length; return `<button class="d-support ${on ? 'active' : ''}" data-action="toggle-support" data-kind="${s.id}"><span class="ds-l"><b>${esc(s.name)}${on ? ` ×${cnt}` : ''}</b><span>${esc(s.desc)}</span></span><span class="ds-cost">${on ? '已装备' : '预算 ' + s.cost}</span></button>`; }).join('');
+    const html = `<div class="deploy-shell"><div class="deploy-inner">
+      <div class="deploy-head">
+        <div class="deploy-title-wrap"><button class="deploy-back" data-action="deploy-back">←</button><div class="deploy-title"><div class="kicker">战前部署 // PRE-BATTLE DEPLOYMENT</div><h2>${esc(m.name)}<span>OP-${m.num} · ${esc(m.en)}</span></h2></div></div>
+        <div class="deploy-budget-top">
+          <div class="db-item"><span>威胁等级</span><b>${press.before} <small>→ ${press.after}</small></b></div>
+          <div class="db-item"><span>奖励倍率</span><b>×${BP.predictedRewardMult(missionId).toFixed(2)}</b></div>
+          <div class="db-item"><span>部署预算</span><b>${cost} <small>/ ${budget}</small></b></div>
+          <button class="db-item db-toggle ${((prog().squadSize || 10) === 10) ? 'on' : ''}" data-action="toggle-squad" title="小队编制：10 人特种小队（玩家+9 AI，A/B 两组各 5 人） / 5 人满编 / 3 人火力组 循环切换"><span>小队编制 · SQUAD</span><b>${(prog().squadSize || 10)} <small>${((prog().squadSize || 10) === 10) ? '特种小队 · A/B 各 5' : ((prog().squadSize || 10) === 5 ? '满编 · A/B 两组' : '火力组')}</small></b></button>
+          <button class="db-item db-toggle ${G.veteran ? 'on' : ''}" data-action="toggle-veteran" title="老兵协议：敌方生命 +25%、伤害 +20%、视野 +10%，任务奖励 ×1.35"><span>老兵协议 · ROE</span><b>${G.veteran ? 'ON <small>×1.35</small>' : 'OFF'}</b></button>
+        </div>
+      </div>
+      <div class="deploy-grid">
+        <div class="deploy-col">
+          <div class="deploy-card"><div class="dc-head"><b>插入点</b><span>INSERTION · ${m.insertions.length} ROUTES</span></div>${insCards}
+            <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖载具 · 靠近后按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>武装直升机：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭<br>巡逻快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
+          <div class="deploy-card"><div class="dc-head"><b>干员</b><span>OPERATOR</span></div><div class="d-op-grid">${opCards}</div>
+            <div class="mod-box" style="margin-top:8px;border-left-color:${op.color}"><b style="color:${op.color}">${esc(op.skillName)}</b><span>${esc(op.passive)}<br>E · ${esc(op.skill)}（冷却 ${op.cooldown}s）</span></div></div>
+        </div>
+        <div class="deploy-col">
+          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · 9 类主武器（1 键）+ P9 手枪（2 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
+          <div class="deploy-card"><div class="dc-head"><b>配件与预设</b><span>ATTACHMENTS · ${BP.attachmentCost(lo.atts || {})} 点</span></div>
+            <div class="preset-row" style="margin-top:0;margin-bottom:8px">${presetBtns}</div>
+            ${attEditor}
+            <div class="d-reward" style="grid-template-columns:1fr;margin-top:8px"><div style="text-align:left;padding:7px 9px"><span style="letter-spacing:.08em">当前构型</span><b style="font-family:var(--body);font-weight:500;font-size:11px;color:#c7d3d6;margin-top:3px">${lo.atts && Object.keys(lo.atts).length ? esc(Object.keys(lo.atts).map(k => BP.getAttachment(lo.atts[k]) ? BP.getAttachment(lo.atts[k]).name : lo.atts[k]).join(' · ')) : '基础构型（无配件）'}</b></div></div>
+          </div>
+        </div>
+        <div class="deploy-col">
+          <div class="deploy-card"><div class="dc-head"><b>任务情报</b><span>OP-${m.num} · ${esc(m.difficulty)}</span></div>
+            <div class="d-right-intel"><b style="color:var(--cyan)">OVERSEER 命令 · ${esc(BP.COMMANDER ? BP.COMMANDER.name : '顾岚')}</b><br>${esc(m.opening || m.desc)}</div>
+            <div class="d-mod"><b style="color:var(--amber)">${esc(m.modifier.name)}</b> — ${esc(m.modifier.desc)}</div>
+            <div class="d-mod" style="border-left-color:var(--cyan);background:rgba(86,220,226,.05)"><b style="color:var(--cyan)">推荐</b> — ${esc(m.recommended)}</div>
+          </div>
+          <div class="deploy-card"><div class="dc-head"><b>支援资产</b><span>SUPPORT · 最多 2 项</span></div><div class="d-support-row">${supportRows}</div></div>
+          <div class="deploy-card"><div class="dc-head"><b>预计奖励</b><span>×${BP.predictedRewardMult(missionId).toFixed(2)}${G.veteran ? ' · 含老兵 ×1.35' : ''}</span></div>
+            <div class="d-reward"><div><span>经验</span><b>${rw.xp}</b></div><div><span>军需</span><b>${rw.supply}</b></div><div><span>情报</span><b>${rw.intel}</b></div><div><span>零件</span><b>${rw.parts}</b></div></div>
+            <div class="budget-line ${cost >= budget ? 'full' : ''}"><span>预算占用 · 配件 ${BP.attachmentCost(lo.atts || {})} + 支援 ${(lo.supports || []).length * 2}</span><b>${cost} / ${budget}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="deploy-foot">
+        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 战术地图 · <kbd>X</kbd> 指挥轮 · <kbd>Esc</kbd> 暂停并释放指针。<br>局内流程：枪战约 70% · 战术决策约 30%。</span></div>
+        <div class="df-actions"><span class="launch-hint">${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
+      </div>
+    </div></div>`;
+    showOverlay('deploy', html);
+  }
+
+  // ==========================================================================
+  // PAUSE
+  // ==========================================================================
+  function renderPause(reason) {
+    const p = G.player; const m = G.missionDef; const D = BP.Director;
+    setHudVisible(true);
+    const obj = D && D.stage ? D.stage.title : '行动暂停';
+    const reasonTxt = reason === 'lock' ? '指针锁定已释放（Esc 或窗口失焦），行动已自动暂停。' : (reason === 'blur' ? '窗口失去焦点，行动已自动暂停。' : '行动已暂停。');
+    const html = `<div class="pause-shell"><div class="pause-panel">
+      <div class="pause-head"><div><div class="kicker">行动暂停 // OPERATION PAUSED</div><h2>暂停</h2><p>${esc(m ? `OP-${m.num} · ${m.name} · ${G.selectedInsertion ? G.selectedInsertion.name : ''} — ` : '')}${esc(obj)}</p></div>
+        <div style="text-align:right"><div class="kicker cyan">MISSION TIME</div><div style="font-family:var(--mono);font-size:22px;color:var(--amber);margin-top:4px">${fmtTime(G.runTime)}</div></div></div>
+      <div class="pause-body">
+        <div class="pause-actions">
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:3px">${esc(reasonTxt)}</div>
+          <button class="btn btn-primary primary" data-action="resume"><span>继续行动</span><span class="btn-sub">RESUME · LOCK POINTER</span></button>
+          <button class="btn btn-ghost" data-action="open-settings" data-return="pause"><span>设置与无障碍</span><span class="arrow">→</span></button>
+          <button class="btn btn-ghost" data-action="pause-restart"><span>重新部署本任务</span><span class="arrow">↻</span></button>
+          <button class="btn btn-ghost" data-action="quit-hub"><span>返回行动中心</span><span class="arrow">→</span></button>
+          <button class="btn btn-ghost" data-action="quit-menu"><span>返回主菜单</span><span class="arrow">→</span></button>
+        </div>
+        <div class="pause-keys"><h4>键位速查 // CONTROLS</h4>
+          <div class="key-grid">
+            <div class="key-row"><span>移动</span><kbd>W A S D</kbd></div><div class="key-row"><span>视角</span><kbd>鼠标</kbd></div>
+            <div class="key-row"><span>开火 / 开镜</span><kbd>左键 / 右键</kbd></div><div class="key-row"><span>换弹</span><kbd>R</kbd></div>
+            <div class="key-row"><span>切枪 / 上一把</span><kbd>1 2 / Q / 滚轮</kbd></div><div class="key-row"><span>手雷 / 近战</span><kbd>G / V</kbd></div>
+            <div class="key-row"><span>交互（按住）</span><kbd>F</kbd></div><div class="key-row"><span>冲刺 / 滑铲</span><kbd>Shift / Ctrl</kbd></div>
+            <div class="key-row"><span>蹲伏 / 跳跃</span><kbd>C / Space</kbd></div><div class="key-row"><span>刺激剂 / 技能 / 检视</span><kbd>H / E / I</kbd></div>
+            <div class="key-row"><span>战术地图</span><kbd>Tab</kbd></div><div class="key-row"><span>指挥轮</span><kbd>X</kbd></div>
+          </div>
+        </div>
+      </div>
+      <div class="pause-foot"><span>点击「继续行动」将重新锁定鼠标指针</span><span>PROGRESS SAVED LOCALLY · ${esc(BP.VERSION || '')}</span></div>
+    </div></div>`;
+    showOverlay('pause', html);
+  }
+
+  // ==========================================================================
+  // SETTINGS / ACCESSIBILITY
+  // ==========================================================================
+  const SETTING_DEFS = {
+    sensitivity: { min: .2, max: 3, step: .05, fmt: v => (+v).toFixed(2) },
+    fov: { min: 70, max: 110, step: 1, fmt: v => Math.round(v) + '°' },
+    screenShake: { min: 0, max: 1.5, step: .05, fmt: v => Math.round(v * 100) + '%' },
+    masterVolume: { min: 0, max: 1, step: .02, fmt: v => Math.round(v * 100) + '%' },
+    hudScale: { min: .8, max: 1.25, step: .01, fmt: v => Math.round(v * 100) + '%' },
+    hudOpacity: { min: .55, max: 1, step: .01, fmt: v => Math.round(v * 100) + '%' }
+  };
+  function rangeRow(key, title, desc) {
+    const d = SETTING_DEFS[key]; const v = settings()[key];
+    return `<div class="setting-row"><div class="setting-info"><b>${title}</b><span>${desc}</span></div><div class="setting-ctrl"><input type="range" data-setting="${key}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}"><span class="val" data-val="${key}">${d.fmt(v)}</span></div></div>`;
+  }
+  function switchRow(key, title, desc) {
+    const v = !!settings()[key];
+    return `<div class="setting-row"><div class="setting-info"><b>${title}</b><span>${desc}</span></div><div class="setting-ctrl"><label class="switch"><input type="checkbox" data-setting="${key}" ${v ? 'checked' : ''}><span class="sw-track"></span><span class="sw-txt" data-swtext="${key}">${v ? '开启' : '关闭'}</span></label></div></div>`;
+  }
+  function selectRow(key, title, desc, opts) {
+    const v = settings()[key];
+    return `<div class="setting-row"><div class="setting-info"><b>${title}</b><span>${desc}</span></div><div class="setting-ctrl"><select data-setting="${key}">${opts.map(o => `<option value="${o[0]}" ${v === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div></div>`;
+  }
+  function renderSettings(returnTo, tab) {
+    G.settingsReturn = returnTo || G.settingsReturn || 'menu'; G.settingsTab = tab || G.settingsTab || 'controls';
+    const rt = G.settingsReturn, tb = G.settingsTab;
+    const controlsRows = [
+      ['移动', 'W A S D'], ['视角', '鼠标'], ['开火', '鼠标左键'], ['开镜（按住，可改为切换）', '鼠标右键'], ['换弹', 'R'], ['检视武器', 'I'],
+      ['切换主 / 副武器', '1 / 2'], ['上一把武器', 'Q'], ['滚轮切枪', '滚轮'], ['手雷', 'G'], ['近战', 'V'], ['交互 / 接入终端', '按住 F'],
+      ['冲刺', 'Shift'], ['滑铲（冲刺中）', 'Ctrl'], ['蹲伏', 'C'], ['跳跃', 'Space'], ['战地刺激剂', 'H'], ['干员技能', 'E'],
+      ['战术地图（时间 0.15×）', 'Tab'], ['指挥轮', 'X'], ['暂停并释放指针', 'Esc']
+    ];
+    const controlTable = `<div class="controls-table">${controlsRows.map(r => `<tr><td>${r[0]}</td><td><kbd>${r[1]}</kbd></td></tr>`).join('')}</div>`;
+    const controlsTab = `
+      ${rangeRow('sensitivity', '鼠标灵敏度', '视角转动速度。默认 1.00；修改后立即生效并保存。')}
+      ${switchRow('invertY', 'Y 轴反转', '开启后鼠标向上移动会让视角向下。')}
+      ${switchRow('adsToggle', '开镜切换模式', '关闭为按住右键开镜；开启后按一下右键切换开 / 关镜。')}
+      ${rangeRow('masterVolume', '主音量', 'Web Audio 程序化混音总输出（枪声、环境、无线电）。')}
+      ${selectRow('quality', '渲染质量', '控制自适应像素比区间；目标硬件 i7-13620H + Intel UHD 1080p 60fps。', [['auto', '自动（推荐）'], ['high', '高画质'], ['balanced', '均衡'], ['low', '性能优先']])}
+      ${switchRow('showFps', '显示帧率', '在 HUD 右下角显示实时平均 FPS。')}
+      <div class="setting-row"><div class="setting-info"><b>键位绑定</b><span>鼠标指针必须在锁定状态才能战斗；视角由鼠标直接驱动，禁止右键拖动视角。</span></div><div class="setting-ctrl"><span class="tag cyan">LOCKED POINTER ONLY</span></div></div>
+      <div style="max-height:290px;overflow:auto;border:1px solid var(--line);padding:0 12px;background:rgba(4,9,11,.35)">${controlTable}</div>`;
+    const accessTab = `
+      ${rangeRow('fov', '视野范围（FOV）', '垂直视野角度；冲刺与开镜时会在此基础上动态变化。')}
+      ${switchRow('damageNumbers', '伤害数字', '命中敌人时在屏幕上显示浮动伤害数值；关闭后保留命中与击杀标记。')}
+      ${rangeRow('screenShake', '屏幕震动', '受击、开火与爆炸时的镜头抖动强度；0% 为完全关闭。')}
+      ${switchRow('colorblind', '高对比准星与 UI 配色', '提高准星、血量、友军与敌军标记的对比度。')}
+      ${switchRow('reducedMotion', '减少动态效果', '降低镜头晃动、后坐视觉幅度，并关闭胶片颗粒。')}
+      ${rangeRow('hudScale', 'HUD 缩放', '整体缩放战斗界面；默认 100%。')}
+      ${rangeRow('hudOpacity', 'HUD 不透明度', '调节战斗界面透明度以便看清场景。')}
+      <div class="settings-note">无障碍说明：设置实时写入本地存档（localStorage）。若存档被浏览器禁用，游戏仍可运行，但本次进度不会保留。伤害数字默认开启；低血量与压制效果只提供视觉与音频提示，不设置时间限制。</div>`;
+    const html = `<div class="settings-shell"><div class="settings-panel">
+      <div class="settings-head"><div><div class="kicker">系统 // SETTINGS</div><h2>设置与无障碍</h2></div><button class="btn btn-ghost btn-sm" data-action="settings-back">← 返回</button></div>
+      <div class="settings-tabs"><button class="stab ${tb === 'controls' ? 'active' : ''}" data-action="settings-tab" data-tab="controls">操控与画面</button><button class="stab ${tb === 'access' ? 'active' : ''}" data-action="settings-tab" data-tab="access">无障碍与界面</button></div>
+      <div class="settings-body">${tb === 'controls' ? controlsTab : accessTab}</div>
+      <div class="settings-foot"><span class="muted" style="font-size:11px">修改会立即保存到本地存档</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" data-action="reset-settings">恢复默认设置</button><button class="btn btn-primary btn-sm" data-action="settings-back">完成</button></span></div>
+    </div></div>`;
+    showOverlay('settings', html);
+  }
+  function applySettings() {
+    const s = settings(); const app = $('#app'); if (!app) return;
+    app.style.setProperty('--hud-scale', s.hudScale || 1); app.style.setProperty('--hud-opacity', s.hudOpacity == null ? 1 : s.hudOpacity);
+    app.classList.toggle('colorblind', !!s.colorblind); app.classList.toggle('reduced', !!s.reducedMotion);
+    if (state.hud) state.hud.classList.toggle('colorblind', !!s.colorblind);
+    const ch = $('#crosshair'); if (ch) ch.classList.toggle('colorblind', !!s.colorblind);
+    if (G.player) { G.player.baseFov = s.fov; }
+    if (AS && AS.setVolume) { try { AS.setVolume(s.masterVolume); } catch (e) { } }
+    if (G.renderer && G.settings) { /* pixel ratio applied in main loop */ }
+  }
+  function onSettingInput(target) {
+    const key = target.dataset.setting; if (!key) return;
+    const s = settings();
+    if (target.type === 'checkbox') s[key] = target.checked;
+    else if (target.tagName === 'SELECT') s[key] = target.value;
+    else s[key] = parseFloat(target.value);
+    const def = SETTING_DEFS[key];
+    const val = state.overlay.querySelector(`[data-val="${key}"]`); if (def && val) val.textContent = def.fmt(s[key]);
+    const sw = state.overlay.querySelector(`[data-swtext="${key}"]`); if (sw) sw.textContent = s[key] ? '开启' : '关闭';
+    BP.saveNow(); applySettings();
+  }
+
+  // ==========================================================================
+  // RESULTS
+  // ==========================================================================
+  function showResults(res) {
+    if (!res) return;
+    G.mode = 'results'; G.timeScale = 1; setHudVisible(false);
+    const rEl = document.getElementById('radio'); if (rEl) rEl.classList.remove('show');
+    if (BP.exitLock) BP.exitLock();
+    const ok = !!res.success;
+    const p = prog();
+    const nextM = missionById(res.nextMission);
+    const unlockHtml = (res.unlocks && res.unlocks.length)
+      ? res.unlocks.map(u => `<div class="unlock-item"><div class="ui-ic">${u.kind === 'operator' ? 'OP' : 'AT'}</div><div><b>${esc(u.name)}</b><span>${esc(u.kind === 'operator' ? '新干员解锁 · ' : '新配件解锁 · ')}${esc(u.reason || '')}</span></div></div>`).join('')
+      : `<div class="unlock-item" style="border-color:var(--line);background:rgba(5,10,12,.4)"><div class="ui-ic" style="border-color:var(--line2);color:var(--muted)">—</div><div><b>本次无新解锁</b><span>继续完成任务与挑战，解锁 4 名干员与全部 12 个配件。</span></div></div>`;
+    const lvNeed = BP.xpNeedLevel(p.level);
+    const html = `<div class="results-shell"><div class="results-inner">
+      <div class="results-top ${ok ? '' : 'fail'}">
+        <div><div class="kicker">${ok ? '行动成功 // AFTER ACTION REPORT' : '行动失败 // SIGNAL LOST'}</div><h2>${ok ? `<em>行动成功</em>` : `<em>行动失败</em>`} <span style="color:#e9f1f2;font-size:.56em;font-family:var(--mono);letter-spacing:.06em">OP-${esc(BP.MISSIONS_BY_ID[res.missionId] ? BP.MISSIONS_BY_ID[res.missionId].num : '--')} · ${esc(res.missionName)}</span></h2>
+          <p class="results-sub">${ok ? `${res.veteran ? '【老兵协议】' : ''}${esc(res.operatorName || '')} 小队（${res.squadSize || 10} 人编制）完成 ${res.objectives} 个阶段目标，击倒 ${res.kills} 名敌军。${res.squadRoleStats ? `接敌 ${res.squadRoleStats.contacts || 0} 次 · 交替掩护跃进 ${res.squadRoleStats.bounds || 0} 次 · 压制 ${res.squadRoleStats.suppressBursts || 0} 发${res.squadRoleStats.tankKills ? ` · 击毁坦克 ${res.squadRoleStats.tankKills}` : ''}${res.squadRoleStats.droneKills ? ` · 击落无人机 ${res.squadRoleStats.droneKills}` : ''}${res.squadRoleStats.airKills ? ` · 击落战机/武直 ${res.squadRoleStats.airKills}` : ''}${res.squadRoleStats.boatKills ? ` · 击沉快艇 ${res.squadRoleStats.boatKills}` : ''}${res.squadRoleStats.atRockets ? ` · 反装甲火箭 ${res.squadRoleStats.atRockets}` : ''}${res.squadRoleStats.droneStrikes ? ` · 无人机打击 ${res.squadRoleStats.droneStrikes}` : ''}${res.squadRoleStats.medicHeals ? ` · 卫生员救治 ${res.squadRoleStats.medicHeals}` : ''}${res.squadRoleStats.uavSorties ? ` · 侦察无人机 ${res.squadRoleStats.uavSorties} 架次` : ''}。` : ''}<br><b style="color:var(--cyan)">${esc(res.epilogue || '')}</b>` : `${esc(res.epilogue || '小队失去联系。威胁等级下降 1，可调整干员、配件与插入点后重新部署。')}`}</p></div>
+        <div class="results-rating"><div class="rating-letter ${ok ? '' : 'fail'}">${esc(res.rating)}<small>RATING</small></div><div class="rating-meta"><b>综合评分 ${res.score}</b><span>用时 ${fmtTime(res.time)} · 命中率 ${(res.accuracy * 100).toFixed(1)}%</span><span>${res.best ? `该任务最佳 ${res.best.rating} · ${res.best.score}` : '首次完成记录'}</span></div></div>
+      </div>
+      <div class="results-grid">
+        <div class="res-card"><h4>战斗统计 <span>COMBAT</span></h4>
+          <div class="stat-grid">
+            <div class="stat-tile"><span>击杀</span><b class="amber">${res.kills}</b></div><div class="stat-tile"><span>爆头击杀</span><b>${res.headshots}</b></div>
+            <div class="stat-tile"><span>命中率</span><b>${(res.accuracy * 100).toFixed(1)}%</b></div><div class="stat-tile"><span>造成伤害</span><b>${res.damage}</b></div>
+            <div class="stat-tile"><span>承受伤害</span><b>${res.damageTaken}</b></div><div class="stat-tile"><span>阶段目标</span><b>${res.objectives}</b></div>
+            <div class="stat-tile"><span>队友助攻击杀</span><b>${res.assists}</b></div><div class="stat-tile"><span>队友倒地</span><b>${res.allyDowns}</b></div>
+            <div class="stat-tile"><span>摧毁轻掩体</span><b>${res.coversDestroyed}</b></div><div class="stat-tile"><span>Boss 击倒</span><b>${res.bossKills}</b></div>
+            <div class="stat-tile"><span>发射子弹</span><b>${res.shots}</b></div><div class="stat-tile"><span>指挥 / 支援</span><b>${res.cpSpent} / ${res.supportsUsed}</b></div>
+          </div>
+        </div>
+        <div class="res-card"><h4>任务奖励 <span>REWARDS</span></h4>
+          <div class="reward-line"><div class="rl-l"><i style="background:var(--cyan)"></i>玩家经验</div><div class="rl-r">+${res.xpGain} XP</div></div>
+          <div class="reward-line"><div class="rl-l"><i style="background:var(--cyan)"></i>干员经验 · ${esc(res.operatorName || '')}</div><div class="rl-r">+${res.opXpGain} XP</div></div>
+          <div class="reward-line"><div class="rl-l"><i style="background:var(--amber)"></i>军需资源</div><div class="rl-r">+${res.resGain.supply}</div></div>
+          <div class="reward-line"><div class="rl-l"><i style="background:var(--cyan)"></i>情报资源</div><div class="rl-r">+${res.resGain.intel}</div></div>
+          <div class="reward-line"><div class="rl-l"><i style="background:#b6a4ff"></i>零件资源</div><div class="rl-r">+${res.resGain.parts}</div></div>
+          <div class="reward-line"><div class="rl-l"><i style="background:var(--green)"></i>声望</div><div class="rl-r">+${res.repGain}</div></div>
+          <div class="progress-line"><div class="pl-top"><span>玩家等级 ${res.before.level} → <b>${res.after.level}</b>${res.leveled ? ' · 已升级' : ''}</span><b>${p.xp} / ${lvNeed} XP</b></div><div class="bar cyan"><i style="width:${clamp(p.xp / lvNeed * 100, 0, 100)}%"></i></div></div>
+          <div class="progress-line"><div class="pl-top"><span>主武器 · ${esc(BP.WEAPONS[res.weaponId] ? BP.WEAPONS[res.weaponId].short : res.weaponId)} 等级</span><b>LV ${res.weaponLevel}</b></div><div class="bar"><i style="width:${clamp((p.weaponXp[res.weaponId] || 0) / BP.wpXpNeed(res.weaponLevel) * 100, 0, 100)}%"></i></div></div>
+          <div class="progress-line"><div class="pl-top"><span>干员等级</span><b>LV ${res.before.operatorLevel} → ${res.after.operatorLevel}${res.opLevelUp ? ' · 已升级' : ''}</b></div><div class="bar cyan"><i style="width:${clamp((p.operatorXp[res.opId] || 0) / BP.opXpNeed(res.after.operatorLevel) * 100, 0, 100)}%"></i></div></div>
+        </div>
+        <div class="res-card"><h4>解锁与下一步 <span>PROGRESSION</span></h4>
+          <div class="kicker" style="margin-bottom:7px">新解锁 · ${res.unlocks ? res.unlocks.length : 0}</div>
+          <div class="unlock-list">${unlockHtml}</div>
+          <div class="threat-line"><span>行动改变威胁压力：下一战敌人更强，奖励倍率随之提高。<br>预计下一战威胁等级</span><b>${res.after.threat} · ×${res.nextRewardMult.toFixed(2)}</b></div>
+          <div class="next-op"><span>建议下一行动 · NEXT OPERATION</span><b>${esc(nextM.name)} // ${esc(nextM.en)}</b><em>${esc(nextM.tag)} · 预计威胁 ${res.nextThreat} / 5 · 奖励倍率 ×${res.nextRewardMult.toFixed(2)}</em></div>
+        </div>
+      </div>
+      <div class="results-actions">
+        <div class="ra-left"><i></i><span>${ok ? '结算完成，所有资源、经验与解锁已写入本地存档。' : '失败记录已写入存档：威胁等级下降 1，军需与情报保留少量补偿。'}</span></div>
+        <div class="ra-right">
+          <button class="btn btn-ghost btn-sm" data-action="results-hub">返回行动中心</button>
+          <button class="btn btn-ghost btn-sm" data-action="results-retry">重新部署本任务</button>
+          <button class="btn btn-primary" data-action="results-continue" data-mission="${esc(res.nextMission)}"><span>${ok ? '继续行动' : '整备再战'}</span><span class="btn-sub">${esc(nextM.name)} →</span></button>
+        </div>
+      </div>
+    </div></div>`;
+    showOverlay('results', html);
+  }
+
+  // ==========================================================================
+  // TACTICAL MAP
+  // ==========================================================================
+  function renderTacticalOverlay() {
+    const m = G.missionDef;
+    const html = `<div class="tac-shell">
+      <div class="tac-head"><div><div class="kicker cyan">战术地图 // TACTICAL MAP</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时态势</h2><p>地图实时更新队友与已标记敌军；战术时间流速 0.15×，行动不会停止。</p></div>
+        <div class="tac-time"><div><small>OP TIME</small><div class="tt-big" id="tacTime">${fmtTime(G.runTime)}</div></div><div><small>OBJECTIVE</small><div style="font-family:var(--head);font-size:16px;color:#e8f2f3;margin-top:3px" id="tacObj">${esc(BP.Director.stage ? BP.Director.stage.title : '')}</div></div></div></div>
+      <canvas id="tacCanvas"></canvas>
+      <div class="tac-foot"><div class="tac-legend"><span><i style="background:var(--amber)"></i>你 / 准星朝向</span><span><i style="background:var(--cyan)"></i>AI 队友</span><span><i style="background:#ff6757"></i>已标记敌军</span><span><i style="background:#ffc24a;border-radius:0"></i>当前目标</span><span><i style="background:#b9a4ff"></i>Boss</span><span style="color:var(--dim)">再按 Tab 关闭并重新锁定指针</span></div><button class="btn btn-primary btn-sm" data-action="close-tactical">返回战斗 <span class="btn-sub">TAB</span></button></div>
+    </div>`;
+    showOverlay('tactical', html);
+  }
+  function openTactical() {
+    if (G.mode !== 'playing' || !G.player || G.player.dead) return false;
+    G.mode = 'tactical'; G.timeScale = 0.15; Input.clear(); setScope(false);
+    if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { } }
+    renderTacticalOverlay();
+    return true;
+  }
+  function drawTactical() {
+    const canvas = document.getElementById('tacCanvas'); if (!canvas) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); const cw = canvas.clientWidth, ch = canvas.clientHeight; if (cw < 10 || ch < 10) return;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) { canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr); }
+    const x = canvas.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
+    x.fillStyle = '#061015'; x.fillRect(0, 0, cw, ch);
+    const art = buildMapArt(); const s = Math.min((cw - 24) / MAP_W, (ch - 24) / MAP_H); const ox = (cw - MAP_W * s) / 2, oy = (ch - MAP_H * s) / 2;
+    x.drawImage(art, ox, oy, MAP_W * s, MAP_H * s);
+    x.strokeStyle = 'rgba(150,200,210,.25)'; x.lineWidth = 1; x.strokeRect(ox + .5, oy + .5, MAP_W * s - 1, MAP_H * s - 1);
+    const S = (wx, wz) => { const [mx, my] = W2M(wx, wz); return [ox + mx * s, oy + my * s]; };
+    const p = G.player; if (!p) return;
+    // enemies
+    for (const e of G.enemies) {
+      if (!e.alive) continue;
+      const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
+      const recon = p.operatorId === 'recon' && d <= 22;
+      const drone = G.reconT > 0 && d <= 34;
+      if (!(e.revealT > G.runTime || recon || drone || e.isBoss || e.elite)) continue;
+      const [ex, ey] = S(e.pos.x, e.pos.z); const r = e.isBoss ? 8 : e.isVehicle ? 10 : e.isUCAV ? 7 : e.isKamikaze ? 4 : e.elite ? 6 : 4.2;
+      if (e.isVehicle) { x.fillStyle = '#ff9a3c'; x.fillRect(ex - r, ey - r, r * 2, r * 2); x.strokeStyle = 'rgba(255,190,90,.9)'; x.lineWidth = 2; x.strokeRect(ex - r - 5, ey - r - 5, r * 2 + 10, r * 2 + 10); x.fillStyle = '#1a1208'; x.font = 'bold 12px sans-serif'; x.fillText('MBT', ex - 12, ey + 4); continue; }
+      if (e.isUCAV || e.isKamikaze) { x.fillStyle = e.isUCAV ? '#ffb86b' : '#ff7a5c'; x.beginPath(); x.moveTo(ex, ey - r); x.lineTo(ex + r, ey + r * 0.8); x.lineTo(ex - r, ey + r * 0.8); x.closePath(); x.fill(); if (e.isUCAV) { x.fillStyle = '#2a1608'; x.font = 'bold 11px sans-serif'; x.fillText('UCAV', ex - 15, ey + 24); } continue; }
+      x.save(); x.translate(ex, ey);
+      x.fillStyle = e.isBoss ? '#b9a4ff' : e.elite ? '#ffc24a' : '#ff6757'; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineWidth = 1.4;
+      x.beginPath(); x.moveTo(0, -r); x.lineTo(r, 0); x.lineTo(0, r); x.lineTo(-r, 0); x.closePath(); x.fill(); x.stroke();
+      if (e.isBoss) { x.strokeStyle = 'rgba(185,164,255,.65)'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, r + 6, 0, Math.PI * 2); x.stroke(); }
+      x.fillStyle = 'rgba(235,242,244,.8)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText(e.displayName.replace('典狱长 ', ''), 0, -r - 5);
+      x.restore();
+    }
+    // allies
+    for (const a of G.allies) {
+      if (!a.alive) continue; const [ax, ay] = S(a.pos.x, a.pos.z);
+      x.save(); x.translate(ax, ay); x.fillStyle = a.downed ? '#ff8a7a' : '#56dce2'; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineWidth = 1.4;
+      x.beginPath(); x.arc(0, 0, 5, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = '#e3f6f7'; x.font = '9px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText(a.name, 0, 16); x.restore();
+    }
+    // player
+    const [px, py] = S(p.pos.x, p.pos.z);
+    x.save(); x.translate(px, py); x.rotate(-p.yaw);
+    x.fillStyle = 'rgba(240,173,47,.14)'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 58, -Math.PI / 2 - .52, -Math.PI / 2 + .52); x.closePath(); x.fill();
+    x.fillStyle = '#ffc24a'; x.strokeStyle = '#111'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, -9); x.lineTo(6, 7); x.lineTo(0, 4); x.lineTo(-6, 7); x.closePath(); x.fill(); x.stroke(); x.restore();
+    x.fillStyle = '#ffe0a3'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText('你', px, py + 20);
+    // objective marker
+    if (G.objectivePos) {
+      const [tx, ty] = S(G.objectivePos.x, G.objectivePos.z); const pulse = 1 + Math.sin(G.time * 4) * .18;
+      x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 2.2; x.beginPath(); x.arc(0, 0, 12 * pulse, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -7); x.lineTo(7, 0); x.lineTo(0, 7); x.lineTo(-7, 0); x.closePath(); x.fill(); x.restore();
+      x.strokeStyle = 'rgba(240,173,47,.45)'; x.lineWidth = 1.5; x.setLineDash([8, 6]); x.beginPath(); x.moveTo(px, py); x.lineTo(tx, ty); x.stroke(); x.setLineDash([]);
+      x.fillStyle = 'rgba(240,173,47,.9)'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText('目标', tx, ty - 17);
+    }
+    // corner data
+    const D = BP.Director; const objTxt = D.stage ? D.stage.title : ''; const pr = D.detail || D.prompt || '';
+    x.save(); x.fillStyle = 'rgba(5,10,12,.78)'; x.fillRect(ox + 10, oy + 10, 300, 50); x.strokeStyle = 'rgba(150,190,200,.25)'; x.strokeRect(ox + 10.5, oy + 10.5, 299, 49);
+    x.fillStyle = '#f0ad2f'; x.font = '700 9px "DejaVu Sans Mono",monospace'; x.textAlign = 'left'; x.fillText('CURRENT OBJECTIVE', ox + 20, oy + 25);
+    x.fillStyle = '#e8f2f3'; x.font = '600 12px "Microsoft YaHei","Noto Sans CJK SC",sans-serif'; x.fillText(objTxt, ox + 20, oy + 42);
+    x.fillStyle = '#9fb3b9'; x.font = '10px "Microsoft YaHei","Noto Sans CJK SC",sans-serif'; x.fillText(`${pr}   ${D.progress > 0 ? Math.round(D.progress * 100) + '%' : ''}`, ox + 20, oy + 54);
+    x.restore();
+    const tt = document.getElementById('tacTime'); if (tt) tt.textContent = fmtTime(G.runTime);
+    const to = document.getElementById('tacObj'); if (to) to.textContent = objTxt;
+  }
+
+  // ==========================================================================
+  // COMMAND WHEEL
+  // ==========================================================================
+  const COMMANDS = [
+    { id: 'advance', key: '1', name: '推进', desc: '跟随你向当前目标推进，保持交火距离。', dx: 0, dy: -158 },
+    { id: 'hold', key: '2', name: '固守', desc: '留在当前位置，守住当前阵位与掩体。', dx: -196, dy: -108 },
+    { id: 'focus', key: '3', name: '集火', desc: '集中攻击你准星所指的目标并优先处理。', dx: 196, dy: -108 },
+    { id: 'suppress', key: '4', name: '压制', desc: '对目标区域持续盲射，降低敌方命中与士气。', dx: 188, dy: 126 },
+    { id: 'retreat', key: '5', name: '撤退', desc: '脱离接触，回到你身边重新整队。', dx: -188, dy: 126 },
+    { id: 'drone', key: '6', name: '无人机打击', desc: '无人机操控手向准星/前方目标发射 3 架巡飞弹（冷却 12 秒）。', dx: 0, dy: 158 }
+  ];
+  function renderCommandOverlay() {
+    const p = G.player; const sup = (p && p.supports) || { drone: 0, smoke: 0, ammo: 0, turret: 0 };
+    const droneOp = G.allies.find(a => a.roleId === 'drone');
+    const dcd = (BP.Director && BP.Director.droneStrikeCd) || 0;
+    const droneNote = !droneOp ? '' : droneOp.downed ? ' [操控手倒地]' : dcd > 0.05 ? ` [冷却 ${Math.ceil(dcd)}s]` : ' [就绪]';
+    const cmdBtns = COMMANDS.map(c => `<button class="wheel-btn ${c.id === 'advance' ? 'primary' : ''}" style="--x:${c.dx}px;--y:${c.dy}px" data-action="command-issue" data-cmd="${c.id}"><b>${c.name}<em>CP 1</em></b><span>${c.desc}${c.id === 'drone' ? droneNote : ''}</span><kbd>${c.key}</kbd></button>`).join('');
+    const rosterHtml = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.name)}<b>${esc(a.roleLabel || (a.opDef ? a.opDef.role : '步枪手'))}</b></span>`).join('');
+    const supName = { drone: '侦察无人机', smoke: '战术烟雾', ammo: '弹药空投', turret: '哨戒机枪塔' };
+    const supBtns = ['drone', 'smoke', 'ammo', 'turret'].map(k => `<button class="cmd-support-btn ${sup[k] > 0 ? '' : 'empty'}" data-action="support-use" data-kind="${k}" ${sup[k] > 0 ? '' : 'disabled'}><b>${supName[k]}</b><em>×${sup[k] || 0}</em></button>`).join('');
+    const focus = BP.Director.focusTargetFromAim();
+    const html = `<div class="cmd-shell">
+      <div class="cmd-head"><div class="kicker">小队指挥 // COMMAND WHEEL</div><h2>下达战术指令</h2><p>点击指令，或按数字键 1–6。每条指令消耗 1 指挥点；指挥点每 15 秒恢复 1 点。</p></div>
+      <div class="wheel-wrap">
+        <div class="wheel-center"><span>SQUAD CP</span><b>${p ? p.cp : 0}<small> / ${p ? p.maxCp : 6}</small></b><em>小队指令</em></div>
+        ${cmdBtns}
+      </div>
+      <div class="cmd-roster"><span>小队分工 // ROLES</span>${rosterHtml}</div>
+      <div class="cmd-supports"><span>支援资产 // SUPPORT</span>${supBtns}</div>
+      <div class="cmd-close">${focus ? `当前准星目标：<b style="color:var(--amber)">${esc(focus.displayName)}</b> · 集火 / 压制将锁定该目标 · ` : ''}按 <kbd>X</kbd> 或 <button data-action="close-command">点击关闭</button> 返回战斗（时间流速 0.15×）</div>
+    </div>`;
+    showOverlay('command', html);
+  }
+  function openCommandWheel() {
+    if (G.mode !== 'playing' || !G.player || G.player.dead) return false;
+    G.mode = 'command'; G.timeScale = 0.15; Input.clear(); setScope(false);
+    if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { } }
+    const rt = document.getElementById('radio'); if (rt) rt.style.visibility = 'hidden';
+    const tt = document.getElementById('toast'); if (tt) tt.className = 'toast';
+    renderCommandOverlay();
+    return true;
+  }
+  function issueCommandFromWheel(cmd) {
+    const ok = BP.Director.issueCommand(cmd);
+    if (ok) closeTransient('command'); else renderCommandOverlay();
+    return ok;
+  }
+  function useSupportFromWheel(kind) {
+    const ok = BP.Director.useSupport(kind);
+    if (ok) closeTransient('command'); else renderCommandOverlay();
+    return ok;
+  }
+  function closeTransient(from) {
+    if (from && G.mode !== from) return;
+    if (G.mode !== 'tactical' && G.mode !== 'command') return;
+    G.timeScale = 1; G.mode = 'playing'; hideOverlay(); setScope(false);
+    const rt = document.getElementById('radio'); if (rt) rt.style.visibility = '';
+    if (BP.requestLock) BP.requestLock();
+  }
+  function handleEscapeKey() {
+    const mode = curOverlayMode();
+    if (mode === 'settings') { settingsBack(); return true; }
+    if (G.mode === 'tactical') { closeTransient('tactical'); return true; }
+    if (G.mode === 'command') { closeTransient('command'); return true; }
+    if (G.mode === 'paused') { BP.resumeFromPause && BP.resumeFromPause(); return true; }
+    return false;
+  }
+
+  // ==========================================================================
+  // HUD dynamic parts
+  // ==========================================================================
+  function uiHitmarker(head, kill) {
+    const hm = document.getElementById('hitmarker'); if (!hm) return;
+    hm.className = 'show' + (kill ? ' kill' : head ? ' head' : '');
+    clearTimeout(state.hmTimer); state.hmTimer = setTimeout(() => { hm.className = ''; }, kill ? 280 : 130);
+  }
+  function uiDamageFlash(amount) { state.flash = Math.min(1, Math.max(state.flash || 0, 0.22 + amount / 75)); }
+  function uiScope(on) { setScope(!!on); }
+  function uiKillFeed(name, weapon, head, source) {
+    const kf = document.getElementById('killfeed'); if (!kf) return;
+    const row = document.createElement('div'); row.className = 'kf-row' + (head ? ' head' : '') + (source === 'ally' ? ' ally' : '');
+    if (source === 'ally') row.innerHTML = `<span style="color:var(--cyan)">队友</span><em>${esc(weapon || '')}</em><b>${esc(name)}</b>`;
+    else row.innerHTML = `<span style="color:var(--amber)">${source === 'grenade' ? '手雷' : source === 'melee' ? '近战' : '你'}</span><b>${esc(name)}</b><em>${esc(weapon || '')}</em>${head ? '<span class="kf-badge">HEADSHOT</span>' : ''}`;
+    kf.prepend(row); while (kf.children.length > 5) kf.removeChild(kf.lastChild);
+    setTimeout(() => { if (row.parentNode) row.parentNode.removeChild(row); }, 5200);
+  }
+
+  function setupHudStatic() {
+    const dd = document.getElementById('damageDirs'); if (dd && !dd.children.length) { for (let i = 0; i < 6; i++) { const t = document.createElement('i'); t.className = 'dmg-tick'; dd.appendChild(t); } }
+    const skillRow = document.getElementById('hudSkill'); if (skillRow) { const p = G.player; }
+  }
+
+  function drawCompass() {
+    const canvas = document.getElementById('compassCanvas'); const p = G.player; if (!canvas || !p) return;
+    const x = canvas.getContext('2d'); const W = canvas.width, H = canvas.height; x.clearRect(0, 0, W, H);
+    const heading = ((-p.yaw * 180 / Math.PI) % 360 + 360) % 360;
+    const spanDeg = 110, pxPerDeg = W / spanDeg, cx = W / 2, baseY = 31;
+    // soft backing
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(5,10,12,0)'); g.addColorStop(.2, 'rgba(5,10,12,.5)'); g.addColorStop(.8, 'rgba(5,10,12,.5)'); g.addColorStop(1, 'rgba(5,10,12,0)'); x.fillStyle = g; x.fillRect(0, 6, W, 40);
+    const card = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+    const start = heading - spanDeg / 2, end = heading + spanDeg / 2;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const first = Math.ceil(start / 5) * 5;
+    for (let d = first; d <= end; d += 5) {
+      const nn = ((d % 360) + 360) % 360; const px = cx + (d - heading) * pxPerDeg; const edge = 1 - Math.pow(Math.abs((d - heading) / (spanDeg / 2)), 6); if (edge < .08) continue;
+      const isCard = nn % 45 === 0; const isMajor = nn % 15 === 0;
+      if (isCard) {
+        x.fillStyle = (nn === 0 || nn === 90 || nn === 180 || nn === 270) ? 'rgba(232,242,244,' + edge + ')' : 'rgba(152,176,184,' + edge + ')';
+        x.font = `700 ${(nn % 90 === 0) ? 15 : 11}px "Bahnschrift","DejaVu Sans",sans-serif`; x.fillText(card[nn], px, 26);
+        x.strokeStyle = 'rgba(240,173,47,' + (0.75 * edge) + ')'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px, 40); x.lineTo(px, 47); x.stroke();
+      } else if (isMajor) {
+        x.fillStyle = 'rgba(175,195,202,' + (0.65 * edge) + ')'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText(String(nn).padStart(3, '0'), px, 24);
+        x.strokeStyle = 'rgba(170,195,200,' + (0.5 * edge) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, 40); x.lineTo(px, 45); x.stroke();
+      } else {
+        x.strokeStyle = 'rgba(150,175,182,' + (0.3 * edge) + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, 41); x.lineTo(px, 44); x.stroke();
+      }
+    }
+    // center notch
+    x.fillStyle = '#f0ad2f'; x.beginPath(); x.moveTo(cx, 39); x.lineTo(cx - 5, 49); x.lineTo(cx + 5, 49); x.closePath(); x.fill();
+    // objective bearing marker
+    if (G.objectivePos) {
+      const dx = G.objectivePos.x - p.pos.x, dz = G.objectivePos.z - p.pos.z; const bear = ((Math.atan2(dx, -dz) * 180 / Math.PI) + 360) % 360;
+      let delta = ((bear - heading + 540) % 360) - 180; const lim = spanDeg / 2 - 5; let clamped = false; if (delta > lim) { delta = lim; clamped = true; } if (delta < -lim) { delta = -lim; clamped = true; }
+      const ox = cx + delta * pxPerDeg;
+      x.save(); x.fillStyle = clamped ? 'rgba(240,173,47,.7)' : '#ffc24a'; x.strokeStyle = 'rgba(0,0,0,.7)'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(ox, 3); x.lineTo(ox + 5.5, 11); x.lineTo(ox, 19); x.lineTo(ox - 5.5, 11); x.closePath(); x.fill(); x.stroke();
+      const dist = Math.round(Math.hypot(dx, dz)); x.fillStyle = '#ffe2a9'; x.font = '700 8px "DejaVu Sans Mono",monospace'; x.fillText(dist + 'm', ox, clamped ? 27 : 15); x.restore();
+    }
+    setText('hudHeading', String(Math.round(heading)).padStart(3, '0') + '°');
+  }
+
+  function enemyMiniVisible(e, p) {
+    if (!e.alive) return false;
+    if (e.revealT > G.runTime || e.isBoss) return true;
+    const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z);
+    if (p.operatorId === 'recon' && d <= 22) return true;
+    if (G.reconT > 0 && d <= 32) return true;
+    return false;
+  }
+  function drawMinimap() {
+    const canvas = document.getElementById('minimap'); const p = G.player; if (!canvas || !p) return;
+    const S = 220; const x = canvas.getContext('2d'); x.clearRect(0, 0, S, S);
+    x.fillStyle = '#061115'; x.fillRect(0, 0, S, S);
+    const art = buildMapArt(); const s = Math.min((S - 14) / MAP_W, (S - 24) / MAP_H); const ox = (S - MAP_W * s) / 2, oy = (S - MAP_H * s) / 2 + 1;
+    // v6 perf: pre-render the static map background once at minimap resolution (avoids scaling a 1020x800 canvas every tick)
+    if (!state.miniBase || state.miniBaseFor !== art) {
+      const c = document.createElement('canvas'); c.width = S; c.height = S; const b = c.getContext('2d');
+      b.fillStyle = '#061115'; b.fillRect(0, 0, S, S);
+      b.save(); b.beginPath(); b.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); b.clip();
+      b.drawImage(art, ox, oy, MAP_W * s, MAP_H * s); b.restore();
+      state.miniBase = c; state.miniBaseFor = art;
+    }
+    x.save(); x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); x.clip();
+    x.drawImage(state.miniBase, 0, 0);
+    // subtle sweep — cheap wedge/line instead of per-frame conic gradient (major CPU saving on software canvas)
+    const sweep = (G.time * .55) % (Math.PI * 2); const swc = W2M(0, 0); const mx0 = ox + swc[0] * s, my0 = oy + swc[1] * s, R = S * .55;
+    x.beginPath(); x.moveTo(mx0, my0); x.arc(mx0, my0, R, sweep - 0.3, sweep); x.closePath(); x.fillStyle = 'rgba(86,220,226,.055)'; x.fill();
+    x.strokeStyle = 'rgba(86,220,226,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(mx0, my0); x.lineTo(mx0 + Math.cos(sweep) * R, my0 + Math.sin(sweep) * R); x.stroke();
+    const M = (wx, wz) => { const [mx, my] = W2M(wx, wz); return [ox + mx * s, oy + my * s]; };
+    // objective
+    if (G.objectivePos) {
+      const [tx, ty] = M(G.objectivePos.x, G.objectivePos.z); const pulse = 1 + Math.sin(G.time * 4.5) * .18;
+      x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, 0, 7 * pulse, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -4.5); x.lineTo(4.5, 0); x.lineTo(0, 4.5); x.lineTo(-4.5, 0); x.closePath(); x.fill(); x.restore();
+    }
+    // enemies
+    for (const e of G.enemies) {
+      if (!enemyMiniVisible(e, p)) continue; const [ex, ey] = M(e.pos.x, e.pos.z); const r = e.isBoss ? 4.5 : e.isVehicle ? 5.4 : e.isUCAV ? 3.6 : e.isKamikaze ? 2.3 : e.elite ? 3.6 : 2.7;
+      if (e.isVehicle) { x.fillStyle = '#ff9a3c'; x.fillRect(ex - r, ey - r, r * 2, r * 2); x.strokeStyle = 'rgba(255,190,90,.85)'; x.lineWidth = 1.2; x.strokeRect(ex - r - 3, ey - r - 3, r * 2 + 6, r * 2 + 6); }
+      else if (e.isHeli || e.isJet) { x.fillStyle = '#ff8a4a'; x.beginPath(); x.moveTo(ex, ey - r - 0.6); x.lineTo(ex + r + 0.8, ey + r); x.lineTo(ex - r - 0.8, ey + r); x.closePath(); x.fill(); }
+      else if (e.isBoat) { x.fillStyle = '#ff9a52'; x.beginPath(); x.moveTo(ex - r - 1.4, ey); x.lineTo(ex + r + 1.4, ey); x.lineTo(ex + r * 0.5, ey + r + 0.6); x.lineTo(ex - r * 0.5, ey + r + 0.6); x.closePath(); x.fill(); }
+      else if (e.isUCAV || e.isKamikaze) { x.fillStyle = e.isUCAV ? '#ffb86b' : '#ff7a5c'; x.beginPath(); x.moveTo(ex, ey - r); x.lineTo(ex + r, ey + r); x.lineTo(ex - r, ey + r); x.closePath(); x.fill(); }
+      else { x.fillStyle = e.isBoss ? '#b9a4ff' : e.elite ? '#ffc24a' : '#ff6656'; x.beginPath(); x.arc(ex, ey, r, 0, Math.PI * 2); x.fill(); }
+      if (e.isBoss) { x.strokeStyle = 'rgba(185,164,255,.7)'; x.lineWidth = 1.2; x.beginPath(); x.arc(ex, ey, r + 4, 0, Math.PI * 2); x.stroke(); }
+    }
+    // allies
+    for (const a of G.allies) { if (!a.alive) continue; const [ax, ay] = M(a.pos.x, a.pos.z); x.fillStyle = a.downed ? '#ff8a7a' : '#56dce2'; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineWidth = 1; x.beginPath(); x.arc(ax, ay, 3.2, 0, Math.PI * 2); x.fill(); x.stroke(); }
+    // friendly vehicles (tank / heli / boat) markers
+    for (const v of (G.vehicles || [])) {
+      if (!v.alive) continue; const [vx, vy] = M(v.pos.x, v.pos.z);
+      x.save(); x.strokeStyle = '#7de8ff'; x.fillStyle = 'rgba(125,232,255,.28)'; x.lineWidth = 1.4;
+      if (v.type === 'heli') { x.beginPath(); x.moveTo(vx, vy - 4.4); x.lineTo(vx + 4.4, vy); x.lineTo(vx, vy + 4.4); x.lineTo(vx - 4.4, vy); x.closePath(); x.fill(); x.stroke(); }
+      else if (v.type === 'boat') { x.beginPath(); x.moveTo(vx - 4.6, vy); x.lineTo(vx + 4.6, vy); x.lineTo(vx + 2, vy + 3.6); x.lineTo(vx - 2, vy + 3.6); x.closePath(); x.fill(); x.stroke(); }
+      else { x.fillRect(vx - 3.6, vy - 3.6, 7.2, 7.2); x.strokeRect(vx - 3.6, vy - 3.6, 7.2, 7.2); }
+      x.restore();
+    }
+    // player arrow + view cone
+    const [px, py] = M(p.pos.x, p.pos.z);
+    x.save(); x.translate(px, py); x.rotate(-p.yaw);
+    const cg = x.createRadialGradient(0, 0, 2, 0, 0, 34); cg.addColorStop(0, 'rgba(240,173,47,.35)'); cg.addColorStop(1, 'rgba(240,173,47,0)');
+    x.fillStyle = cg; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 34, -Math.PI / 2 - .55, -Math.PI / 2 + .55); x.closePath(); x.fill();
+    x.fillStyle = '#ffc24a'; x.strokeStyle = '#0a1012'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, -6); x.lineTo(4.2, 5); x.lineTo(0, 2.5); x.lineTo(-4.2, 5); x.closePath(); x.fill(); x.stroke(); x.restore();
+    x.restore();
+    // ring border
+    x.strokeStyle = 'rgba(150,192,202,.25)'; x.lineWidth = 1; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); x.stroke();
+  }
+
+  function updateHUD(dt) {
+    const p = G.player; if (!p) return;
+    const D = BP.Director; const s = settings(); const m = G.missionDef;
+    // mission + objective
+    if (m) { setText('hudMissionCode', 'OP-' + m.num); setText('hudMissionName', m.name); }
+    const st = D.stage;
+    setText('hudObjTitle', st ? st.title : '等待任务数据');
+    setText('hudObjDetail', D.detail || '');
+    setText('hudPrompt', D.prompt || '');
+    setText('hudFrago', G.frago || '');
+    toggleClass(el('fragoTicker'), 'show', !!(G.frago && D.stageActive && G.mode === 'playing'));
+    setBar('hudObjBar', (D.stageDelay > 0 ? 100 : (D.progress || 0) * 100));
+    // vitals
+    const hp = Math.max(0, Math.round(p.hp)); setText('hudHpText', hp); setBar('hudHpBar', p.hp / p.maxHp * 100);
+    toggleClass(document.querySelector('.vitals'), 'low', p.hp < 38);
+    setText('hudOperatorName', p.opDef ? p.opDef.name.split(' / ')[0] : '干员'); setText('hudOperatorRole', p.opDef ? p.opDef.role : '');
+    setText('hudArmorVal', Math.round(Math.max(0, p.armor))); setText('hudStims', p.stims);
+    const segs = el('hudArmorSegs'); if (segs) { const v = Math.max(0, p.armor) / 25; for (let i = 0; i < 4; i++) { const c = segs.children[i]; if (!c) continue; c.className = v >= i + 1 ? 'on' : (v > i + 0.02 ? 'part' : ''); } }
+    // weapon
+    const w = p.weapon; const sw = p.slotWeapon || w; const ws = sw.s || w.s;
+    const reloading = w.state === 'reloading' || (p.isSwitching && p.weapons[p.switchState.to] && p.weapons[p.switchState.to].state === 'reloading');
+    setText('hudWeaponClass', ws.cls); setText('hudWeaponName', ws.name); setText('hudWeaponCode', ws.code);
+    setText('hudFireMode', ws.auto ? '全自动' : ws.pump ? '泵动' : ws.bolt ? '栓动' : '半自动');
+    setText('hudAmmo', reloading && p.isSwitching ? '—' : (w.ammo === 0 && w.state === 'reloading' ? '0' : w.ammo));
+    setText('hudReserve', w.reserve);
+    const ammoEl = el('hudAmmo'); if (ammoEl) { toggleClass(ammoEl, 'low', w.ammo > 0 && w.ammo <= Math.max(2, Math.ceil(ws.mag * .25))); toggleClass(ammoEl, 'empty', w.ammo <= 0); }
+    let wstate = '';
+    if (p.isSwitching) wstate = '切换武器…';
+    else if (w.state === 'reloading') wstate = w.reloadEmpty ? '空仓换弹…' : '换弹中…';
+    else if (w.state === 'inspecting') wstate = '检视武器';
+    else if (w.ammo <= 0 && w.reserve <= 0) wstate = '弹药耗尽 · 呼叫弹药空投';
+    else if (w.ammo <= 0 && w.reserve > 0) wstate = '按 R 换弹';
+    else if (w.ammo <= Math.max(2, Math.ceil(ws.mag * .25)) && w.reserve > 0) wstate = '弹药偏低 · R 换弹';
+    else if (p.healing > 0) wstate = '使用刺激剂…';
+    else if (p.sprinting) wstate = '冲刺';
+    setText('hudWeaponState', wstate);
+    setText('slotPrimaryName', p.weapons.primary.s.short || p.weapons.primary.s.name);
+    toggleClass(el('slotPrimary'), 'active', p.current === 'primary' && !p.isSwitching);
+    toggleClass(el('slotSidearm'), 'active', p.current === 'sidearm' && !p.isSwitching);
+    // reload hint
+    const rh = el('reloadHint');
+    if (rh) {
+      const showRh = w.state === 'reloading' && !p.isSwitching && !p.dead;
+      toggleClass(rh, 'hidden', !showRh);
+      if (showRh) { setText('reloadHintText', (w.reloadEmpty ? '空仓换弹' : '换弹中') + ' · ' + Math.round(clamp(w.t / Math.max(.01, w.dur), 0, 1) * 100) + '%'); const bar = el('reloadHintBar'); if (bar) bar.style.transform = `scaleX(${clamp(w.t / Math.max(.01, w.dur), 0, 1)})`; }
+    }
+    // crosshair
+    const ch = el('crosshair');
+    if (ch) {
+      const gap = clamp(5 + p.currentSpreadDeg() * 5.2, 4, 48); if (ch.style.getPropertyValue('--gap') !== gap.toFixed(1) + 'px') ch.style.setProperty('--gap', gap.toFixed(1) + 'px');
+      toggleClass(ch, 'ads', p.adsT > 0.62 || p.dead); toggleClass(ch, 'reloading', w.state === 'reloading' && !p.isSwitching);
+    }
+    if (p.adsT > 0.62 && !(w.s.scope && p.adsT > 0.75)) { /* red dot / holo ADS keeps crosshair hidden; weapon model carries optic */ }
+    // utility
+    setHTML('hudGrenade', `<kbd>G</kbd><span>破片手雷</span><b>×${p.grenades}</b>`);
+    const skillName = p.opDef ? p.opDef.skillName : '技能';
+    setText('hudSkillName', skillName);
+    const cd = Math.max(0, p.skillCd);
+    setText('hudSkillState', p.skillBuffT > 0 ? '增益中' : cd <= 0.05 ? '就绪' : cd.toFixed(0) + 's');
+    const sk = el('hudSkill'); if (sk) { toggleClass(sk, 'cooling', cd > 0.05 && p.skillBuffT <= 0); toggleClass(sk, 'ready', cd <= 0.05 || p.skillBuffT > 0); }
+    const skb = el('hudSkillBar'); if (skb) skb.style.transform = `scaleX(${clamp(1 - cd / Math.max(1, p.skillMax), 0, 1)})`;
+    // cp + supports
+    let pips = ''; for (let i = 0; i < p.maxCp; i++) pips += `<i class="cp-pip ${i < p.cp ? 'on' : ''}"></i>`;
+    setHTML('hudCpPips', pips);
+    const sup = p.supports || {}; const supNames = { drone: '无人机', smoke: '烟雾', ammo: '空投', turret: '机枪塔' };
+    setHTML('hudSupports', ['drone', 'smoke', 'ammo', 'turret'].map(k => `<span class="sup-chip ${sup[k] > 0 ? '' : 'empty'}">${supNames[k]} <b>×${sup[k] || 0}</b></span>`).join(''));
+    // squad
+    setText('hudSquadTitle', G.allies.length >= 9 ? '特种小队 · 10 人 · 分工协同（A/B）' : G.allies.length >= 4 ? '满编小队 · 5 人 · 分工协同' : '火力组 · 3 人');
+    // v6 perf: cache row DOM refs & skip unchanged writes (was 27 querySelectors + 18 writes per frame)
+    if (!state.allyRows) state.allyRows = Array.from(document.querySelectorAll('#allyList .ally-row')).map(row => ({
+      row, nameEl: row.querySelector('.ally-name'), cmdEl: row.querySelector('.ally-cmd'), barEl: row.querySelector('.ally-bar b'), last: { n: '', c: '', b: '', show: null }
+    }));
+    const allyRows = state.allyRows;
+    for (let i = 0; i < allyRows.length; i++) {
+      const R = allyRows[i], a = G.allies[i], L = R.last;
+      if (!a) { if (L.show !== false) { R.row.style.display = 'none'; L.show = false; } continue; }
+      if (L.show !== true) { R.row.style.display = ''; L.show = true; }
+      toggleClass(R.row, 'down', a.downed);
+      const SHORT_ROLE = { leader: '组长', heavy: '重武器', at: '反装甲', drone: '无人机', medic: '卫生员', marksman: '精确', breacher: '爆破', rifleman: '步枪' };
+      const nm = a.name + ' · ' + (SHORT_ROLE[a.roleId] || a.roleLabel || (a.opDef ? a.opDef.role : ''));
+      if (L.n !== nm) { L.n = nm; if (R.nameEl) R.nameEl.textContent = nm; }
+      const cm = a.downed ? '倒地 ' + Math.ceil(a.downT) + 's' : a.displayState;
+      if (L.c !== cm) { L.c = cm; if (R.cmdEl) R.cmdEl.textContent = cm; }
+      const bw = clamp(a.hp / a.maxHp * 100, 0, 100).toFixed(0) + '%';
+      if (L.b !== bw) { L.b = bw; if (R.barEl) R.barEl.style.width = bw; }
+    }
+    // boss
+    const boss = G.boss; const bb = el('bossBar');
+    if (bb) {
+      const showBoss = !!(boss && boss.alive);
+      toggleClass(bb, 'hidden', !showBoss);
+      if (state.bossShown !== showBoss) { state.bossShown = showBoss; const app = document.getElementById('app'); if (app) app.classList.toggle('boss-active', showBoss); }
+      if (showBoss) {
+        setBar('bossHpBar', boss.hp / boss.maxHp * 100); setText('bossHpText', `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`);
+        setText('bossName', boss.displayName || '典狱长 WARDEN-09'); setText('bossPhase', boss.phase === 2 ? '阶段 II · 过载协议' : '阶段 I · 重装压制');
+        setText('bossHint', boss.phase === 2 ? '过载：注意 7.6m 冲击波 · 保持距离并瞄准核心' : '重机枪压制 · 寻找掩体，瞄准核心');
+      }
+    }
+    // damage / suppress / low health overlays
+    state.flash = Math.max(0, (state.flash || 0) - dt * 2.4);
+    const low = p.hp < 40 ? (1 - p.hp / 40) * 0.55 : 0; const dv = el('damageVignette');
+    if (dv) { const v = clamp(Math.max(low, state.flash) + (p.dead ? .4 : 0), 0, 1).toFixed(3); if (state.lastVig !== v) { state.lastVig = v; dv.style.opacity = v; } }
+    const sv = el('suppressVignette');
+    if (sv) { const v = clamp(p.suppressed / 2.2, 0, .9).toFixed(3); if (state.lastSup !== v) { state.lastSup = v; sv.style.opacity = v; } }
+    if (!state.dmgTicks) state.dmgTicks = Array.from(document.querySelectorAll('#damageDirs .dmg-tick'));
+    const ticks = state.dmgTicks;
+    for (let i = 0; i < ticks.length; i++) {
+      const d = p.damageDirs[i], tk = ticks[i];
+      const op = d ? clamp(d.t / 1.7, 0, 1).toFixed(2) : '0', tr = d ? `rotate(${d.ang}rad)` : '';
+      if (tk._op !== op) { tk._op = op; tk.style.opacity = op; }
+      if (d && tk._tr !== tr) { tk._tr = tr; tk.style.transform = tr; }
+    }
+    const cm = el('centerMsg'); if (cm) { const showCm = p.dead && G.mode !== 'results'; toggleClass(cm, 'hidden', !showCm); if (showCm) { setText('centerMsg', '行动小队失去联系… 正在整理战报'); } }
+    // minimap info
+    setText('miniRoute', (G.selectedInsertion ? G.selectedInsertion.route + ' · ' + G.selectedInsertion.name : 'PORT AZURE'));
+    let enemyAlive = 0; for (const e of G.enemies) if (e.alive) enemyAlive++;
+    setText('miniThreat', '威胁 ' + (prog().threat || 0) + ' · 敌 ' + enemyAlive);
+    setText('hudFps', s.showFps && G.fpsAvg ? Math.round(G.fpsAvg) + ' FPS' : '');
+    if (m) { const zone = nearestSector(p.pos); setText('miniSector', zone); }
+    // canvases: split throttles — compass ~17 Hz, minimap ~9 Hz (force redraw on first frame / screen change)
+    state.mapAcc = (state.mapAcc || 0) + Math.max(0, dt || 0);
+    state.compAcc = (state.compAcc || 0) + Math.max(0, dt || 0);
+    const forceMap = state.lastMapMode !== G.mode || !state.mapInit;
+    if (forceMap) { state.mapAcc = 0; state.compAcc = 0; state.mapInit = true; state.lastMapMode = G.mode; drawMinimap(); drawCompass(); }
+    else {
+      if (state.compAcc >= 0.06) { state.compAcc = 0; drawCompass(); }
+      if (state.mapAcc >= 0.11) { state.mapAcc = 0; drawMinimap(); }
+    }
+  }
+  function nearestSector(pos) {
+    if (pos.x > 66) {
+      const I = BP.ISLAND;
+      if (I) {
+        if (Math.hypot(pos.x - I.pad.x, pos.z - I.pad.z) < 10) return '雨林停机坪 · PAD';
+        if (Math.hypot(pos.x - I.lz.x, pos.z - I.lz.z) < 11) return '丛林 LZ · JUNGLE';
+        if (Math.hypot(pos.x - I.outpost.x, pos.z - I.outpost.z) < 11) return '东岸前哨 · OUTPOST';
+        if (Math.hypot(pos.x - I.landing.x, pos.z - I.landing.z) < 10) return '抢滩滩头 · BEACH';
+        if (BP.onLand && BP.onLand(pos.x, pos.z)) return '丛林岛 · JUNGLE';
+      }
+      return '港外水道 · ROADSTEAD';
+    }
+    if (pos.x > 48) return '东栈桥 · PIER';
+    if (pos.x < -20 && pos.z < 10) return '西仓库 · WEST';
+    if (pos.x > 12 && pos.z > 16) return pos.z > 28 ? '停机坪 · PAD' : '指挥站 · CMD';
+    if (pos.x > 12 && pos.z < 12) return '集装箱区 · STACK';
+    return '中央堆场 · YARD';
+  }
+
+  // ==========================================================================
+  // Actions
+  // ==========================================================================
+  function settingsBack() {
+    const rt = G.settingsReturn || 'menu';
+    if (rt === 'pause') { if (G.mode === 'paused') { BP.setHudVisible(true); renderPause('pause'); } else if (BP.resumeFromPause) BP.resumeFromPause(); else renderPause('pause'); }
+    else if (rt === 'hub') renderHub(G.hubTab || 'map');
+    else renderMenu();
+  }
+  function currentViewRerender() {
+    if (G.mode === 'deploy') renderDeploy(G.deployMission);
+    else if (G.mode === 'hub') renderHub(G.hubTab);
+  }
+
+  function onAction(action, ds) {
+    switch (action) {
+      case 'enter-hub': renderHub(ds.tab || 'map'); break;
+      case 'goto-deploy': renderDeploy(ds.mission || G.hubMission || prog().lastMission); break;
+      case 'back-menu': G.deployMission = null; renderMenu(); break;
+      case 'hub-tab': renderHub(ds.tab); break;
+      case 'hub-mission': G.hubMission = ds.mission; G.intelMission = ds.mission; renderHub('map'); break;
+      case 'hub-intel': G.intelMission = ds.mission; renderHub('intel'); break;
+      case 'intel-select': G.intelMission = ds.mission; G.hubMission = ds.mission; renderHub('intel'); break;
+      case 'hub-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderHub('armory'); break;
+      case 'toggle-att': {
+        const lo = BP.getLoadout(); const slot = ds.slot, att = ds.att || null;
+        if (att && lo.atts[slot] === att) BP.setAttachment(slot, null); else BP.setAttachment(slot, att);
+        syncShowGun(); if (G.mode === 'deploy' || G.mode === 'hub') currentViewRerender();
+        break;
+      }
+      case 'att-locked': { BP.toast('该配件尚未解锁 · 查看后勤挑战', 'warn', 1800); break; }
+      case 'apply-preset': BP.applyPreset(ds.preset); syncShowGun(); if (G.mode === 'deploy' || G.mode === 'hub') currentViewRerender(); break;
+      case 'select-op': {
+        const ok = BP.selectOperator(ds.op); if (ok) { syncShowGun(); if (ds.from === 'deploy') renderDeploy(G.deployMission); else renderHub(G.hubTab); }
+        break;
+      }
+      case 'deploy-insertion': G.deployInsertion = parseInt(ds.i, 10) || 0; renderDeploy(G.deployMission); break;
+      case 'deploy-back': renderHub('map'); break;
+      case 'deploy-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderDeploy(G.deployMission); break;
+      case 'toggle-support': BP.toggleSupport(ds.kind); renderDeploy(G.deployMission); break;
+      case 'toggle-veteran': BP.toggleVeteran(); AudioSys.ui(); renderDeploy(G.deployMission); break;
+      case 'toggle-squad': { const cur = (prog().squadSize || 10); BP.setSquadSize(cur === 10 ? 5 : cur === 5 ? 3 : 10); AudioSys.ui(); renderDeploy(G.deployMission); break; }
+      case 'launch-mission': if (BP.launchFromDeploy) BP.launchFromDeploy(); break;
+      case 'upgrade-budget': if (BP.upgradeBudget()) { /* re-render hub logistics */ } renderHub('logistics'); break;
+      case 'resume': if (BP.resumeFromPause) BP.resumeFromPause(); break;
+      case 'pause-restart': if (BP.restartMission) BP.restartMission(); break;
+      case 'quit-hub': if (BP.quitToHub) BP.quitToHub(); break;
+      case 'quit-menu': if (BP.quitToMenu) BP.quitToMenu(); break;
+      case 'open-settings': renderSettings(ds.return || 'menu', 'controls'); break;
+      case 'settings-tab': renderSettings(G.settingsReturn, ds.tab); break;
+      case 'settings-back': settingsBack(); break;
+      case 'reset-settings': {
+        const s = G.save.settings; Object.assign(s, BP.DEFAULT_SETTINGS); BP.saveNow(); applySettings(); renderSettings(G.settingsReturn, G.settingsTab); BP.toast('设置已恢复默认', 'info', 1500); break;
+      }
+      case 'close-tactical': closeTransient('tactical'); break;
+      case 'close-command': closeTransient('command'); break;
+      case 'command-issue': issueCommandFromWheel(ds.cmd); break;
+      case 'support-use': useSupportFromWheel(ds.kind); break;
+      case 'results-continue': G.hubMission = ds.mission; renderHub('map'); break;
+      case 'results-hub': renderHub('map'); break;
+      case 'results-retry': if (BP.retryMission) BP.retryMission(); break;
+      default: return false;
+    }
+    return true;
+  }
+
+  function bindEvents() {
+    state.overlay.addEventListener('click', e => {
+      const t = e.target.closest('[data-action]'); if (!t) return;
+      if (t.disabled) return;
+      const action = t.dataset.action;
+      uiSound(action === 'launch-mission' || action === 'enter-hub' || action === 'resume' || action === 'results-continue' || action === 'results-retry' || action === 'close-tactical');
+      onAction(action, t.dataset);
+    });
+    state.overlay.addEventListener('input', e => { if (e.target.matches('[data-setting]') && e.target.type === 'range') onSettingInput(e.target); });
+    state.overlay.addEventListener('change', e => { if (e.target.matches('[data-setting]')) onSettingInput(e.target); });
+    // Prevent right-click context menu anywhere in game overlays
+    window.addEventListener('contextmenu', e => e.preventDefault());
+    // command wheel hotkeys 1-5
+    window.addEventListener('keydown', e => {
+      if (G.mode === 'command' && /^Digit[1-6]$/.test(e.code)) { e.preventDefault(); const idx = parseInt(e.code.slice(-1), 10) - 1; if (COMMANDS[idx]) issueCommandFromWheel(COMMANDS[idx].id); }
+    });
+  }
+
+  // ==========================================================================
+  // Init & exports
+  // ==========================================================================
+  function initUI() {
+    state.overlay = document.getElementById('overlay'); state.hud = document.getElementById('hud');
+    setupHudStatic(); applySettings(); bindEvents();
+    // populate damage ticks
+  }
+  BP.initUI = initUI; BP.renderMenu = renderMenu; BP.renderHub = renderHub; BP.renderDeploy = renderDeploy; BP.renderPause = renderPause;
+  BP.renderSettings = renderSettings; BP.applySettings = applySettings; BP.showResults = showResults;
+  BP.openTactical = openTactical; BP.openCommandWheel = openCommandWheel; BP.closeTransient = closeTransient; BP.handleEscapeKey = handleEscapeKey;
+  BP.drawTactical = drawTactical; BP.updateHUD = updateHUD; BP.hideOverlay = hideOverlay; BP.curOverlayMode = curOverlayMode;
+  BP.uiHitmarker = uiHitmarker; BP.uiDamageFlash = uiDamageFlash; BP.uiScope = uiScope; BP.uiKillFeed = uiKillFeed;
+  BP.setHudVisible = setHudVisible; BP.buildMapArt = buildMapArt; BP.drawMinimap = drawMinimap; BP.drawCompass = drawCompass;
+  BP.renderTacticalOverlay = renderTacticalOverlay; BP.renderCommandOverlay = renderCommandOverlay; BP._drawMinimap = drawMinimap; BP._drawCompass = drawCompass;
+  BP.syncShowGun = syncShowGun;
+})();

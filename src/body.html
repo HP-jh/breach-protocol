@@ -1,0 +1,121 @@
+<div id="app">
+  <canvas id="gl" aria-label="BREACH PROTOCOL 3D viewport"></canvas>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div id="damageVignette"></div>
+    <div id="suppressVignette"></div>
+
+    <div class="hud-top-left">
+      <div class="mission-chip"><span class="mc-code" id="hudMissionCode">OP-01</span><span class="mc-sep"></span><span class="mc-name" id="hudMissionName">静默插入</span></div>
+      <div class="objective-card">
+        <div class="obj-kicker"><i></i> 当前目标 <span>// OBJECTIVE</span></div>
+        <div class="obj-title" id="hudObjTitle">—</div>
+        <div class="obj-detail" id="hudObjDetail">—</div>
+        <div class="obj-bar"><i id="hudObjBar"></i></div>
+        <div class="obj-prompt" id="hudPrompt"></div>
+      </div>
+      <div id="fragoTicker"><b>FRAGO</b><span id="hudFrago"></span></div>
+    </div>
+
+    <div class="hud-top-center">
+      <canvas id="compassCanvas" width="620" height="50"></canvas>
+      <div class="compass-heading" id="hudHeading">000°</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="220" height="220"></canvas>
+        <div class="mini-top"><span>PORT AZURE</span><span id="miniSector">SECTOR 07</span></div>
+        <div class="mini-bottom"><span id="miniThreat">威胁 0</span><span id="miniRoute">中线 · 北闸门</span></div>
+      </div>
+      <div id="killfeed"></div>
+    </div>
+
+    <div id="damageDirs"></div>
+
+    <div id="crosshair">
+      <i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i><i class="ch-dot"></i>
+    </div>
+    <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+    <div id="reloadHint" class="hidden"><span id="reloadHintText">换弹中</span><i id="reloadHintBar"></i></div>
+    <div id="centerMsg" class="hidden"></div>
+
+    <div class="hud-bottom-left">
+      <div class="vitals">
+        <div class="vital-head"><span class="vital-name" id="hudOperatorName">雷隼</span><span class="vital-role" id="hudOperatorRole">突击</span><span class="vital-hp" id="hudHpText">100</span><span class="vital-hp-label">HP</span></div>
+        <div class="hp-bar"><i id="hudHpBar"></i></div>
+        <div class="armor-row">
+          <span class="armor-label">护甲</span>
+          <div class="armor-segs" id="hudArmorSegs"><i></i><i></i><i></i><i></i></div>
+          <span class="armor-val" id="hudArmorVal">100</span>
+          <span class="stim-chip"><b>H</b> 刺激剂 ×<span id="hudStims">2</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-center">
+      <div class="weapon-hud">
+        <div class="weapon-meta"><span id="hudWeaponClass">突击步枪</span><span class="wm-dot"></span><span id="hudFireMode">全自动</span><span class="wm-code" id="hudWeaponCode">AR-01</span></div>
+        <div class="weapon-name" id="hudWeaponName">VK-7「游隼」</div>
+        <div class="ammo-row"><span class="ammo-mag" id="hudAmmo">30</span><span class="ammo-slash">/</span><span class="ammo-reserve" id="hudReserve">150</span><span class="ammo-cal">5.56</span></div>
+        <div class="weapon-state" id="hudWeaponState"></div>
+      </div>
+      <div class="slots-row">
+        <div class="wslot active" id="slotPrimary"><kbd>1</kbd><div><span>主武器</span><b id="slotPrimaryName">VK-7</b></div></div>
+        <div class="wslot" id="slotSidearm"><kbd>2</kbd><div><span>副武器</span><b>P9「袖刺」</b></div></div>
+        <div class="util-chip" id="hudGrenade"><kbd>G</kbd><span>破片手雷</span><b>×2</b></div>
+        <div class="util-chip skill" id="hudSkill"><kbd>E</kbd><span id="hudSkillName">突进脉冲</span><b id="hudSkillState">就绪</b><i id="hudSkillBar"></i></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="squad-panel">
+        <div class="squad-head"><span id="hudSquadTitle">特种小队 · 10 人</span><span class="cp-wrap"><i>CP</i><span id="hudCpPips"></span></span></div>
+        <div id="allyList">
+          <div class="ally-row" data-ally="0"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="1"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="2" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="3" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="4" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="5" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="6" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="7" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+          <div class="ally-row" data-ally="8" style="display:none"><span class="ally-dot"></span><span class="ally-name">—</span><span class="ally-cmd">—</span><i class="ally-bar"><b></b></i></div>
+        </div>
+        <div class="supports-row" id="hudSupports"></div>
+        <div class="hud-tiny"><span><kbd>Tab</kbd> 战术地图</span><span><kbd>X</kbd> 指挥轮</span><span id="hudFps"></span></div>
+      </div>
+    </div>
+
+    <div id="bossBar" class="hidden">
+      <div class="boss-head"><span class="boss-kicker">高价值目标 // HVT</span><span class="boss-name" id="bossName">典狱长 WARDEN-09</span><span class="boss-phase" id="bossPhase">阶段 I</span></div>
+      <div class="boss-track"><i id="bossHpBar"></i><em></em><em></em></div>
+      <div class="boss-foot"><span id="bossHint">重机枪压制 · 寻找掩体，瞄准核心</span><span id="bossHpText">1120 / 1120</span></div>
+    </div>
+  </div>
+
+  <!-- Sniper scope overlay -->
+  <div id="scopeOverlay">
+    <div class="scope-rings"></div>
+    <div class="scope-line-h"></div><div class="scope-line-v"></div>
+    <div class="scope-center"></div>
+    <div class="scope-reticle"><i></i><i></i><i></i><i></i></div>
+    <div class="scope-data"><span>LONGBOW .50</span><span>4.0×</span><span>RANGE 140M</span></div>
+  </div>
+
+  <div id="dmgLayer"></div>
+
+  <!-- ===================== UI OVERLAY ===================== -->
+  <div id="overlay" data-mode="boot"></div>
+
+  <div id="toast" class="toast"></div>
+  <div id="radio"></div>
+
+  <div id="lockPrompt" class="hidden">
+    <div class="lock-card"><span class="lock-kicker">鼠标未锁定</span><b>点击画面继续行动</b><p>点击后将重新锁定鼠标指针。按 Esc 可随时暂停并释放指针。</p></div>
+  </div>
+  <div id="fatalError" class="hidden"></div>
+</div>
