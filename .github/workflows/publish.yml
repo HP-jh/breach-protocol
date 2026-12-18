@@ -14,41 +14,29 @@ jobs:
       - name: Fetch deliverables
         run: |
           set -euo pipefail
-          mkdir -p screenshots qa
+          mkdir -p screenshots qa src/i18n
           for attempt in 1 2 3 4 5; do
-            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/cSSAnU9StU" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/Q7u4L0zL1S" -o /tmp/v120_repo_bundle.tar.bz2; then break; fi
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/v8CMftCjnY" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/Vk3bJ8y8IR" -o /tmp/v0130_delta.tar.bz2; then break; fi
             echo "download attempt $attempt failed, retrying..."; sleep 5
           done
           test -s BREACH_PROTOCOL.html
-          test -s /tmp/v120_repo_bundle.tar.bz2
-          tar -xjf /tmp/v120_repo_bundle.tar.bz2 -C .
-          echo "2fc30e820c78f3e2fb4652fc96bac3621592f09998c40da942fb87f4b72f4236  BREACH_PROTOCOL.html" | sha256sum -c -
+          test -s /tmp/v0130_delta.tar.bz2
+          tar -xjf /tmp/v0130_delta.tar.bz2 -C .
+          echo "b19aec39e1be466fc556632bc558ca087e1bc6ff05a66d8af5093f1ded098afd  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
-          test -s qa/QA_REPORT.md
-          test -s qa/QA_REPORT_v0.11.1.md
-          test -s qa/QA_REPORT_v0.12.0.md
-          test -s qa/v11_final_qa.txt
-          test -s qa/human_op01_result.json
-          test -s qa/human_op02_result.json
-          test -s qa/human_op03b_result.json
-          test -s src/js/03_level.js
-          test -s src/js/08_ui.js
+          test -s src/i18n/runtime.js
+          test -s src/i18n/en.json
+          test -s src/index.template.html
+          test -s src/js/00_core.js
           test -s src/js/13_command.js
-          test -s src/js/14_personas.js
           test -s src/js/15_decisions.js
           test -s tools/build.mjs
-          test -s screenshots/v11_01_menu_command_center.png
-          test -s screenshots/v12_01_menu.png
-          test -s screenshots/v12_03_decision_card.png
-          test -s screenshots/human_op01_end.png
-          test -s qa/autoplay_v11.py
-          test -s qa/autoplay_human.py
-          grep -q "v0.12.0" README.md
-          grep -q "2fc30e820c78f3e2fb4652fc96bac3621592f09998c40da942fb87f4b72f4236" README.md
+          grep -q "v0.13.0" README.md
+          grep -q "b19aec39e1be466fc556632bc558ca087e1bc6ff05a66d8af5093f1ded098afd" README.md
+          grep -q "14_personas.js" README.md
           grep -q "15_decisions.js" README.md
-          grep -q "临场决策" README.md
-          grep -q "v0.12.0" qa/QA_REPORT_v0.12.0.md
-          grep -q "0.25" qa/QA_REPORT_v0.12.0.md
+          grep -q "指挥链 2.0" README.md
+          grep -q "i18n" README.md
           rm -f .push-check
           rm -rf .publish
       - name: Commit
@@ -60,6 +48,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
-            git commit -m "release: v0.12.0 战场抉择（三档难度、卧倒与伤情、临场决策系统、人类级自动对局 QA）"
+            git commit -m "release: v0.13.0 中英双语切换（运行时 i18n + 2332 条词典，README 英文概览）"
             git push
           fi
