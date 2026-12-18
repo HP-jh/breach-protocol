@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Freeze v0.11.0 snapshot and create tag/release
+      - name: Freeze v0.11.1 snapshot and create tag/release
         run: |
           set +e
           set -uo pipefail
@@ -25,39 +25,39 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main --tags
-          V11_SHA=$(git log --grep='^release: v0.11.0' -1 --format=%H)
-          echo "v11_base=$V11_SHA head=$(git rev-parse origin/main)" | tee -a "$STATUS"
-          if [ -z "$V11_SHA" ]; then echo "missing release commit" | tee -a "$STATUS"; exit 1; fi
+          V111_SHA=$(git log --grep='^release: v0.11.1' -1 --format=%H)
+          echo "v111_base=$V111_SHA head=$(git rev-parse origin/main)" | tee -a "$STATUS"
+          if [ -z "$V111_SHA" ]; then echo "missing release commit" | tee -a "$STATUS"; exit 1; fi
           FAIL=0
-          git checkout --detach "$V11_SHA" || FAIL=1
+          git checkout --detach "$V111_SHA" || FAIL=1
           echo "snapshot_base=$(git rev-parse HEAD)" | tee -a "$STATUS"
           git checkout origin/main -- .github/workflows || FAIL=1
           git add -A .github/workflows || FAIL=1
-          git commit -m "release: freeze v0.11.0 snapshot (v11 tree; CI workflows synced to main for GitHub App tag policy)" || true
+          git commit -m "release: freeze v0.11.1 snapshot (v111 tree; CI workflows synced to main for GitHub App tag policy)" || true
           SNAP=$(git rev-parse HEAD)
           echo "snapshot_commit=$SNAP" | tee -a "$STATUS"
-          git tag -f v0.11.0 "$SNAP" || FAIL=1
+          git tag -f v0.11.1 "$SNAP" || FAIL=1
           TRC=0
-          TOUT=$(git push -f origin refs/tags/v0.11.0 2>&1) || TRC=$?
+          TOUT=$(git push -f origin refs/tags/v0.11.1 2>&1) || TRC=$?
           echo "tag_push rc=$TRC msg=$(echo "$TOUT" | tr '\n' ' ' | head -c 400)" | tee -a "$STATUS"
           if [ "$TRC" != "0" ]; then FAIL=1; fi
-          python3 - "$SNAP" "$V11_SHA" <<'PY' > /tmp/rel_v11.json
+          python3 - "$SNAP" "$V111_SHA" <<'PY' > /tmp/rel_v111.json
           import json, sys
           snap, parent = sys.argv[1:3]
-          lines = ["v0.11.0 — 活的小队 · 指挥链 2.0 · 10 人个性系统", "", "- Living 10-man squad: 10 personas with background, traits, combat voice lines, passive modifiers and 5 bonded banter pairs; persona dossiers on the deploy page", "- Command Chain 2.0: 8 squad orders (advance / hold / focus / suppress / retreat / drone strike / flank / recon), 3 doctrines (ROE / formation / posture), 3 squad combos, OVERSEER stage FRAGO directives with progress and rewards, three-level chain of command and squad radio feed", "- New HUD OVERSEER directive card, upgraded command wheel 2.0 with side panel, tactical console orders/doctrines/combos/feeds, and richer member-mode order panel with persona + chain details", "- New src/js/14_personas.js (15 modules); browser recommendation: Chrome 158 on the local Intel UHD machine (tested against Edge 151 and Firefox 162)", "- Cloud QA passed with 0 errors across 1600x1000 and 1366x768, including forced-combat flank/recon role checks; 10 v11 screenshots, README and QA report", "", "Single-file BREACH_PROTOCOL.html (1,809,330 bytes, sha256 99ad845a09db15f144729d26d44d92c8be7e36f542f3f256b76324881ffc7937). Snapshot commit: " + snap + " (parent " + parent + ")."]
-          print(json.dumps({"tag_name": "v0.11.0", "target_commitish": snap, "name": "v0.11.0 — 活的小队 · 指挥链 2.0 · 10 人个性系统", "body": "\n".join(lines), "draft": False, "prerelease": False}, ensure_ascii=False))
+          lines = ["v0.11.1 — 实战热修复 · OP-03 可通关", "", "- Fix OP-03 Dead Air: all three insertion points overlapped low cover colliders and locked player movement; new safe spawns (22,18.5 / -13,23.8 / 44,22) plus a runtime spawn de-overlap fallback using navNearestFree", "- Balance: surviving stragglers withdraw when a defend/boss stage completes, preventing leftover tanks and escort drones from stacking into the boss/extraction stage; radio and toast cues added", "- Real autoplay QA: OP-01 A 235 (36s), OP-02 S 429 (85s), OP-03 S 466/470 (60s, two consecutive wins on the final build); all 21 campaign insertion points verified movable", "- Includes v0.11.0 Living Squad personas, Command Chain 2.0 (8 orders, 3 doctrines, 3 combos, FRAGO), HUD command card, tactical console 2.0, Chrome 158 recommendation", "", "Single-file BREACH_PROTOCOL.html (1,811,466 bytes, sha256 957b3af30fafe07f3ec361af7f5457afbd087dc5221a94ce1638413613a03faf). Snapshot commit: " + snap + " (parent " + parent + ")."]
+          print(json.dumps({"tag_name": "v0.11.1", "target_commitish": snap, "name": "v0.11.1 — 实战热修复 · OP-03 可通关", "body": "\n".join(lines), "draft": False, "prerelease": False}, ensure_ascii=False))
           PY
-          GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_get11.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/v0.11.0")
-          echo "release_get v0.11.0 http=$GETCODE" | tee -a "$STATUS"
+          GETCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_get111.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/releases/tags/v0.11.1")
+          echo "release_get v0.11.1 http=$GETCODE" | tee -a "$STATUS"
           if [ "$GETCODE" != "200" ]; then
-            POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_make11.json -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/rel_v11.json "https://api.github.com/repos/$REPO/releases")
-            echo "release_create v0.11.0 post=$POSTCODE body=$(tr '\n' ' ' < /tmp/rel_make11.json | head -c 360)" | tee -a "$STATUS"
+            POSTCODE=$(curl -sS --http1.1 --retry 4 --retry-delay 3 -o /tmp/rel_make111.json -w '%{http_code}' -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" --data-binary @/tmp/rel_v111.json "https://api.github.com/repos/$REPO/releases")
+            echo "release_create v0.11.1 post=$POSTCODE body=$(tr '\n' ' ' < /tmp/rel_make111.json | head -c 360)" | tee -a "$STATUS"
             if [ "$POSTCODE" != "201" ]; then FAIL=1; fi
           else
-            echo "release_exists v0.11.0" | tee -a "$STATUS"
+            echo "release_exists v0.11.1" | tee -a "$STATUS"
           fi
           echo "FAIL=$FAIL" | tee -a "$STATUS"
-          { echo '### v0.11.0 release status'; echo '```'; cat "$STATUS"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          { echo '### v0.11.1 release status'; echo '```'; cat "$STATUS"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
           exit $FAIL
       - name: Clean release trigger
         if: always()
