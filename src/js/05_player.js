@@ -102,6 +102,20 @@
       const ins = insertion || { x: 0, z: -36, yaw: Math.PI };
       const spawnY = BP.spawnFloorAt ? BP.spawnFloorAt(ins.x, ins.z) : 0;
       this.pos.set(ins.x, spawnY + 0.02, ins.z); this.vel.set(0, 0, 0); this.yaw = ins.yaw || 0; this.pitch = 0;
+      // v0.11.1: 防止出生点与实心掩体重叠导致完全无法移动；若重叠则挪到最近可通行格。
+      const _w = G.world;
+      if (_w && _w.colliders) {
+        const px = _w ? this.pos.x : 0, pz = this.pos.z; let _inside = false;
+        for (let i = 0; i < _w.colliders.length; i++) {
+          const c = _w.colliders[i];
+          if (!c.solid || c.kind === 'roof' || c.kind === 'elevated' || c.kind === 'step' || c.maxY <= 0.55 || c.minY >= 1.7) continue;
+          if (px > c.minX - 0.55 && px < c.maxX + 0.55 && pz > c.minZ - 0.55 && pz < c.maxZ + 0.55) { _inside = true; break; }
+        }
+        if (_inside && BP.navNearestFree && _w.nav) {
+          const nf = BP.navNearestFree(px, pz, 12);
+          if (nf) { this.pos.x = nf.x; this.pos.z = nf.z; this.pos.y = (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : 0) + 0.02; }
+        }
+      }
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2; this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
       this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false; this.slideCd = 0; this.onGround = true;
       this.shotTimer = 0; this.adsT = 0; this.adsActive = false; this.switchState = null; this.meleeCd = 0; this.meleeT = -1; this.grenadeCd = 0; this.autoReloadDelay = 0;

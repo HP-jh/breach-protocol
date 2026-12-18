@@ -1493,7 +1493,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const BP = window.BP = window.BP || {};
   const SAVE_KEY = 'breach_protocol_save_v1';
-  const VERSION = '0.11.0';
+  const VERSION = '0.11.1';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -4468,6 +4468,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const ins = insertion || { x: 0, z: -36, yaw: Math.PI };
       const spawnY = BP.spawnFloorAt ? BP.spawnFloorAt(ins.x, ins.z) : 0;
       this.pos.set(ins.x, spawnY + 0.02, ins.z); this.vel.set(0, 0, 0); this.yaw = ins.yaw || 0; this.pitch = 0;
+      // v0.11.1: 防止出生点与实心掩体重叠导致完全无法移动；若重叠则挪到最近可通行格。
+      const _w = G.world;
+      if (_w && _w.colliders) {
+        const px = _w ? this.pos.x : 0, pz = this.pos.z; let _inside = false;
+        for (let i = 0; i < _w.colliders.length; i++) {
+          const c = _w.colliders[i];
+          if (!c.solid || c.kind === 'roof' || c.kind === 'elevated' || c.kind === 'step' || c.maxY <= 0.55 || c.minY >= 1.7) continue;
+          if (px > c.minX - 0.55 && px < c.maxX + 0.55 && pz > c.minZ - 0.55 && pz < c.maxZ + 0.55) { _inside = true; break; }
+        }
+        if (_inside && BP.navNearestFree && _w.nav) {
+          const nf = BP.navNearestFree(px, pz, 12);
+          if (nf) { this.pos.x = nf.x; this.pos.z = nf.z; this.pos.y = (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : 0) + 0.02; }
+        }
+      }
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2; this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
       this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false; this.slideCd = 0; this.onGround = true;
       this.shotTimer = 0; this.adsT = 0; this.adsActive = false; this.switchState = null; this.meleeCd = 0; this.meleeT = -1; this.grenadeCd = 0; this.autoReloadDelay = 0;
@@ -8026,6 +8040,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         BP.finishMission && BP.finishMission(true); return;
       }
       if (prev && prev.autoBeach) this.landOnBeach();
+      // v0.11.1 平衡：防守/BOSS 阶段结束后，残敌脱离接触后撤，避免残血坦克+护卫无人机叠进下一阶段造成不可控堆叠。
+      if (prev && (prev.type === 'defend' || prev.type === 'boss') && G.enemies) {
+        let withdrawn = 0;
+        for (let i = G.enemies.length - 1; i >= 0; i--) {
+          const e = G.enemies[i];
+          if (e.alive) { e.alive = false; if (e.releaseCover) e.releaseCover(); if (e.dispose) e.dispose(); G.enemies.splice(i, 1); withdrawn++; }
+        }
+        G.focusTarget = null; this.contested = 0;
+        if (withdrawn > 0) {
+          const _isBossEnd = prev.type === 'boss';
+          BP.radio && BP.radio('指挥中心', _isBossEnd ? '典狱长链路中断，护卫无人机失控撤离——立即前往撤离点！' : '守线时间到，残敌脱离接触后撤——抓紧时间检查弹药、重整队形。', 2800);
+          if (BP.SquadVoice) BP.SquadVoice.feed('OVERSEER', _isBossEnd ? '首领信号消失，残敌脱离；别停，撤离线已标定。' : '守线结束，残敌正在后撤；下一波马上到。');
+          if (BP.toast) BP.toast(_isBossEnd ? '护卫单位脱离 · 前往撤离' : '残敌后撤 · 防守完成', 'good', 2000);
+        }
+      }
       this.beginStage(next);
     },
     noise(pos, radius) {
@@ -8888,9 +8917,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { id: 'pier', name: '东栈桥', sub: 'EAST PIER', desc: '进入集装箱区北口，可利用堆叠箱体掩护。', x: 42.5, z: -35, yaw: 2.36, route: '东线' }
   ];
   const INS_SOUTH = [
-    { id: 'cmd_north', name: '指挥站北门', sub: 'CMD NORTH', desc: '直接进入指挥站主入口，最快接管上行链路。', x: 23, z: 17.4, yaw: Math.PI, route: '中线' },
-    { id: 'yard_west', name: '西南转运区', sub: 'SERVICE YARD', desc: '从西侧通道接近指挥站侧门，避开正面火力。', x: -13, z: 25, yaw: -1.66, route: '西线' },
-    { id: 'cmd_east', name: '东侧码头', sub: 'EAST QUAY', desc: '沿栈桥进入指挥站东门，便于最终撤离。', x: 44, z: 20, yaw: 2.03, route: '东线' }
+    { id: 'cmd_north', name: '指挥站北门', sub: 'CMD NORTH', desc: '直接进入指挥站主入口，最快接管上行链路。', x: 22, z: 18.5, yaw: Math.PI, route: '中线' },
+    { id: 'yard_west', name: '西南转运区', sub: 'SERVICE YARD', desc: '从西侧通道接近指挥站侧门，避开正面火力。', x: -13, z: 23.8, yaw: -1.66, route: '西线' },
+    { id: 'cmd_east', name: '东侧码头', sub: 'EAST QUAY', desc: '沿栈桥进入指挥站东门，便于最终撤离。', x: 44, z: 22, yaw: 2.03, route: '东线' }
   ];
   // v5: littoral / vehicle-bay insertions (east pier gate, tank bay, helicopter pad)
   const INS_TIDE = [
@@ -13776,7 +13805,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       // corner labels
       x.fillStyle = '#e8f2f3'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'left'; x.fillText(opts && opts.title ? opts.title : 'LIVE THEATER // PORT AZURE', 12, 19);
-      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.11', 12, ch - 10);
+      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.11.1', 12, ch - 10);
       x.textAlign = 'right'; x.fillStyle = '#ffc24a'; x.fillText('◆ NEXT OP', cw - 12, 19);
       x.fillStyle = 'rgba(160,195,202,.8)'; x.fillText(`FRIENDLY ${bases.filter(b => b.owner === 'friendly').length + bases.filter(b => b.owner === 'enemy' && cp(b.id)).length} / ${bases.length}`, cw - 12, ch - 10);
       // corner brackets

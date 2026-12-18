@@ -2788,6 +2788,21 @@
         BP.finishMission && BP.finishMission(true); return;
       }
       if (prev && prev.autoBeach) this.landOnBeach();
+      // v0.11.1 平衡：防守/BOSS 阶段结束后，残敌脱离接触后撤，避免残血坦克+护卫无人机叠进下一阶段造成不可控堆叠。
+      if (prev && (prev.type === 'defend' || prev.type === 'boss') && G.enemies) {
+        let withdrawn = 0;
+        for (let i = G.enemies.length - 1; i >= 0; i--) {
+          const e = G.enemies[i];
+          if (e.alive) { e.alive = false; if (e.releaseCover) e.releaseCover(); if (e.dispose) e.dispose(); G.enemies.splice(i, 1); withdrawn++; }
+        }
+        G.focusTarget = null; this.contested = 0;
+        if (withdrawn > 0) {
+          const _isBossEnd = prev.type === 'boss';
+          BP.radio && BP.radio('指挥中心', _isBossEnd ? '典狱长链路中断，护卫无人机失控撤离——立即前往撤离点！' : '守线时间到，残敌脱离接触后撤——抓紧时间检查弹药、重整队形。', 2800);
+          if (BP.SquadVoice) BP.SquadVoice.feed('OVERSEER', _isBossEnd ? '首领信号消失，残敌脱离；别停，撤离线已标定。' : '守线结束，残敌正在后撤；下一波马上到。');
+          if (BP.toast) BP.toast(_isBossEnd ? '护卫单位脱离 · 前往撤离' : '残敌后撤 · 防守完成', 'good', 2000);
+        }
+      }
       this.beginStage(next);
     },
     noise(pos, radius) {

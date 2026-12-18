@@ -81,9 +81,9 @@
     { id: 'pier', name: '东栈桥', sub: 'EAST PIER', desc: '进入集装箱区北口，可利用堆叠箱体掩护。', x: 42.5, z: -35, yaw: 2.36, route: '东线' }
   ];
   const INS_SOUTH = [
-    { id: 'cmd_north', name: '指挥站北门', sub: 'CMD NORTH', desc: '直接进入指挥站主入口，最快接管上行链路。', x: 23, z: 17.4, yaw: Math.PI, route: '中线' },
-    { id: 'yard_west', name: '西南转运区', sub: 'SERVICE YARD', desc: '从西侧通道接近指挥站侧门，避开正面火力。', x: -13, z: 25, yaw: -1.66, route: '西线' },
-    { id: 'cmd_east', name: '东侧码头', sub: 'EAST QUAY', desc: '沿栈桥进入指挥站东门，便于最终撤离。', x: 44, z: 20, yaw: 2.03, route: '东线' }
+    { id: 'cmd_north', name: '指挥站北门', sub: 'CMD NORTH', desc: '直接进入指挥站主入口，最快接管上行链路。', x: 22, z: 18.5, yaw: Math.PI, route: '中线' },
+    { id: 'yard_west', name: '西南转运区', sub: 'SERVICE YARD', desc: '从西侧通道接近指挥站侧门，避开正面火力。', x: -13, z: 23.8, yaw: -1.66, route: '西线' },
+    { id: 'cmd_east', name: '东侧码头', sub: 'EAST QUAY', desc: '沿栈桥进入指挥站东门，便于最终撤离。', x: 44, z: 22, yaw: 2.03, route: '东线' }
   ];
   // v5: littoral / vehicle-bay insertions (east pier gate, tank bay, helicopter pad)
   const INS_TIDE = [

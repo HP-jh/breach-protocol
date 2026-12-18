@@ -1,0 +1,19 @@
+boot {'booted': True, 'v': '0.11.0', 'errs': 0}
+deploy {'mission': 'silent', 'ins': 0, 'op': 'assault', 'lo': {'primary': 'ar', 'atts': {'optic': 'rds', 'muzzle': 'compensator', 'grip': 'angled', 'mag': 'extended', 'stock': 'light'}, 'sidearmAtts': {}, 'supports': ['smoke']}}
+launched {'mode': 'playing', 'mission': 'silent', 'stage': 0, 'allies': 9, 'threat': 0}
+[   0.8s] stage 0 hack 潜入西仓库，接入情报终端
+[   0.8s] st0/hack p=0 hp=100+100 ammo=40/150 pos=[0, -37] objD=51.1 en=5 tgt=突击兵@18.8 K=0 hit=1/1 cp=5 down=0
+[   5.9s] st0/hack p=0 hp=100+100 ammo=33/150 pos=[-21, -12.6] objD=20.4 en=3 tgt=None@None K=1 hit=3/8 cp=5 down=0
+[  11.0s] st0/hack p=0.583 hp=100+100 ammo=25/150 pos=[-37.1, -5.8] objD=2.9 en=1 tgt=None@None K=3 hit=11/16 cp=5 down=0
+[  14.1s] stage 1 kill 清除目标：情报官「灰鹭」
+[  14.1s] order focus 情报官「灰鹭」:true
+[  14.1s] order drone -> 情报官「灰鹭」:true
+[  15.9s] stage 2 extract 前往东南停机坪撤离
+[  16.4s] st2/extract p=0 hp=100+100 ammo=20/198 pos=[-40.1, -11.5] objD=92.1 en=7 tgt=None@None K=3 hit=15/21 cp=4 down=0
+[  21.4s] st2/extract p=0 hp=100+100 ammo=0/198 pos=[-28, -4.8] objD=78.3 en=4 tgt=「蜂群」巡飞弹@18 K=6 hit=18/41 cp=4 down=0
+[  26.4s] st2/extract p=0 hp=91+87 ammo=33/157 pos=[-5.9, 13.9] objD=50.1 en=2 tgt=None@None K=7 hit=22/49 cp=4 down=0
+[  27.1s] order drone -> 步枪兵:true
+[  31.4s] st2/extract p=0 hp=91+87 ammo=27/157 pos=[18.7, 35.7] objD=21.4 en=3 tgt=None@None K=8 hit=24/55 cp=5 down=0
+DONE mode= results
+FINAL {"result": {"mode": "results", "result": {"success": true, "rating": "A", "score": 235, "time": 36.10000000000043, "kills": 9, "headshots": 0, "accuracy": 0.43636363636363634, "damage": 935, "damageTaken": 22, "objectives": 3, "assists": 4, "allyDowns": 0, "bossKills": 0, "nextMission": "harbor", "nextMissionName": "港口风暴"}, "errs": []}, "player": {"hp": 91, "armor": 87, "dead": false, "stats": {"kills": 9, "headshots": 0, "shots": 55, "hits": 24, "damage": 934.7025213603334, "damageTaken": 22.177352740852704, "grenadeKills": 0, "meleeKills": 0, "cpSpent": 3, "supportsUsed": 0, "stimsUsed": 0, "armorUsed": 12.862864589694567, "rocketKills": 0}, "cp": 5}, "stats": {"totalKills": 18, "allyKills": 4, "allyDowns": 0, "grenadesThrown": 0, "coversDestroyed": 0, "timesHit": 0, "spotted": 0, "bossKills": 0, "bossPhase": 0, "bossShocks": 0, "stageReached": 3, "objectives": 3, "tankShots": 0, "ucavMissiles": 0, "ucavShared": 0, "enemyDroneHits": 1, "tankEngineHits": 0, "tankKills": 0, "droneKills": 4, "swarmLaunches": 2, "rocketKills": 0, "airKills": 0, "boatKills": 0, "flagshipKilled": 0, "heliMissiles": 0, "jetMissiles": 0, "boatShots": 0, "playerTankShots": 0, "playerHeliShots": 0, "playerBoatShots": 0, "vehicleBoards": 0, "vehicleKills": 0, "droneStrikes": 2, "medicHeals": 0, "atRockets": 0, "uavSorties": 0, "iedsDefused": 0, "iedsTriggered": 0, "jungleBossKills": 0, "fieldUpgrades": 0, "intelFound": 0, "mortarBarrages": 0, "mortarShells": 0, "mortarHits": 0, "jammerDestroyed": 0, "bossPhase2": 0, "heliFlares": 0, "swarmWaves": 1, "swarmCoordinated": 1, "swarmEvasions": 2, "ordersIssued": 3, "ordersCompleted": 0, "ordersFailed": 0, "enemyFlares": 0, "captures": 0, "baseResupplies": 0, "playerJetShots": 0, "playerJetMissiles": 0, "playerJetKills": 0, "_cicIntro": true, "_firstBlood": true, "loitersSpawned": 4, "hqDirectives": 1}, "squadStats": {"contacts": 2, "bounds": 2, "suppressBursts": 169, "radios": 7, "enemyGrenades": 0, "enemySmokes": 2, "tankKills": 0, "droneKills": 4, "ucavShared": 0, "swarmLaunches": 2, "airKills": 0, "boatKills": 0, "uavSorties": 0, "atRockets": 0, "medicHeals": 0, "droneStrikes": 2, "heavyAA": 0, "personaLines": 3, "banter": 0, "doctrineChanges": 0, "combos": 0}, "real_elapsed": 38.4}
+errors 0 []
