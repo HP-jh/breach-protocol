@@ -16,29 +16,32 @@ jobs:
           set -euo pipefail
           mkdir -p screenshots qa
           for attempt in 1 2 3 4 5; do
-            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/KlFUu9YqzT" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/oHsZZgluWK" -o /tmp/v10_repo_bundle.tar.bz2; then break; fi
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/dfjw20XNbB" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/fwNj8kj9TV" -o /tmp/v11_repo_bundle.tar.bz2; then break; fi
             echo "download attempt $attempt failed, retrying..."; sleep 5
           done
           test -s BREACH_PROTOCOL.html
-          test -s /tmp/v10_repo_bundle.tar.bz2
-          tar -xjf /tmp/v10_repo_bundle.tar.bz2 -C .
-          echo "d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867  BREACH_PROTOCOL.html" | sha256sum -c -
+          test -s /tmp/v11_repo_bundle.tar.bz2
+          tar -xjf /tmp/v11_repo_bundle.tar.bz2 -C .
+          echo "99ad845a09db15f144729d26d44d92c8be7e36f542f3f256b76324881ffc7937  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
           test -s qa/QA_REPORT.md
+          test -s qa/v11_final_qa.txt
           test -s src/js/03_level.js
           test -s src/js/08_ui.js
           test -s src/js/13_command.js
+          test -s src/js/14_personas.js
           test -s tools/build.mjs
-          test -s screenshots/v10_01_menu_command_center.png
-          test -s screenshots/v10_05_tactical_console.png
-          test -s screenshots/v10_08_order_chain.png
-          test -s qa/v10_05_tactical_console.png
-          grep -q "v0.10.0 联合作战指挥中心" README.md
-          grep -q "d9067595ff7137a027ab28d19b0cc96975f3080f59062a45ee474bde3a018867" README.md
-          grep -q "联合作战指挥台" README.md
-          grep -q "13_command.js" README.md
-          grep -q "联合作战指挥台" qa/QA_REPORT.md
-          grep -q "v0.10.0" qa/QA_REPORT.md
+          test -s screenshots/v11_01_menu_command_center.png
+          test -s screenshots/v11_05_command_wheel_leader.png
+          test -s screenshots/v11_07_tactical_console_chain.png
+          test -s screenshots/v11_09_member_orders_persona.png
+          test -s qa/v11_check.py
+          grep -q "v0.11.0" README.md
+          grep -q "99ad845a09db15f144729d26d44d92c8be7e36f542f3f256b76324881ffc7937" README.md
+          grep -q "14_personas.js" README.md
+          grep -q "指挥链 2.0" README.md
+          grep -q "v0.11.0" qa/QA_REPORT.md
+          grep -q "flank" qa/v11_final_qa.txt
           rm -f .push-check
           rm -rf .publish
       - name: Commit
@@ -50,6 +53,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
-            git commit -m "release: v0.10.0 联合作战指挥中心、联合作战指挥台、实时战区态势与联合火力 UI（单文件、README、8张截图、QA、源码）"
+            git commit -m "release: v0.11.0 活的小队、指挥链 2.0、10 人个性系统与 8 指令/条令/FRAGO（单文件、README、10 张截图、QA、源码）"
             git push
           fi
