@@ -125,7 +125,7 @@
       }
       // corner labels
       x.fillStyle = '#e8f2f3'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'left'; x.fillText(opts && opts.title ? opts.title : 'LIVE THEATER // PORT AZURE', 12, 19);
-      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.11.1', 12, ch - 10);
+      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.13.0', 12, ch - 10);
       x.textAlign = 'right'; x.fillStyle = '#ffc24a'; x.fillText('◆ NEXT OP', cw - 12, 19);
       x.fillStyle = 'rgba(160,195,202,.8)'; x.fillText(`FRIENDLY ${bases.filter(b => b.owner === 'friendly').length + bases.filter(b => b.owner === 'enemy' && cp(b.id)).length} / ${bases.length}`, cw - 12, ch - 10);
       // corner brackets

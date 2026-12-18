@@ -34,8 +34,21 @@ for (const f of files) {
 
 let html = template;
 const put = (marker, value) => { if (!html.includes(marker)) throw new Error('Missing marker ' + marker); html = html.replace(marker, () => value); };
+
+// i18n: runtime + dictionary are inlined as one early <script> so the hooks are installed
+// before any game module runs. Dictionary is authored as JSON, emitted as an object literal.
+const i18nRuntime = read('src/i18n/runtime.js');
+if (!i18nRuntime.includes('/*__DICT__*/')) throw new Error('i18n/runtime.js missing /*__DICT__*/ marker');
+let dict = {};
+try { dict = JSON.parse(read('src/i18n/en.json')); } catch (e) { throw new Error('src/i18n/en.json is not valid JSON: ' + e.message); }
+const dictJs = JSON.stringify(dict);
+if (/<\/script/i.test(dictJs)) throw new Error('Dictionary contains a closing script tag');
+const i18n = i18nRuntime.replace('/*__DICT__*/', () => dictJs);
+if (/<\/script/i.test(i18n)) throw new Error('i18n bundle contains a closing script tag');
+
 put('/*__STYLES__*/', styles);
 put('<!--__BODY__-->', body);
+put('/*__I18N__*/', i18n);
 put('/*__THREE__*/', three);
 put('/*__SCRIPTS__*/', scripts);
 
@@ -43,4 +56,4 @@ const outPath = path.join(root, 'BREACH_PROTOCOL.html');
 fs.writeFileSync(outPath, html, 'utf8');
 const st = fs.statSync(outPath);
 const sha = crypto.createHash('sha256').update(html).digest('hex');
-console.log(JSON.stringify({ out: outPath, bytes: st.size, kb: +(st.size / 1024).toFixed(1), mb: +(st.size / 1048576).toFixed(2), sha256: sha.slice(0, 16), modules: files.length }, null, 2));
+console.log(JSON.stringify({ out: outPath, bytes: st.size, kb: +(st.size / 1024).toFixed(1), mb: +(st.size / 1048576).toFixed(2), sha256: sha.slice(0, 16), modules: files.length, i18nKeys: Object.keys(dict).length }, null, 2));

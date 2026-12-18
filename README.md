@@ -1,11 +1,76 @@
-# BREACH PROTOCOL / 破阵协议 — v0.12.0
+# BREACH PROTOCOL / 破阵协议 — v0.13.0
 
-单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。
+单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.13.0 起支持中 / 英双语实时切换（默认中文，左下角 `中文 | EN` 一键切换，或 URL 加 `?lang=en`）。**
 
-> 当前版本：**v0.12.0 战场抉择（Field Decisions）+ 伤情系统**（单文件 1,851,413 bytes，sha256 `2fc30e820c78f3e2fb4652fc96bac3621592f09998c40da942fb87f4b72f4236`，内置 Three.js r158，零外网依赖）。
-> 每名队员都有独立个性、背景、战斗语音与岗位被动；队长拥有 8 种指令、3 项指挥条令、3 种协同战术与 OVERSEER 的实时 FRAGO；本轮新增**三档难度（新兵/老兵/硬核）、卧倒与伤情状态、以及会真实改变战场与队友态度的临场决策系统（威信 / 服从度 / 复仇率）**。
+> 当前版本：**v0.13.0 中英双语（i18n）· 战场抉择（Field Decisions）+ 伤情系统**（单文件 2,081,820 bytes，sha256 `b19aec39e1be466fc556632bc558ca087e1bc6ff05a66d8af5093f1ded098afd`，内置 Three.js r158，零外网依赖）。
+> 每名队员都有独立个性、背景、战斗语音与岗位被动；队长拥有 8 种指令、3 项指挥条令、3 种协同战术与 OVERSEER 的实时 FRAGO；v0.12.0 新增**三档难度（新兵/老兵/硬核）、卧倒与伤情状态、以及会真实改变战场与队友态度的临场决策系统（威信 / 服从度 / 复仇率）**；v0.13.0 新增**中英双语实时切换**。
 
 ![v0.11 主菜单：AEGIS-7 联合作战指挥中心](screenshots/v11_01_menu_command_center.png)
+
+---
+
+## English overview · 中文说明见下方
+
+**BREACH PROTOCOL** is a single-file, offline tactical FPS + joint-operations command game built with Three.js. Everything — theatre command, joint fire support, a 10-man squad with its own command chain, armour / air / naval combat, air-to-air dogfights, jungle infiltration and open-theatre warfare — lives in **one HTML file**. No install, no server, no network: double-click `BREACH_PROTOCOL.html` and it runs in Chrome.
+
+**Language switch (new in v0.13.0).** The game ships in Chinese and English. Pick one at any time:
+
+- click the `中文 | EN` chip in the bottom-left corner, or
+- append `?lang=en` (English) / `?lang=zh` (Chinese) to the URL.
+
+Your choice is remembered in `localStorage` (`bp.lang`). Chinese is the default.
+
+**Quick start**
+
+1. Download `BREACH_PROTOCOL.html` from the repository root.
+2. Open it in **Chrome** (`file://` works, no network needed).
+3. Main menu → *Enter joint ops center* or *Quick deploy*.
+4. The ops centre auto-assigns the next operation and route → pick any squad slot on the deploy screen → *Enter the AO*.
+5. In battle: `Tab` opens the joint-ops console; `X` opens the command wheel (as captain) or the orders panel (as a squad member); `Esc` pauses.
+
+**Controls**
+
+| Key | Action |
+| --- | --- |
+| `W A S D` / `Shift` / `Ctrl` / `Space` | Move / sprint / slide / jump |
+| Left / right mouse | Fire / aim |
+| `R` `1` `2` `3` `G` `Q` `E` `V` | Reload / primary / sidearm / special / grenade / previous weapon / skill / melee |
+| `F` (hold) | Hack terminals, defuse IEDs, open supply crates, grab intel, board or leave a vehicle |
+| `C` / `B` | Crouch (hold) / prone ↔ stand |
+| `H` | Field stim (also stops bleeding) |
+| `X` | Captain: command wheel 2.0 · Squad member: orders panel |
+| `Tab` | Joint-ops console (click the map to call satellite, 155 mm battery, J-20 strike, AEGIS-7 naval gunfire) |
+| `1`–`8` (command wheel) | Advance / hold / focus fire / suppress / retreat / drone strike / flank / recon |
+| `7` `8` `9` (in battle) | Field decision card options (11–15 s countdown) |
+| `Esc` | Pause |
+
+**What's in the box (v0.12 / v0.13)**
+
+- **Three difficulty tiers** — Recruit (default, slower enemy reaction, extra armour and a stim, tactical hints), Veteran, Hardcore.
+- **Field decisions** — wounded-man calls, enemy surrender, fire-support requests, mutiny and self-rescue cards. Every choice moves authority, compliance and each member's grudge, and changes the fight.
+- **Injury and posture** — prone, four injury tiers, bleeding, hit stagger, dragging and field dressing.
+- **Living squad** — 10 members with their own personality, backstory, combat voice lines and role passives; a three-level command chain with live FRAGO directives from OVERSEER.
+
+**Notes**
+
+- Desktop keyboard + mouse only (Chrome / Edge / Firefox). No touch support.
+- Audio is synthesised with WebAudio and starts after the first click on the page.
+- Weapon, vehicle and joint-fire numbers are game design, not a military simulation.
+
+The Chinese sections below describe every system in detail (field decisions, injury, difficulty tiers, living squad, command chain 2.0, joint-ops console, project structure, version history).
+
+---
+
+## v0.13.0 新增：中英双语切换（i18n）
+
+- **运行时 i18n 层**：`src/i18n/runtime.js` 在页面最前面接管 `createTextNode` / `textContent` / `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `setAttribute(title|aria-label|placeholder|alt)` / Canvas `fillText`·`strokeText`·`measureText` / `document.title` / `alert·confirm·prompt`，外加 `MutationObserver` 兜底；`lang === 'zh'` 时所有 hook 直接短路，零开销、零行为变化。
+- **词典**：`src/i18n/en.json` 覆盖源码中全部 2,329 条中文片段（2,332 条映射，missing 0 / dupes 0），构建时由 `tools/build.mjs` 注入到 `/*__I18N__*/` 占位。
+- **切换方式**：左下角 `中文 | EN` chip（写 `localStorage['bp.lang']` 后带 `lang` 参数重载），或直接 `BREACH_PROTOCOL.html?lang=en` / `?lang=zh`；默认中文。
+- **工程取舍**：没有做源码级逐条替换（上千处替换点、模板字面量难拆、回归风险高），而是"运行时按最长中文片段匹配 + Map 缓存"；`<script> / <style> / <textarea> / <code>` 节点永远不翻译，避免改坏游戏源码。
+- **已实测**：`?lang=en` 下主菜单、联合作战中心、设置页（三档难度与战术提示）、部署页（10 人个性档案）与局内 HUD 全英文、零残留中文文本节点；`?lang=zh` 与 v0.12.0 行为一致；控制台零 error。
+- 法语版（`fr`）为后续计划，词典结构与运行时已预留，尚未翻译。
+
+---
 
 ## v0.12.0 新增：战场抉择、伤情与动作系统
 
@@ -207,8 +272,10 @@ src/js/13_command.js     v0.10 Theater 态势 / Ambient 全景 / JointOps 联合
 src/js/14_personas.js    v0.11 10 人个性档案/语音/条令/协同战术/FRAGO
 src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/五类事件卡）
 src/styles.css / src/body.html / src/index.template.html
+src/i18n/runtime.js      v0.13 运行时 i18n 层（hook / observer / 语言 chip / tidy 规整）
+src/i18n/en.json         v0.13 中英词典（2,332 条，覆盖全部 2,329 条中文片段）
 vendor/three.min.js      内置 Three.js r158
-tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，16 个模块）
+tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，16 个模块 + i18n 注入）
 docs/                    战术调研文档
 qa/                      QA 报告、自动化检查脚本与结果（v11_final_qa.txt、autoplay_human.py、human_op0*_result.json）
 screenshots/             README 与发布截图（v11_01 … v11_10、v12_* 决策与伤情截图）
@@ -222,7 +289,8 @@ node tools/build.mjs
 
 ## 版本历史
 
-- **v0.12.0**（当前）：三档难度（新兵默认 / 老兵 / 硬核，含敌方反应延迟与散布缩放）、卧倒动作与起身空间检查、玩家伤情四级（轻伤/重伤/濒危 + 流血 + 0.18–0.75s 僵直）、队友 wounded/immobile 分级与拖拽、临场决策系统（重伤员处置 / 敌军投降 / 火力覆盖 / 队员抗命 / 自救抉择，含威信-服从度-复仇率与结算统计）；新增 `15_decisions.js`（共 16 个模块）；自动试玩升级为人类水平（0.25s 反应、100° 视野、转向限速、点射、会读决策卡）。
+- **v0.13.0**（当前）：中英双语实时切换 —— 运行时 i18n 层 + 2,332 条中英词典，左下角 `中文 | EN` chip 与 `?lang=en|zh` 参数，默认中文；主菜单 / 联合作战中心 / 设置页 / 部署页 / 局内 HUD 全英文零残留，`zh` 无回归；README 补英文概览与操作表。
+- **v0.12.0**：三档难度（新兵默认 / 老兵 / 硬核，含敌方反应延迟与散布缩放）、卧倒动作与起身空间检查、玩家伤情四级（轻伤/重伤/濒危 + 流血 + 0.18–0.75s 僵直）、队友 wounded/immobile 分级与拖拽、临场决策系统（重伤员处置 / 敌军投降 / 火力覆盖 / 队员抗命 / 自救抉择，含威信-服从度-复仇率与结算统计）；新增 `15_decisions.js`（共 16 个模块）；自动试玩升级为人类水平（0.25s 反应、100° 视野、转向限速、点射、会读决策卡）。
 - **v0.11.1**：OP-03「断线」三个插入点出生坐标修复 + 全任务出生点防压掩体兜底；防守/BOSS 阶段残敌后撤平衡；云端自动实战验证 OP-01 A / OP-02 S / OP-03 S。
 - **v0.11.0**：10 人个性系统（档案/背景/语音/被动/搭档闲聊）、指挥链 2.0（8 指令含包抄与侦察、ROE/队形/姿态 3 条令、3 协同战术、OVERSEER 阶段 FRAGO、三级指挥链与小队频道）、HUD 指令卡、联合作战指挥台与受令面板升级、部署页个性档案卡；新增 `14_personas.js`（共 15 个模块）。
 - **v0.10.0**：联合作战指挥中心（3D 战区全景 + 实时沙盘 + 联合兵力 + 指挥链路 + 时事滚动条）、联合作战中心（遥测条 + 战况扇区卡 + CIC 信息流 + 双联地图）、四步部署流程条、Tab 联合作战指挥台（点地图呼叫侦察卫星 / 155mm 炮兵营 / 歼-20 对地打击 / AEGIS-7 舰炮 + 直接下达 6 类小队指令）、小队编成面板、HUD C2 遥测条与 CIC 信息流、队员模式受令视图；新增 `13_command.js`（共 14 个模块）。
