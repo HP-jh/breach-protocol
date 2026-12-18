@@ -42,7 +42,7 @@ jobs:
           grep -q "5a86ad26f78e41dbc85354aa199c9e6d32a7642b94b31e2e31e6a3837a02089f" README.md
           grep -q "16_battlefield.js" README.md
           grep -q "v15_09_dynamic_battlefield_hud_zh.png" README.md
-          grep -q "2356" README.md
+          grep -q "2,356" README.md
           grep -q "五语" README.md
           rm -rf .publish
       - name: Commit
