@@ -35,15 +35,27 @@ for (const f of files) {
 let html = template;
 const put = (marker, value) => { if (!html.includes(marker)) throw new Error('Missing marker ' + marker); html = html.replace(marker, () => value); };
 
-// i18n: runtime + dictionary are inlined as one early <script> so the hooks are installed
-// before any game module runs. Dictionary is authored as JSON, emitted as an object literal.
+// i18n: runtime + dictionaries are inlined as one early <script> so the hooks are installed
+// before any game module runs. Dictionaries are authored as JSON, emitted as one object literal.
 const i18nRuntime = read('src/i18n/runtime.js');
-if (!i18nRuntime.includes('/*__DICT__*/')) throw new Error('i18n/runtime.js missing /*__DICT__*/ marker');
-let dict = {};
-try { dict = JSON.parse(read('src/i18n/en.json')); } catch (e) { throw new Error('src/i18n/en.json is not valid JSON: ' + e.message); }
-const dictJs = JSON.stringify(dict);
+if (!i18nRuntime.includes('/*__DICTS__*/')) throw new Error('i18n/runtime.js missing /*__DICTS__*/ marker');
+const i18nLangs = ['en', 'fr', 'de', 'ja'];
+const dicts = {};
+for (const l of i18nLangs) {
+  let d;
+  try { d = JSON.parse(read('src/i18n/' + l + '.json')); } catch (e) { throw new Error('src/i18n/' + l + '.json is not valid JSON: ' + e.message); }
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('src/i18n/' + l + '.json is not an object');
+  dicts[l] = d;
+}
+const enKeys = Object.keys(dicts.en);
+for (const l of i18nLangs) {
+  if (l === 'en') continue;
+  const miss = enKeys.filter(k => typeof dicts[l][k] !== 'string');
+  if (miss.length) throw new Error('src/i18n/' + l + '.json missing ' + miss.length + ' keys, e.g. ' + JSON.stringify(miss.slice(0, 5)));
+}
+const dictJs = JSON.stringify(dicts);
 if (/<\/script/i.test(dictJs)) throw new Error('Dictionary contains a closing script tag');
-const i18n = i18nRuntime.replace('/*__DICT__*/', () => dictJs);
+const i18n = i18nRuntime.replace('/*__DICTS__*/', () => dictJs);
 if (/<\/script/i.test(i18n)) throw new Error('i18n bundle contains a closing script tag');
 
 put('/*__STYLES__*/', styles);
@@ -56,4 +68,4 @@ const outPath = path.join(root, 'BREACH_PROTOCOL.html');
 fs.writeFileSync(outPath, html, 'utf8');
 const st = fs.statSync(outPath);
 const sha = crypto.createHash('sha256').update(html).digest('hex');
-console.log(JSON.stringify({ out: outPath, bytes: st.size, kb: +(st.size / 1024).toFixed(1), mb: +(st.size / 1048576).toFixed(2), sha256: sha.slice(0, 16), modules: files.length, i18nKeys: Object.keys(dict).length }, null, 2));
+console.log(JSON.stringify({ out: outPath, bytes: st.size, kb: +(st.size / 1024).toFixed(1), mb: +(st.size / 1048576).toFixed(2), sha256: sha.slice(0, 16), modules: files.length, i18nLangs, i18nKeys: Object.fromEntries(i18nLangs.map(l => [l, Object.keys(dicts[l]).length])) }, null, 2));

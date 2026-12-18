@@ -1,0 +1,157 @@
+{
+ "chip_click_ja": "ja",
+ "en": {
+  "info": {
+   "lang": "en",
+   "htmlLang": "en",
+   "dict": 2332,
+   "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command",
+   "chip": [
+    "中文:",
+    "EN:on",
+    "FR:",
+    "DE:",
+    "日本語:"
+   ]
+  },
+  "menu_leftover": [],
+  "settings_leftover": [],
+  "hud_leftover": [],
+  "decision_leftover": [],
+  "decision_title": "Wounded man · Deputy · Chu Lan",
+  "decision_opts": [
+   "7Drag him out, leave no one behindAuthority +6 · Compliance +8 · your speed -15% (12s)",
+   "8Set up a fire base here, give him a trauma kitAuthority +2 · he recovers 25% HP but stays",
+   "9Leave him, the squad goes onAuthority -12 · Compliance -10 · his grudge +45"
+  ],
+  "command_leftover": [],
+  "errors": []
+ },
+ "fr": {
+  "info": {
+   "lang": "fr",
+   "htmlLang": "fr",
+   "dict": 2332,
+   "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command",
+   "chip": [
+    "中文:",
+    "EN:",
+    "FR:on",
+    "DE:",
+    "日本語:"
+   ]
+  },
+  "menu_leftover": [],
+  "settings_leftover": [],
+  "hud_leftover": [],
+  "decision_leftover": [],
+  "decision_title": "Le blessé grave · Adjoint · Chu Lan",
+  "decision_opts": [
+   "7Le tirer à l'abri, ne laisser personneAutorité +6 · Discipline +8 · votre vitesse -15 % (",
+   "8Établir un point de feu ici, lui donner un kit d'hémostaseAutorité +2 · il récupère 25 % ",
+   "9Le laisser, l'escouade continueAutorité -12 · Discipline -10 · sa rancune +45"
+  ],
+  "command_leftover": [],
+  "errors": []
+ },
+ "de": {
+  "info": {
+   "lang": "de",
+   "htmlLang": "de",
+   "dict": 2332,
+   "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command",
+   "chip": [
+    "中文:",
+    "EN:",
+    "FR:",
+    "DE:on",
+    "日本語:"
+   ]
+  },
+  "menu_leftover": [],
+  "settings_leftover": [],
+  "hud_leftover": [],
+  "decision_leftover": [],
+  "decision_title": "Feind ergibt sich · Schütze",
+  "decision_opts": [
+   "7Kapitulation annehmen, fesseln und mitnehmenAutorität +5 · Gehorsam +3 · Infos +1",
+   "8Vor Ort erledigen, keine SpurenAutorität -8 · Gehorsam -4 · Groll von Taube +22",
+   "9Ihn führen lassen und Feuerstellungen zeigenMarkiert Feinde im Umkreis von 20 m · Autorit"
+  ],
+  "command_leftover": [],
+  "errors": []
+ },
+ "ja": {
+  "info": {
+   "lang": "ja",
+   "htmlLang": "ja",
+   "dict": 2332,
+   "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command",
+   "chip": [
+    "中文:",
+    "EN:",
+    "FR:",
+    "DE:",
+    "日本語:on"
+   ]
+  },
+  "menu_leftover": [
+   "準備完了",
+   "あなたは指揮する 10 人特殊小隊を指揮し、主力戦車・Z-9武装ヘリ・哨戒艇・J-20ステルス戦闘機を動員、Port Azure 港区・外海",
+   "セーブ準備完了・脅威レベル 0 / 5 · クリア 0 件の作戦・奪取 0 個の敵拠点・任意のボタンで音声を有効化",
+   "偵察・徘徊型弾薬",
+   "AEGIS-7 CIC // 作戦ディレクター指派：OP-01 サイレントインサート · 新兵・軽度接触　◆　統合指揮網 // OVERLO"
+  ],
+  "ja_missing_helper": [
+   "隊長命令 // ORDER",
+   "服従度 100",
+   "現在の目標",
+   "OVERSEER 指令",
+   "制空権 34%",
+   "制海 29%",
+   "地上管制 21%",
+   "黄昏・視界 400m",
+   "脅威 0",
+   "中央線・北門",
+   "統合戦区リンク確立",
+   "リロード中"
+  ],
+  "settings_leftover": [
+   "準備完了",
+   "視点回転速度。既定1.00；変更後すぐ反映・保存。",
+   "オンにするとマウス上移動で視点が下がる。",
+   "戦闘にはマウスポインタのロックが必要；視点はマウスで直接操作、右クリックドラッグ視点は禁止。",
+   "視点",
+   "統合作戦指揮台（地点選択で統合火力/小隊指令）",
+   "完了"
+  ],
+  "hud_leftover": [
+   "前線火力点を掃討",
+   "準備完了",
+   "ロケット準備完了",
+   "道案内させ火力点を指摘させる",
+   "選択・時間切れは最も保守的な案を実行し威信減",
+   "統合指揮リンク接続完了。Tab で統合作戦指揮台を開き、地点を選んで偵察衛星、155mm砲兵大隊、J-20空爆、艦砲支援を要請。"
+  ],
+  "decision_leftover": [
+   "前線火力点を掃討",
+   "準備完了",
+   "道案内させ火力点を指摘させる",
+   "選択・時間切れは最も保守的な案を実行し威信減"
+  ],
+  "decision_title": "敵軍が降伏 · ライフル兵",
+  "decision_opts": [
+   "7降伏を認め、縛って連行威信+5・服従度+3・情報 +1",
+   "8現場で処分し後患を残さない威信-8・服従度-4・ドーヴの復讐率 +22",
+   "9道案内させ火力点を指摘させる20m以内の敵軍を標記・威信-2・反咬みのリスクあり"
+  ],
+  "command_leftover": [
+   "前線火力点を掃討",
+   "準備完了",
+   "ロケット準備完了",
+   "道案内させ火力点を指摘させる",
+   "選択・時間切れは最も保守的な案を実行し威信減"
+  ],
+  "errors": []
+ }
+}

@@ -1,5 +1,5 @@
 /* ==========================================================================
- * BREACH PROTOCOL — i18n runtime (zh default, en switchable)
+ * BREACH PROTOCOL — i18n runtime (zh source of truth; en / fr / de / ja)
  *
  * Design: the game source keeps Chinese as the source of truth. This module
  * translates at every boundary where text becomes visible:
@@ -11,32 +11,71 @@
  *   - MutationObserver safety net for anything that slips through
  *
  * In zh mode every hook short-circuits, so the default game has no overhead.
- * Switch with the corner chip, the ?lang=en|zh URL parameter, or localStorage.
+ * Switch with the corner chip, the ?lang=zh|en|fr|de|ja URL parameter, or
+ * localStorage. Without a saved choice the UI follows navigator.languages
+ * (zh stays the fallback for anything we do not ship).
+ *
+ * NOTE for ja: Japanese shares kanji with Chinese, so a translated string can
+ * still look "Chinese" to the fragment matcher. `produced` keeps tr() idempotent
+ * so a translated string is never translated a second time.
  * ========================================================================== */
 (function () {
   'use strict';
 
   var STORE = 'bp.lang';
-  var lang = 'zh';
+  var LANGS = ['zh', 'en', 'fr', 'de', 'ja'];
+  var HTML_LANG = { zh: 'zh-CN', en: 'en', fr: 'fr', de: 'de', ja: 'ja' };
+  var LABEL = { zh: '中文', en: 'EN', fr: 'FR', de: 'DE', ja: '日本語' };
+
+  function normLang(raw) {
+    if (!raw) return '';
+    var s = String(raw).toLowerCase();
+    if (s.indexOf('zh') === 0) return 'zh';
+    if (s.indexOf('en') === 0) return 'en';
+    if (s.indexOf('fr') === 0) return 'fr';
+    if (s.indexOf('de') === 0) return 'de';
+    if (s.indexOf('ja') === 0) return 'ja';
+    return '';
+  }
+
+  var lang = '';
+  var fromUrl = '';
+  var fromSaved = '';
 
   try {
-    var saved = localStorage.getItem(STORE);
-    if (saved === 'en' || saved === 'zh') lang = saved;
-  } catch (e) { /* storage blocked */ }
-
-  try {
-    var q = /[?&]lang=(en|zh)(?:&|$)/.exec(location.search || '');
-    if (q) {
-      lang = q[1];
-      try { localStorage.setItem(STORE, lang); } catch (e2) { /* ignore */ }
-    }
+    var q = /[?&]lang=([A-Za-z-]+)(?:&|$)/.exec(location.search || '');
+    if (q) fromUrl = normLang(q[1]);
   } catch (e3) { /* ignore */ }
 
-  var DICT = /*__DICT__*/ || {};
+  try {
+    fromSaved = normLang(localStorage.getItem(STORE));
+  } catch (e) { /* storage blocked */ }
+
+  if (fromUrl) {
+    lang = fromUrl;
+    try { localStorage.setItem(STORE, lang); } catch (e2) { /* ignore */ }
+  } else if (fromSaved) {
+    lang = fromSaved;
+  } else {
+    /* First visit: follow the browser's preferred languages, fall back to zh. */
+    try {
+      var prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+      for (var pi = 0; pi < prefs.length && !lang; pi++) lang = normLang(prefs[pi]);
+    } catch (e4) { /* ignore */ }
+    if (!lang) lang = 'zh';
+  }
+
+  var ALL = /*__DICTS__*/ || {};
+  var DICT = ALL[lang] || {};
   var CJK = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/;
   var byFirst = null;
   var cache = Object.create(null);
   var htmlCache = Object.create(null);
+  var produced = Object.create(null);
+
+  try {
+    if (document.documentElement) document.documentElement.lang = HTML_LANG[lang] || lang;
+  } catch (e5) { /* ignore */ }
 
   /* Captured before any patching so our own helpers never re-enter the hooks. */
   var rawInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
@@ -71,6 +110,7 @@
   function tidy(s) {
     return s
       .replace(/(\d)\s+-man\b/g, '$1-man')
+      .replace(/(\d)\s+-(hommes|Mann)\b/g, '$1-$2')
       .replace(/(\d)\s+Phase\b/g, '$1 phases')
       .replace(/(\S)[ \t]+'s\b/g, "$1's")
       .replace(/…+/g, '...')
@@ -83,6 +123,7 @@
   function tr(s) {
     if (lang === 'zh') return s;
     if (typeof s !== 'string' || !s || !CJK.test(s)) return s;
+    if (produced[s] === 1) return s; /* already translated (ja kanji overlap) */
     var hit = cache[s];
     if (hit !== undefined) return hit;
     buildIndex();
@@ -108,6 +149,7 @@
       i++;
     }
     var res = changed ? tidy(out) : s;
+    if (changed && res !== s && Object.keys(produced).length < 40000) produced[res] = 1;
     if (Object.keys(cache).length < 20000) cache[s] = res;
     return res;
   }
@@ -288,7 +330,7 @@
     if (document.getElementById('bpLangChip')) return;
     var st = document.createElement('style');
     st.textContent =
-      '#bpLangChip{position:fixed;left:5px;bottom:5px;z-index:99999;display:flex;gap:0;' +
+      '#bpLangChip{position:fixed;left:5px;bottom:5px;z-index:99999;display:flex;flex-wrap:wrap;max-width:240px;gap:0;' +
       'font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;' +
       'border:1px solid rgba(150,182,192,.32);background:rgba(7,13,16,.78);backdrop-filter:blur(3px);}' +
       '#bpLangChip button{all:unset;cursor:pointer;padding:4px 7px;color:rgba(223,234,236,.55);}' +
@@ -298,10 +340,11 @@
 
     var box = document.createElement('div');
     box.id = 'bpLangChip';
-    ['zh', 'en'].forEach(function (code) {
+    LANGS.forEach(function (code) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = code === 'zh' ? '中文' : 'EN';
+      b.textContent = LABEL[code] || code.toUpperCase();
+      b.setAttribute('lang', HTML_LANG[code] || code);
       b.dataset.lang = code;
       if (code === lang) b.className = 'on';
       b.addEventListener('click', function (ev) {
@@ -320,7 +363,7 @@
 
   /* ------------------------------ boot ------------------------------ */
   hook();
-  if (lang === 'en') {
+  if (lang !== 'zh') {
     buildIndex();
     translateEl(document.documentElement);
     observe();
@@ -329,6 +372,7 @@
 
   window.BP_I18N = {
     get lang() { return lang; },
+    langs: LANGS.slice(),
     tr: tr,
     translateHTML: translateHTML,
     translateEl: translateEl,

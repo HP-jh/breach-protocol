@@ -1,9 +1,9 @@
-# BREACH PROTOCOL / 破阵协议 — v0.13.0
+# BREACH PROTOCOL / 破阵协议 — v0.14.0
 
-单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.13.0 起支持中 / 英双语实时切换（默认中文，左下角 `中文 | EN` 一键切换，或 URL 加 `?lang=en`）。**
+单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。**
 
-> 当前版本：**v0.13.0 中英双语（i18n）· 战场抉择（Field Decisions）+ 伤情系统**（单文件 2,081,820 bytes，sha256 `b19aec39e1be466fc556632bc558ca087e1bc6ff05a66d8af5093f1ded098afd`，内置 Three.js r158，零外网依赖）。
-> 每名队员都有独立个性、背景、战斗语音与岗位被动；队长拥有 8 种指令、3 项指挥条令、3 种协同战术与 OVERSEER 的实时 FRAGO；v0.12.0 新增**三档难度（新兵/老兵/硬核）、卧倒与伤情状态、以及会真实改变战场与队友态度的临场决策系统（威信 / 服从度 / 复仇率）**；v0.13.0 新增**中英双语实时切换**。
+> 当前版本：**v0.14.0 五语版（中 / 英 / 法 / 德 / 日，i18n 2.0）· 战场抉择（Field Decisions）+ 伤情系统**（单文件 2,791,899 bytes，sha256 `4efba5d7676629ca6a57ca3eeaf1df1e637e5dd28d08e49f5da3745f9a31c540`，内置 Three.js r158，零外网依赖）。
+> 每名队员都有独立个性、背景、战斗语音与岗位被动；队长拥有 8 种指令、3 项指挥条令、3 种协同战术与 OVERSEER 的实时 FRAGO；v0.12.0 新增**三档难度（新兵/老兵/硬核）、卧倒与伤情状态、以及会真实改变战场与队友态度的临场决策系统（威信 / 服从度 / 复仇率）**；v0.13.0 新增**中英双语实时切换**；v0.14.0 扩展到**法 / 德 / 日**，三本词典各 2,332 条，界面与 HUD 全量本地化。
 
 ![v0.11 主菜单：AEGIS-7 联合作战指挥中心](screenshots/v11_01_menu_command_center.png)
 
@@ -13,12 +13,16 @@
 
 **BREACH PROTOCOL** is a single-file, offline tactical FPS + joint-operations command game built with Three.js. Everything — theatre command, joint fire support, a 10-man squad with its own command chain, armour / air / naval combat, air-to-air dogfights, jungle infiltration and open-theatre warfare — lives in **one HTML file**. No install, no server, no network: double-click `BREACH_PROTOCOL.html` and it runs in Chrome.
 
-**Language switch (new in v0.13.0).** The game ships in Chinese and English. Pick one at any time:
+**Languages (new in v0.14.0).** The game ships in **five languages** — 中文 (zh), English (en), Français (fr), Deutsch (de) and 日本語 (ja). Pick one at any time:
 
-- click the `中文 | EN` chip in the bottom-left corner, or
-- append `?lang=en` (English) / `?lang=zh` (Chinese) to the URL.
+- click the `中文 | EN | FR | DE | 日本語` chip in the bottom-left corner, or
+- append `?lang=zh|en|fr|de|ja` to the URL.
 
-Your choice is remembered in `localStorage` (`bp.lang`). Chinese is the default.
+The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,332 UI strings — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
+
+![v0.14 French main menu](screenshots/v14_fr_01_menu.png)
+![v0.14 German field decision card](screenshots/v14_de_04_decision.png)
+![v0.14 Japanese command wheel](screenshots/v14_ja_05_command.png)
 
 **Quick start**
 
@@ -44,8 +48,9 @@ Your choice is remembered in `localStorage` (`bp.lang`). Chinese is the default.
 | `7` `8` `9` (in battle) | Field decision card options (11–15 s countdown) |
 | `Esc` | Pause |
 
-**What's in the box (v0.12 / v0.13)**
+**What's in the box (v0.12 – v0.14)**
 
+- **Five-language UI (v0.14)** — Chinese, English, French, German and Japanese, switchable live; fully offline, no machine translation at runtime.
 - **Three difficulty tiers** — Recruit (default, slower enemy reaction, extra armour and a stim, tactical hints), Veteran, Hardcore.
 - **Field decisions** — wounded-man calls, enemy surrender, fire-support requests, mutiny and self-rescue cards. Every choice moves authority, compliance and each member's grudge, and changes the fight.
 - **Injury and posture** — prone, four injury tiers, bleeding, hit stagger, dragging and field dressing.
@@ -61,14 +66,42 @@ The Chinese sections below describe every system in detail (field decisions, inj
 
 ---
 
-## v0.13.0 新增：中英双语切换（i18n）
+## v0.14.0 新增：五语国际化（中 / 英 / 法 / 德 / 日）
+
+- **五种语言**：中文 `zh`、English `en`、Français `fr`、Deutsch `de`、日本語 `ja`。左下角 chip 现在为 `中文 | EN | FR | DE | 日本語`，点击即切换并写入 `localStorage['bp.lang']`；也支持 `?lang=fr` 等 URL 参数，可分享指定语言的直达链接。
+- **默认语言更友好**：首次打开按浏览器语言（`navigator.languages` / `language`）自动匹配五语之一，匹配不到才回落到中文；用户手动切换后以用户选择为准。
+- **词典规模**：`src/i18n/en.json`、`fr.json`、`de.json`、`ja.json` 各 **2,332 条**，与英文词典键序一一对应，构建时 `tools/build.mjs` 检查四本齐全且缺键即报错；`fr/de/ja` 全部人工翻译，没有运行时机器翻译。
+- **运行时 i18n 2.0**：`src/i18n/runtime.js` 扩展为多语言；
+  - `ALL = {en, fr, de, ja}`、`DICT = ALL[lang]`，`tr()` 带 `produced` 集合做幂等，避免日文汉字被二次替换；
+  - 同步 `document.documentElement.lang`（`zh-CN` / `en` / `fr` / `de` / `ja`）；
+  - `window.BP_I18N` 暴露 `lang / langs / tr / translateHTML / translateEl / dictSize / missing()`，方便 QA 与排错；
+  - canvases 文本、`title/aria-label/placeholder/alt`、`document.title`、`alert/confirm/prompt` 均在翻译边界内；
+  - `tidy()` 新增「数字 + 连字符」类空格规整（如 `10 -hommes` → `10-hommes`，`10 -Mann` → `10-Mann`）；
+  - 中文模式如既往零开销（hook 短路）。
+- **术语一致性**：`破阵协议` / 游戏名统一保留 `BREACH PROTOCOL`；破阵小队 = Escouade Brèche / Breach-Trupp / ブリーチ小隊；队员、队伍代号（夜枭、鹰眼、幽灵、游隼、蜂眼、磐石、魅影、破门、海燕）与敌方代号（黑鲨、赤潮、风暴先锋、秃鹫、海东青、典狱长、铁幕、雷锤…）五语固定译名；载具武器（歼-20、直-9、Bastion「Rempart」、长弓 Arc long / Langbogen / ロングボウ、穿云 Perce-nuage / Wolkenstecher / クラウドピアサー 等）同样统一。
+- **云端 QA（`qa/i18n_v14.py`、`qa/i18n_v14_report.json`）**：
+  - 五语 `?lang=xx` 均能加载菜单，chip 显示五种语言；
+  - 中文界面点击「日本語」→ URL 变 `?lang=ja`、`BP_I18N.lang=ja`、`html lang=ja`、零控制台报错；
+  - en / fr / de 在菜单、设置页、任务 HUD、临场决策卡、指挥轮盘中的「简体中文残留」为 **0 条**；
+  - ja 检查中仅出现的日文汉字（如「準備完了」「前線火力点を掃討」）为误报，`BP_I18N.missing()` 无真正漏译；
+  - 决策卡示例：fr「Le blessé grave · Adjoint · Chu Lan」/ de「Feind ergibt sich · Schütze」/ ja「敵軍が降伏 · ライフル兵」，三选项与倒计时正常；
+  - `fr/de` 的 `10 -hommes / 10 -Mann` 空格瑕疵修正后复测为 0 行；法文「Vous commandez une escouade de 10 hommes d'élite…」、德文「…und dirigieren Kampfpanzer…」句法已润色。
+- **截图**（v0.14 五语）：`screenshots/v14_{zh,en,fr,de,ja}_01_menu.png`、`v14_{en,fr,de,ja}_02_settings.png`、`_03_hud.png`、`v14_{en,fr,de,ja}_04_decision.png`、`_05_command.png`。
+
+![v0.14 法语设置页](screenshots/v14_fr_02_settings.png)
+![v0.14 日语任务 HUD](screenshots/v14_ja_03_hud.png)
+![v0.14 中文主菜单（语言 chip 已含五语）](screenshots/v14_zh_01_menu.png)
+
+---
+
+## v0.13.0：中英双语切换（i18n）
 
 - **运行时 i18n 层**：`src/i18n/runtime.js` 在页面最前面接管 `createTextNode` / `textContent` / `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `setAttribute(title|aria-label|placeholder|alt)` / Canvas `fillText`·`strokeText`·`measureText` / `document.title` / `alert·confirm·prompt`，外加 `MutationObserver` 兜底；`lang === 'zh'` 时所有 hook 直接短路，零开销、零行为变化。
 - **词典**：`src/i18n/en.json` 覆盖源码中全部 2,329 条中文片段（2,332 条映射，missing 0 / dupes 0），构建时由 `tools/build.mjs` 注入到 `/*__I18N__*/` 占位。
 - **切换方式**：左下角 `中文 | EN` chip（写 `localStorage['bp.lang']` 后带 `lang` 参数重载），或直接 `BREACH_PROTOCOL.html?lang=en` / `?lang=zh`；默认中文。
 - **工程取舍**：没有做源码级逐条替换（上千处替换点、模板字面量难拆、回归风险高），而是"运行时按最长中文片段匹配 + Map 缓存"；`<script> / <style> / <textarea> / <code>` 节点永远不翻译，避免改坏游戏源码。
 - **已实测**：`?lang=en` 下主菜单、联合作战中心、设置页（三档难度与战术提示）、部署页（10 人个性档案）与局内 HUD 全英文、零残留中文文本节点；`?lang=zh` 与 v0.12.0 行为一致；控制台零 error。
-- 法语版（`fr`）为后续计划，词典结构与运行时已预留，尚未翻译。
+- 法语 / 德语 / 日语版已在 **v0.14.0** 补齐（各 2,332 条），见上一节。
 
 ---
 
@@ -272,13 +305,16 @@ src/js/13_command.js     v0.10 Theater 态势 / Ambient 全景 / JointOps 联合
 src/js/14_personas.js    v0.11 10 人个性档案/语音/条令/协同战术/FRAGO
 src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/五类事件卡）
 src/styles.css / src/body.html / src/index.template.html
-src/i18n/runtime.js      v0.13 运行时 i18n 层（hook / observer / 语言 chip / tidy 规整）
-src/i18n/en.json         v0.13 中英词典（2,332 条，覆盖全部 2,329 条中文片段）
+src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
+src/i18n/en.json         v0.13 英文词典（2,332 条）
+src/i18n/fr.json         v0.14 法文词典（2,332 条）
+src/i18n/de.json         v0.14 德文词典（2,332 条）
+src/i18n/ja.json         v0.14 日文词典（2,332 条）
 vendor/three.min.js      内置 Three.js r158
 tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，16 个模块 + i18n 注入）
 docs/                    战术调研文档
 qa/                      QA 报告、自动化检查脚本与结果（v11_final_qa.txt、autoplay_human.py、human_op0*_result.json）
-screenshots/             README 与发布截图（v11_01 … v11_10、v12_* 决策与伤情截图）
+screenshots/             README 与发布截图（v11_01 … v11_10、v12_* 决策与伤情、v14_* 五语界面）
 ```
 
 重新构建：
@@ -289,7 +325,8 @@ node tools/build.mjs
 
 ## 版本历史
 
-- **v0.13.0**（当前）：中英双语实时切换 —— 运行时 i18n 层 + 2,332 条中英词典，左下角 `中文 | EN` chip 与 `?lang=en|zh` 参数，默认中文；主菜单 / 联合作战中心 / 设置页 / 部署页 / 局内 HUD 全英文零残留，`zh` 无回归；README 补英文概览与操作表。
+- **v0.14.0**（当前）：五语国际化 —— 运行时 i18n 2.0 扩展至中 / 英 / 法 / 德 / 日，`fr/de/ja` 三本词典各 2,332 条人工翻译；左下角 `中文 | EN | FR | DE | 日本語` chip、`?lang=` 参数与浏览器语言自动匹配；`<html lang>` 同步、`tr()` 幂等、`tidy()` 数字连字符规整；云端 QA 五语菜单 / 设置 / HUD / 决策卡 / 指挥轮盘零残留中文（日文汉字误报除外）、零报错。
+- **v0.13.0**：中英双语实时切换 —— 运行时 i18n 层 + 2,332 条中英词典，左下角 `中文 | EN` chip 与 `?lang=en|zh` 参数，默认中文；主菜单 / 联合作战中心 / 设置页 / 部署页 / 局内 HUD 全英文零残留，`zh` 无回归；README 补英文概览与操作表。
 - **v0.12.0**：三档难度（新兵默认 / 老兵 / 硬核，含敌方反应延迟与散布缩放）、卧倒动作与起身空间检查、玩家伤情四级（轻伤/重伤/濒危 + 流血 + 0.18–0.75s 僵直）、队友 wounded/immobile 分级与拖拽、临场决策系统（重伤员处置 / 敌军投降 / 火力覆盖 / 队员抗命 / 自救抉择，含威信-服从度-复仇率与结算统计）；新增 `15_decisions.js`（共 16 个模块）；自动试玩升级为人类水平（0.25s 反应、100° 视野、转向限速、点射、会读决策卡）。
 - **v0.11.1**：OP-03「断线」三个插入点出生坐标修复 + 全任务出生点防压掩体兜底；防守/BOSS 阶段残敌后撤平衡；云端自动实战验证 OP-01 A / OP-02 S / OP-03 S。
 - **v0.11.0**：10 人个性系统（档案/背景/语音/被动/搭档闲聊）、指挥链 2.0（8 指令含包抄与侦察、ROE/队形/姿态 3 条令、3 协同战术、OVERSEER 阶段 FRAGO、三级指挥链与小队频道）、HUD 指令卡、联合作战指挥台与受令面板升级、部署页个性档案卡；新增 `14_personas.js`（共 15 个模块）。
