@@ -1,0 +1,22 @@
+[1] booted True errors 0 version 0.11.0
+[2] deploy {'slots': 10, 'persona': True, 'title': '队长 · 顾锋', 'tag': '定海 · 定海神针', 'trait': '不动如山', 'slotsTxt': ['定海 · 定海神针', '缜密 · 第二大脑', '厚道 · 人形掩体', '暴躁 · 一点就炸', '话痨 · 电子话痨', '温柔 · 护犊子', '冷静 · 冷面观察手', '爆裂 · 火爆脾气', '乐天 · 阳光新兵', '寡言 · 夜猫子']}
+[3] deploy slot4 {'title': '无人机操控手 · 蜂眼', 'tag': '话痨 · 电子话痨', 'trait': '全频段在线'}
+[4] play leader {'mode': 'playing', 'cp': 5, 'maxCp': 7, 'allies': 9, 'personas': 9, 'doctrine': {'roe': 'balanced', 'formation': 'auto', 'posture': 'balanced'}, 'directive': '清剿前沿火力点', 'hqVisible': True}
+[5] command wheel {'mode': 'command', 'wheel': 8, 'overlap': 0, 'docRows': 3, 'docBtns': 10, 'combos': 3, 'chainChips': 9, 'feedRows': 2, 'directive': True, 'side': True, 'wheelRect': {'x': 294, 'y': 244, 'w': 740, 'h': 470}}
+[6] doctrine {'roe': 'steady', 'formation': 'line', 'posture': 'assault'} changes 3
+[7] combo blitz {'cpBefore': 5, 'cpAfter': 3, 'buff': 9, 'cd': 22, 'combos': 1}
+[8] flank {'mode': 'playing', 'cmd': 'flank', 'roles': ['bound', 'overwatch', 'bound', 'overwatch', 'overwatch', 'overwatch', 'overwatch', 'overwatch', 'overwatch'], 'feed': 8, 'lastFeed': [{'t': 5, 'speaker': 'B组 · 夜枭', 'text': '行，按计划走。'}, {'t': 5, 'speaker': 'A组 · 磐石', 'text': '明白，看我的。'}]}
+[9] recon {'mode': 'playing', 'cmd': 'recon', 'reconT': 7.95, 'reconMesh': True, 'radio': 'B组 · 鹰眼 // 战术频道\n收到。'}
+[10] frago {'done': True, 'count': 1, 'cp': 3, 'compliance': 100}
+[11] tactical {'mode': 'tactical', 'orders': 8, 'docBtns': 10, 'combos': 3, 'roster': 9, 'traits': 9, 'directive': True, 'feed': True}
+[12] tac recon {'cmd': 'recon', 'reconT': 7.9925}
+[13] tac doctrine defensive
+[14] errors final 0 dbg 0 fps 3
+[15] 1366x768 layout {'ov': 0, 'sideW': 256, 'sideH': 404, 'sideVisible': True, 'closeBottom': 685, 'vh': 768, 'overlayScroll': 768, 'shellH': 768}
+[16] 1366 errors 0
+[17] member order panel {'mode': 'command', 'panel': True, 'personaLine': '你的个性：电子话痨（话痨） — 单兵侦察无人机冷却 -15%，更频繁地播报敌情。 · 队长 顾锋：定海神针 · 当前条令：交战规则 均衡交火 · 队形 自动队形 · 姿态 均衡姿态', 'chain': '指挥链 上级 OVERSEER → 队长 / 总指挥 · 顾锋 → 你 · 无人机操控手 · 蜂眼 ← A组 楚澜 / B组 夜枭 服从度 100 / 100 你的个性：电子话痨（话痨） — 单兵侦察无人机冷却 -15%，更频繁地播报敌情。', 'feed': True}
+[18] member tactical {'ro': '队长命令：放飞单兵侦察无人机 22s · 0% 按 Z 释放侦察机，标记前方敌情', 'docButtons': 0, 'directive': True, 'traitCount': 9, 'orderPanel': True}
+[19] member errors 0
+flank roles: {'cmd': 'flank', 'combat': True, 'roles': ['flank', 'overwatch', 'flank', 'overwatch', 'overwatch', 'flank', 'flank', 'flank', 'flank'], 'radio': 'B组 · 夜枭 // 战术频道 行，按计划走。'}
+recon roles: {'cmd': 'recon', 'reconT': 8, 'roles': ['recon', 'recon', 'recon', 'overwatch', 'overwatch', 'recon', 'recon', 'recon', 'recon'], 'feed': 6}
+flank/recon role QA OK; errors 0

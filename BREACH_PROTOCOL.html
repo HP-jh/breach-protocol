@@ -1194,6 +1194,124 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
   .intel-hero.dual .ih-map { height: 122px; }
 }
 
+/* ==========================================================================
+   v0.11 — LIVING SQUAD: command chain 2.0, personas, doctrines, FRAGO
+   ========================================================================== */
+.hq-directive { margin-top: 6px; width: 392px; max-width: 100%; padding: 7px 10px 8px; border: 1px solid rgba(86,220,226,.28); border-left: 3px solid var(--cyan); background: linear-gradient(100deg, rgba(6,20,24,.86), rgba(6,13,16,.56)); pointer-events: none; }
+.hq-directive.hidden { display: none; }
+.hqd-head { display: flex; align-items: baseline; gap: 7px; }
+.hqd-head span { font: 800 8px/1 var(--mono); letter-spacing: .12em; color: var(--cyan); flex: 0 0 auto; }
+.hqd-head b { font: 700 12.5px/1.2 var(--head); color: #eef7f8; letter-spacing: .03em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hqd-head em { font: 700 9px/1 var(--mono); font-style: normal; color: var(--amber2); flex: 0 0 auto; }
+.hqd-desc { margin-top: 3px; font-size: 10px; line-height: 1.35; color: #a9bdc3; }
+.hqd-bar { height: 3px; margin-top: 5px; background: rgba(255,255,255,.09); overflow: hidden; }
+.hqd-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--amber)); transition: width .25s linear; }
+.hq-directive.done { border-left-color: var(--green); }
+.hq-directive.done .hqd-head em { color: var(--green); }
+
+/* deploy persona dossier */
+.d-slot { padding: 6px 7px; }
+.d-slot .ds-no { flex: 0 0 20px; height: 20px; display: flex; align-items: center; justify-content: center; font: 700 10px/1 var(--mono); color: var(--dim); border: 1px solid var(--line); background: rgba(0,0,0,.25); }
+.d-slot .ds-tx { min-width: 0; flex: 1; display: block; }
+.d-slot .ds-tx b { display: block; font-family: var(--head); font-size: 12px; letter-spacing: .02em; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-slot .ds-tx em { display: block; font-style: normal; font-family: var(--mono); font-size: 8px; letter-spacing: .04em; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.persona-card { margin-top: 8px; padding: 10px 11px 10px; border: 1px solid rgba(240,173,47,.28); border-left: 3px solid var(--amber); background: linear-gradient(150deg, rgba(20,18,10,.82), rgba(7,13,16,.7)); }
+.pc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pc-head b { font: 700 14px/1.2 var(--head); color: #fff1d2; letter-spacing: .04em; }
+.pc-tag { font: 700 8.5px/1 var(--mono); letter-spacing: .06em; color: var(--amber2); padding: 2px 5px; border: 1px solid rgba(240,173,47,.4); background: rgba(240,173,47,.08); white-space: nowrap; }
+.pc-quote { margin-top: 5px; font-size: 11.5px; line-height: 1.5; color: #efe3c8; font-style: italic; }
+.pc-trait { margin-top: 7px; padding: 6px 7px; border: 1px solid rgba(86,220,226,.22); background: rgba(5,14,17,.66); }
+.pc-trait b { display: block; font: 700 10.5px/1.2 var(--head); color: var(--cyan); letter-spacing: .04em; }
+.pc-trait span { display: block; margin-top: 2px; font-size: 10px; line-height: 1.45; color: #b7c9ce; }
+.pc-bio { margin-top: 6px; font-size: 10.5px; line-height: 1.55; color: #a9bbc0; }
+.pc-meta { margin-top: 5px; display: flex; flex-direction: column; gap: 2px; font-size: 9.5px; line-height: 1.4; color: var(--muted); }
+.pc-meta em { font-style: normal; color: var(--dim); margin-right: 3px; }
+.pc-bond { margin-top: 5px; font-size: 9.5px; line-height: 1.45; color: #c9d7da; }
+.pc-bond b { color: var(--amber2); }
+.pc-voice { margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(150,182,192,.22); font-size: 10px; line-height: 1.4; color: #9fb7bd; font-family: var(--mono); }
+
+/* command wheel v2 (8 orders + side panel) */
+.cmd-layout { display: flex; align-items: center; justify-content: center; gap: 16px; flex: 0 0 auto; }
+.wheel-wrap { width: 740px; height: 470px; flex: 0 0 auto; position: relative; }
+.wheel-btn { width: 164px; min-height: 66px; padding: 8px 10px; }
+.wheel-btn b { font-size: 18px; }
+.wheel-btn span { font-size: 9.5px; line-height: 1.35; margin-top: 3px; }
+.cmd-side { width: 256px; max-height: 470px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+.cmd-side-box { padding: 8px 9px 9px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(10,21,25,.94), rgba(5,11,14,.97)); }
+.csb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.csb-head b { font: 800 11px/1.1 var(--head); color: #eef7f8; letter-spacing: .05em; }
+.csb-head span { font: 700 7.5px/1 var(--mono); color: var(--dim); letter-spacing: .1em; }
+.doc-group { margin-top: 5px; }
+.doc-group:first-of-type { margin-top: 0; }
+.doc-group > label { display: block; font: 700 8px/1 var(--mono); color: var(--muted); letter-spacing: .08em; margin-bottom: 3px; }
+.doc-row { display: flex; flex-wrap: wrap; gap: 3px; }
+.doc-btn { flex: 1 1 auto; padding: 4px 5px; border: 1px solid var(--line); background: rgba(7,14,17,.84); color: var(--muted); font: 600 9px/1.2 var(--body); text-align: center; white-space: nowrap; }
+.doc-btn:hover { border-color: var(--cyan); color: #eaf6f7; }
+.doc-btn.active { border-color: var(--amber); color: #fff0cf; background: rgba(240,173,47,.14); }
+.cmd-combo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.combo-btn { padding: 5px 4px; border: 1px solid rgba(240,173,47,.34); background: rgba(24,20,10,.72); color: #f3e3c4; text-align: center; }
+.combo-btn b { display: block; font: 700 11px/1.2 var(--head); letter-spacing: .02em; }
+.combo-btn span { display: block; font: 600 8px/1.2 var(--mono); color: var(--amber2); margin-top: 2px; }
+.combo-btn:hover { border-color: var(--amber); background: rgba(48,38,16,.9); }
+.combo-btn.cooling { opacity: .48; }
+.combo-btn.empty { opacity: .4; }
+.combo-note { margin-top: 5px; font-size: 8.5px; line-height: 1.4; color: var(--dim); }
+.cmd-chain { display: flex; flex-direction: column; gap: 3px; }
+.chain-row { display: flex; align-items: center; gap: 4px; font-size: 9.5px; line-height: 1.3; color: var(--muted); }
+.chain-row b { color: #e7f1f2; font-weight: 600; }
+.chain-row em { font-style: normal; font: 700 8px/1 var(--mono); color: var(--amber); }
+.chain-arrow { color: var(--dim); font-family: var(--mono); font-size: 9px; margin-left: 7px; }
+.chain-sub { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.chain-chip { padding: 2px 5px; border: 1px solid rgba(120,160,170,.26); background: rgba(8,16,19,.72); font-size: 8.5px; color: #bfd0d4; white-space: nowrap; }
+.chain-chip b { color: var(--amber2); font-weight: 700; }
+.chain-chip.down { opacity: .42; border-color: rgba(255,90,70,.4); }
+.cmd-directive { padding: 5px 6px; border: 1px solid rgba(86,220,226,.22); background: rgba(5,14,17,.66); }
+.cmd-directive .cd-title { display: flex; justify-content: space-between; gap: 5px; align-items: baseline; }
+.cmd-directive .cd-title b { font-size: 10.5px; color: var(--cyan); font-family: var(--head); }
+.cmd-directive .cd-title em { font: 700 8.5px/1 var(--mono); font-style: normal; color: var(--amber2); }
+.cmd-directive p { margin: 3px 0 0; font-size: 9px; line-height: 1.4; color: var(--muted); }
+.cmd-directive .hqd-bar { margin-top: 4px; }
+.squad-feed { display: flex; flex-direction: column; gap: 3px; max-height: 92px; overflow: hidden; }
+.sf-row { display: grid; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 4px; font-size: 8.5px; line-height: 1.35; }
+.sf-row em { grid-row: 1 / 3; font-style: normal; font: 600 7.5px/1.5 var(--mono); color: var(--dim); }
+.sf-row b { color: var(--cyan); font-weight: 700; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-row span { color: #aebfc4; }
+.sf-empty { font-size: 8.5px; color: var(--dim); }
+
+/* order-shell chain + persona */
+.ord-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.ord-chain i { font-style: normal; color: var(--dim); font-family: var(--mono); }
+.ord-chain .oc-persona { flex-basis: 100%; margin-top: 3px; padding-top: 5px; border-top: 1px dashed rgba(150,182,192,.2); font-size: 10px; color: var(--muted); }
+.ord-chain .oc-persona b { color: var(--amber2); }
+.ord-chain .ord-comp { margin-left: auto; }
+
+/* tactical console additions */
+.tac-doc-grid { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(150,182,192,.2); display: flex; flex-direction: column; gap: 3px; }
+.tac-doc-row { display: flex; align-items: center; gap: 3px; }
+.tac-doc-row > label { flex: 0 0 28px; font: 700 8px/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+.tac-doc-btn { flex: 1 1 0; padding: 3px 2px; border: 1px solid var(--line); background: rgba(7,14,17,.8); color: var(--muted); font: 600 8px/1.2 var(--body); white-space: nowrap; text-align: center; }
+.tac-doc-btn:hover { border-color: var(--cyan); color: #e8f5f6; }
+.tac-doc-btn.active { border-color: var(--amber); color: #ffedc8; background: rgba(240,173,47,.14); }
+.tac-directive-mini { margin-top: 5px; padding: 4px 6px; border-left: 2px solid var(--cyan); background: rgba(6,18,22,.7); font-size: 8.5px; line-height: 1.4; color: #a8c2c7; }
+.tac-directive-mini b { color: var(--cyan); font-weight: 700; }
+.tac-directive-mini em { font-style: normal; color: var(--amber2); font-family: var(--mono); }
+.tac-feed { margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(150,182,192,.2); }
+.ta-trait { font-style: normal; color: var(--amber2); font-weight: 600; }
+.tac-combo-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 5px; }
+
+@media (max-height: 860px) {
+  .wheel-wrap { transform: scale(.86); margin: -33px 0; }
+  .cmd-side { max-height: 404px; }
+  .cmd-head h2 { font-size: 24px; }
+  .cmd-head p { font-size: 10.5px; margin-top: 3px; }
+  .cmd-roster { margin-top: 0; }
+}
+@media (max-width: 1120px) {
+  .cmd-layout { gap: 8px; }
+  .wheel-wrap { transform: scale(.78); margin: -52px -30px; }
+  .cmd-side { width: 228px; }
+}
+
 </style>
 </head>
 <body>
@@ -1224,6 +1342,11 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
         <div class="obj-prompt" id="hudPrompt"></div>
       </div>
       <div id="fragoTicker"><b>FRAGO</b><span id="hudFrago"></span></div>
+      <div id="hqDirective" class="hq-directive hidden">
+        <div class="hqd-head"><span>OVERSEER 指令</span><b id="hqdTitle">—</b><em id="hqdPct">0/0</em></div>
+        <div class="hqd-desc" id="hqdDesc"></div>
+        <div class="hqd-bar"><i id="hqdBar"></i></div>
+      </div>
     </div>
 
     <div class="hud-top-center">
@@ -1370,7 +1493,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const BP = window.BP = window.BP || {};
   const SAVE_KEY = 'breach_protocol_save_v1';
-  const VERSION = '0.10.0';
+  const VERSION = '0.11.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -1413,7 +1536,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     qaBypassLock: false,
     squadTactics: null,
     commanderLog: [],
-    frago: ''
+    frago: '',
+    squadDoctrine: null,
+    squadFeed: [],
+    squadComboCd: { blitz: 0, bulwark: 0, triage: 0 },
+    hqDirective: null,
+    hqDirectiveCount: 0
   };
 
   // Input is deliberately simple: real key state + one-frame edges.
@@ -4356,6 +4484,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.roleId = loadout.playerRoleId || (this.isLeader ? 'leader' : 'rifleman');
       this.roleLabel = loadout.playerRoleLabel || (this.isLeader ? '队长' : '步枪手');
       this.roleSkillMax = this.roleId === 'drone' ? 22 : this.roleId === 'medic' ? 24 : 20;
+      if (this.isLeader) { this.maxCp = 7; this.cp = Math.min(this.maxCp, this.cp + 1); }
       if (this.roleId === 'heavy') { this.armor += 20; this.maxArmor += 20; }
       if (this.roleId === 'medic') { this.stims += 1; }
       if (this.roleId === 'at') { this.grenades += 1; }
@@ -6600,9 +6729,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   class Ally {
-    constructor(opId, index, spawnPos, yaw, teamOverride, roleId) {
+    constructor(opId, index, spawnPos, yaw, teamOverride, roleId, slotDef) {
       this.id = BP.uid('ally'); this.index = index; this.opId = opId;
       this.roleId = roleId || 'rifleman'; this.roleDef = SQUAD_ROLES[this.roleId] || SQUAD_ROLES.rifleman;
+      this.slotId = slotDef ? slotDef.id : '';
+      this.persona = BP.getPersona ? BP.getPersona(slotDef || this.slotId) : null;
       const ROOK = { id: 'rook', role: '步枪', roleEn: 'RIFLEMAN', name: '新兵 / ROOK', callsign: 'ROOK', passive: '纪律射手：服从 A/B 火力组交替掩护', skillName: '压制纪律', skill: '换弹与跃进严格听令。', cooldown: 0, color: '#9bb0b8' };
       this.opDef = BP.OPERATORS.find(o => o.id === opId) || ROOK;
       this.name = opId === 'rook' ? ('新兵' + (index + 1)) : (this.opDef.name.split(/[ /]/)[0] || '队友');
@@ -6621,7 +6752,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.pos = this.group.position.clone(); this.yaw = yaw || 0;
       const baseHp = ({ leader: 145, heavy: 170, at: 130, drone: 110, medic: 120, marksman: 115, breacher: 132, rifleman: 125 })[this.roleId] || 120;
       const baseArmor = ({ leader: 60, heavy: 72, at: 55, drone: 40, medic: 50, marksman: 40, breacher: 60, rifleman: 50 })[this.roleId] || 50;
-      this.hp = baseHp; this.maxHp = baseHp; this.armor = baseArmor; this.alive = true; this.downed = false; this.downT = 0;
+      if (this.slotId === 'heavy') { this.hp = baseHp + 10; this.maxHp = baseHp + 10; } else { this.hp = baseHp; this.maxHp = baseHp; }
+      this.armor = baseArmor; this.alive = true; this.downed = false; this.downT = 0;
       this.path = []; this.pathIdx = 0; this.pathTimer = rand(0, .5); this.anchor = this.pos.clone(); this.holdPos = this.pos.clone();
       this.coverPoint = null; this.coverTimer = rand(0, .8); this.excludeCover = new Set();
       this.target = null; this.fireTimer = rand(.2, .8); this.walkPhase = rand(0, 6); this.moving = false; this.stuckT = 0;
@@ -6648,7 +6780,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (this.roleId === 'at' && this.rocketCd < 0.5) return '火箭待发';
       if (this.squadRole === 'bound') return this.teamName + '·跃进';
       if (this.squadRole === 'overwatch') return this.teamName + '·掩护';
-      const map = { advance: '楔形跟随', hold: '固守', focus: '集火', suppress: '压制', retreat: '撤退' };
+      if (this.squadRole === 'flank') return this.teamName + '·包抄';
+      const map = { advance: '楔形跟随', hold: '固守', focus: '集火', suppress: '压制', retreat: '撤退', flank: this.teamName + '·侧翼包抄', recon: '侦察散开' };
       return map[G.command] || '跟随';
     }
     releaseCover() { if (this.coverPoint) { if (this.coverPoint.owner === this) this.coverPoint.owner = null; this.coverPoint = null; } }
@@ -6661,12 +6794,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     takeDamage(dmg, sourcePos) {
       if (!this.alive || this.downed) return;
+      if (BP.personaMods) dmg *= BP.personaMods(this).dmgTakenMul;
       let toArmor = Math.min(this.armor, dmg * 0.5); this.armor -= toArmor; dmg -= toArmor;
       this.hp -= dmg;
       if (this.hp <= 0) {
         this.hp = 0; this.downed = true; this.downT = 15; this.path = []; this.target = null; this.releaseCover(); this.reloadT = 0;
         if (G.stats) G.stats.allyDowns = (G.stats.allyDowns || 0) + 1;
-        BP.toast(`${this.name} 倒地 · 15 秒后重新投入战斗`, 'warn', 2400); this.radioCall('我中弹了，暂时失去战斗力！'); AudioSys.radio();
+        const downLine = BP.SquadVoice ? BP.SquadVoice.onDown(this) : '我中弹了，暂时失去战斗力！';
+        BP.toast(`${this.name} 倒地 · 15 秒后重新投入战斗`, 'warn', 2400); this.radioCall(downLine); AudioSys.radio();
       }
     }
     revive() {
@@ -6675,7 +6810,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const p = G.player; const side = this.team === 0 ? -1 : 1; const back = 1.8 + this.slot * 1.5; const lat = side * (1.8 + this.slot * 0.6);
       const nf = BP.navNearestFree(p.pos.x + Math.cos(p.yaw) * lat + Math.sin(p.yaw) * back, p.pos.z - Math.sin(p.yaw) * lat + Math.cos(p.yaw) * back, 5);
       this.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.2)) + 0.02, nf.z); this.holdPos.copy(this.pos); this.anchor.copy(this.pos);
-      BP.toast(`${this.name} 已重新投入战斗`, 'good', 1800);
+      BP.toast(`${this.name} 已重新投入战斗`, 'good', 1800); if (BP.SquadVoice) BP.SquadVoice.onRevive(this);
     }
     pickCover(threat, opts = {}) {
       if (!threat) return null;
@@ -6706,7 +6841,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // Buddy rule: buddies in the same fire team never reload at the same time.
       const mate = G.allies.find(a => a !== this && a.alive && !a.downed && a.team === this.team && a.reloadT > 0);
       if (mate) { this.reloadCd = 0.45; return false; }
-      this.reloadT = this.weaponId === 'lmg' ? 2.15 : this.weaponId === 'dmr' ? 1.9 : 1.65;
+      this.reloadT = (this.weaponId === 'lmg' ? 2.15 : this.weaponId === 'dmr' ? 1.9 : 1.65) * (BP.personaMods ? BP.personaMods(this).reloadMul : 1);
       this.reloadCd = 0.1; this.suppressT = 0;
       if (this.radioT <= 0) { this.radioT = 3.2; this.radioCall(this.team === 0 ? 'A 组换弹，掩护我！' : 'B 组换弹，掩护我！'); }
       return true;
@@ -6725,7 +6860,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.uavCd -= dt;
         if (this.uavCd <= 0) {
           const D = BP.Director;
-          if (D && D.deploySquadUAV && D.deploySquadUAV(this)) this.uavCd = rand(14, 18); else this.uavCd = 2.2;
+          if (D && D.deploySquadUAV && D.deploySquadUAV(this)) this.uavCd = rand(14, 18) * (BP.personaMods ? BP.personaMods(this).uavCdMul : 1); else this.uavCd = 2.2;
         }
       } else if (this.roleId === 'at') {
         this.rocketCd -= dt;
@@ -6771,7 +6906,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let speed = 4.5, wantMove = true, faceThreat = false;
       const fwdX = -Math.sin(p.yaw), fwdZ = -Math.cos(p.yaw), rightX = Math.cos(p.yaw), rightZ = -Math.sin(p.yaw);
 
-      if (role === 'follow') {
+      if (role === 'follow' || role === 'recon') {
         this.releaseCover(); this.boundGoal = null;
         const targets = sq.formationTargets && sq.formationTargets[this.index];
         if (targets) {
@@ -6781,7 +6916,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             speed = dT > 9 ? 5.3 : 4.3; if (this.buffT > 0) speed *= 1.22;
           } else { this.path = []; this.pathIdx = 0; wantMove = false; }
         } else wantMove = false;
-        this.tactic = sq.formation === 'file' ? 'file' : 'wedge';
+        this.tactic = role === 'recon' ? 'recon' : (sq.formation === 'file' ? 'file' : (sq.formation === 'line' ? 'line' : 'wedge'));
       } else if (role === 'overwatch') {
         // Base of fire: occupy cover and suppress the threat while the other team bounds.
         faceThreat = !!threat;
@@ -6854,8 +6989,44 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           else { speed = (cmd === 'retreat' ? 5.4 : 5.0) * (this.buffT > 0 ? 1.22 : 1); this.tactic = 'bound'; }
           if (this.pathTimer <= 0 && goal) { this.pathTimer = 0.65; if (!this.path || this.pathIdx >= this.path.length) { const path = BP.navFindPath(this.pos, { x: goal.x, z: goal.z }); if (path && path.length) { this.path = path; this.pathIdx = 0; } } }
         } else wantMove = false;
+      } else if (role === 'flank') {
+        // v0.11: wide flanking manoeuvre — A/B teams swing around the threat's left/right and close in.
+        faceThreat = false;
+        if (threat) {
+          if (this.coverTimer <= 0 || !this.boundGoal || Math.hypot(this.boundGoal.x - this.pos.x, this.boundGoal.z - this.pos.z) < 1.0) {
+            this.coverTimer = 1.45;
+            const isl = p && p.pos.x > 66 && BP.ISLAND;
+            const bx0 = isl ? BP.ISLAND.x - 25 : -45, bx1 = isl ? BP.ISLAND.x + 25 : 45;
+            const bz0 = isl ? BP.ISLAND.z - 20 : -38, bz1 = isl ? BP.ISLAND.z + 20 : 38;
+            const dx = threat.pos.x - p.pos.x, dz = threat.pos.z - p.pos.z, dl = Math.hypot(dx, dz) || 1;
+            const side = this.team === 0 ? -1 : 1;
+            // stand-off point off the threat's flank, slightly behind it relative to the squad
+            const wx = threat.pos.x + (-dz / dl) * side * 9.5 - (dx / dl) * 3.2;
+            const wz = threat.pos.z + (dx / dl) * side * 9.5 - (dz / dl) * 3.2;
+            const nf = BP.navNearestFree(clamp(wx, bx0, bx1), clamp(wz, bz0, bz1), 5);
+            this.releaseCover(); this.boundGoal = { x: nf.x, z: nf.z };
+            const path = BP.navFindPath(this.pos, { x: nf.x, z: nf.z }); if (path && path.length) { this.path = path; this.pathIdx = 0; }
+          }
+          const goal = this.boundGoal;
+          if (goal && Math.hypot(goal.x - this.pos.x, goal.z - this.pos.z) <= 0.85) { this.path = []; this.pathIdx = 0; wantMove = false; faceThreat = true; this.tactic = 'flank-cover'; }
+          else { speed = (cmd === 'retreat' ? 5.4 : 5.35) * (this.buffT > 0 ? 1.2 : 1); this.tactic = 'flank'; }
+          if (this.pathTimer <= 0 && goal) { this.pathTimer = 0.55; if (!this.path || this.pathIdx >= this.path.length) { const path = BP.navFindPath(this.pos, { x: goal.x, z: goal.z }); if (path && path.length) { this.path = path; this.pathIdx = 0; } } }
+        } else {
+          // no threat: redeploy using formation while holding fire discipline
+          this.releaseCover(); this.boundGoal = null;
+          const targets = sq.formationTargets && sq.formationTargets[this.index];
+          if (targets) {
+            const dT = Math.hypot(targets.x - this.pos.x, targets.z - this.pos.z);
+            if (dT > 1.1) {
+              if (this.pathTimer <= 0) { this.pathTimer = 0.55; const path = BP.navFindPath(this.pos, { x: targets.x, z: targets.z }); if (path && path.length) { this.path = path; this.pathIdx = 0; } }
+              speed = dT > 8 ? 5.2 : 4.5;
+            } else { this.path = []; this.pathIdx = 0; wantMove = false; }
+          } else wantMove = false;
+          this.tactic = 'flank';
+        }
       }
 
+      if (BP.personaMods) speed *= BP.personaMods(this).moveMul;
       // move along path
       this.moving = false; const prevX = this.pos.x, prevZ = this.pos.z;
       if (wantMove && this.path && this.pathIdx < this.path.length) {
@@ -6887,10 +7058,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const maxLos = this.roleId === 'heavy' ? 52 : 38;
         const los = d < maxLos && !BP.lineBlocked(this.pos.x, this.pos.y + 1.5, this.pos.z, t.pos.x, t.pos.y + (airT ? 0.2 : 1.25), t.pos.z, 0);
         const suppressMode = (cmd === 'suppress') || (role === 'overwatch') || (role === 'bound' && !this.moving && cmd === 'hold');
-        const movingHold = role === 'bound' && this.moving && d > 9.5;
+        const movingHold = (role === 'bound' || role === 'flank' || role === 'recon') && this.moving && d > (role === 'flank' ? 8.0 : 9.5);
         if (!movingHold && los && this.fireTimer <= 0 && this.mag > 0) {
           const cdBase = this.weaponId === 'dmr' ? 0.62 : this.weaponId === 'lmg' ? 0.17 : this.weaponId === 'smg' ? 0.13 : 0.19;
-          const cd = cdBase * (suppressMode ? (this.weaponId === 'dmr' ? 0.62 : 0.82) : 1.08) / (this.buffT > 0 ? 1.25 : 1);
+          const pm = BP.personaMods ? BP.personaMods(this) : null;
+          const cd = cdBase * (suppressMode ? (this.weaponId === 'dmr' ? 0.62 : 0.82) : 1.08) / ((this.buffT > 0 ? 1.25 : 1) * (pm ? pm.fireRateMul : 1));
           this.fireTimer = cd * rand(0.84, 1.18);
           this.mag--;
           this.allyShoot(t, true, suppressMode);
@@ -6922,23 +7094,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const end = hit ? target : { x: target.x, y: target.y, z: target.z };
       FX.tracer(m, end, this.opId === 'rook' ? 0x9fdce2 : 0x74e6ec, 0.055);
       const sp = AudioSys.spatial(m); AudioSys.shot(this.weaponId, sp.pan, (this.stats.noiseMul || 1) < 0.7);
+      const pm = BP.personaMods ? BP.personaMods(this) : null;
       if (suppressMode) {
-        t.suppressed = Math.min(1.4, t.suppressed + (this.roleId === 'heavy' ? 0.3 : 0.2));
+        t.suppressed = Math.min(1.4, t.suppressed + ((this.roleId === 'heavy' ? 0.3 : 0.2) * (pm ? pm.suppressMul : 1)));
         if (G.squadStats) G.squadStats.suppressBursts = (G.squadStats.suppressBursts || 0) + 1;
       }
       if (hit) {
-        const head = !suppressMode && Math.random() < (this.roleId === 'marksman' ? 0.16 : 0.1);
+        const head = !suppressMode && Math.random() < (this.roleId === 'marksman' && this.slotId === 'marksman' ? 0.18 : (this.roleId === 'marksman' ? 0.16 : 0.1));
         const airT = !!(t.def.fly || t.isHeli || t.isJet || t.isUCAV || t.isKamikaze);
         const armT = !!(t.isVehicle || t.isBoat);
         const leaderAlive = G.allies.some(x => x.alive && !x.downed && x.roleId === 'leader');
         let dmg = this.dmgBody * (head ? 1.55 : 1) * (suppressMode ? 0.62 : 1) * (G.command === 'focus' ? 1.25 : 1) * (this.buffT > 0 ? 1.2 : 1) * (this.weaponId === 'dmr' ? 1.08 : 1) * ((G.mods && G.mods.allyDmgMul) || 1);
         if (leaderAlive) dmg *= 1.08;
-        if (armT) dmg *= this.roleId === 'heavy' ? 0.75 : 0.45;
+        if (pm) { dmg *= pm.dmgMul; if (G.command === 'focus' && G.focusTarget === t) dmg *= pm.focusDmgMul; }
+        if (armT) { dmg *= this.roleId === 'heavy' ? 0.75 : 0.45; if (pm) dmg *= pm.vehicleDmgMul; }
         if (airT) dmg *= this.roleId === 'heavy' ? 0.6 : 0.5;
         const res = t.takeDamage(dmg, head ? 'head' : 'chest', { point: target, weapon: { name: this.name + ' 的 ' + this.stats.short, pen: 0.32 }, sourceType: 'ally', source: this });
         if (res && res.dealt > 0) {
           FX.damageNumber(target, res.dealt, head, res.killed);
-          if (res.killed) { BP.uiHitmarker && BP.uiHitmarker(head, true); }
+          if (res.killed) { BP.uiHitmarker && BP.uiHitmarker(head, true); if (BP.SquadVoice) BP.SquadVoice.onKill(this, t); }
         }
       } else {
         FX.sparkBurst(end, null, 1, 0xffb65a, 2.5, 0.03, 9, 0.22);
@@ -6984,12 +7158,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const mx = this.pos.x + Math.sin(this.yaw) * 0.7, my = this.pos.y + 1.55, mz = this.pos.z + Math.cos(this.yaw) * 0.7;
       let dx = tx - mx, dy = ty - my, dz = tz - mz; const dl = Math.hypot(dx, dy, dz) || 1; dx = dx / dl + rand(-0.018, 0.018); dy = dy / dl + rand(-0.012, 0.012); dz = dz / dl + rand(-0.018, 0.018);
       const v = 36, vl = Math.hypot(dx, dy, dz) || 1; dx /= vl; dy /= vl; dz /= vl;
-      D.fireRocket({ x: mx, y: my, z: mz }, { x: dx * v, y: dy * v + 0.5, z: dz * v }, { kind: 'at', owner: 'player', allyOwned: true, dmg: 108, radius: 3.4, pen: 0.82, gravity: 0.75, speed: v, life: 3.0, vehicleMul: 1.9, weapon: { name: this.name + ' · 反装甲火箭', pen: 0.82 } });
+      const pmAt = BP.personaMods ? BP.personaMods(this) : null;
+      D.fireRocket({ x: mx, y: my, z: mz }, { x: dx * v, y: dy * v + 0.5, z: dz * v }, { kind: 'at', owner: 'player', allyOwned: true, dmg: 108 * (pmAt ? pmAt.dmgMul * pmAt.vehicleDmgMul : 1), radius: 3.4, pen: 0.82, gravity: 0.75, speed: v, life: 3.0, vehicleMul: 1.9, weapon: { name: this.name + ' · 反装甲火箭', pen: 0.82 } });
       FX.flash({ x: mx, y: my, z: mz }, 30, 0.05, 0xffc07a);
       const sp = AudioSys.spatial({ x: mx, z: mz }); AudioSys.shot('ar', sp.pan);
       if (this.atCallT <= 0) { this.atCallT = 8; this.radioCall('反装甲火箭发射，压制载具！'); }
       if (G.squadStats) G.squadStats.atRockets = (G.squadStats.atRockets || 0) + 1;
-      this.rocketCd = rand(5.8, 7.4);
+      this.rocketCd = rand(5.8, 7.4) * (pmAt ? pmAt.rocketCdMul : 1);
     }
     medicTick() {
       const p = G.player; if (!p) { this.medicCd = 2.5; return; }
@@ -7003,7 +7178,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const f = p.hp / (p.maxHp || 100); if (f < frac) { frac = f; best = p; }
       }
       if (best) {
-        const heal = best === p ? 7 : 12;
+        const pmM = BP.personaMods ? BP.personaMods(this) : null;
+        const heal = Math.round((best === p ? 7 : 12) * (pmM ? pmM.healMul : 1));
         best.hp = Math.min(best === p ? (p.maxHp || 100) : best.maxHp, best.hp + heal);
         this.medicT = 1.4; this.medicCd = 3.4;
         if (best === p) BP.toast('卫生员：已为你处理伤口 +' + heal, 'good', 1700);
@@ -7080,8 +7256,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const rdot = dx * Math.cos(p.yaw) + dz * (-Math.sin(p.yaw));
         const rel = Math.atan2(rdot, fdot); // + = right of player facing
         let clock = Math.round(rel / (Math.PI / 6)); clock = ((clock % 12) + 12) % 12; if (clock === 0) clock = 12;
-        const line = `3D 接敌：${clock} 点方向，${Math.round(Math.hypot(dx, dz))} 米，${threat.displayName}！${sq.boundTeam === 0 ? 'B 组掩护，A 组准备跃进。' : 'A 组掩护，B 组准备跃进。'}`;
-        BP.radio('小队频道 · 接敌报告', line, 3600); AudioSys.radio();
+        const dist = Math.round(Math.hypot(dx, dz));
+        const tacticLine = sq.boundTeam === 0 ? 'B 组掩护，A 组准备跃进。' : 'A 组掩护，B 组准备跃进。';
+        const cv = BP.SquadVoice ? BP.SquadVoice.contactCall(threat, clock, dist) : null;
+        const line = cv ? `${cv.ack} ${tacticLine}` : `3D 接敌：${clock} 点方向，${dist} 米，${threat.displayName}！${tacticLine}`;
+        BP.radio(cv ? cv.speaker : '小队频道 · 接敌报告', line, 3600); AudioSys.radio();
         if (G.squadStats) G.squadStats.radios = (G.squadStats.radios || 0) + 1;
       }
       if (!combat) { sq.calmT += dt; if (sq.calmT > 5) sq.wasCombat = false; } else { sq.calmT = 0; sq.wasCombat = true; }
@@ -7104,6 +7283,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const roleArr = sq.roles;
       for (const a of G.allies) {
         if (!combat) { roleArr[a.index] = 'follow'; continue; }
+        if (cmd === 'recon') { roleArr[a.index] = (a.roleId === 'medic' || a.roleId === 'drone') ? 'overwatch' : 'recon'; continue; }
+        if (cmd === 'flank') {
+          if (a.roleId === 'heavy' || a.roleId === 'drone' || a.roleId === 'medic') roleArr[a.index] = 'overwatch';
+          else roleArr[a.index] = 'flank';
+          continue;
+        }
         if (a.roleId === 'heavy' || a.roleId === 'drone' || a.roleId === 'medic') { roleArr[a.index] = 'overwatch'; continue; }
         if (cmd === 'hold' || cmd === 'suppress') roleArr[a.index] = 'overwatch';
         else roleArr[a.index] = (a.team === sq.boundTeam ? 'bound' : 'overwatch');
@@ -7112,7 +7297,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // 4) Formation targets relative to the player — cached & recomputed ~6 Hz / on movement (no per-frame arrays/objects)
       sq.formT = (sq.formT || 0) - dt;
       const inside = (p.pos.x < -21.5 && p.pos.z > -20 && p.pos.z < 8) || (p.pos.x > 12 && p.pos.x < 36 && p.pos.z > 19 && p.pos.z < 35);
-      const form = inside ? 'file' : 'wedge'; const n = G.allies.length;
+      const docForm = (G.squadDoctrine && G.squadDoctrine.formation) || 'auto';
+      const form = docForm === 'auto' ? (inside ? 'file' : 'wedge') : docForm; const n = G.allies.length;
       const dyaw = Math.atan2(Math.sin(p.yaw - (sq.fyaw || 0)), Math.cos(p.yaw - (sq.fyaw || 0)));
       const needForm = sq.formT <= 0 || sq.formation !== form || !sq.formationTargets || sq.formationTargets.length !== n
         || Math.hypot(p.pos.x - (sq.fx || 0), p.pos.z - (sq.fz || 0)) > 0.85 || Math.abs(dyaw) > 0.1;
@@ -7121,7 +7307,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw);
         const offsets = form === 'file'
           ? [[-0.55, 1.7], [0.55, 2.85], [-0.55, 4.0], [0.55, 5.15], [-0.55, 6.3], [0.55, 7.45], [-0.55, 8.6], [0.55, 9.75], [0, 10.9]]
-          : (n <= 2 ? [[-2.1, 1.15], [2.1, 1.15]] : [[-2.3, 1.35], [2.3, 1.35], [-3.9, 2.1], [3.9, 2.1], [-1.3, 3.25], [1.3, 3.25], [-5.3, 3.35], [5.3, 3.35], [0, 4.9]]);
+          : form === 'line'
+            ? (n <= 2 ? [[-2.6, 1.1], [2.6, 1.1]] : [[-5.0, 2.0], [-2.5, 1.5], [0, 1.25], [2.5, 1.5], [5.0, 2.0], [-3.8, 3.7], [3.8, 3.7], [-1.3, 3.5], [1.3, 3.5]])
+            : (n <= 2 ? [[-2.1, 1.15], [2.1, 1.15]] : [[-2.3, 1.35], [2.3, 1.35], [-3.9, 2.1], [3.9, 2.1], [-1.3, 3.25], [1.3, 3.25], [-5.3, 3.35], [5.3, 3.35], [0, 4.9]]);
         if (!sq.formationTargets) sq.formationTargets = [];
         for (let i = 0; i < offsets.length; i++) {
           const [lat, back] = offsets[i];
@@ -7251,7 +7439,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (this.reconMesh && this.reconMesh.parent) this.reconMesh.parent.remove(this.reconMesh);
       if (G.turrets) for (const t of G.turrets) if (t.group && t.group.parent) t.group.parent.remove(t.group);
       G.turrets = []; G.enemies = []; G.allies = []; G.pickups = []; G.projectiles = []; G.smokes = []; G.rockets = []; G.friendlyDrones = []; G.swarmGroups = []; G.squadOrder = null; G.reconT = 0; G.focusTarget = null; G.boss = null; G.command = 'advance'; G.objectivePos = null;
-      G.squadStats = { contacts: 0, bounds: 0, suppressBursts: 0, radios: 0, enemyGrenades: 0, enemySmokes: 0, tankKills: 0, droneKills: 0, ucavShared: 0, swarmLaunches: 0, airKills: 0, boatKills: 0, uavSorties: 0, atRockets: 0, medicHeals: 0, droneStrikes: 0, heavyAA: 0 }; G.squadRoleStats = G.squadStats; G.frago = ''; G.commanderLog = [];
+      G.squadStats = { contacts: 0, bounds: 0, suppressBursts: 0, radios: 0, enemyGrenades: 0, enemySmokes: 0, tankKills: 0, droneKills: 0, ucavShared: 0, swarmLaunches: 0, airKills: 0, boatKills: 0, uavSorties: 0, atRockets: 0, medicHeals: 0, droneStrikes: 0, heavyAA: 0, personaLines: 0, banter: 0, doctrineChanges: 0, combos: 0 }; G.squadRoleStats = G.squadStats; G.frago = ''; G.commanderLog = [];
+      G.squadDoctrine = BP.ensureDoctrine ? BP.ensureDoctrine() : { roe: 'balanced', formation: 'auto', posture: 'balanced' };
+      G.hqDirective = null; G.hqDirectiveCount = 0;
+      if (BP.SquadVoice) BP.SquadVoice.reset();
       SquadTactics.reset();
       FX.reset();
       if (BP.Jungle) BP.Jungle.reset();
@@ -7279,9 +7470,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       o.active = false; const cmdr = G.aiLeader; const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.name.split('·').pop().trim()}` : '队长';
       if (success) {
         this.orderStats.completed++; G.stats.ordersCompleted = (G.stats.ordersCompleted || 0) + 1;
-        G.compliance = Math.min(100, (G.compliance || 100) + 4);
+        const depAlive = G.allies.some(a => a.alive && !a.downed && a.slotId === 'deputy');
+        const cGain = depAlive ? 5 : 4;
+        G.compliance = Math.min(100, (G.compliance || 100) + cGain);
         if (G.player) G.player.cp = Math.min(G.player.maxCp, G.player.cp + 1);
-        BP.toast(`受令完成：${o.short} · 服从度 +4 / 指挥点 +1`, 'good', 2500);
+        BP.toast(`受令完成：${o.short} · 服从度 +${cGain} / 指挥点 +1`, 'good', 2500);
         BP.radio(cName, customLine || o.okLine || '执行到位，按计划继续推进。', 2000); AudioSys.objective();
       } else {
         this.orderStats.failed++; G.stats.ordersFailed = (G.stats.ordersFailed || 0) + 1;
@@ -7290,6 +7483,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         BP.radio(cName, o.failLine || '破阵，你偏出命令了！回到队伍里，听我口令行动。', 2400); AudioSys.dryFire();
       }
       G.squadOrder = Object.assign({}, o, { active: false, done: success });
+      if (BP.SquadVoice) BP.SquadVoice.onOrderComplete(success, cmdr);
       this.orderNextT = 7.0 + rand(0, 1.8);
     },
     issueNextOrder(cmdr) {
@@ -7338,6 +7532,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       o.id = ++this.orderSeq; G.squadOrder = o; this.orderStats.issued++; G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1;
       BP.toast(`队长命令：${o.short}`, 'objective', 2600);
       BP.radio(`${cmdr.roleLabel} · ${cmdr.name.split('·').pop().trim()}`, o.radio, 2600); AudioSys.uiBig();
+      if (BP.SquadVoice) BP.SquadVoice.onAiOrder(cmdr, o);
       return o;
     },
     updateSquadOrder(dt) {
@@ -7397,12 +7592,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const p = G.player; if (!p) return false;
       if (G.reconT > 2) { BP.toast('单兵侦察无人机仍在执行任务', 'info', 1500); return false; }
       G.reconT = Math.max(G.reconT || 0, 9); this.reconScanT = 0;
-      if (!this.reconMesh) {
-        const st = STYLES.ally; const m = createDroneMesh({ armor: 0x1d343c, accent: 0x55e1e6, visor: 0x7ef5f8 });
-        m.root.scale.setScalar(0.55); m.root.userData.rotors = m.rotors; m.root.visible = false; G.world.scene.add(m.root); this.reconMesh = m.root;
-        m.root.traverse(o => { if (o.isMesh) { o.material = o.material.clone ? o.material.clone() : o.material; o.material.transparent = true; o.material.opacity = 0.78; } });
-      }
-      this.reconMesh.visible = true; this.revealEnemies(p.pos, 32, 3, true);
+      this.ensureReconMesh();
+      this.revealEnemies(p.pos, 32, 3, true);
       G.stats.uavSorties = (G.stats.uavSorties || 0) + 1;
       BP.toast('无人机操控手：单兵侦察机升空 · 敌情已标记 9s', 'good', 2300); BP.radio('无人机操控手 · 蜂眼', '侦察机上线，前方热迹回传中。', 2000); AudioSys.uiBig();
       if (G.squadOrder && G.squadOrder.active && G.squadOrder.type === 'drone') { G.squadOrder.doneFlag = true; this.completeOrder(true); }
@@ -7453,10 +7644,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const nf = BP.navNearestFree(sx, sz, 5);
         const teamOv = teamList[i];
         const useSlot = wantN === 9 && allySlots10[i] ? allySlots10[i] : null;
-        const a = new Ally(chosen[i], i, { x: nf.x, z: nf.z }, insertion.yaw, teamOv, useSlot ? useSlot.roleId : roleIds[i]);
+        const a = new Ally(chosen[i], i, { x: nf.x, z: nf.z }, insertion.yaw, teamOv, useSlot ? useSlot.roleId : roleIds[i], useSlot);
         if (useSlot) {
-          // exact 10-man roster: every slot has a fixed callsign and role; slot 0 (if not player) is the AI squad leader
+          // exact 10-man roster: every slot has a fixed callsign, role and persona; slot 0 (if not player) is the AI squad leader
           a.slot = useSlot.slot; a.name = useSlot.name; a.callsign = useSlot.callsign; a.roleLabel = useSlot.label;
+          a.slotId = useSlot.id; a.persona = BP.getPersona ? BP.getPersona(useSlot.id) : null;
           a.isCommander = useSlot.slot === 0;
           if (a.isCommander) { a.maxHp = Math.round(a.maxHp * 1.18); a.hp = a.maxHp; a.armor += 12; G.aiLeader = a; }
         } else {
@@ -7524,6 +7716,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.hq(i === 0 ? openLine : ('FRAGO：' + (st.radio || st.title)), i === 0 ? 6200 : 4600);
       BP.toast && BP.toast(`目标更新：${st.title}`, 'objective', 2600);
       AudioSys.objective();
+      this.assignHqDirective(i);
     },
     spawnWave(list, allAlerted = false) {
       const extra = Math.min(3, Math.max(0, Math.round((G.threat || 0) * 0.55)));
@@ -7599,6 +7792,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (BP.VehicleSys) BP.VehicleSys.update(dt);
       SquadTactics.update(dt);
       this.updateSquadOrder(dt);
+      if (BP.SquadVoice) BP.SquadVoice.update(dt);
+      this.updateHqDirective(dt);
       if (G.world && G.world.updateEnvironment) G.world.updateEnvironment(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
       if (BP.Warfare) BP.Warfare.update(dt);
@@ -8460,6 +8655,109 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       let bd = 26; for (const e of G.enemies) { if (!e.alive) continue; const d = Math.hypot(e.pos.x - p.pos.x, e.pos.z - p.pos.z); if (d < bd) { bd = d; best = e; } }
       return best;
     },
+    ensureReconMesh() {
+      if (this.reconMesh) { this.reconMesh.visible = true; return; }
+      const st = STYLES.ally; const m = createDroneMesh({ armor: 0x1d343c, accent: 0x55e1e6, visor: 0x7ef5f8 });
+      m.root.scale.setScalar(0.55); m.root.userData.rotors = m.rotors; m.root.visible = true; G.world.scene.add(m.root); this.reconMesh = m.root;
+      m.root.traverse(o => { if (o.isMesh) { o.material = o.material.clone ? o.material.clone() : o.material; o.material.transparent = true; o.material.opacity = 0.78; } });
+    },
+    startSquadRecon() {
+      if (G.jammerActive) { BP.toast('无线电干扰中 · 无人机侦察链路离线（先摧毁干扰站）', 'warn', 2300); AudioSys.dryFire(); return false; }
+      this.ensureReconMesh();
+      G.reconT = Math.max(G.reconT || 0, 8); this.reconScanT = 0;
+      this.revealEnemies(G.player.pos, 36, 3, true);
+      if (G.stats) G.stats.reconOrders = (G.stats.reconOrders || 0) + 1;
+      return true;
+    },
+    // v0.11: command doctrine (ROE / formation / posture)
+    setDoctrine(key, val) {
+      const d = BP.ensureDoctrine ? BP.ensureDoctrine() : (G.squadDoctrine || (G.squadDoctrine = { roe: 'balanced', formation: 'auto', posture: 'balanced' }));
+      const def = BP.doctrineDef ? BP.doctrineDef(key, val) : null;
+      if (!def) return false;
+      if (d[key] === val) return true;
+      d[key] = val;
+      if (G.squadTactics) G.squadTactics.formT = 0;
+      if (G.squadStats) G.squadStats.doctrineChanges = (G.squadStats.doctrineChanges || 0) + 1;
+      const labels = { roe: '交战规则', formation: '队形', posture: '作战姿态' };
+      BP.toast(`指挥条令：${labels[key] || key} → ${def.name}`, 'good', 1900);
+      if (BP.SquadVoice) BP.SquadVoice.feed('指挥席', `${labels[key] || key}切换为「${def.name}」 — ${def.desc}`);
+      AudioSys.ui();
+      return true;
+    },
+    // v0.11: squad combos (cost 2 CP, shared cooldown)
+    useCombo(id) {
+      const p = G.player; if (!p || p.dead) return false;
+      if (!G.playerIsLeader) { BP.toast('协同战术由队长下达 · 你当前是队员模式', 'warn', 2000); AudioSys.dryFire(); return false; }
+      const c = (BP.COMBOS || []).find(x => x.id === id); if (!c) return false;
+      if (!G.squadComboCd) G.squadComboCd = {};
+      if ((G.squadComboCd[id] || 0) > 0) { BP.toast(`${c.name}冷却中 · ${Math.ceil(G.squadComboCd[id])}s`, 'warn', 1700); AudioSys.dryFire(); return false; }
+      if (p.cp < c.cost) { BP.toast('指挥点不足', 'warn'); AudioSys.dryFire(); return false; }
+      p.cp -= c.cost; p.stats.cpSpent += c.cost; G.squadComboCd[id] = c.cd;
+      if (G.stats) G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1;
+      if (this.orderStats) this.orderStats.issued = (this.orderStats.issued || 0) + 1;
+      if (G.squadStats) G.squadStats.combos = (G.squadStats.combos || 0) + 1;
+      const leadAlly = G.allies.find(a => a.alive && !a.downed && a.persona) || null;
+      if (id === 'blitz') {
+        const focus = this.focusTargetFromAim();
+        if (focus) G.focusTarget = focus;
+        G.command = 'focus'; let n = 0;
+        for (const a of G.allies) { if (!a.alive || a.downed) continue; a.buffT = Math.max(a.buffT || 0, 7); a.skillCd = Math.min(a.skillCd || 0, 0.5); if (focus) a.target = focus; n++; }
+        if (G.squadTactics) G.squadTactics.formT = 0;
+        BP.toast(`协同突击：全队 7 秒火力增益${focus ? ' · 集火 ' + focus.displayName : ''} · CP -2`, 'good', 2500);
+        const a = G.allies.find(x => x.alive && !x.downed && x.slotId === 'deputy') || leadAlly;
+        if (a && BP.SquadVoice) BP.SquadVoice.sayPersona(a, focus ? `协同突击！全部火力压向 ${focus.displayName}！` : '协同突击！压上去，别给他们喘气的机会！', 2300);
+        else BP.radio('小队频道', '协同突击！压上去！', 2200);
+      } else if (id === 'bulwark') {
+        for (const a of G.allies) { if (!a.alive || a.downed) continue; a.armor = Math.min(100, a.armor + 25); a.buffT = Math.max(a.buffT || 0, 6); }
+        G.command = 'hold'; for (const a of G.allies) if (a.setCommand) a.setCommand('hold', null);
+        BP.toast('铁壁防线：全队护甲 +25 · 转入固守 6 秒 · CP -2', 'good', 2500);
+        const a = G.allies.find(x => x.alive && !x.downed && x.slotId === 'heavy') || leadAlly;
+        if (a && BP.SquadVoice) BP.SquadVoice.sayPersona(a, '铁壁防线！找掩体，交叉火力，一个都别放过来！', 2300);
+        else BP.radio('小队频道 · 重武器手', '铁壁防线！找掩体，交叉火力！', 2300);
+      } else if (id === 'triage') {
+        let n = 0;
+        for (const a of G.allies) { if (!a.alive) continue; if (a.downed) { a.downT = Math.max(0, a.downT - 5); } else { a.hp = Math.min(a.maxHp, a.hp + 22); n++; } }
+        p.hp = Math.min(p.maxHp, p.hp + 15);
+        G.compliance = Math.min(100, (G.compliance || 100) + 3);
+        BP.toast(`战地急救：队友恢复 22 HP（${n} 人）· 倒地队友恢复加速 · CP -2`, 'good', 2500);
+        const a = G.allies.find(x => x.alive && !x.downed && x.slotId === 'medic') || leadAlly;
+        if (a && BP.SquadVoice) BP.SquadVoice.sayPersona(a, '战地急救，所有人检查伤口，别硬撑！', 2300);
+        else BP.radio('小队频道 · 卫生员', '战地急救，所有人检查伤口！', 2300);
+      }
+      AudioSys.uiBig();
+      if (BP.SquadVoice) BP.SquadVoice._lastCmd = G.runTime || 0;
+      return true;
+    },
+    // v0.11: OVERSEER FRAGO directive system
+    directiveValue(metric) {
+      const a = (G.stats && G.stats[metric]) || 0;
+      const b = (G.squadStats && G.squadStats[metric]) || 0;
+      return Math.max(a, b);
+    },
+    assignHqDirective(stageIndex) {
+      const defs = BP.DIRECTIVES || []; if (!defs.length) return;
+      const idx0 = ((G.missionDef && G.missionDef.id ? G.missionDef.id.length : 3) + (stageIndex || 0) * 2 + (G.hqDirectiveCount || 0)) % defs.length;
+      let d = defs[idx0];
+      if (G.hqDirective && G.hqDirective.id === d.id && defs.length > 1) d = defs[(idx0 + 1) % defs.length];
+      G.hqDirective = { id: d.id, title: d.title, desc: d.desc, metric: d.metric, target: d.target, baseline: this.directiveValue(d.metric), progress: 0, done: false, issuedAt: G.runTime || 0, reward: d.reward };
+      BP.toast(`OVERSEER 指令：${d.title} · ${d.desc}`, 'objective', 2700);
+      if (BP.SquadVoice) BP.SquadVoice.feed('OVERSEER · 上级指挥', `指令：${d.title} — ${d.desc}（奖励 ${d.reward}）`);
+    },
+    updateHqDirective(dt) {
+      const d = G.hqDirective; if (!d || d.done) return;
+      const cur = Math.max(0, this.directiveValue(d.metric) - d.baseline);
+      d.progress = clamp(cur / Math.max(1, d.target), 0, 1);
+      if (cur >= d.target) {
+        d.done = true; d.progress = 1; G.hqDirectiveCount = (G.hqDirectiveCount || 0) + 1;
+        if (G.stats) G.stats.hqDirectives = (G.stats.hqDirectives || 0) + 1;
+        const p = G.player; if (p && !p.dead) p.cp = Math.min(p.maxCp, p.cp + 1);
+        G.compliance = Math.min(100, (G.compliance || 100) + 5);
+        BP.toast(`OVERSEER 指令完成：${d.title} · ${d.reward} / 服从度 +5`, 'good', 3000);
+        const c = BP.COMMANDER; BP.radio(c ? `${c.callsign} · 上级指挥官` : 'OVERSEER', `干得漂亮，「${d.title}」已确认。保持节奏，继续执行。`, 2700);
+        if (BP.SquadVoice) BP.SquadVoice.feed('OVERSEER · 上级指挥', `指令完成：${d.title} · ${d.reward} / 服从度 +5`);
+        AudioSys.objective();
+      }
+    },
     issueCommand(cmd) {
       const p = G.player; if (!p || p.dead) return false;
       if (!G.playerIsLeader) {
@@ -8483,15 +8781,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.droneStrikeCd = 12; G.stats.droneStrikes = (G.stats.droneStrikes || 0) + 1; G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1; if (this.orderStats) this.orderStats.issued = (this.orderStats.issued || 0) + 1; if (G.squadStats) G.squadStats.droneStrikes = (G.squadStats.droneStrikes || 0) + 1;
         BP.toast(`无人机打击：巡飞弹 ×${n}${target ? ' → ' + target.displayName : ''} · 指挥点 -1`, 'good', 2400);
         BP.radio('小队频道 · 无人机操控手', '巡飞弹升空，目标锁定，注意爆焰！', 2400);
+        if (BP.SquadVoice) { BP.SquadVoice.feed('A组 · 蜂眼', '巡飞弹升空，目标锁定，注意爆焰！'); const oa = G.allies.find(a => a.alive && !a.downed && a.persona && a.slotId !== 'drone'); if (oa) BP.SquadVoice.feed(BP.SquadVoice.speaker(oa), BP.SquadVoice.pickVoiceLine(oa, 'ack')); }
         AudioSys.uiBig(); return true;
       }
+      if (!['advance', 'hold', 'focus', 'suppress', 'retreat', 'flank', 'recon'].includes(cmd)) return false;
       if (p.cp <= 0) { BP.toast('指挥点不足', 'warn'); AudioSys.dryFire(); return false; }
+      if (cmd === 'recon' && !this.startSquadRecon()) return false;
       p.cp--; p.stats.cpSpent++; G.command = cmd; G.stats.ordersIssued = (G.stats.ordersIssued || 0) + 1; if (this.orderStats) this.orderStats.issued = (this.orderStats.issued || 0) + 1;
-      const focus = (cmd === 'focus' || cmd === 'suppress') ? this.focusTargetFromAim() : null; G.focusTarget = focus;
+      const focus = (cmd === 'focus' || cmd === 'suppress' || cmd === 'flank') ? this.focusTargetFromAim() : null; G.focusTarget = focus;
       for (const a of G.allies) a.setCommand(cmd, focus);
-      const labels = { advance: '推进', hold: '固守', focus: '集火', suppress: '压制', retreat: '撤退' };
-      BP.toast(`小队指令：${labels[cmd]}${focus ? ' → ' + focus.displayName : ''} · 指挥点 -1`, 'good', 2000);
-      BP.radio('小队频道', `收到，${labels[cmd]}${cmd === 'focus' && focus ? '，目标 ' + focus.displayName : ''}。`, 2200);
+      if (G.squadTactics) G.squadTactics.formT = 0;
+      const labels = { advance: '推进', hold: '固守', focus: '集火', suppress: '压制', retreat: '撤退', flank: '包抄', recon: '侦察' };
+      BP.toast(`小队指令：${labels[cmd]}${focus ? ' → ' + focus.displayName : ''} · 指挥点 -1`, 'good', 2100);
+      if (BP.SquadVoice) BP.SquadVoice.onCommand(cmd, focus);
+      else BP.radio('小队频道', `收到，${labels[cmd]}${cmd === 'focus' && focus ? '，目标 ' + focus.displayName : ''}。`, 2200);
       AudioSys.uiBig(); return true;
     },
     supportCostText(kind) { return kind === 'drone' ? '侦察 14s' : kind === 'smoke' ? '烟雾 13s' : kind === 'turret' ? '哨戒 20s' : '备弹 +60%'; }
@@ -8956,8 +9259,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // v8: 10-man special-forces roster. Any slot can be chosen by the player.
   // Slot 0 = commander (issues orders with X); slots 1-9 = team members who receive orders from the AI commander.
   const SQUAD_POSITIONS = [
-    { slot: 0, id: 'leader', roleId: 'leader', callsign: '顾锋', name: '队长 · 顾锋', short: '队长', label: '队长 / 总指挥', desc: '指挥全队：X 下达 6 种指令 · Z「稳住射击」减后坐力', passive: '全队火力 +8%，指挥点上限更高' },
-    { slot: 1, id: 'deputy', roleId: 'leader', callsign: '楚澜', name: '副队长 · 楚澜', short: '副队长', label: '副队长 / A组组长', desc: '接受队长命令；Z 口令稳住射击；队长倒下时接替指挥', passive: '与队长同享稳定口令' },
+    { slot: 0, id: 'leader', roleId: 'leader', callsign: '顾锋', name: '队长 · 顾锋', short: '队长', label: '队长 / 总指挥', desc: '指挥全队：X 下达 8 种指令、3 项条令与协同战术 · Z「稳住射击」减后坐力', passive: '全队火力 +8%，指挥点上限 +1', groupLeader: true },
+    { slot: 1, id: 'deputy', roleId: 'leader', callsign: '楚澜', name: '副队长 · 楚澜', short: '副队长', label: '副队长 / A组组长', groupLeader: true, desc: '接受队长命令；Z 口令稳住射击；队长倒下时接替指挥', passive: '与队长同享稳定口令' },
     { slot: 2, id: 'heavy', roleId: 'heavy', callsign: '磐石', name: '重武器手 · 磐石', short: '重武器', label: '重武器手', desc: '接受队长命令；Z 架枪压制 6 秒，后坐力 -48%，额外 20 护甲', passive: '轻机枪后坐力 -16%，护甲 +20' },
     { slot: 3, id: 'at', roleId: 'at', callsign: '拒马', name: '反装甲手 · 拒马', short: '反装甲', label: '反装甲手', desc: '接受队长命令；优先处理坦克/舰艇；Z 补充 1 发破甲火箭', passive: '额外 1 枚手雷' },
     { slot: 4, id: 'drone', roleId: 'drone', callsign: '蜂眼', name: '无人机操控手 · 蜂眼', short: '无人机', label: '无人机操控手', desc: '接受队长命令；Z 放飞单兵侦察无人机标记敌情', passive: '单兵侦察机 CD 22 秒' },
@@ -8965,7 +9268,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { slot: 6, id: 'marksman', roleId: 'marksman', callsign: '鹰眼', name: '精确射手 · 鹰眼', short: '精确射手', label: '精确射手', desc: '接受队长命令；Z 屏息 4 秒稳住后坐力与散布', passive: '远距离击杀更稳定' },
     { slot: 7, id: 'breacher', roleId: 'breacher', callsign: '破门', name: '爆破手 · 破门', short: '爆破手', label: '爆破手', desc: '接受队长命令；Z 追加 1 枚破片手雷清掩体', passive: '额外 1 枚手雷' },
     { slot: 8, id: 'rifleman1', roleId: 'rifleman', callsign: '游隼', name: '步枪手 · 游隼', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' },
-    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' }
+    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手 / B组组长', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力', groupLeader: true }
   ];
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
   MISSIONS_BY_ID[PATROL_MISSION.id] = PATROL_MISSION;
@@ -9989,7 +10292,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const press = BP.threatPressureText(missionId); const rw = BP.missionRewardPreview(missionId);
     const playerSlot = clamp((prog().playerSlot != null ? prog().playerSlot | 0 : 0), 0, 9);
     const slotNow = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[playerSlot]) || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[0]) || { slot: 0, short: '队长', callsign: '顾锋', name: '队长 · 顾锋', label: '队长', desc: '', passive: '' };
-    const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><em>${sp.slot === 0 ? 'CMD' : '0' + sp.slot}</em><b>${esc(sp.short)}</b><span>${esc(sp.callsign)}</span></button>`).join('');
+    const slotPersona = BP.getPersona ? BP.getPersona(slotNow.id) : null;
+    const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => { const pe = BP.getPersona ? BP.getPersona(sp.id) : null; return `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><span class="ds-no">${sp.slot === 0 ? 'CMD' : String(sp.slot).padStart(2, '0')}</span><span class="ds-tx"><b>${esc(sp.short)} · ${esc(sp.callsign)}</b><em>${esc(pe ? pe.traitTag + ' · ' + pe.personality : sp.label)}</em></span></button>`; }).join('');
+    const personaHTML = slotPersona ? `<div class="persona-card">
+      <div class="pc-head"><b>${esc(slotNow.name)}</b><span class="pc-tag">${esc(slotPersona.traitTag)} · ${esc(slotPersona.personality)}</span></div>
+      <div class="pc-quote">“${esc(slotPersona.motto)}”</div>
+      <div class="pc-trait"><b>${esc(slotPersona.traitName)}</b><span>${esc(slotPersona.traitDesc)}</span></div>
+      <p class="pc-bio">${esc(slotPersona.bio)}</p>
+      <div class="pc-meta"><span><em>岗位</em>${esc(slotNow.label)} — ${esc(slotNow.desc)}</span><span><em>被动</em>${esc(slotNow.passive)}</span><span><em>喜欢</em>${esc(slotPersona.likes)}　<em>不喜</em>${esc(slotPersona.dislikes)}</span></div>
+      <div class="pc-bond"><b>默契搭档</b> ${esc(slotPersona.bondNote)}</div>
+      <div class="pc-voice">“${esc(slotPersona.voice.ack[0])}”</div>
+    </div>
+    <div class="mod-box" style="margin-top:7px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${slotNow.slot === 0 ? '队长模式 · 指挥链顶端' : '队员模式 · 接受 AI 队长指挥'}</b><span>${slotNow.slot === 0 ? 'X 下达 8 种指令、3 项指挥条令与 3 种协同战术；所有队员都有独特个性、语音与岗位专长。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度；每名队员都有独特个性与战斗语音。'}</span></div>`
+      : `<div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}</span></div>`;
     setHudVisible(false); hideOverlay();
     if (BP.Theater && BP.Theater.activateAmbient) { G.sceneKind = 'cinematic'; BP.Theater.activateAmbient(); } else showSceneFor('hub');
     const autoIns = m.insertions[insIdx];
@@ -10017,9 +10332,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       </div>
       <div class="deploy-grid">
         <div class="deploy-col">
-          <div class="deploy-card"><div class="dc-head"><b>10 人小队 · 我的位置</b><span>SQUAD SLOT · 10 席任选</span></div>
+          <div class="deploy-card"><div class="dc-head"><b>10 人小队 · 队员档案</b><span>SQUAD SLOT · 10 席任选 · 个性与岗位</span></div>
             <div class="d-slot-grid">${slotCards}</div>
-            <div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}<br><em style="color:var(--muted)">${slotNow.slot === 0 ? '你在指挥链顶端：X 下达指令，队友执行。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度。'}</em></span></div>
+            ${personaHTML}
           </div>
           <div class="deploy-card"><div class="dc-head"><b>自动插入路线</b><span>AUTO INSERTION · 由进度与评分指派</span></div>${insCards}
             <div class="mod-box" style="margin-top:8px;border-left-color:var(--amber)"><b style="color:var(--amber)">三栖 + 隐身空战载具 · 靠近按 F 登乘 / 离开</b><span>坦克：W/S 行驶 · A/D 转向 · 鼠标操炮 · 左键 125mm 主炮<br>直-9：鼠标航向 · W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键 30mm 机炮 · 右键火箭 · C 热诱弹<br>快艇：鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮<br><b style="color:var(--cyan)">歼-20「威龙」</b>：W/S 油门 · Shift 加力 · 鼠标航向俯仰 · 左键 30mm 机炮 · 右键 PL-15 中距弹 · Q PL-10 近距弹 · C 干扰弹 · F 返航降落<br>9 名 AI 队友继续地面协同；载具被毁会殉爆弃车。</span></div></div>
@@ -10259,18 +10574,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function tacOrdersHTML() {
     const D = BP.Director;
+    const docBtns = (key) => (BP.DOCTRINE_DEFS && BP.DOCTRINE_DEFS[key] || []).map(o => `<button class="tac-doc-btn ${((G.squadDoctrine || {})[key] || '') === o.id ? 'active' : ''}" data-action="set-doctrine" data-key="${key}" data-val="${o.id}" title="${esc(o.desc)}">${esc(o.short || o.name)}</button>`).join('');
     if (G.playerIsLeader) {
-      return `<div class="tac-order-grid">${COMMANDS.map(c => `<button class="tac-order-btn ${c.id === (G.command || 'advance') ? 'active' : ''}" data-action="tac-order" data-cmd="${c.id}"><kbd>${c.key}</kbd><b>${esc(c.name)}</b><span>${esc(c.desc.split('，')[0].slice(0, 12))}…</span></button>`).join('')}</div>
-        <div class="tac-order-note">当前全队命令：<b>${esc((COMMANDS.find(c => c.id === (G.command || 'advance')) || { name: G.command }).name)}</b> · 每条 1 CP，点击后立即下达且不关闭指挥台。</div>`;
+      const grid = COMMANDS.map(c => `<button class="tac-order-btn ${c.id === (G.command || 'advance') ? 'active' : ''}" data-action="tac-order" data-cmd="${c.id}"><kbd>${parseInt(c.key, 10) <= 6 ? c.key : '＋'}</kbd><b>${esc(c.name)}</b><span>${esc(c.desc.split('，')[0].slice(0, 12))}…</span></button>`).join('');
+      return `<div class="tac-order-grid">${grid}</div>
+        <div class="tac-order-note">当前全队命令：<b>${esc((COMMANDS.find(c => c.id === (G.command || 'advance')) || { name: G.command }).name)}</b> · 1–6 键直接下令，包抄/侦察点击或按 X 打开指挥轮；每条 1 CP。</div>
+        ${hqDirectiveSideHTML()}
+        <div class="tac-doc-grid">
+          <div class="tac-doc-row"><label>ROE</label>${docBtns('roe')}</div>
+          <div class="tac-doc-row"><label>队形</label>${docBtns('formation')}</div>
+          <div class="tac-doc-row"><label>姿态</label>${docBtns('posture')}</div>
+        </div>
+        ${combosHTML(true)}
+        <div class="tac-feed"><div class="csb-head"><b>小队频道</b><span>SQUAD FEED</span></div><div class="squad-feed">${BP.SquadVoice ? BP.SquadVoice.feedHTML(2) : ''}</div></div>`;
     }
     const o = G.squadOrder; const cmdr = D && D.getCommander ? D.getCommander() : null; const pct = o && o.active ? Math.round((o.progress || 0) * 100) : 0;
-    return `<div class="tac-order-ro">${o && o.active ? `<div class="tor-top"><b>${esc(o.label)}</b><span>${Math.ceil(o.timeLeft)}s · ${pct}%</span></div><p>${esc(o.detail || '')}</p><div class="ord-bar"><i style="width:${pct}%"></i></div>` : `<div class="tor-top"><b>等待队长命令</b><span>STANDBY</span></div><p>${cmdr ? `上级：${esc(cmdr.roleLabel)} · ${esc(cmdr.name)} 正在观察战场。` : '保持阵位，等待指令。'}</p>`}</div>
-      <div class="tac-order-note">你当前处于 <b>队员模式</b>，接受 AI 队长命令；你仍可独立呼叫联合作战火力与使用个人支援资产。</div>`;
+    return `<div class="tac-order-ro">${o && o.active ? `<div class="tor-top"><b>${esc(o.label)}</b><span>${Math.ceil(o.timeLeft)}s · ${pct}%</span></div><p>${esc(o.detail || '')}</p><div class="ord-bar"><i style="width:${pct}%"></i></div>` : `<div class="tor-top"><b>等待队长命令</b><span>STANDBY</span></div><p>${cmdr ? `上级：${esc(cmdr.roleLabel)} · ${esc(cmdr.callsign || cmdr.name)} 正在观察战场。` : '保持阵位，等待指令。'}</p>`}</div>
+      <div class="tac-order-note">你当前处于 <b>队员模式</b>，接受 AI 队长命令；当前条令：${doctrineBriefHTML()}</div>
+      ${hqDirectiveSideHTML()}
+      <div class="tac-feed"><div class="csb-head"><b>小队频道</b><span>SQUAD FEED</span></div><div class="squad-feed">${BP.SquadVoice ? BP.SquadVoice.feedHTML(2) : ''}</div></div>`;
   }
   function tacRosterHTML() {
     return (G.allies || []).map(a => {
       const pct = clamp(Math.round(a.hp / Math.max(1, a.maxHp) * 100), 0, 100);
-      return `<div class="tac-ally ${a.downed ? 'down' : ''}"><i class="ta-team">${a.team === 0 ? 'A' : 'B'}</i><div class="ta-main"><b>${esc(a.name)}</b><span>${esc(a.roleLabel || '步枪手')} · ${esc(a.displayState || '待命')}</span><div class="ta-bar"><i style="width:${pct}%"></i></div></div><em>${a.downed ? '倒地' : Math.round(a.hp)}</em></div>`;
+      const pe = a.persona || (BP.getPersona && BP.getPersona(a.slotId));
+      return `<div class="tac-ally ${a.downed ? 'down' : ''}" title="${esc(pe ? pe.personality + ' · ' + pe.traitName + '：' + pe.traitDesc : '')}"><i class="ta-team">${a.team === 0 ? 'A' : 'B'}</i><div class="ta-main"><b>${esc(a.name)}</b><span>${esc(a.roleLabel || '步枪手')} · ${esc(a.displayState || '待命')}${pe ? ` · <i class="ta-trait">${esc(pe.traitTag)}</i>` : ''}</span><div class="ta-bar"><i style="width:${pct}%"></i></div></div><em>${a.downed ? '倒地' : Math.round(a.hp)}</em></div>`;
     }).join('');
   }
   function refreshTacticalDOM() {
@@ -10294,7 +10622,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function renderTacticalOverlay() {
     const m = G.missionDef; const p = G.player; const D = BP.Director;
     const html = `<div class="tac-shell v10">
-      <div class="tac-head"><div><div class="kicker cyan">联合作战指挥台 // JOINT FIRES &amp; TACTICAL COMMAND</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时战区态势</h2><p>点击地图设定联合火力打击点，选择卫星 / 炮兵营 / 歼-20 / 舰炮后执行；${G.playerIsLeader ? '右侧可直接向小队下达战术命令' : '右侧实时显示 AI 队长下达给你的战术命令'}。时间流速 0.15×，行动不会停止。</p></div>
+      <div class="tac-head"><div><div class="kicker cyan">联合作战指挥台 // JOINT FIRES &amp; TACTICAL COMMAND</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时战区态势</h2><p>点击地图设定联合火力打击点，选择卫星 / 炮兵营 / 歼-20 / 舰炮后执行；${G.playerIsLeader ? '右侧可下达 8 种指令、切换条令与协同战术' : '右侧实时显示 AI 队长下达给你的命令与当前条令'}。时间流速 0.15×，行动不会停止。</p></div>
         <div class="tac-time">
           <div><small>OP TIME</small><div class="tt-big" id="tacTime">${fmtTime(G.runTime)}</div></div>
           <div><small>SQUAD CP</small><div class="tt-big cyan" id="tacCp">${p ? p.cp : 0}</div></div>
@@ -10315,7 +10643,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             <div class="tac-fire-note">卫星 / 歼-20 链路在敌方电子干扰下受限；炮兵与舰炮不受影响。快捷键 <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> 直接呼叫。</div>
           </section>
           <section class="tac-box">
-            <div class="tac-box-head"><b>小队指挥</b><span>SQUAD CMD</span></div>
+            <div class="tac-box-head"><b>小队指挥与条令</b><span>SQUAD CMD · DOCTRINE</span></div>
             <div id="tacOrders"></div>
           </section>
           <section class="tac-box tac-roster-box">
@@ -10436,32 +10764,85 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // COMMAND WHEEL
   // ==========================================================================
   const COMMANDS = [
-    { id: 'advance', key: '1', name: '推进', desc: '跟随你向当前目标推进，保持交火距离。', dx: 0, dy: -158 },
-    { id: 'hold', key: '2', name: '固守', desc: '留在当前位置，守住当前阵位与掩体。', dx: -196, dy: -108 },
-    { id: 'focus', key: '3', name: '集火', desc: '集中攻击你准星所指的目标并优先处理。', dx: 196, dy: -108 },
-    { id: 'suppress', key: '4', name: '压制', desc: '对目标区域持续盲射，降低敌方命中与士气。', dx: 188, dy: 126 },
-    { id: 'retreat', key: '5', name: '撤退', desc: '脱离接触，回到你身边重新整队。', dx: -188, dy: 126 },
-    { id: 'drone', key: '6', name: '无人机打击', desc: '无人机操控手向准星/前方目标发射 3 架巡飞弹（冷却 12 秒）。', dx: 0, dy: 158 }
+    { id: 'advance', key: '1', name: '推进', desc: '跟随你向当前目标推进，保持交火距离。', dx: 0, dy: -172 },
+    { id: 'hold', key: '2', name: '固守', desc: '留在当前位置，守住当前阵位与掩体。', dx: -232, dy: -108 },
+    { id: 'focus', key: '3', name: '集火', desc: '集中攻击你准星所指的目标并优先处理。', dx: 232, dy: -108 },
+    { id: 'suppress', key: '4', name: '压制', desc: '对目标区域持续盲射，降低敌方命中与士气。', dx: 232, dy: 108 },
+    { id: 'retreat', key: '5', name: '撤退', desc: '脱离接触，回到你身边重新整队。', dx: -232, dy: 108 },
+    { id: 'drone', key: '6', name: '无人机打击', desc: '无人机操控手向准星/前方目标发射 3 架巡飞弹（冷却 12 秒）。', dx: 0, dy: 172 },
+    { id: 'flank', key: '7', name: '包抄', desc: 'A/B 两组左右拉开，绕向威胁侧翼并收拢夹击。', dx: -282, dy: 0 },
+    { id: 'recon', key: '8', name: '侦察', desc: '放出小队侦察机 8 秒，标记 36 米内敌情并散开队形。', dx: 282, dy: 0 }
   ];
+  function doctrineControlsHTML() {
+    const D = BP.ensureDoctrine ? BP.ensureDoctrine() : (G.squadDoctrine || {});
+    const rows = [['roe', '交战规则 ROE'], ['formation', '队形 FORMATION'], ['posture', '作战姿态 POSTURE']];
+    return `<div class="doc-groups">${rows.map(([key, label]) => `<div class="doc-group"><label>${label}</label><div class="doc-row">${(BP.DOCTRINE_DEFS && BP.DOCTRINE_DEFS[key] || []).map(o => `<button class="doc-btn ${D[key] === o.id ? 'active' : ''}" data-action="set-doctrine" data-key="${key}" data-val="${o.id}" title="${esc(o.desc)}">${esc(o.short || o.name)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  }
+  function doctrineBriefHTML() {
+    const D = G.squadDoctrine || {};
+    const nm = (k, v) => { const d = BP.doctrineDef ? BP.doctrineDef(k, v) : null; return d ? d.name : (v || '—'); };
+    return `<span>交战规则 <b>${esc(nm('roe', D.roe || 'balanced'))}</b></span> · <span>队形 <b>${esc(nm('formation', D.formation || 'auto'))}</b></span> · <span>姿态 <b>${esc(nm('posture', D.posture || 'balanced'))}</b></span>`;
+  }
+  function hqDirectiveSideHTML() {
+    const d = G.hqDirective;
+    if (!d) return `<div class="sf-empty">暂无上级指令 · 等待 OVERSEER</div>`;
+    const D = BP.Director;
+    const cur = D && D.directiveValue ? Math.min(d.target, Math.max(0, D.directiveValue(d.metric) - d.baseline)) : 0;
+    const pct = Math.round((d.done ? 1 : (d.progress || 0)) * 100);
+    return `<div class="cmd-directive"><div class="cd-title"><b>${esc(d.title)}</b><em>${d.done ? '已完成' : cur + ' / ' + d.target}</em></div><p>${esc(d.desc)} · 奖励 ${esc(d.reward)}</p><div class="hqd-bar"><i style="width:${pct}%"></i></div></div>`;
+  }
+  function chainOfCommandHTML() {
+    const D = BP.Director;
+    const cmdr = G.playerIsLeader ? null : (D && D.getCommander ? D.getCommander() : G.aiLeader);
+    const leaderNode = G.playerIsLeader ? '你 · 队长（指挥链顶端）' : (cmdr ? `${cmdr.roleLabel} · ${cmdr.callsign || cmdr.name}` : '队长暂时失联');
+    const dep = (G.allies || []).find(a => a.slotId === 'deputy');
+    const owl = (G.allies || []).find(a => a.slotId === 'rifleman2');
+    const chips = (G.allies || []).map(a => `<span class="chain-chip ${a.downed ? 'down' : ''}">${a.team === 0 ? 'A' : 'B'}·${esc(a.callsign || a.name)}<b>${esc(a.persona ? a.persona.traitTag : (a.roleLabel || ''))}</b></span>`).join('');
+    return `<div class="cmd-chain">
+      <div class="chain-row"><em>L0</em><b>OVERSEER 顾岚</b><span>特遣指挥舰 AEGIS-7</span></div>
+      <div class="chain-arrow">↓</div>
+      <div class="chain-row"><em>L1</em><b>${esc(leaderNode)}</b><span>全队指挥</span></div>
+      <div class="chain-arrow">↓</div>
+      <div class="chain-row"><em>L2</em><b>A组组长 ${dep ? esc(dep.callsign) : '—'}</b><span>/</span><b>B组组长 ${owl ? esc(owl.callsign) : '—'}</b></div>
+      <div class="chain-sub">${chips}</div>
+    </div>`;
+  }
+  function combosHTML(compact) {
+    const p = G.player; const cp = p ? p.cp : 0; const cds = G.squadComboCd || {};
+    const btns = (BP.COMBOS || []).map(c => {
+      const cd = cds[c.id] || 0; const dis = !G.playerIsLeader || cd > 0 || cp < c.cost;
+      return `<button class="combo-btn ${cd > 0 ? 'cooling' : ''} ${cp < c.cost ? 'empty' : ''}" data-action="use-combo" data-combo="${c.id}" ${dis ? 'disabled' : ''} title="${esc(c.desc)}"><b>${esc(c.name)}</b><span>${cd > 0 ? Math.ceil(cd) + 's' : c.cost + ' CP'}</span></button>`;
+    }).join('');
+    return `<div class="cmd-combo-grid">${btns}</div><div class="combo-note">${G.playerIsLeader ? '队长专属协同战术 · 消耗 2 CP，各自独立冷却。' : '协同战术由队长下令；你可在受令面板查看当前命令。'}</div>`;
+  }
   function renderCommandOverlay() {
     const p = G.player; const sup = (p && p.supports) || { drone: 0, smoke: 0, ammo: 0, turret: 0 };
     const droneOp = G.allies.find(a => a.roleId === 'drone');
     const dcd = (BP.Director && BP.Director.droneStrikeCd) || 0;
     const droneNote = !droneOp ? '' : droneOp.downed ? ' [操控手倒地]' : dcd > 0.05 ? ` [冷却 ${Math.ceil(dcd)}s]` : ' [就绪]';
     const cmdBtns = COMMANDS.map(c => `<button class="wheel-btn ${c.id === 'advance' ? 'primary' : ''}" style="--x:${c.dx}px;--y:${c.dy}px" data-action="command-issue" data-cmd="${c.id}"><b>${c.name}<em>CP 1</em></b><span>${c.desc}${c.id === 'drone' ? droneNote : ''}</span><kbd>${c.key}</kbd></button>`).join('');
-    const rosterHtml = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.name)}<b>${esc(a.roleLabel || (a.opDef ? a.opDef.role : '步枪手'))}</b></span>`).join('');
+    const rosterHtml = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.callsign || a.name)}<b>${esc(a.roleLabel || (a.opDef ? a.opDef.role : '步枪手'))}</b>${a.persona ? `<em style="font-style:normal;color:var(--amber2);margin-left:3px">${esc(a.persona.traitTag)}</em>` : ''}</span>`).join('');
     const supName = { drone: '侦察无人机', smoke: '战术烟雾', ammo: '弹药空投', turret: '哨戒机枪塔' };
     const supBtns = ['drone', 'smoke', 'ammo', 'turret'].map(k => `<button class="cmd-support-btn ${sup[k] > 0 ? '' : 'empty'}" data-action="support-use" data-kind="${k}" ${sup[k] > 0 ? '' : 'disabled'}><b>${supName[k]}</b><em>×${sup[k] || 0}</em></button>`).join('');
     const focus = BP.Director.focusTargetFromAim();
     const html = `<div class="cmd-shell">
-      <div class="cmd-head"><div class="kicker">小队指挥 // COMMAND WHEEL</div><h2>下达战术指令</h2><p>点击指令，或按数字键 1–6。每条指令消耗 1 指挥点；指挥点每 15 秒恢复 1 点。</p></div>
-      <div class="wheel-wrap">
-        <div class="wheel-center"><span>SQUAD CP</span><b>${p ? p.cp : 0}<small> / ${p ? p.maxCp : 6}</small></b><em>小队指令</em></div>
-        ${cmdBtns}
+      <div class="cmd-head"><div class="kicker">小队指挥 // COMMAND WHEEL 2.0</div><h2>下达战术指令</h2><p>8 种小队指令按数字键 <b>1–8</b> 或点击下达，每条消耗 1 指挥点（每 15 秒恢复 1 点）；右侧可切换指挥条令、释放协同战术并查看 OVERSEER 指令。</p></div>
+      <div class="cmd-layout">
+        <div class="wheel-wrap">
+          <div class="wheel-center"><span>SQUAD CP</span><b>${p ? p.cp : 0}<small> / ${p ? p.maxCp : 7}</small></b><em>8 项指令</em></div>
+          ${cmdBtns}
+        </div>
+        <aside class="cmd-side">
+          <div class="cmd-side-box"><div class="csb-head"><b>指挥条令</b><span>DOCTRINE</span></div>${doctrineControlsHTML()}</div>
+          <div class="cmd-side-box"><div class="csb-head"><b>协同战术</b><span>COMBOS · 2 CP</span></div>${combosHTML()}</div>
+          <div class="cmd-side-box"><div class="csb-head"><b>上级指令</b><span>OVERSEER FRAGO</span></div>${hqDirectiveSideHTML()}</div>
+          <div class="cmd-side-box"><div class="csb-head"><b>指挥链</b><span>CHAIN OF COMMAND</span></div>${chainOfCommandHTML()}</div>
+          <div class="cmd-side-box"><div class="csb-head"><b>小队频道</b><span>SQUAD FEED</span></div><div class="squad-feed">${BP.SquadVoice ? BP.SquadVoice.feedHTML(3) : ''}</div></div>
+        </aside>
       </div>
       <div class="cmd-roster"><span>小队分工 // ROLES</span>${rosterHtml}</div>
       <div class="cmd-supports"><span>支援资产 // SUPPORT</span>${supBtns}</div>
-      <div class="cmd-close">${focus ? `当前准星目标：<b style="color:var(--amber)">${esc(focus.displayName)}</b> · 集火 / 压制将锁定该目标 · ` : ''}按 <kbd>X</kbd> 或 <button data-action="close-command">点击关闭</button> 返回战斗（时间流速 0.15×）</div>
+      <div class="cmd-close">${focus ? `当前准星目标：<b style="color:var(--amber)">${esc(focus.displayName)}</b> · 集火 / 压制 / 包抄将参考该目标 · ` : ''}按 <kbd>X</kbd> 或 <button data-action="close-command">点击关闭</button> 返回战斗（时间流速 0.15×）</div>
     </div>`;
     showOverlay('command', html);
   }
@@ -10469,7 +10850,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function renderOrderOverlay() {
     const p = G.player; const D = BP.Director;
     const sp = G.playerSquadDef || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[G.playerSlot || 0]) || { label: '队员', short: '队员' };
+    const spPersona = BP.getPersona ? BP.getPersona(sp.id || sp.slotId) : null;
     const cmdr = D && D.getCommander ? D.getCommander() : G.aiLeader;
+    const cmdrPersona = cmdr && cmdr.persona ? cmdr.persona : (cmdr && BP.getPersona ? BP.getPersona(cmdr.slotId) : null);
     const o = G.squadOrder;
     const sup = (p && p.supports) || { drone: 0, smoke: 0, ammo: 0, turret: 0 };
     const supName = { drone: '侦察无人机', smoke: '战术烟雾', ammo: '弹药空投', turret: '哨戒机枪塔' };
@@ -10477,14 +10860,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const pct = o && o.active ? Math.round((o.progress || 0) * 100) : 0;
     const orderHtml = (o && o.active)
       ? `<div class="ord-active"><div class="ord-top"><span class="ord-kicker">当前命令 // ACTIVE ORDER</span><b class="ord-time">${Math.ceil(o.timeLeft)}s</b></div><h3>${esc(o.label)}</h3><p>${esc(o.detail || '')}</p><div class="ord-bar"><i style="width:${pct}%"></i></div><div class="ord-foot"><span>执行进度 ${pct}%</span><span>${o.type === 'medic' ? '靠近后按住 F' : o.type === 'drone' ? '按 Z 放飞' : o.type === 'cover' ? '在队长 8 米内停留 4.5 秒' : o.type === 'suppress' ? `已射击 ${Math.min(o.shots || 0, o.needShots || 12)} / ${o.needShots || 12}` : `超时 ${Math.ceil(o.timeLeft)} 秒将计为抗命`}</span></div></div>`
-      : `<div class="ord-active idle"><div class="ord-top"><span class="ord-kicker">等待命令 // STANDBY</span><b class="ord-time">—</b></div><h3>${cmdr ? `${esc(cmdr.roleLabel)} · ${esc(cmdr.name)} 正在观察战场…` : '队长暂时失联，保持位置'}</h3><p>下一道命令会自动出现在左上角与无线电中。可先用支援资产或按 Z 使用岗位技能。</p></div>`;
-    const roster = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.name)}${a.isCommander ? '<b style="color:var(--amber)">队长</b>' : ''}<b>${esc(a.roleLabel || '队员')}</b></span>`).join('');
-    const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.name}` : '队长';
+      : `<div class="ord-active idle"><div class="ord-top"><span class="ord-kicker">等待命令 // STANDBY</span><b class="ord-time">—</b></div><h3>${cmdr ? `${esc(cmdr.roleLabel)} · ${esc(cmdr.callsign || cmdr.name)} 正在观察战场…` : '队长暂时失联，保持位置'}</h3><p>下一道命令会自动出现在左上角与无线电中。可先用支援资产或按 Z 使用岗位技能。</p></div>`;
+    const roster = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.callsign || a.name)}${a.isCommander ? '<b style="color:var(--amber)">队长</b>' : ''}<b>${esc(a.roleLabel || '队员')}</b>${a.persona ? `<em style="font-style:normal;color:var(--amber2);margin-left:3px">${esc(a.persona.traitTag)}</em>` : ''}</span>`).join('');
+    const dep = (G.allies || []).find(a => a.slotId === 'deputy'); const owl = (G.allies || []).find(a => a.slotId === 'rifleman2');
+    const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.callsign || cmdr.name}` : '队长';
+    const personaLine = `<div class="oc-persona">你的个性：<b>${esc(spPersona ? spPersona.personality + '（' + spPersona.traitTag + '）' : sp.label)}</b>${spPersona ? ' — ' + esc(spPersona.traitDesc) : ''}${cmdrPersona ? ` · 队长 ${esc(cmdrPersona.callsign || '')}：<b>${esc(cmdrPersona.personality)}</b>` : ''} · 当前条令：${doctrineBriefHTML()}</div>`;
     const html = `<div class="cmd-shell order-shell">
-      <div class="cmd-head"><div class="kicker">受令面板 // SQUAD ORDER CHAIN</div><h2>接受队长指挥 · ${esc(sp.label)}</h2><p>你不是指挥官：<b style="color:var(--cyan)">${esc(cName)}</b> 会按战场态势用 CPU 实时下令，执行命令可恢复服从度并获得 1 指挥点；超时会扣 12 服从度。</p></div>
+      <div class="cmd-head"><div class="kicker">受令面板 // SQUAD ORDER CHAIN</div><h2>接受队长指挥 · ${esc(sp.label)}</h2><p>你不是指挥官：<b style="color:var(--cyan)">${esc(cName)}</b> 会按战场态势用 CPU 实时下令，执行命令可恢复服从度并获得 1 指挥点；超时会扣 12 服从度。每名队员都有个性，会在无线电和频道中回应。</p></div>
       <div class="ord-wrap">${orderHtml}
-        <div class="ord-chain"><span>指挥链</span><b>上级 OVERSEER</b><i>→</i><b style="color:var(--amber)">${esc(cName)}</b><i>→</i><b style="color:var(--cyan)">你 · ${esc(sp.name || sp.label)}</b><span class="ord-comp">服从度 <b>${G.compliance != null ? G.compliance : 100}</b> / 100</span></div>
+        <div class="ord-chain"><span>指挥链</span><b>上级 OVERSEER</b><i>→</i><b style="color:var(--amber)">${esc(cName)}</b><i>→</i><b style="color:var(--cyan)">你 · ${esc(sp.name || sp.label)}</b>${dep || owl ? `<i>←</i><span style="font-size:10px;color:var(--dim)">A组 ${dep ? esc(dep.callsign) : '—'} / B组 ${owl ? esc(owl.callsign) : '—'}</span>` : ''}<span class="ord-comp">服从度 <b>${G.compliance != null ? G.compliance : 100}</b> / 100</span>${personaLine}</div>
         <div class="ord-tips"><div><kbd>Z</kbd><b>岗位技能：${esc(sp.short)}</b><span>${esc(sp.desc || '')}</span></div><div><kbd>F</kbd><b>靠近倒地队友按住扶起</b><span>卫生员速度更快；任何岗位都可以救起队友。</span></div><div><kbd>X</kbd><b>打开 / 关闭受令面板</b><span>时间流速 0.15×，不会暂停战斗；每道新命令也会在 HUD 左上角与无线电播报。</span></div></div>
+        <div class="tac-feed"><div class="csb-head"><b>小队频道</b><span>SQUAD FEED</span></div><div class="squad-feed">${BP.SquadVoice ? BP.SquadVoice.feedHTML(3) : ''}</div></div>
       </div>
       <div class="cmd-roster"><span>小队分工 // ROLES（含你共 ${G.allies.length + 1} 人）</span>${roster}</div>
       <div class="cmd-supports"><span>支援资产 // SUPPORT</span>${supBtns}</div>
@@ -10776,9 +11162,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (G.playerIsLeader) {
         setText('soKicker', '指挥链 // SQUAD COMMANDER');
         setText('soTitle', `你是指挥官${spDef ? ' · ' + spDef.name : ''}`);
-        setText('soDetail', '按 X 下达推进/固守/集火/压制/撤退/无人机打击 · Z「稳住射击」');
+        setText('soDetail', '按 X 下达 8 种指令、3 项条令与协同战术 · Z「稳住射击」');
         const t = el('soTimer'); if (t) t.textContent = '';
-        setBar('soBar', 100); setText('soMeta', `队员 ${G.allies.length} 人听令 · 按 X 指挥`);
+        setBar('soBar', 100); setText('soMeta', `队员 ${G.allies.length} 人听令 · 服从度 ${G.compliance != null ? G.compliance : 100} · 按 X 指挥`);
       } else {
         const so = G.squadOrder; const cmdr = BP.Director && BP.Director.getCommander ? BP.Director.getCommander() : G.aiLeader;
         setText('soKicker', `队长命令 // ${cmdr ? cmdr.roleLabel : 'SQUAD ORDER'}`);
@@ -10801,12 +11187,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       state.hudTelT = G.time + 0.9;
       if (BP.Theater) { const th = BP.Theater.metrics(); setText('hsAir', '空优 ' + th.air + '%'); setText('hsSea', '制海 ' + th.sea + '%'); setText('hsLand', '陆控 ' + th.land + '%'); }
       setText('hudCicText', BP.Theater ? BP.Theater.currentFeed(1) : '联合战区链路已建立');
+      const hd = el('hqDirective'), hdD = G.hqDirective;
+      if (hd) {
+        const showHd = !!(hdD && D.stageActive && G.mode === 'playing');
+        toggleClass(hd, 'hidden', !showHd);
+        if (showHd) {
+          const cur = D.directiveValue ? Math.min(hdD.target, Math.max(0, D.directiveValue(hdD.metric) - hdD.baseline)) : 0;
+          setText('hqdTitle', hdD.title); setText('hqdDesc', hdD.desc + ' · 奖励 ' + hdD.reward);
+          setText('hqdPct', hdD.done ? '完成' : cur + '/' + hdD.target);
+          setBar('hqdBar', (hdD.done ? 1 : (hdD.progress || 0)) * 100);
+          toggleClass(hd, 'done', !!hdD.done);
+        }
+      }
     }
     // squad
     setText('hudSquadTitle', G.allies.length >= 9 ? `特种小队 · 10 人 · ${G.playerSquadDef ? G.playerSquadDef.short : '队长'}` : G.allies.length >= 4 ? '满编小队 · 5 人 · 分工协同' : '火力组 · 3 人');
     // v6 perf: cache row DOM refs & skip unchanged writes (was 27 querySelectors + 18 writes per frame)
     if (!state.allyRows) state.allyRows = Array.from(document.querySelectorAll('#allyList .ally-row')).map(row => ({
-      row, nameEl: row.querySelector('.ally-name'), cmdEl: row.querySelector('.ally-cmd'), barEl: row.querySelector('.ally-bar b'), last: { n: '', c: '', b: '', show: null }
+      row, nameEl: row.querySelector('.ally-name'), cmdEl: row.querySelector('.ally-cmd'), barEl: row.querySelector('.ally-bar b'), last: { n: '', c: '', b: '', show: null, pt: '' }
     }));
     const allyRows = state.allyRows;
     for (let i = 0; i < allyRows.length; i++) {
@@ -10817,6 +11215,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const SHORT_ROLE = { leader: '组长', heavy: '重武器', at: '反装甲', drone: '无人机', medic: '卫生员', marksman: '精确', breacher: '爆破', rifleman: '步枪' };
       const nm = a.name + ' · ' + (SHORT_ROLE[a.roleId] || a.roleLabel || (a.opDef ? a.opDef.role : ''));
       if (L.n !== nm) { L.n = nm; if (R.nameEl) R.nameEl.textContent = nm; }
+      const pt = a.persona ? `${a.persona.personality}（${a.persona.traitTag}）· ${a.persona.traitName}：${a.persona.traitDesc}` : '';
+      if (L.pt !== pt) { L.pt = pt; R.row.title = pt; }
       const cm = a.downed ? '倒地 ' + Math.ceil(a.downT) + 's' : a.displayState;
       if (L.c !== cm) { L.c = cm; if (R.cmdEl) R.cmdEl.textContent = cm; }
       const bw = clamp(a.hp / a.maxHp * 100, 0, 100).toFixed(0) + '%';
@@ -10944,6 +11344,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       case 'tac-fire-select': if (BP.JointOps) { BP.JointOps.lastKind = ds.kind; BP.JointOps.ensureTarget(); refreshTacticalDOM(); drawTactical(); } break;
       case 'tac-fire-go': tryTacFire(ds.kind || (BP.JointOps && BP.JointOps.lastKind)); break;
       case 'tac-order': { const ok = BP.Director.issueCommand(ds.cmd); if (ok) { refreshTacticalDOM(); drawTactical(); } break; }
+      case 'set-doctrine': {
+        const ok = BP.Director.setDoctrine(ds.key, ds.val);
+        if (ok) { if (G.mode === 'tactical') { refreshTacticalDOM(); drawTactical(); } else if (G.mode === 'command') { if (G.playerIsLeader) renderCommandOverlay(); else renderOrderOverlay(); } }
+        break;
+      }
+      case 'use-combo': {
+        const ok = BP.Director.useCombo(ds.combo);
+        if (ok) { if (G.mode === 'tactical') { refreshTacticalDOM(); drawTactical(); } else if (G.mode === 'command') renderCommandOverlay(); }
+        break;
+      }
       case 'close-command': closeTransient('command'); break;
       case 'command-issue': issueCommandFromWheel(ds.cmd); break;
       case 'support-use': useSupportFromWheel(ds.kind); break;
@@ -10974,9 +11384,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     state.overlay.addEventListener('change', e => { if (e.target.matches('[data-setting]')) onSettingInput(e.target); });
     // Prevent right-click context menu anywhere in game overlays
     window.addEventListener('contextmenu', e => e.preventDefault());
-    // command wheel hotkeys 1-5
+    // command wheel hotkeys 1-8 (tactical keeps 1-6 for orders, 7-0 reserved for joint fires)
     window.addEventListener('keydown', e => {
-      if (G.mode === 'command' && /^Digit[1-6]$/.test(e.code)) { e.preventDefault(); const idx = parseInt(e.code.slice(-1), 10) - 1; if (COMMANDS[idx]) issueCommandFromWheel(COMMANDS[idx].id); }
+      if (G.mode === 'command' && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); const idx = parseInt(e.code.slice(-1), 10) - 1; if (COMMANDS[idx]) issueCommandFromWheel(COMMANDS[idx].id); }
       if (G.mode === 'tactical' && /^Digit[0-9]$/.test(e.code)) {
         e.preventDefault(); const n = e.code.slice(-1);
         if (n >= '1' && n <= '6') { if (G.playerIsLeader) { const c = COMMANDS[parseInt(n, 10) - 1]; if (c && BP.Director.issueCommand(c.id)) { refreshTacticalDOM(); drawTactical(); } } }
@@ -13240,7 +13650,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 /* ===== 13_command.js ===== */
 /* ==========================================================================
-   13_command.js  v0.10 Joint Theater Command layer
+   13_command.js  v0.10/v0.11 Joint Theater Command layer
    - Theater: live campaign metrics, sector picture, shared map renderer, CIC feed
    - Ambient: animated 3D battlefield panorama for menu / command hub
    - JointOps: satellite ISR, 155mm artillery, J-20 strike and AEGIS-7 naval gunfire
@@ -13366,7 +13776,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       // corner labels
       x.fillStyle = '#e8f2f3'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'left'; x.fillText(opts && opts.title ? opts.title : 'LIVE THEATER // PORT AZURE', 12, 19);
-      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.10', 12, ch - 10);
+      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.11', 12, ch - 10);
       x.textAlign = 'right'; x.fillStyle = '#ffc24a'; x.fillText('◆ NEXT OP', cw - 12, 19);
       x.fillStyle = 'rgba(160,195,202,.8)'; x.fillText(`FRIENDLY ${bases.filter(b => b.owner === 'friendly').length + bases.filter(b => b.owner === 'enemy' && cp(b.id)).length} / ${bases.length}`, cw - 12, ch - 10);
       // corner brackets
@@ -13671,6 +14081,461 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   BP.Theater = Theater;
   BP.JointOps = JointOps;
+})();
+
+/* ===== 14_personas.js ===== */
+/* ==========================================================================
+   14_personas.js  v0.11 — Living squad: personalities, banter, doctrines, FRAGO
+   ========================================================================== */
+(function () {
+  'use strict';
+  const BP = window.BP;
+  const { G, clamp, esc, rand, choose } = BP;
+
+  // --------------------------------------------------------------------------
+  // 10-man roster personalities (keyed by SQUAD_POSITIONS slot id)
+  // --------------------------------------------------------------------------
+  const PERSONAS = {
+    leader: {
+      slotId: 'leader', callsign: '顾锋', en: 'GLACIER', traitTag: '定海',
+      personality: '定海神针', traitName: '不动如山',
+      traitDesc: '队长在场时全队换弹速度 +8%；你担任队长时指挥点上限 +1。',
+      motto: '阵脚不乱，队伍就不会散。',
+      bio: '前陆战侦察营连长，带过两届国际侦察兵竞赛队。话少，习惯把最危险的位置留给自己。',
+      likes: '准时、简洁的无线电、热咖啡', dislikes: '无谓冒险、临阵慌乱', bond: 'deputy',
+      bondNote: '与副队长楚澜搭档七年，一个下令、一个补位，几乎不用多说第二句。',
+      voice: {
+        ack: ['收到，按这个节奏打。', '明白，各就各位。', '命令清楚，执行。'],
+        contact: ['接敌，稳住阵线。', '前沿有动静，别慌。'],
+        kill: ['目标清除，继续警戒。', '干掉一个，别松劲。'],
+        down: ['我中弹了……楚澜，队伍交给你！'],
+        revive: ['还能打，回到位置。'],
+        banter: ['保持间距，别都挤在一起。', '检查弹药和队形，下一波不会等我们。']
+      }
+    },
+    deputy: {
+      slotId: 'deputy', callsign: '楚澜', en: 'LEDGER', traitTag: '缜密',
+      personality: '第二大脑', traitName: '备份指挥官',
+      traitDesc: '她在场时小队服从度恢复 +20%；队长倒下后由她无缝接替指挥。',
+      motto: '队长看前面，我盯着所有人。',
+      bio: '参谋军官出身，记忆力和地图感惊人，能背出全队每把枪的弹匣余量。',
+      likes: '有序的频道、整理情报、薄荷糖', dislikes: '重复犯错、含糊的口令', bond: 'leader',
+      bondNote: '顾锋的老搭档，也是唯一敢当面纠正队长的人。',
+      voice: {
+        ack: ['收到，我来盯两翼。', '明白，已经同步给各组。', '指令确认，执行。'],
+        contact: ['注意，有敌情。', '目标出现，上报指挥席。'],
+        kill: ['命中，威胁下降。', '确认击杀，继续观察。'],
+        down: ['我倒下了……别管我，先完成任务！'],
+        revive: ['数据还在，继续指挥。'],
+        banter: ['顾锋，你的侧翼空了半米。', '全队报数，确认弹匣。']
+      }
+    },
+    heavy: {
+      slotId: 'heavy', callsign: '磐石', en: 'ANVIL', traitTag: '厚道',
+      personality: '人形掩体', traitName: '铁壁压制',
+      traitDesc: '重机枪压制力 +12%，受到的伤害 -4%，生命 +10。',
+      motto: '我在这儿，火线就别想过去。',
+      bio: '前重装步兵班机枪手，臂力惊人。平常笑呵呵，一上机枪就像换了个人。',
+      likes: '大份热饭、擦枪油味、实在人', dislikes: '浪费弹药、花架子', bond: 'medic',
+      bondNote: '总被白鸽念叨旧伤，嘴上嫌烦，却每次都老老实实伸手换药。',
+      voice: {
+        ack: ['来了来了，机枪就位！', '收到，我压住他们。', '明白，看我的。'],
+        contact: ['听见没？他们踩到石子了。', '前面有人影，我来压！'],
+        kill: ['压住了，继续走！', '哈哈哈，还想探头？'],
+        down: ['我……得歇一下……'],
+        revive: ['没事，皮糙肉厚。'],
+        banter: ['白鸽，我肩膀那点旧伤不碍事。', '谁帮我递个弹链？算了，我自己来。']
+      }
+    },
+    at: {
+      slotId: 'at', callsign: '拒马', en: 'PIKE', traitTag: '暴躁',
+      personality: '一点就炸', traitName: '猎车本能',
+      traitDesc: '反装甲火箭冷却 -12%，对载具伤害 +10%。',
+      motto: '铁皮壳子，一发不够就两发。',
+      bio: '脾气比火箭尾焰还冲，见到装甲目标会两眼放光。写检讨的次数全队第一。',
+      likes: '大口径、直来直去、辣味口粮', dislikes: '拖泥带水、官僚腔调', bond: 'breacher',
+      bondNote: '和破门凑在一起就是移动的爆破现场，楚澜对此很头疼。',
+      voice: {
+        ack: ['收到！看我把他们轰上天。', '来活了，炸就完事！', '明白，火药上膛。'],
+        contact: ['终于有动静了！', '敌人在哪？给我个方向！'],
+        kill: ['漂亮，下一个！', '听见那声没？这就是效率。'],
+        down: ['该死，火箭筒还没打完……'],
+        revive: ['帮我扶一下，我还能轰。'],
+        banter: ['破门，你那手雷离我远点！', '什么时候让我炸坦克啊？']
+      }
+    },
+    drone: {
+      slotId: 'drone', callsign: '蜂眼', en: 'HIVE', traitTag: '话痨',
+      personality: '电子话痨', traitName: '全频段在线',
+      traitDesc: '单兵侦察无人机冷却 -15%，更频繁地播报敌情。',
+      motto: '只要频道没静默，敌人就藏不住。',
+      bio: '电子信息专业的无线狂人，能一边操作无人机一边解说战况，语速快到需要副队长打断。',
+      likes: '满格信号、新电池、被叫“老师”', dislikes: '无线电静默、电磁干扰', bond: 'marksman',
+      bondNote: '总想撬开鹰眼的嘴，整个小队只有他能让冷面射手多说两句。',
+      voice: {
+        ack: ['收到收到，链路已接入！', '明白，我盯着热源图像。', '指令收到，数据同步中。'],
+        contact: ['有热源！我看到了！', '信号异常——是敌人！'],
+        kill: ['目标信号消失，漂亮！', '击杀确认，数据回传。'],
+        down: ['哎呀，我的图传……中断了……'],
+        revive: ['设备重启完成，继续值班。'],
+        banter: ['鹰眼，鹰眼，听到请回答？……好吧。', '诸位，我刚截到一段敌人频道，杂音很大但很有趣。']
+      }
+    },
+    medic: {
+      slotId: 'medic', callsign: '白鸽', en: 'DOVE', traitTag: '温柔',
+      personality: '护犊子', traitName: '战地白衣',
+      traitDesc: '治疗量 +15%，扶起队友时速度更快。',
+      motto: '谁也不许倒在我前面。',
+      bio: '临床急救出身，说话轻声细语，但一旦有人受伤会突然变得非常凶。',
+      likes: '干净的绷带、薄荷茶、大家平安', dislikes: '逞强不吭声、浪费急救包', bond: 'heavy',
+      bondNote: '嘴上叫磐石“大块头”，却总把最厚的那卷绷带留给他。',
+      voice: {
+        ack: ['收到，药箱已经背好。', '明白，我会盯着大家的。', '好，随时能救人。'],
+        contact: ['有人受伤吗？先找掩体！', '别硬冲，先护住自己！'],
+        kill: ['我讨厌开枪……但没办法。', '威胁解除，我去检查伤员。'],
+        down: ['对不起……药箱……交给你们了……'],
+        revive: ['包扎好了，慢一点动。'],
+        banter: ['磐石，肩膀别硬扛，过来换药。', '游隼，头盔带系好，说了多少遍。']
+      }
+    },
+    marksman: {
+      slotId: 'marksman', callsign: '鹰眼', en: 'TALON', traitTag: '冷静',
+      personality: '冷面观察手', traitName: '一息一弹',
+      traitDesc: '对集火目标伤害 +8%，远距离射击更稳定。',
+      motto: '风、距离、呼吸。剩下的交给扳机。',
+      bio: '射手出身，惜字如金。别人聊天时他在数风速，别人吃饭时他还在擦瞄准镜。',
+      likes: '安静、无风天气、精确的弹道', dislikes: '废话、抖动、被催着开枪', bond: 'drone',
+      bondNote: '和蜂眼是极端反差组合：一个说个不停，一个只回“嗯”。',
+      voice: {
+        ack: ['收到。', '明白，射界已清。', '嗯，交给我。'],
+        contact: ['目标确认。', '距离合适，可以打。'],
+        kill: ['命中。', '下一个。'],
+        down: ['视线……丢失……'],
+        revive: ['谢谢，镜没歪。'],
+        banter: ['……嗯。', '风向变了，左侧有尘。']
+      }
+    },
+    breacher: {
+      slotId: 'breacher', callsign: '破门', en: 'RAM', traitTag: '爆裂',
+      personality: '火爆脾气', traitName: '开路先锋',
+      traitDesc: '爆炸物伤害 +10%，清掩体与近距离突击更强。',
+      motto: '没有门是一块炸药解决不了的。',
+      bio: '工兵出身，痴迷各种爆破方式，口头禅是“退后，我来”。据说他的背包里永远有“多余”的雷管。',
+      likes: '巨响、清晰的破门口令、肉罐头', dislikes: '磨蹭、哑弹、被当成普通步兵', bond: 'at',
+      bondNote: '和拒马互为爆破搭子，两人在一起时楚澜会默默把掩体加厚。',
+      voice: {
+        ack: ['收到！炸开口子！', '明白，手雷准备好了。', '来，让我给他们开个门。'],
+        contact: ['有敌人？让开，我来！', '交火！听我口令退后！'],
+        kill: ['响不响？这才叫干活。', '清理完毕，继续走！'],
+        down: ['雷管……别碰我的包……'],
+        revive: ['咳，还没炸够呢。'],
+        banter: ['拒马，下次让我先来一发。', '谁看见我的备用雷管了？']
+      }
+    },
+    rifleman1: {
+      slotId: 'rifleman1', callsign: '游隼', en: 'SWIFT', traitTag: '乐天',
+      personality: '阳光新兵', traitName: '轻装快跑',
+      traitDesc: '移动速度 +5%，在高压下仍保持轻快节奏。',
+      motto: '跟紧队长，多练几次就会了！',
+      bio: '队里最年轻的成员，第一次上战场却兴奋多过紧张。跑得快，嘴也快，喜欢记每个人的习惯。',
+      likes: '夜宵、听老兵讲故事、新装备', dislikes: '拖后腿、被叫小孩、沉闷气氛', bond: 'rifleman2',
+      bondNote: '总缠着夜枭问东问西，后者虽然不搭理，但每次都会默默等他跟上。',
+      voice: {
+        ack: ['好嘞，马上到位！', '明白！跟紧你！', '收到，看我跑得快不快。'],
+        contact: ['来了来了！三点钟方向？', '敌人！我看到了！'],
+        kill: ['中了！我打中了！', '耶，配合漂亮！'],
+        down: ['我……我还能跑……'],
+        revive: ['谢谢，下次我一定更小心。'],
+        banter: ['夜枭哥，你以前真的一个人守过整晚？', '今天打完这仗，回去吃火锅吧！']
+      }
+    },
+    rifleman2: {
+      slotId: 'rifleman2', callsign: '夜枭', en: 'OWL', traitTag: '寡言',
+      personality: '夜猫子', traitName: '暗处老手',
+      traitDesc: '换弹速度 +8%，担任 B 组组长，沉着老练。',
+      motto: '天黑之后，才是我的白天。',
+      bio: '沉默寡言的老兵，习惯夜间行动，视力极好。没人知道他的全名，也没人见过他慌乱。',
+      likes: '夜色、安静、旧式指北针', dislikes: '刺眼灯光、喧闹、空谈', bond: 'rifleman1',
+      bondNote: 'B 组组长，游隼的“半个师傅”，嘴上嫌吵，行动上永远照应。',
+      voice: {
+        ack: ['收到。', '明白，B 组跟上。', '行，按计划走。'],
+        contact: ['暗处有人。', '目标在移动。'],
+        kill: ['清除。', '安静了。'],
+        down: ['……视线模糊。'],
+        revive: ['没事，继续。'],
+        banter: ['游隼，脚步放轻。', '夜里行动，眼睛比枪重要。']
+      }
+    }
+  };
+
+  // Two-line exchanges between bonded teammates (shown as radio + squad feed)
+  const BOND_BANTER = [
+    { pair: ['leader', 'deputy'], lines: ['顾锋，全队弹匣我核对过了，还够打两轮。', '好，按你的表来。'] },
+    { pair: ['leader', 'deputy'], lines: ['你还记得上次在雨林里，我们也是这么打的。', '记得。那次你欠我半壶咖啡。'] },
+    { pair: ['heavy', 'medic'], lines: ['白鸽，我真没事，这点擦伤……', '磐石，坐下。别让我说第三遍。'] },
+    { pair: ['heavy', 'medic'], lines: ['大块头，把背挺直，我看看伤口。', '行行行，听你的。'] },
+    { pair: ['at', 'breacher'], lines: ['拒马，前面那辆铁皮归我了！', '破门，那是坦克，归我的火箭！'] },
+    { pair: ['at', 'breacher'], lines: ['我数三下，一起扔。', '数什么数，直接炸！'] },
+    { pair: ['drone', 'marksman'], lines: ['鹰眼，十一点方向热源，看到了吗？', '……看到了。别吵。'] },
+    { pair: ['drone', 'marksman'], lines: ['嘿，鹰眼，你说句话呗？', '在瞄准。'] },
+    { pair: ['rifleman1', 'rifleman2'], lines: ['夜枭哥，你眼睛怎么练的？', '少玩手机，多睡觉。'] },
+    { pair: ['rifleman1', 'rifleman2'], lines: ['打完这仗，我请你吃夜宵！', '……先活到打完。'] }
+  ];
+
+  // --------------------------------------------------------------------------
+  // Doctrine definitions (ROE / formation / posture)
+  // --------------------------------------------------------------------------
+  const DOCTRINE_DEFS = {
+    roe: [
+      { id: 'balanced', name: '均衡交火', short: '均衡', desc: '标准射速与精度，按战场情况自由开火。' },
+      { id: 'steady', name: '精准点射', short: '点射', desc: '小队伤害 +6%、压制 +10%，射速略降。' },
+      { id: 'storm', name: '火力全开', short: '压制', desc: '小队射速 +12%、压制 +15%，伤害略降。' }
+    ],
+    formation: [
+      { id: 'auto', name: '自动队形', short: '自动', desc: '狭窄地形自动纵队，其余情况楔形突击。' },
+      { id: 'wedge', name: '楔形', short: '楔形', desc: '标准突击楔形，兼顾正面火力与两翼。' },
+      { id: 'line', name: '散兵线', short: '散兵线', desc: '宽正面散兵线，适合开阔地搜索推进。' },
+      { id: 'file', name: '纵队', short: '纵队', desc: '单列纵队，适合室内、栈桥与狭道。' }
+    ],
+    posture: [
+      { id: 'balanced', name: '均衡姿态', short: '均衡', desc: '移速、火力与防御保持均衡。' },
+      { id: 'assault', name: '突击姿态', short: '突击', desc: '移速 +10%、伤害 +5%，但受到的伤害 +5%。' },
+      { id: 'defensive', name: '稳守姿态', short: '稳守', desc: '受伤 -10%、压制 +10%，移速 -5%。' }
+    ]
+  };
+  const DEFAULT_DOCTRINE = { roe: 'balanced', formation: 'auto', posture: 'balanced' };
+  function defaultDoctrine() { return { ...DEFAULT_DOCTRINE }; }
+  function ensureDoctrine() {
+    if (!G.squadDoctrine) G.squadDoctrine = defaultDoctrine();
+    const d = G.squadDoctrine;
+    if (!DOCTRINE_DEFS.roe.some(x => x.id === d.roe)) d.roe = 'balanced';
+    if (!DOCTRINE_DEFS.formation.some(x => x.id === d.formation)) d.formation = 'auto';
+    if (!DOCTRINE_DEFS.posture.some(x => x.id === d.posture)) d.posture = 'balanced';
+    return d;
+  }
+  function doctrineDef(key, id) { return (DOCTRINE_DEFS[key] || []).find(x => x.id === id) || null; }
+
+  // Squad combos (cost CP, shared cooldown)
+  const COMBOS = [
+    { id: 'blitz', name: '协同突击', short: '突击', cost: 2, cd: 22, desc: '全队获得 7 秒火力增益，并集火准星/最近目标。' },
+    { id: 'bulwark', name: '铁壁防线', short: '防线', cost: 2, cd: 26, desc: '全队立即补充 25 护甲并转入固守，持续 6 秒压制。' },
+    { id: 'triage', name: '战地急救', short: '急救', cost: 2, cd: 30, desc: '治疗所有存活队友，并缩短倒地队友的等待时间。' }
+  ];
+
+  // --------------------------------------------------------------------------
+  // HQ Directives (FRAGO): rotating theatre-level objectives from OVERSEER
+  // --------------------------------------------------------------------------
+  const DIRECTIVES = [
+    { id: 'suppress', title: '压住敌人的头', metric: 'suppressBursts', target: 16, desc: '小队完成 16 次压制射击', reward: 'CP +1' },
+    { id: 'teamkill', title: '清剿前沿火力点', metric: 'allyKills', target: 3, desc: 'AI 队友击毙 3 名敌军', reward: 'CP +1' },
+    { id: 'recon', title: '让战场透明', metric: 'uavSorties', target: 1, desc: '放飞 1 次侦察无人机', reward: 'CP +1' },
+    { id: 'orders', title: '保持指挥顺畅', metric: 'ordersCompleted', target: 2, desc: '完成 2 次小队指令 / 受令', reward: 'CP +1' },
+    { id: 'atwork', title: '解除装甲威胁', metric: 'atRockets', target: 1, desc: '反装甲手发射 1 枚火箭', reward: 'CP +1' }
+  ];
+
+  function getPersona(slotIdOrDef) {
+    if (!slotIdOrDef) return null;
+    const id = typeof slotIdOrDef === 'string' ? slotIdOrDef : (slotIdOrDef.id || slotIdOrDef.slotId);
+    return PERSONAS[id] || null;
+  }
+
+  // Gameplay modifiers derived from persona + doctrine. Cheap; pure scalar math.
+  function personaMods(a) {
+    const d = ensureDoctrine();
+    const m = {
+      moveMul: 1, dmgMul: 1, fireRateMul: 1, reloadMul: 1, dmgTakenMul: 1,
+      vehicleDmgMul: 1, focusDmgMul: 1, suppressMul: 1, healMul: 1,
+      uavCdMul: 1, rocketCdMul: 1, blastMul: 1, reviveMul: 1
+    };
+    const id = a ? (a.slotId || (a.persona && a.persona.slotId) || '') : '';
+    if (G.allies && G.allies.some(x => x && x.alive && !x.downed && x.slotId === 'leader')) m.reloadMul *= 0.92;
+    switch (id) {
+      case 'heavy': m.suppressMul *= 1.12; m.dmgTakenMul *= 0.96; break;
+      case 'at': m.rocketCdMul *= 0.88; m.vehicleDmgMul *= 1.10; break;
+      case 'drone': m.uavCdMul *= 0.85; break;
+      case 'medic': m.healMul *= 1.15; m.reviveMul *= 1.10; break;
+      case 'marksman': m.focusDmgMul *= 1.08; break;
+      case 'breacher': m.blastMul *= 1.10; break;
+      case 'rifleman1': m.moveMul *= 1.05; break;
+      case 'rifleman2': m.reloadMul *= 0.92; break;
+      case 'deputy': m.dmgMul *= 1.04; break;
+      default: break;
+    }
+    if (d.roe === 'steady') { m.dmgMul *= 1.06; m.suppressMul *= 1.10; m.fireRateMul *= 0.94; }
+    else if (d.roe === 'storm') { m.fireRateMul *= 1.12; m.suppressMul *= 1.15; m.dmgMul *= 0.97; }
+    if (d.posture === 'assault') { m.moveMul *= 1.10; m.dmgMul *= 1.05; m.dmgTakenMul *= 1.05; }
+    else if (d.posture === 'defensive') { m.moveMul *= 0.95; m.dmgTakenMul *= 0.90; m.suppressMul *= 1.10; }
+    return m;
+  }
+
+  // --------------------------------------------------------------------------
+  // SquadVoice: personality radio, feed, banter, acknowledgements
+  // --------------------------------------------------------------------------
+  const SquadVoice = {
+    reset() {
+      G.squadFeed = [];
+      G.squadComboCd = { blitz: 0, bulwark: 0, triage: 0 };
+      this._cool = {};
+      this._lastImportant = -99;
+      this._lastCmd = -99;
+      this._lastBanter = -99;
+      this._banterT = rand(24, 34);
+      this._contactIdx = 0;
+      this._banterIdx = 0;
+    },
+    feed(speaker, text) {
+      if (!G.squadFeed) G.squadFeed = [];
+      G.squadFeed.push({ t: Math.round(G.runTime || 0), speaker: String(speaker || '小队频道'), text: String(text || '') });
+      while (G.squadFeed.length > 24) G.squadFeed.shift();
+    },
+    speaker(a) {
+      if (!a) return '小队频道';
+      const tn = a.teamName || (a.team === 0 ? 'A组' : 'B组');
+      return `${tn} · ${a.callsign || (a.persona && a.persona.callsign) || a.name}`;
+    },
+    aliveSlot(slotId) {
+      return (G.allies || []).find(a => a.alive && !a.downed && a.slotId === slotId) || null;
+    },
+    cool(key, sec) {
+      const t = G.runTime || 0;
+      if (t - (this._cool[key] === undefined ? -99 : this._cool[key]) < sec) return false;
+      this._cool[key] = t; return true;
+    },
+    sayPersona(a, text, ms = 2300, opts = {}) {
+      const sp = this.speaker(a);
+      this.feed(sp, text);
+      if (opts.radio !== false) {
+        BP.radio(sp, text, ms);
+        if (G.squadStats) G.squadStats.radios = (G.squadStats.radios || 0) + 1;
+      }
+      if (G.squadStats) G.squadStats.personaLines = (G.squadStats.personaLines || 0) + 1;
+    },
+    pickVoiceLine(a, kind) {
+      const p = a && a.persona; if (!p || !p.voice) return '';
+      const arr = p.voice[kind];
+      if (!arr || !arr.length) return '';
+      return arr[(a.index + (this._cool['v_' + kind] || 0)) % arr.length];
+    },
+    // Player (commander) issues an order -> a couple of squad members respond in character.
+    onCommand(cmd, focus, opts = {}) {
+      this._lastCmd = G.runTime || 0; this._lastImportant = G.runTime || 0;
+      const alive = (G.allies || []).filter(a => a.alive && !a.downed && a.persona);
+      if (!alive.length) return;
+      // Prefer the specialist most relevant to the command
+      const prefer = cmd === 'drone' ? 'drone' : cmd === 'flank' ? 'rifleman2' : cmd === 'recon' ? 'marksman'
+        : cmd === 'hold' ? 'heavy' : cmd === 'retreat' ? 'medic' : cmd === 'focus' ? 'at' : 'rifleman1';
+      let first = alive.find(a => a.slotId === prefer) || alive[0];
+      if (first.slotId === 'leader' && alive.length > 1) first = alive.find(a => a.slotId !== 'leader') || first;
+      const line = this.pickVoiceLine(first, 'ack');
+      this._cool['v_ack'] = (this._cool['v_ack'] || 0) + 1;
+      if (line) this.sayPersona(first, line, opts.ms || 2200);
+      // Second personality quip goes to the feed only (avoid stomping radio).
+      if (alive.length > 1) {
+        const second = alive[(alive.indexOf(first) + 1 + (alive.length > 2 ? 1 : 0)) % alive.length];
+        const l2 = this.pickVoiceLine(second, 'ack');
+        if (l2) this.feed(this.speaker(second), l2);
+      }
+    },
+    // AI commander issues an order to the player (member mode)
+    onAiOrder(cmdr, o) {
+      this._lastImportant = G.runTime || 0;
+      const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.callsign || cmdr.name}` : '队长';
+      this.feed(cName, o.radio || o.label || '');
+      const dep = this.aliveSlot('deputy'), owl = this.aliveSlot('rifleman2');
+      const relay = (cmdr && cmdr.slotId === 'leader') ? dep : owl;
+      if (relay && relay.persona) {
+        const line = this.pickVoiceLine(relay, 'ack');
+        if (line) this.feed(this.speaker(relay) + ' · 转达', line);
+      }
+    },
+    onOrderComplete(ok, cmdr) {
+      const cName = cmdr ? `${cmdr.roleLabel} · ${cmdr.callsign || cmdr.name}` : '队长';
+      this.feed(cName, ok ? '受令确认，继续下一步。' : '未按令执行，记录在案。');
+      const actor = { 0: 'deputy', 1: 'rifleman2' }[Math.floor(Math.random() * 2)];
+      const a = this.aliveSlot(actor); if (a && a.persona && this.cool('order_' + actor, 9)) {
+        this.feed(this.speaker(a), this.pickVoiceLine(a, ok ? 'ack' : 'banter') || '');
+      }
+    },
+    // Used by SquadTactics when contact begins
+    contactCall(threat, clock, dist) {
+      const alive = (G.allies || []).filter(a => a.alive && !a.downed && a.persona);
+      if (!alive.length) return null;
+      const a = alive[(this._contactIdx++) % alive.length];
+      const p = a.persona;
+      const line = (p.voice.contact && p.voice.contact[(this._contactIdx + a.index) % p.voice.contact.length]) || '接敌！';
+      const over = this.aliveSlot('leader') && a.slotId !== 'leader' ? this.aliveSlot('leader') : null;
+      const text = `${line.replace(/[。！!]+$/, '')}！${clock} 点方向，${dist} 米，${threat.displayName}！`;
+      this.feed(this.speaker(a), text);
+      if (G.squadStats) { G.squadStats.radios = (G.squadStats.radios || 0) + 1; G.squadStats.personaLines = (G.squadStats.personaLines || 0) + 1; }
+      return { speaker: '小队频道 · ' + a.callsign, ack: text, over };
+    },
+    onDown(a) {
+      const p = a && a.persona; const line = (p && p.voice.down && p.voice.down[0]) || '我中弹了，暂时失去战斗力！';
+      this.feed(this.speaker(a), line);
+      return line;
+    },
+    onRevive(a) {
+      const p = a && a.persona; const line = (p && p.voice.revive && p.voice.revive[0]) || '已重新投入战斗。';
+      this.feed(this.speaker(a), line);
+    },
+    onKill(ally, target) {
+      if (!ally || !ally.persona) return;
+      if (!this.cool('kill_' + ally.index, 12)) return;
+      const p = ally.persona; const arr = p.voice.kill || []; if (!arr.length) return;
+      const line = arr[Math.floor(Math.random() * arr.length)];
+      this.feed(this.speaker(ally), `${line}${target ? '（' + target.displayName + '）' : ''}`);
+      if (Math.random() < 0.35) BP.toast(`${ally.callsign || ally.name}：${line}`, 'info', 1700);
+    },
+    update(dt) {
+      if (G.mode !== 'playing' || !G.player || G.player.dead) return;
+      if (!G.squadFeed) this.reset();
+      // Shared cooldown decay for combos
+      if (G.squadComboCd) for (const k of Object.keys(G.squadComboCd)) if (G.squadComboCd[k] > 0) G.squadComboCd[k] = Math.max(0, G.squadComboCd[k] - dt);
+      this._banterT -= dt; if (this._banterT > 0) return;
+      this._banterT = rand(26, 40);
+      if (G.runTime - this._lastImportant < 12) return;
+      if (G.squadOrder && G.squadOrder.active && G.squadOrder.timeLeft < 9) return;
+      const combat = !!(G.squadTactics && G.squadTactics.combat);
+      if (combat && Math.random() < 0.55) return; // keep chatter mostly in lulls
+      // Prefer a bonded pair exchange if both are alive; otherwise a solo quip.
+      const pairStart = this._banterIdx++ % BOND_BANTER.length;
+      for (let k = 0; k < BOND_BANTER.length; k++) {
+        const b = BOND_BANTER[(pairStart + k) % BOND_BANTER.length];
+        const a1 = this.aliveSlot(b.pair[0]), a2 = this.aliveSlot(b.pair[1]);
+        if (!a1 || !a2) continue;
+        this.feed(this.speaker(a1), b.lines[0]); this.feed(this.speaker(a2), b.lines[1]);
+        BP.radio(`${this.speaker(a1)} → ${a2.callsign}`, `${b.lines[0]}  「${b.lines[1]}」`, 3600);
+        this._lastImportant = G.runTime; this._lastBanter = G.runTime;
+        if (G.squadStats) G.squadStats.banter = (G.squadStats.banter || 0) + 1;
+        return;
+      }
+      const alive = (G.allies || []).filter(a => a.alive && !a.downed && a.persona);
+      if (!alive.length) return;
+      const a = alive[Math.floor(Math.random() * alive.length)];
+      const arr = (a.persona.voice.banter || []); if (!arr.length) return;
+      const line = arr[Math.floor(Math.random() * arr.length)];
+      this.sayPersona(a, line, 3000);
+      this._lastImportant = G.runTime; this._lastBanter = G.runTime;
+    },
+    feedHTML(n = 4) {
+      const rows = (G.squadFeed || []).slice(-n).map(f => `<div class="sf-row"><em>${String(Math.max(0, f.t)).padStart(3, '0')}s</em><b>${esc(f.speaker)}</b><span>${esc(f.text)}</span></div>`).join('');
+      return rows || '<div class="sf-empty">频道静默 · 等待接敌或指令</div>';
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // Extra helpers exported to other modules / UI
+  // --------------------------------------------------------------------------
+  BP.PERSONAS = PERSONAS;
+  BP.DOCTRINE_DEFS = DOCTRINE_DEFS;
+  BP.COMBOS = COMBOS;
+  BP.DIRECTIVES = DIRECTIVES;
+  BP.defaultDoctrine = defaultDoctrine;
+  BP.ensureDoctrine = ensureDoctrine;
+  BP.doctrineDef = doctrineDef;
+  BP.getPersona = getPersona;
+  BP.personaMods = personaMods;
+  BP.SquadVoice = SquadVoice;
 })();
 
 </script>

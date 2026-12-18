@@ -118,6 +118,7 @@
       this.roleId = loadout.playerRoleId || (this.isLeader ? 'leader' : 'rifleman');
       this.roleLabel = loadout.playerRoleLabel || (this.isLeader ? '队长' : '步枪手');
       this.roleSkillMax = this.roleId === 'drone' ? 22 : this.roleId === 'medic' ? 24 : 20;
+      if (this.isLeader) { this.maxCp = 7; this.cp = Math.min(this.maxCp, this.cp + 1); }
       if (this.roleId === 'heavy') { this.armor += 20; this.maxArmor += 20; }
       if (this.roleId === 'medic') { this.stims += 1; }
       if (this.roleId === 'at') { this.grenades += 1; }

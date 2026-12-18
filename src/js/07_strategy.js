@@ -452,8 +452,8 @@
   // v8: 10-man special-forces roster. Any slot can be chosen by the player.
   // Slot 0 = commander (issues orders with X); slots 1-9 = team members who receive orders from the AI commander.
   const SQUAD_POSITIONS = [
-    { slot: 0, id: 'leader', roleId: 'leader', callsign: '顾锋', name: '队长 · 顾锋', short: '队长', label: '队长 / 总指挥', desc: '指挥全队：X 下达 6 种指令 · Z「稳住射击」减后坐力', passive: '全队火力 +8%，指挥点上限更高' },
-    { slot: 1, id: 'deputy', roleId: 'leader', callsign: '楚澜', name: '副队长 · 楚澜', short: '副队长', label: '副队长 / A组组长', desc: '接受队长命令；Z 口令稳住射击；队长倒下时接替指挥', passive: '与队长同享稳定口令' },
+    { slot: 0, id: 'leader', roleId: 'leader', callsign: '顾锋', name: '队长 · 顾锋', short: '队长', label: '队长 / 总指挥', desc: '指挥全队：X 下达 8 种指令、3 项条令与协同战术 · Z「稳住射击」减后坐力', passive: '全队火力 +8%，指挥点上限 +1', groupLeader: true },
+    { slot: 1, id: 'deputy', roleId: 'leader', callsign: '楚澜', name: '副队长 · 楚澜', short: '副队长', label: '副队长 / A组组长', groupLeader: true, desc: '接受队长命令；Z 口令稳住射击；队长倒下时接替指挥', passive: '与队长同享稳定口令' },
     { slot: 2, id: 'heavy', roleId: 'heavy', callsign: '磐石', name: '重武器手 · 磐石', short: '重武器', label: '重武器手', desc: '接受队长命令；Z 架枪压制 6 秒，后坐力 -48%，额外 20 护甲', passive: '轻机枪后坐力 -16%，护甲 +20' },
     { slot: 3, id: 'at', roleId: 'at', callsign: '拒马', name: '反装甲手 · 拒马', short: '反装甲', label: '反装甲手', desc: '接受队长命令；优先处理坦克/舰艇；Z 补充 1 发破甲火箭', passive: '额外 1 枚手雷' },
     { slot: 4, id: 'drone', roleId: 'drone', callsign: '蜂眼', name: '无人机操控手 · 蜂眼', short: '无人机', label: '无人机操控手', desc: '接受队长命令；Z 放飞单兵侦察无人机标记敌情', passive: '单兵侦察机 CD 22 秒' },
@@ -461,7 +461,7 @@
     { slot: 6, id: 'marksman', roleId: 'marksman', callsign: '鹰眼', name: '精确射手 · 鹰眼', short: '精确射手', label: '精确射手', desc: '接受队长命令；Z 屏息 4 秒稳住后坐力与散布', passive: '远距离击杀更稳定' },
     { slot: 7, id: 'breacher', roleId: 'breacher', callsign: '破门', name: '爆破手 · 破门', short: '爆破手', label: '爆破手', desc: '接受队长命令；Z 追加 1 枚破片手雷清掩体', passive: '额外 1 枚手雷' },
     { slot: 8, id: 'rifleman1', roleId: 'rifleman', callsign: '游隼', name: '步枪手 · 游隼', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' },
-    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' }
+    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手 / B组组长', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力', groupLeader: true }
   ];
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
   MISSIONS_BY_ID[PATROL_MISSION.id] = PATROL_MISSION;
