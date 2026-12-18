@@ -817,11 +817,14 @@
     const controlsRows = [
       ['移动', 'W A S D'], ['视角', '鼠标'], ['开火', '鼠标左键'], ['开镜（按住，可改为切换）', '鼠标右键'], ['换弹', 'R'], ['检视武器', 'I'],
       ['切换主 / 副武器', '1 / 2'], ['上一把武器', 'Q'], ['滚轮切枪', '滚轮'], ['手雷', 'G'], ['近战', 'V'], ['交互 / 接入终端', '按住 F'],
-      ['冲刺', 'Shift'], ['滑铲（冲刺中）', 'Ctrl'], ['蹲伏', 'C'], ['跳跃', 'Space'], ['战地刺激剂', 'H'], ['干员技能', 'E'],
+      ['冲刺', 'Shift'], ['滑铲（冲刺中）', 'Ctrl'], ['蹲伏（按住）', 'C'], ['卧倒 / 起身', 'B'], ['跳跃', 'Space'], ['战地刺激剂（止血）', 'H'], ['干员技能', 'E'],
+      ['临场决策（选项 1 / 2 / 3）', '7 / 8 / 9'],
       ['联合作战指挥台（选点呼叫联合火力 / 小队指令）', 'Tab'], ['指挥轮', 'X'], ['暂停并释放指针', 'Esc']
     ];
     const controlTable = `<div class="controls-table">${controlsRows.map(r => `<tr><td>${r[0]}</td><td><kbd>${r[1]}</kbd></td></tr>`).join('')}</div>`;
     const controlsTab = `
+      ${selectRow('difficulty', '战斗难度', '新兵：敌人反应慢 0.32 秒、散布与伤害明显降低，额外护甲与刺激剂（推荐首次游玩）；老兵：标准；硬核：敌人更快更准更痛。', [['recruit', '新兵（推荐）'], ['veteran', '老兵'], ['hardcore', '硬核']])}
+      ${switchRow('tacticalHints', '战术提示', '在 HUD 上提示"该用集火 / 该卧倒 / 该止血"等新手引导文案。')}
       ${rangeRow('sensitivity', '鼠标灵敏度', '视角转动速度。默认 1.00；修改后立即生效并保存。')}
       ${switchRow('invertY', 'Y 轴反转', '开启后鼠标向上移动会让视角向下。')}
       ${switchRow('adsToggle', '开镜切换模式', '关闭为按住右键开镜；开启后按一下右键切换开 / 关镜。')}
@@ -899,7 +902,12 @@
             <div class="stat-tile"><span>队友助攻击杀</span><b>${res.assists}</b></div><div class="stat-tile"><span>队友倒地</span><b>${res.allyDowns}</b></div>
             <div class="stat-tile"><span>摧毁轻掩体</span><b>${res.coversDestroyed}</b></div><div class="stat-tile"><span>Boss 击倒</span><b>${res.bossKills}</b></div>
             <div class="stat-tile"><span>发射子弹</span><b>${res.shots}</b></div><div class="stat-tile"><span>指挥 / 支援</span><b>${res.cpSpent} / ${res.supportsUsed}</b></div>
+            <div class="stat-tile"><span>指挥威信</span><b class="${res.authority < 40 ? 'amber' : ''}">${res.authority != null ? res.authority : 70}</b></div>
+            <div class="stat-tile"><span>临场决策</span><b>${res.decisions || 0}</b></div>
+            <div class="stat-tile"><span>被放弃的队员</span><b class="${res.abandoned ? 'amber' : ''}">${res.abandoned || 0}</b></div>
+            <div class="stat-tile"><span>最高复仇率</span><b>${res.grudgeMax || 0}</b></div>
           </div>
+          ${res.decisionLog && res.decisionLog.length ? `<div class="res-decisions"><b>决策记录</b>${res.decisionLog.map(d => `<span><em>${String(Math.floor(d.t / 60)).padStart(2, '0')}:${String(d.t % 60).padStart(2, '0')}</em>${esc(d.text)}</span>`).join('')}</div>` : ''}
         </div>
         <div class="res-card"><h4>任务奖励 <span>REWARDS</span></h4>
           <div class="reward-line"><div class="rl-l"><i style="background:var(--cyan)"></i>玩家经验</div><div class="rl-r">+${res.xpGain} XP</div></div>
@@ -1488,6 +1496,23 @@
     setText('hudOperatorName', p.opDef ? p.opDef.name.split(' / ')[0] : '干员'); setText('hudOperatorRole', p.opDef ? p.opDef.role : '');
     setText('hudArmorVal', Math.round(Math.max(0, p.armor))); setText('hudStims', p.stims);
     const segs = el('hudArmorSegs'); if (segs) { const v = Math.max(0, p.armor) / 25; for (let i = 0; i < 4; i++) { const c = segs.children[i]; if (!c) continue; c.className = v >= i + 1 ? 'on' : (v > i + 0.02 ? 'part' : ''); } }
+    // v0.12 姿态 / 伤情 / 威信
+    const stEl = el('hudStance');
+    if (stEl) {
+      const mode = p.prone ? 'prone' : p.crouched ? 'crouch' : 'stand';
+      const label = p.prone ? '卧倒' : p.crouched ? '蹲伏' : p.sprinting ? '冲刺' : '站立';
+      if (state.stanceLabel !== label) { state.stanceLabel = label; stEl.innerHTML = `<b>B</b> ${label}`; }
+      if (state.stanceMode !== mode) { state.stanceMode = mode; stEl.className = `status-chip stance ${mode}`; }
+    }
+    const injEl = el('hudInjury');
+    if (injEl) {
+      const label = ['状态 完好', '轻伤 · 减速', '重伤 · 流血中', '濒危 · 立即止血'][p.injury || 0];
+      const cls = p.injury >= 3 ? 'bad' : p.injury >= 1 ? 'warn' : '';
+      if (state.injLabel !== label) { state.injLabel = label; injEl.textContent = label; }
+      if (state.injCls !== cls) { state.injCls = cls; injEl.className = `status-chip injury ${cls}`; }
+    }
+    const auEl = el('hudAuthority');
+    if (auEl) { const a = Math.round(G.authority != null ? G.authority : 70); if (state.authV !== a) { state.authV = a; auEl.textContent = a; auEl.style.color = a < 35 ? '#ff8a76' : ''; } }
     // weapon
     const w = p.weapon; const sw = p.slotWeapon || w; const ws = sw.s || w.s;
     const reloading = w.state === 'reloading' || (p.isSwitching && p.weapons[p.switchState.to] && p.weapons[p.switchState.to].state === 'reloading');

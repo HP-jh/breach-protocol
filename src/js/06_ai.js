@@ -530,7 +530,7 @@
     enterCombat(pos, reaction = 0.35, fromSound = false) {
       if (!this.alive) return;
       const wasIdle = this.state === 'idle' || this.state === 'search';
-      this.state = 'combat'; this.spotted = true; this.reaction = Math.max(this.reaction, reaction);
+      this.state = 'combat'; this.spotted = true; this.reaction = Math.max(this.reaction, reaction) + ((G.mods && G.mods.enemyReactAdd) || 0);
       this.lastKnown.set(pos.x, pos.y + 1.2, pos.z); if (!fromSound) this.lastSeen = G.runTime;
       if (this.state === 'search') this.reaction = reaction;
       if (wasIdle) {
@@ -1271,9 +1271,9 @@
         const px = m.x + dirx * t - cx, py = m.y + diry * t - cy, pz = m.z + dirz * t - cz; const d2 = px * px + py * py + pz * pz;
         return d2 <= r * r ? { t, d: Math.sqrt(d2) } : null;
       };
-      const headY = p.pos.y + (p.sliding ? 0.72 : p.eyeHeight * 0.93);
-      const bodyY = p.pos.y + (p.sliding ? 0.45 : p.crouched ? 0.72 : 0.98);
-      const bodyR = p.crouched ? 0.42 : 0.46;
+      const headY = p.pos.y + (p.prone ? 0.38 : p.sliding ? 0.72 : p.eyeHeight * 0.93);
+      const bodyY = p.pos.y + (p.prone ? 0.22 : p.sliding ? 0.45 : p.crouched ? 0.72 : 0.98);
+      const bodyR = p.prone ? 0.36 : p.crouched ? 0.42 : 0.46;
       const hh = testSphere(p.pos.x, headY, p.pos.z, 0.24);
       const hb = testSphere(p.pos.x, bodyY, p.pos.z, bodyR);
       if (hb && hb.t < wT + 0.05) { hit = hb; hitHead = false; }
@@ -1516,6 +1516,8 @@
       const baseArmor = ({ leader: 60, heavy: 72, at: 55, drone: 40, medic: 50, marksman: 40, breacher: 60, rifleman: 50 })[this.roleId] || 50;
       if (this.slotId === 'heavy') { this.hp = baseHp + 10; this.maxHp = baseHp + 10; } else { this.hp = baseHp; this.maxHp = baseHp; }
       this.armor = baseArmor; this.alive = true; this.downed = false; this.downT = 0;
+      // v0.12: 队员受伤状态与"复仇率"（grudge 越高越激进，但更不听指挥）
+      this.wounded = false; this.immobile = false; this.grudge = 0; this.abandoned = false; this.carried = false;
       this.path = []; this.pathIdx = 0; this.pathTimer = rand(0, .5); this.anchor = this.pos.clone(); this.holdPos = this.pos.clone();
       this.coverPoint = null; this.coverTimer = rand(0, .8); this.excludeCover = new Set();
       this.target = null; this.fireTimer = rand(.2, .8); this.walkPhase = rand(0, 6); this.moving = false; this.stuckT = 0;
@@ -1535,6 +1537,9 @@
     }
     get displayState() {
       if (this.downed) return '倒地';
+      if (this.abandoned) return '失联';
+      if (this.immobile) return '重伤·无法行动';
+      if (this.wounded) return '负伤';
       if (this.roleId === 'medic' && this.medicT > 0) return '救治中';
       if (this.reloadT > 0) return this.teamName + '·换弹';
       if (this.roleId === 'heavy' && this.squadRole === 'overwatch') return this.teamName + '·机枪压制';
@@ -1559,6 +1564,15 @@
       if (BP.personaMods) dmg *= BP.personaMods(this).dmgTakenMul;
       let toArmor = Math.min(this.armor, dmg * 0.5); this.armor -= toArmor; dmg -= toArmor;
       this.hp -= dmg;
+      // v0.12: 队员负伤/失去行动能力分级（轻伤减准度，重伤爬行，无法行动会触发队长决策）
+      const r = this.hp / this.maxHp;
+      this.wounded = r < 0.35;
+      if (r < 0.13 && !this.immobile) {
+        this.immobile = true;
+        BP.toast(`${this.name} 重伤 · 已无法自主行动`, 'danger', 3000);
+        this.radioCall('我动不了了……腿被打断了，队长，我需要有人拖我一把！');
+        if (BP.Decisions) BP.Decisions.triggerWounded(this);
+      }
       if (this.hp <= 0) {
         this.hp = 0; this.downed = true; this.downT = 15; this.path = []; this.target = null; this.releaseCover(); this.reloadT = 0;
         if (G.stats) G.stats.allyDowns = (G.stats.allyDowns || 0) + 1;
@@ -1614,6 +1628,18 @@
       if (this.downed) {
         this.downT -= dt * (this.roleId === 'medic' ? 1.35 : 1); this.group.rotation.x = damp(this.group.rotation.x, -Math.PI / 2, 4, dt); this.group.position.y = damp(this.group.position.y, this.pos.y + 0.18, 4, dt);
         if (this.downT <= 0) this.revive(); return;
+      }
+      // v0.12: 重伤队员只能原地趴着打，不能跟队移动；被拖拽时贴着玩家
+      if (this.immobile || this.abandoned) {
+        this.path = []; this.moving = false;
+        if (this.carried && G.player) {
+          const nx = G.player.pos.x + Math.sin(G.player.yaw + 1.7) * 1.1, nz = G.player.pos.z + Math.cos(G.player.yaw + 1.7) * 1.1;
+          const nf = BP.navNearestFree ? BP.navNearestFree(nx, nz, 3) : { x: nx, z: nz };
+          this.pos.x = damp(this.pos.x, nf.x, 6, dt); this.pos.z = damp(this.pos.z, nf.z, 6, dt);
+        }
+        this.group.position.copy(this.pos); this.group.rotation.x = damp(this.group.rotation.x, this.abandoned ? -Math.PI / 2 : -0.9, 4, dt);
+        if (this.radioT <= 0 && !this.abandoned) { this.radioT = 9; this.radioCall(this.carried ? '我还能撑住，别停下！' : '我动不了了，队长……别把我留在这儿。'); }
+        return;
       }
       // timers
       this.pathTimer -= dt; this.fireTimer -= dt; this.coverTimer -= dt; this.reloadCd -= dt; this.radioT -= dt; this.atCallT -= dt; this.skillCd = Math.max(0, this.skillCd - dt); if (this.buffT > 0) { this.buffT -= dt; this.skillCd = Math.min(this.skillCd, 1.0); }
@@ -1867,6 +1893,8 @@
         const armT = !!(t.isVehicle || t.isBoat);
         const leaderAlive = G.allies.some(x => x.alive && !x.downed && x.roleId === 'leader');
         let dmg = this.dmgBody * (head ? 1.55 : 1) * (suppressMode ? 0.62 : 1) * (G.command === 'focus' ? 1.25 : 1) * (this.buffT > 0 ? 1.2 : 1) * (this.weaponId === 'dmr' ? 1.08 : 1) * ((G.mods && G.mods.allyDmgMul) || 1);
+        // v0.12: 威信（服从与协同）与复仇率（队员个性）共同影响输出
+        dmg *= (0.9 + clamp((G.authority != null ? G.authority : 70), 0, 100) / 500) * (1 + clamp(this.grudge || 0, 0, 100) / 600) * (this.wounded ? 0.86 : 1);
         if (leaderAlive) dmg *= 1.08;
         if (pm) { dmg *= pm.dmgMul; if (G.command === 'focus' && G.focusTarget === t) dmg *= pm.focusDmgMul; }
         if (armT) { dmg *= this.roleId === 'heavy' ? 0.75 : 0.45; if (pm) dmg *= pm.vehicleDmgMul; }
@@ -2205,6 +2233,7 @@
       G.squadDoctrine = BP.ensureDoctrine ? BP.ensureDoctrine() : { roe: 'balanced', formation: 'auto', posture: 'balanced' };
       G.hqDirective = null; G.hqDirectiveCount = 0;
       if (BP.SquadVoice) BP.SquadVoice.reset();
+      if (BP.Decisions) BP.Decisions.reset();
       SquadTactics.reset();
       FX.reset();
       if (BP.Jungle) BP.Jungle.reset();
@@ -2375,6 +2404,8 @@
       const slotDef = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[slotIdx]) || { slot: 0, roleId: 'leader', label: '队长', callsign: '顾锋', name: '队长 · 顾锋', short: '队长' };
       G.playerSlot = slotIdx; G.playerIsLeader = slotIdx === 0; G.playerRoleId = slotDef.roleId; G.playerRoleLabel = slotDef.label; G.playerSquadDef = slotDef; G.aiLeader = null;
       G.squadOrder = null; G.compliance = 100; G.orderStats = this.orderStats; G.orderSeq = 0;
+      // v0.12: 威信与临场决策从本场开始重置
+      G.authority = 70; G.decisionLog = []; G.decisionsUsed = 0; G.dragT = 0; G.dragMate = null;
       loadout.playerSlot = slotIdx; loadout.isLeader = G.playerIsLeader; loadout.playerRoleId = slotDef.roleId; loadout.playerRoleLabel = slotDef.label;
       // Player
       if (!G.player) G.player = new BP.Player();
@@ -2556,6 +2587,7 @@
       this.updateSquadOrder(dt);
       if (BP.SquadVoice) BP.SquadVoice.update(dt);
       this.updateHqDirective(dt);
+      if (BP.Decisions) BP.Decisions.update(dt);
       if (G.world && G.world.updateEnvironment) G.world.updateEnvironment(dt);
       if (BP.Jungle) BP.Jungle.update(dt);
       if (BP.Warfare) BP.Warfare.update(dt);

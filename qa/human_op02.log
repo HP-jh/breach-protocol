@@ -1,0 +1,33 @@
+boot {'booted': True, 'v': '0.12.0', 'errs': 0}
+seed {'completed': {'silent': True}, 'xp': 538, 'level': 2}
+deploy {'mission': 'harbor', 'ins': 0, 'op': 'assault'}
+launched {'mode': 'playing', 'mission': 'harbor', 'stage': 0, 'allies': 9, 'diff': 'recruit'}
+[   0.5s] stage 0 capture 压制西仓库入口（控制点 A）
+[   0.5s] st0/capture p=0 hp=100+125 ammo=41/150 objD=30.8 en=6 tgt=None@None K=0 hit=0/0 cp=5 auth=70 inj=0 down=0
+[   1.6s] 决策卡: 敌军投降 · 步枪兵 / surrender
+[   3.5s] 决策选择: 接受投降，绑了带走 -> true
+[   5.5s] st0/capture p=0 hp=100+125 ammo=37/150 objD=12.8 en=1 tgt=None@None K=3 hit=4/4 cp=3 auth=75 inj=0 down=0
+[  10.5s] st0/capture p=0.736 hp=100+125 ammo=36/150 objD=4.1 en=0 tgt=None@None K=4 hit=5/5 cp=3 auth=75 inj=0 down=0
+[  13.5s] stage 1 capture 夺取集装箱堆场（控制点 B）
+[  15.5s] st1/capture p=0 hp=100+125 ammo=36/150 objD=35.8 en=7 tgt=突击兵@31.8 K=5 hit=5/5 cp=3 auth=75 inj=0 down=0
+[  20.5s] st1/capture p=0 hp=90+99 ammo=36/150 objD=35.8 en=7 tgt=突击兵@40.6 K=5 hit=5/5 cp=3 auth=75 inj=0 down=0
+[  25.5s] st1/capture p=0 hp=90+99 ammo=36/150 objD=35.8 en=7 tgt=突击兵@40.6 K=5 hit=5/5 cp=3 auth=75 inj=0 down=0
+[  30.5s] st1/capture p=0 hp=79+74 ammo=36/150 objD=35.8 en=7 tgt=步枪兵@25.6 K=5 hit=5/5 cp=3 auth=75 inj=0 down=0
+[  35.5s] st1/capture p=0 hp=87+74 ammo=32/150 objD=21.9 en=4 tgt=重装兵@26.9 K=6 hit=8/9 cp=2 auth=75 inj=0 down=0
+[  40.5s] st1/capture p=0 hp=87+66 ammo=16/183 objD=21.9 en=3 tgt=重装兵@21.2 K=7 hit=19/25 cp=2 auth=75 inj=1 down=0
+[  45.5s] st1/capture p=0.408 hp=68+41 ammo=12/183 objD=4.4 en=3 tgt=None@None K=7 hit=19/29 cp=2 auth=75 inj=1 down=0
+[  50.5s] st1/capture p=1 hp=57+25 ammo=41/154 objD=4.4 en=2 tgt=None@None K=8 hit=19/29 cp=2 auth=75 inj=1 down=0
+[  51.0s] stage 2 capture 控制南侧指挥站（控制点 C）
+[  55.5s] st2/capture p=0 hp=97+0 ammo=38/154 objD=35.9 en=10 tgt=「铁砧」主战坦克@10 K=8 hit=19/32 cp=2 auth=75 inj=0 down=0
+[  60.5s] st2/capture p=0 hp=75+18 ammo=34/187 objD=35.1 en=9 tgt=「鹞鹰」察打无人机@0.1 K=9 hit=23/36 cp=2 auth=75 inj=1 down=0
+[  65.5s] st2/capture p=0 hp=56+0 ammo=28/187 objD=32 en=7 tgt=步枪兵@10.7 K=10 hit=24/42 cp=2 auth=75 inj=1 down=0
+[  70.5s] st2/capture p=0 hp=67+0 ammo=26/187 objD=28 en=6 tgt=None@None K=10 hit=26/44 cp=1 auth=75 inj=1 down=0
+[  71.0s] 决策卡: 你自己也快撑不住了 / triage
+[  72.9s] 决策选择: 让白鸽冒险过来 -> true
+[  75.5s] st2/capture p=0 hp=85+0 ammo=22/187 objD=22.4 en=5 tgt=步枪兵@28.7 K=11 hit=30/48 cp=2 auth=78 inj=0 down=0
+[  80.5s] st2/capture p=0 hp=100+18 ammo=19/325 objD=5.9 en=2 tgt=None@None K=13 hit=33/51 cp=1 auth=78 inj=0 down=0
+[  85.5s] st2/capture p=0.7 hp=100+125 ammo=41/325 objD=3.4 en=1 tgt=None@None K=13 hit=35/53 cp=2 auth=78 inj=0 down=0
+[  89.3s] stage 3 extract 前往东南停机坪撤离
+[  90.5s] st3/extract p=0 hp=96+120 ammo=40/373 objD=18.3 en=6 tgt=步枪兵@12.2 K=13 hit=36/54 cp=2 auth=78 inj=0 down=0
+[  95.5s] st3/extract p=0 hp=93+115 ammo=34/469 objD=16 en=2 tgt=突击兵@4.7 K=16 hit=41/60 cp=2 auth=78 inj=0 down=0
+FINAL {"result": {"success": true, "rating": "S", "score": 403, "time": 99.91666666666353, "kills": 16, "headshots": 0, "accuracy": 0.6885245901639344, "damage": 3895, "damageTaken": 424, "objectives": 4, "assists": 12, "allyDowns": 0, "authority": 78, "decisions": 2, "abandoned": 0, "grudgeMax": 0, "decisionLog": [{"t": 3, "text": "决策「敌军投降 · 步枪兵」→ 接受投降，绑了带走"}, {"t": 3, "text": "接受投降：威信 +5（75）"}, {"t": 3, "text": "接受投降：服从度 +3（100）"}, {"t": 3, "text": "接受投降：卫生员 · 白鸽 复仇率 -6（0）"}, {"t": 73, "text": "决策「你自己也快撑不住了」→ 让白鸽冒险过来"}, {"t": 73, "text": "让卫生员冒险：威信 +3（78）"}], "nextMission": "blackout", "nextMissionName": "断线"}, "errs": [], "real_elapsed": 47.1}

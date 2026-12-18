@@ -17,8 +17,8 @@
   }
 
   const $ = BP.$;
-  const WALK = 5.4, SPRINT = 8.2, CROUCH = 3.0, SLIDE_START = 10.4, GRAVITY = 17.5, JUMP = 5.65, STEP = 0.44;
-  const H_STAND = 1.78, H_CROUCH = 1.2, RADIUS = 0.34, EYE_STAND = 1.68, EYE_CROUCH = 1.08, EYE_SLIDE = 0.84;
+  const WALK = 5.4, SPRINT = 8.2, CROUCH = 3.0, PRONE = 1.35, SLIDE_START = 10.4, GRAVITY = 17.5, JUMP = 5.65, STEP = 0.44;
+  const H_STAND = 1.78, H_CROUCH = 1.2, H_PRONE = 0.62, RADIUS = 0.34, EYE_STAND = 1.68, EYE_CROUCH = 1.08, EYE_PRONE = 0.40, EYE_SLIDE = 0.84;
   const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), tmpV3 = new THREE.Vector3();
   const raycaster = new THREE.Raycaster();
 
@@ -63,7 +63,9 @@
     constructor() {
       this.pos = new THREE.Vector3(0, 0, -36); this.vel = new THREE.Vector3();
       this.yaw = 0; this.pitch = 0; this.onGround = true;
-      this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false; this.slideT = 0; this.slideCd = 0; this.slideDir = new THREE.Vector3();
+      this.crouched = false; this.crouchAmt = 0; this.prone = false; this.proneAmt = 0; this.standT = 0; this.sprinting = false; this.sliding = false; this.slideT = 0; this.slideCd = 0; this.slideDir = new THREE.Vector3();
+      // v0.12 受伤状态：0 完好 / 1 轻伤 / 2 重伤 / 3 濒危；staggerT 为受击僵直
+      this.injury = 0; this.bleed = 0; this.staggerT = 0; this.injuryShown = 0;
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2;
       this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
       this.weapons = { primary: null, sidearm: null }; this.current = 'primary'; this.lastSlot = 'sidearm';
@@ -93,8 +95,11 @@
     get weapon() { return this.weapons[this.current]; }
     get slotWeapon() { return this.weapons[this.switchState ? this.switchState.to : this.current]; }
     get isSwitching() { return !!this.switchState; }
-    get height() { return this.crouchAmt > 0.45 ? H_CROUCH : H_STAND; }
-    get eyeHeight() { return this.sliding ? EYE_SLIDE : lerp(EYE_STAND, EYE_CROUCH, clamp(this.crouchAmt, 0, 1)); }
+    get height() { return this.proneAmt > 0.5 ? H_PRONE : (this.crouchAmt > 0.45 ? H_CROUCH : H_STAND); }
+    get eyeHeight() { return this.sliding ? EYE_SLIDE : this.proneAmt > 0.5 ? EYE_PRONE : lerp(EYE_STAND, EYE_CROUCH, clamp(this.crouchAmt, 0, 1)); }
+    // v0.12: 伤员减速系数（轻伤 0.92 / 重伤 0.78 / 濒危 0.6），拖拽队友再乘 0.85
+    get injurySpeedMul() { const base = this.injury <= 0 ? 1 : this.injury === 1 ? 0.92 : this.injury === 2 ? 0.78 : 0.6; return base * (G.dragT > 0 ? 0.85 : 1); }
+    get injurySpreadMul() { return this.injury <= 0 ? 1 : this.injury === 1 ? 1.06 : this.injury === 2 ? 1.24 : 1.45; }
 
     spawn(loadout, insertion, operatorId) {
       this.loadout = loadout; this.operatorId = operatorId || loadout.operator || 'assault';
@@ -117,7 +122,8 @@
         }
       }
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2; this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
-      this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false; this.slideCd = 0; this.onGround = true;
+      this.crouched = false; this.crouchAmt = 0; this.prone = false; this.proneAmt = 0; this.standT = 0; this.sprinting = false; this.sliding = false; this.slideCd = 0; this.onGround = true;
+      this.injury = 0; this.bleed = 0; this.staggerT = 0;
       this.shotTimer = 0; this.adsT = 0; this.adsActive = false; this.switchState = null; this.meleeCd = 0; this.meleeT = -1; this.grenadeCd = 0; this.autoReloadDelay = 0;
       this.bobPhase = 0; this.bobAmp = 0; this.landDip = 0; this.landVel = 0; this.shake = 0; this.suppressed = 0; this.damageDirs = [];
       this.lastDamageAt = -99; this.inCombatAt = -99; this.healing = 0; this.healRate = 0; this.dead = false;
@@ -144,6 +150,12 @@
       if (this.operatorId === 'support') { this.stims += 1; this.skillMax = 26; }
       if (this.operatorId === 'expert') { this.skillMax = 28; }
       this.stims += (loadout.extraStims || 0);
+      // v0.12 新兵难度补给：额外护甲与一支刺激剂（只在招募档生效）
+      if (G.mods && G.mods.recruit) {
+        const ab = G.mods.playerArmorBonus || 0; this.armor += ab; this.maxArmor += ab;
+        this.stims += (G.mods.playerStimBonus || 0);
+      }
+      this.injury = 0; this.bleed = 0; this.staggerT = 0; this.prone = false; this.proneAmt = 0; this.standT = 0;
 
       // Build weapon runtimes
       const pStats = BP.computeWeaponStats(loadout.primary, loadout.atts || {});
@@ -194,8 +206,24 @@
       if (sourcePos) this.addDamageDir(sourcePos);
       if (toArmor > 6) AudioSys.shieldHit(); AudioSys.hurt();
       BP.uiDamageFlash && BP.uiDamageFlash(amount + toArmor);
+      // v0.12: 重击僵直 + 受伤分级 + 流血
+      if (amount + toArmor >= 26) { this.staggerT = Math.max(this.staggerT, clamp((amount + toArmor) / 90, 0.18, 0.75)); this.sprinting = false; }
+      this.updateInjury(true);
       if (this.hp <= 0) this.die();
       return amount + toArmor;
+    }
+    updateInjury(hit) {
+      const r = this.hp / this.maxHp;
+      const tier = r > 0.7 ? 0 : r > 0.4 ? 1 : r > 0.14 ? 2 : 3;
+      if (tier > this.injury && BP.toast) {
+        const label = ['完好', '轻伤 · 移动与换弹变慢', '重伤 · 持续流血，按 H 止血', '濒危 · 立刻找掩体使用刺激剂'][tier];
+        BP.toast(`状态：${label}`, tier >= 2 ? 'danger' : 'warn', 2600);
+        if (tier >= 2 && BP.radio) BP.radio('卫生员 · 白鸽', tier >= 3 ? '你伤得太重了，先找掩体！我马上过来！' : '你中弹在流血，先按 H 止血，别硬顶！', 2600);
+      }
+      if (tier < this.injury && BP.toast && tier === 0) BP.toast('状态恢复：行动能力正常', 'good', 1600);
+      this.injury = tier;
+      this.bleed = tier >= 2 ? (tier === 3 ? 1.35 : 0.55) : 0;
+      if (this.healing > 0 && this.bleed > 0) this.bleed *= 0.35;
     }
     addDamageDir(sourcePos) {
       const dx = sourcePos.x - this.pos.x, dz = sourcePos.z - this.pos.z;
@@ -213,7 +241,7 @@
     }
     useStim() {
       if (this.dead || this.stims <= 0 || this.healing > 0 || this.hp >= this.maxHp - 1) { if (this.stims <= 0) BP.toast('刺激剂已耗尽', 'warn'); return false; }
-      this.stims--; this.stats.stimsUsed++; this.healing = 1.8; this.healRate = 28; AudioSys.heal(); BP.toast('使用战地刺激剂 +50 生命', 'good', 1500); return true;
+      this.stims--; this.stats.stimsUsed++; this.healing = 1.8; this.healRate = 28; this.bleed = 0; this.updateInjury(false); AudioSys.heal(); BP.toast('使用战地刺激剂 +50 生命 · 已止血', 'good', 1500); return true;
     }
     useSkill() {
       if (this.dead || this.skillCd > 0) return false;
@@ -415,7 +443,7 @@
       const moveK = (this.sprinting ? 1.25 : 1) * (this.onGround ? 1 : 1.28);
       const adsK = lerp(1, 0.68, this.adsT) * (this.skillBuffT > 0 ? 0.7 : 1) * roleK * braceK;
       const pattern = [-0.18, 0.46, -0.82, 0.95, -0.36, 0.62, -1.0, 0.74, -0.48, 0.24, 0.86, -0.66][bi % 12];
-      const dp = s.recoilPitch * ramp * firstK * adsK * moveK * (this.crouched && this.onGround ? 0.78 : 1);
+      const dp = s.recoilPitch * ramp * firstK * adsK * moveK * (this.prone ? 0.55 : this.crouched && this.onGround ? 0.78 : 1) * (this.injury >= 2 ? 1.18 : 1) * (this.staggerT > 0 ? 1.3 : 1);
       const dy = (s.recoilYaw * adsK * pattern * (s.auto ? 0.95 : 1) + rand(-0.14, 0.14) * s.recoilYaw * adsK) * ramp * moveK;
       this.pitch = clamp(this.pitch + dp, -1.45, 1.45); this.yaw += dy;
       // Only ~56% of the climb is auto-recovered after the burst: the shooter must re-aim, as in real fire.
@@ -446,7 +474,7 @@
     }
     fireSpecialShot(s, w, baseDir, right, up, muzzlePos) {
       const D = BP.Director; const rec = 1 - 0.22 * this.adsT;
-      const dp = s.recoilPitch * 0.82 * rec * (this.crouched ? 0.82 : 1) * (this.braceT > 0 ? 0.55 : 1);
+      const dp = s.recoilPitch * 0.82 * rec * (this.prone ? 0.62 : this.crouched ? 0.82 : 1) * (this.braceT > 0 ? 0.55 : 1);
       const dy = s.recoilYaw * (Math.random() * 2 - 1) * 0.85 * rec;
       this.pitch = clamp(this.pitch + dp, -1.45, 1.45); this.yaw += dy;
       this.recoilDebtP += dp * 0.3; this.recoilDebtY += dy * 0.3;
@@ -479,12 +507,14 @@
       const speed = Math.hypot(this.vel.x, this.vel.z);
       let sp = lerp(s.spreadHip, s.spreadAds, ads);
       sp += clamp(speed / 8.2, 0, 1) * s.moveSpread * lerp(1, 0.55, ads);
+      if (this.prone && this.onGround) sp *= 0.62;
       if (this.crouched && this.onGround) sp *= 0.82;
       if (this.crouched && this.sliding) sp *= 1.75;
       if (!this.onGround) sp += s.moveSpread * 1.6 + 1.2;
       sp += this.suppressed * 0.75;
+      sp *= this.injurySpreadMul * (this.staggerT > 0 ? 1.35 : 1);
       // v8: sustained fire blooms the cone; heavy barrel heat / movement makes it worse, crouch-brace tames it
-      const bloomK = (s.spreadBloom || 0) * (this.braceT > 0 ? 0.55 : 1) * (this.crouched && this.onGround ? 0.78 : 1);
+      const bloomK = (s.spreadBloom || 0) * (this.braceT > 0 ? 0.55 : 1) * (this.prone ? 0.7 : this.crouched && this.onGround ? 0.78 : 1);
       sp += Math.min(s.bloomCap || 2.2, (this.recoilHeat || 0) * bloomK * 0.34);
       if (this.skillBuffT > 0) sp *= 0.9;
       return Math.max(0.01, sp);
@@ -591,8 +621,20 @@
       // health regen / stim
       if (this.healing > 0) {
         const add = Math.min(this.healRate * dt, this.maxHp - this.hp); this.hp += add; this.healing -= dt;
+        this.bleed = 0; if (this.healing <= 0) this.updateInjury(false);
       } else if (G.runTime - this.lastDamageAt > 6 && this.hp < (this.operatorId === 'support' ? 85 : 70)) {
         this.hp = Math.min(this.operatorId === 'support' ? 85 : 70, this.hp + 7.5 * dt);
+      }
+      // v0.12 受伤状态：僵直衰减 + 重伤持续流血（刺激剂/治疗可止血）
+      if (this.staggerT > 0) this.staggerT = Math.max(0, this.staggerT - dt);
+      // v0.12 拖拽伤员 / 自行包扎的短期减速
+      if (G.dragT > 0) { G.dragT = Math.max(0, G.dragT - dt); if (G.dragT <= 0 && G.dragMate) { G.dragMate.carried = false; G.dragMate = null; BP.toast('已把伤员拖到相对安全的位置', 'good', 2000); } }
+      if (G.selfTriageT > 0) G.selfTriageT = Math.max(0, G.selfTriageT - dt);
+      if (this.injury >= 2 && this.bleed > 0 && !this.dead) {
+        this.hp -= this.bleed * dt;
+        this._injTick = (this._injTick || 0) + dt;
+        if (this._injTick > 0.6) { this._injTick = 0; if (this.hp > 0) this.updateInjury(false); }
+        if (this.hp <= 0) { this.hp = 0; this.die(); }
       }
       // v8 role ability cooldown / brace / recoil heat decay
       if (this.roleSkillCd > 0) this.roleSkillCd = Math.max(0, this.roleSkillCd - dt);
@@ -632,16 +674,29 @@
         AudioSys.step(true); if (BP.Director) BP.Director.noise(this.pos, 8);
       }
       const holdCrouch = Input.down('KeyC');
-      const wantCrouch = holdCrouch || this.sliding;
+      // v0.12: B 卧倒 / 起身。卧倒后射界更稳、被发现概率更低，但移速接近爬行
+      if (Input.justKeys.has('KeyB') && this.onGround && !this.sliding) {
+        if (this.prone) {
+          if (!BP.collidesAt(this.pos.x, this.pos.z, this.pos.y, H_CROUCH, RADIUS, STEP)) { this.prone = false; this.crouched = true; this.standT = 0.35; }
+          else BP.toast('上方空间不足，无法起身', 'warn', 1200);
+        } else {
+          this.prone = true; this.crouched = false; this.sprinting = false;
+          if (BP.Director) BP.Director.noise(this.pos, 2);
+        }
+      }
+      if (this.prone && holdCrouch && !this.sliding) { this.prone = false; this.standT = 0.3; }
+      const wantCrouch = (holdCrouch || this.sliding) && !this.prone;
       if (wantCrouch) this.crouched = true;
-      else if (this.crouched) {
+      else if (this.crouched && !this.prone) {
         // can only stand if no obstacle overhead
         if (!BP.collidesAt(this.pos.x, this.pos.z, this.pos.y, H_STAND, RADIUS, STEP)) this.crouched = false;
       }
       if (this.sliding) {
         this.slideT -= dt; if (this.slideT <= 0) { this.sliding = false; if (!holdCrouch) this.crouched = this.crouched && false; }
       }
+      if (this.standT > 0) this.standT = Math.max(0, this.standT - dt);
       this.crouchAmt = damp(this.crouchAmt, this.crouched ? 1 : 0, 12, dt);
+      this.proneAmt = damp(this.proneAmt, this.prone ? 1 : 0, 9, dt);
 
       // ---- Movement ----
       const fwdX = -Math.sin(this.yaw), fwdZ = -Math.cos(this.yaw);
@@ -650,9 +705,9 @@
       if (Input.down('KeyW')) iz += 1; if (Input.down('KeyS')) iz -= 1; if (Input.down('KeyD')) ix += 1; if (Input.down('KeyA')) ix -= 1;
       let wishX = fwdX * iz + rightX * ix, wishZ = fwdZ * iz + rightZ * ix; const wl = Math.hypot(wishX, wishZ);
       if (wl > 0.001) { wishX /= wl; wishZ /= wl; }
-      this.sprinting = wantSprint && iz > 0 && wl > 0 && !this.crouched && !this.sliding && !this.dead && this.healing <= 0 && (this.adsActive === false || this.adsT < 0.2) && this.meleeT < 0;
-      const spdMul = (w.s.moveMul || 1) * (this.moveBonus || 1) * (this.skillBuffT > 0 ? 1.25 : 1) * (this.healing > 0 ? 0.8 : 1) * (this.adsT > 0.5 ? 0.72 : 1) * (this.sprinting ? 1 : 1);
-      let maxSpeed = this.sliding ? 10.4 : this.crouched ? CROUCH : this.sprinting ? SPRINT : WALK;
+      this.sprinting = wantSprint && iz > 0 && wl > 0 && !this.crouched && !this.prone && !this.sliding && !this.dead && this.healing <= 0 && (this.adsActive === false || this.adsT < 0.2) && this.meleeT < 0 && this.staggerT <= 0;
+      const spdMul = (w.s.moveMul || 1) * (this.moveBonus || 1) * (this.skillBuffT > 0 ? 1.25 : 1) * (this.healing > 0 ? 0.8 : 1) * (this.adsT > 0.5 ? 0.72 : 1) * this.injurySpeedMul * (this.staggerT > 0 ? 0.85 : 1) * (G.selfTriageT > 0 ? 0.82 : 1);
+      let maxSpeed = this.sliding ? 10.4 : this.prone ? PRONE : this.crouched ? CROUCH : this.sprinting ? SPRINT : WALK;
       maxSpeed *= spdMul;
       if (this.sliding) {
         // steer lightly while sliding; maintain momentum with decay

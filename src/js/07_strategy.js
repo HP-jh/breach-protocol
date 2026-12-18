@@ -8,7 +8,9 @@
 
   const DEFAULT_SETTINGS = {
     sensitivity: 1.0, invertY: false, fov: 88, adsToggle: false, damageNumbers: true, screenShake: 1.0,
-    masterVolume: 0.7, quality: 'auto', showFps: false, colorblind: false, reducedMotion: false, hudScale: 1.0, hudOpacity: 1.0
+    masterVolume: 0.7, quality: 'auto', showFps: false, colorblind: false, reducedMotion: false, hudScale: 1.0, hudOpacity: 1.0,
+    // v0.12: recruit | veteran | hardcore。新兵默认开启，降低敌人反应/命中与伤害，并给一点战术提示。
+    difficulty: 'recruit', tacticalHints: true
   };
   const OPERATORS = [
     { id: 'assault', role: '突击', roleEn: 'ASSAULT', name: '雷隼 / KESTREL', callsign: 'KESTREL', passive: '破门本能：换弹速度 +15%', skillName: '突进脉冲', skill: '8 秒内移动速度 +25%，后坐力 -30%。', cooldown: 22, color: '#f0ad2f', req: null, reqText: '初始可用' },
@@ -693,6 +695,16 @@
     G.campaign = getCampaignState();
     G.mods = { enemyViewMul: 1, enemyHpMul: 1, enemySpreadMul: 1, enemyDmgMul: 1, allyDmgMul: 1, bossRage: false, ...(def.modifier || {}) };
     if (G.veteran) { G.mods.enemyHpMul *= 1.25; G.mods.enemyViewMul *= 1.1; G.mods.enemySpreadMul *= 0.85; G.mods.enemyDmgMul *= 1.2; G.mods.veteran = true; }
+    // v0.12 难度档：新兵 / 老兵 / 硬核。只调敌人感知、散布、伤害与玩家补给，不改任务结构与递增曲线。
+    const diff = (G.settings && G.settings.difficulty) || 'recruit';
+    G.difficulty = diff;
+    if (diff === 'recruit') {
+      G.mods.enemyDmgMul *= 0.72; G.mods.enemySpreadMul *= 1.34; G.mods.enemyViewMul *= 0.9; G.mods.enemyHpMul *= 0.94;
+      G.mods.playerArmorBonus = 25; G.mods.playerStimBonus = 1; G.mods.enemyReactAdd = 0.32; G.mods.recruit = true;
+    } else if (diff === 'hardcore') {
+      G.mods.enemyDmgMul *= 1.22; G.mods.enemySpreadMul *= 0.86; G.mods.enemyViewMul *= 1.08; G.mods.enemyHpMul *= 1.08;
+      G.mods.enemyReactAdd = -0.08;
+    }
     G.runTime = 0; G.result = null; G.stats = {}; G.missionRuntime = { missionId: def.id, insertionIndex, auto: !!opts.auto };
     const p = BP.Director.begin(def, G.loadout, ins, G.player);
     G.save.progress.deployCount = (G.save.progress.deployCount || 0) + 1; G.save.progress.lastMission = def.id; saveNow();
@@ -781,7 +793,11 @@
       weaponId: wid, weaponLevel: wLevel, threatDelta: def.threatDelta, nextMission: nextMission.id, nextMissionName: nextMission.name, nextInsertionIndex: nextAuto.index, nextInsertionReason: nextAuto.reason, nextRewardMult: predictedRewardMult(nextMission.id), nextThreat: predictedThreat(nextMission.id), lastRating: rating, openWorld: isOpenWorld, baseCaptures: prog.capturedBases || {},
       best: prog.best[def.id] || null, timestamp: Date.now(),
       epilogue: success ? (def.epilogue || '') : 'OVERSEER：行动失败。小队重新集结，整理教训后再来一次——Port Azure 还没关灯。',
-      squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null, warStats: gs
+      squadSize: (prog.squadSize || 10), squadRoleStats: G.squadRoleStats || null, warStats: gs,
+      // v0.12 指挥威信 / 临场决策
+      authority: Math.round(G.authority != null ? G.authority : 70), decisions: gs.decisions || 0,
+      abandoned: gs.abandoned || 0, decisionLog: (G.decisionLog || []).slice(-6),
+      grudgeMax: Math.round(G.allies.reduce((m, a) => Math.max(m, a.grudge || 0), 0))
     };
     G.result = result;
     G.save.lastResult = { success, rating, score: result.score, xpGain, resGain, unlocks };

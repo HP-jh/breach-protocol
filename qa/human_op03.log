@@ -1,0 +1,25 @@
+boot {'booted': True, 'v': '0.12.0', 'errs': 0}
+seed {'completed': {'silent': True, 'harbor': True}, 'xp': 1800, 'level': 3}
+deploy {'mission': 'blackout', 'ins': 0, 'op': 'assault'}
+launched {'mode': 'playing', 'mission': 'blackout', 'stage': 0, 'allies': 9, 'diff': 'recruit'}
+[   0.4s] stage 0 reach 进入南侧指挥站，接管上行链路
+[   0.4s] st0/reach p=0 hp=100+125 ammo=41/150 objD=8.4 en=4 tgt=None@None K=0 hit=0/0 cp=5 auth=70 inj=0 down=0
+[   3.7s] stage 1 defend 守住上行链路，等待数据回传
+[   5.0s] 决策卡: 敌军投降 · 步枪兵 / surrender
+[   5.4s] st1/defend p=0.004 hp=90+111 ammo=37/150 objD=5.1 en=1 tgt=None@None K=2 hit=4/4 cp=5 auth=70 inj=0 down=0
+[   6.0s] stuck at 24.0,21.9
+[   6.4s] 决策选择: 接受投降，绑了带走 -> true
+[  10.4s] st1/defend p=0.115 hp=100+125 ammo=41/150 objD=2.7 en=0 tgt=None@None K=2 hit=4/4 cp=6 auth=75 inj=0 down=0
+[  15.4s] st1/defend p=0.239 hp=100+125 ammo=41/150 objD=2.7 en=2 tgt=None@None K=2 hit=4/4 cp=7 auth=75 inj=0 down=0
+[  20.5s] st1/defend p=0.365 hp=100+125 ammo=41/150 objD=2.7 en=4 tgt=None@None K=3 hit=4/4 cp=7 auth=75 inj=0 down=0
+[  25.5s] st1/defend p=0.49 hp=100+125 ammo=41/150 objD=2.7 en=3 tgt=None@None K=3 hit=4/4 cp=7 auth=75 inj=0 down=0
+[  30.5s] st1/defend p=0.617 hp=100+125 ammo=41/150 objD=2.7 en=3 tgt=None@None K=3 hit=4/4 cp=7 auth=75 inj=0 down=0
+[  31.1s] 决策卡: 火力覆盖申请 · 目标区已标定 / artillery
+[  32.4s] 决策选择: 呼叫 155mm 全威力覆盖 -> true
+[  35.5s] st1/defend p=0.742 hp=91+112 ammo=41/150 objD=2.7 en=6 tgt=None@None K=5 hit=4/6 cp=5 auth=78 inj=0 down=0
+[  40.5s] st1/defend p=0.865 hp=69+64 ammo=41/183 objD=2.7 en=5 tgt=None@None K=6 hit=4/6 cp=5 auth=78 inj=1 down=0
+[  45.5s] st1/defend p=0.992 hp=100+85 ammo=41/183 objD=2.7 en=5 tgt=None@None K=6 hit=4/6 cp=5 auth=78 inj=1 down=0
+[  47.4s] stage 2 boss 击败「典狱长」WARDEN-09
+[  50.5s] st2/boss p=0.535 hp=30+22 ammo=37/183 objD=5.5 en=4 tgt=典狱长 WARDEN-09@5.5 K=6 hit=8/10 cp=4 auth=78 inj=2 down=0
+[  51.7s] st2/boss p=0.667 hp=0+0 ammo=34/183 objD=5.5 en=4 tgt=典狱长 WARDEN-09@6.1 K=6 hit=11/13 cp=4 auth=78 inj=3 down=0
+FINAL {"result": null, "errs": [], "real_elapsed": 51.0}

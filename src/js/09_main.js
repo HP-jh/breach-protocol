@@ -399,6 +399,8 @@
           weapon: p.weapon ? { id: p.weapon.s.id, name: p.weapon.s.name, ammo: p.weapon.ammo, reserve: p.weapon.reserve, state: p.weapon.state, slot: p.current, mag: p.weapon.s.mag } : null,
           weapons: { primary: p.weapons.primary ? p.weapons.primary.s.id : null, sidearm: p.weapons.sidearm ? p.weapons.sidearm.s.id : null },
           adsT: +(p.adsT || 0).toFixed(2), sprinting: !!p.sprinting, crouched: !!p.crouched, sliding: !!p.sliding, onGround: !!p.onGround,
+          prone: !!p.prone, stance: p.prone ? 'prone' : p.crouched ? 'crouch' : 'stand', injury: p.injury || 0, bleed: +(p.bleed || 0).toFixed(2), stagger: +(p.staggerT || 0).toFixed(2),
+          authority: G.authority, decisionsUsed: G.decisionsUsed || 0, decisionActive: !!(BP.Decisions && BP.Decisions.current), dragT: +(G.dragT || 0).toFixed(1),
           supports: { ...(p.supports || {}) }, skillCd: +(p.skillCd || 0).toFixed(1), skillBuffT: +(p.skillBuffT || 0).toFixed(1), scanT: +(p.scanT || 0).toFixed(1),
           stats: { ...p.stats }, damageDirs: p.damageDirs.length, suppressed: +(p.suppressed || 0).toFixed(2)
         } : null,
@@ -425,6 +427,7 @@
         frago: G.frago || '', commanderLog: (G.commanderLog || []).slice(-4),
         stats: G.stats ? { ...G.stats } : null,
         mods: G.mods ? { ...G.mods } : null,
+        authority: G.authority, decisionsUsed: G.decisionsUsed || 0, decisionLog: (G.decisionLog || []).slice(-8),
         fps: Math.round(G.fpsAvg || 0), pixelRatio: +view.appliedRatio.toFixed(2),
         render: G.renderer ? { calls: G.renderer.info.render.calls, triangles: G.renderer.info.render.triangles, geometries: G.renderer.info.memory.geometries, textures: G.renderer.info.memory.textures } : null,
         canvas: G.canvas ? { w: G.canvas.width, h: G.canvas.height } : null,
@@ -515,6 +518,25 @@
     },
     qaBossPhase2() { const b = G.boss; if (!b || !b.alive) return false; b.takeDamage(b.maxHp * 0.56, 'chest', { sourceType: 'player', weapon: { name: 'QA', pen: 1 }, source: G.player }); return b.phase; },
     qaFinish(success) { try { return BP.finishMission(success !== false); } catch (e) { return String(e); } },
+    // v0.12: 临场决策 / 威信 QA
+    qaDecisionState() {
+      const D = BP.Decisions; if (!D) return null;
+      return {
+        authority: G.authority, decisions: G.decisionsUsed || 0, log: (G.decisionLog || []).slice(-6),
+        active: D.current ? { title: D.current.title, kind: D.current.kind, t: +D.current.t.toFixed(1), dur: D.current.dur, options: D.current.options.map(o => ({ label: o.label, effect: o.effect })) } : null,
+        allyStates: G.allies.map(a => ({ name: a.name, hp: Math.round(a.hp), wounded: !!a.wounded, immobile: !!a.immobile, abandoned: !!a.abandoned, grudge: Math.round(a.grudge || 0) }))
+      };
+    },
+    qaDecide(i) { const D = BP.Decisions; if (!D || !D.current) return false; return D.resolve(i == null ? 0 : i); },
+    qaTriggerDecision(kind) {
+      try {
+        if (kind === 'wounded') { const a = G.allies.find(x => x.alive && !x.downed); if (!a) return false; a.immobile = true; a.hp = Math.max(1, a.maxHp * 0.1); return BP.Decisions.triggerWounded(a); }
+        if (kind === 'surrender') { BP.Decisions.used.surrender = false; BP.Decisions.checkSurrender(); return !!(BP.Decisions.current); }
+        if (kind === 'artillery') { BP.Decisions.used.artillery = false; BP.Decisions.checkArtillery(); return !!(BP.Decisions.current); }
+        return false;
+      } catch (e) { return String(e); }
+    },
+    qaSetAuthority(v) { G.authority = clamp(v == null ? 70 : v, 0, 100); return G.authority; },
     qaUnlockAll() { BP.unlockAll(); return true; },
     qaGrant(res) { Object.assign(G.save.progress.resources, res || {}); BP.saveNow(); return { ...G.save.progress.resources }; },
     qaOpenTactical() { return BP.openTactical(); },
@@ -565,6 +587,7 @@
       if (BP.Theater && BP.Theater.init) BP.Theater.init();
       BP.initUI();
       BP.Director.init();
+      if (BP.Decisions) BP.Decisions.init();
       BP.onResizeUI = function () { };
       bindInput();
       BP.applySettings();

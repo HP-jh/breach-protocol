@@ -24,7 +24,7 @@
 
   const BP = window.BP = window.BP || {};
   const SAVE_KEY = 'breach_protocol_save_v1';
-  const VERSION = '0.11.1';
+  const VERSION = '0.12.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -72,7 +72,14 @@
     squadFeed: [],
     squadComboCd: { blitz: 0, bulwark: 0, triage: 0 },
     hqDirective: null,
-    hqDirectiveCount: 0
+    hqDirectiveCount: 0,
+    // v0.12 指挥威信 / 临场决策
+    authority: 70,
+    decisionLog: [],
+    decisionsUsed: 0,
+    dragT: 0,
+    dragMate: null,
+    difficulty: 'recruit'
   };
 
   // Input is deliberately simple: real key state + one-frame edges.

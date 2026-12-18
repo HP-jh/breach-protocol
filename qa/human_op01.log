@@ -1,0 +1,20 @@
+boot {'booted': True, 'v': '0.12.0', 'errs': 0}
+deploy {'mission': 'silent', 'ins': 0, 'op': 'assault'}
+launched {'mode': 'playing', 'mission': 'silent', 'stage': 0, 'allies': 9, 'diff': 'recruit'}
+[   0.4s] stage 0 hack 潜入西仓库，接入情报终端
+[   0.4s] st0/hack p=0 hp=100+125 ammo=41/150 objD=50.9 en=5 tgt=None@None K=0 hit=0/0 cp=5 auth=70 inj=0 down=0
+[   1.5s] 决策卡: 敌军投降 · 步枪兵 / surrender
+[   3.2s] 决策选择: 接受投降，绑了带走 -> true
+[   5.4s] st0/hack p=0 hp=100+125 ammo=39/150 objD=19.5 en=3 tgt=None@None K=1 hit=2/2 cp=5 auth=75 inj=0 down=0
+[  10.4s] st0/hack p=0.483 hp=98+122 ammo=35/150 objD=3 en=2 tgt=None@None K=2 hit=6/6 cp=5 auth=75 inj=0 down=0
+[  13.7s] stage 1 kill 清除目标：情报官「灰鹭」
+[  15.4s] st1/kill p=0 hp=73+88 ammo=33/150 objD=7.7 en=5 tgt=情报官「灰鹭」@10.5 K=2 hit=8/8 cp=4 auth=75 inj=0 down=0
+[  20.5s] stage 2 extract 前往东南停机坪撤离
+[  20.5s] st2/extract p=0 hp=91+106 ammo=22/183 objD=93.1 en=7 tgt=None@None K=6 hit=19/19 cp=4 auth=75 inj=0 down=0
+[  25.5s] st2/extract p=0 hp=91+106 ammo=19/183 objD=71.9 en=6 tgt=「蜂群」巡飞弹@22.8 K=6 hit=20/22 cp=4 auth=75 inj=0 down=0
+[  30.5s] st2/extract p=0 hp=91+106 ammo=13/183 objD=50.8 en=3 tgt=None@None K=7 hit=20/28 cp=5 auth=75 inj=0 down=0
+[  35.5s] st2/extract p=0 hp=91+106 ammo=13/183 objD=53.2 en=2 tgt=狙击手@35 K=7 hit=20/28 cp=5 auth=75 inj=0 down=0
+[  40.6s] st2/extract p=0 hp=91+106 ammo=13/183 objD=51 en=2 tgt=狙击手@38.8 K=7 hit=20/28 cp=4 auth=75 inj=0 down=0
+[  45.6s] st2/extract p=0 hp=91+106 ammo=13/183 objD=43.4 en=1 tgt=None@None K=9 hit=20/28 cp=5 auth=75 inj=0 down=0
+[  50.6s] st2/extract p=0 hp=91+106 ammo=13/183 objD=10 en=0 tgt=None@None K=9 hit=20/28 cp=5 auth=75 inj=0 down=0
+FINAL {"result": {"success": true, "rating": "S", "score": 265, "time": 53.93333333333281, "kills": 9, "headshots": 0, "accuracy": 0.7142857142857143, "damage": 945, "damageTaken": 64, "objectives": 3, "assists": 5, "allyDowns": 0, "authority": 75, "decisions": 1, "abandoned": 0, "grudgeMax": 0, "decisionLog": [{"t": 3, "text": "决策「敌军投降 · 步枪兵」→ 接受投降，绑了带走"}, {"t": 3, "text": "接受投降：威信 +5（75）"}, {"t": 3, "text": "接受投降：服从度 +3（100）"}, {"t": 3, "text": "接受投降：卫生员 · 白鸽 复仇率 -6（0）"}], "nextMission": "harbor", "nextMissionName": "港口风暴"}, "errs": [], "real_elapsed": 31.7}

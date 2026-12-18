@@ -1,0 +1,27 @@
+boot {'booted': True, 'v': '0.12.0', 'errs': 0}
+seed {'completed': {'silent': True, 'harbor': True}, 'xp': 1800, 'level': 3}
+deploy {'mission': 'blackout', 'ins': 0, 'op': 'assault'}
+launched {'mode': 'playing', 'mission': 'blackout', 'stage': 0, 'allies': 9, 'diff': 'recruit'}
+[   0.5s] stage 0 reach 进入南侧指挥站，接管上行链路
+[   0.5s] st0/reach p=0 hp=100+125 ammo=41/150 objD=8.4 en=4 tgt=None@None K=0 hit=0/0 cp=5 auth=70 inj=0 down=0
+[   1.9s] 决策卡: 敌军投降 · 步枪兵 / surrender
+[   3.7s] 决策选择: 让他带路，指出火力点 -> true
+[   4.2s] stage 1 defend 守住上行链路，等待数据回传
+[   5.5s] st1/defend p=0.027 hp=89+109 ammo=37/150 objD=4.4 en=1 tgt=步枪兵@16.7 K=1 hit=3/4 cp=5 auth=68 inj=0 down=0
+[  10.5s] st1/defend p=0.151 hp=100+125 ammo=41/150 objD=3.8 en=0 tgt=None@None K=2 hit=3/4 cp=6 auth=68 inj=0 down=0
+[  15.5s] st1/defend p=0.276 hp=100+125 ammo=41/150 objD=3.8 en=2 tgt=None@None K=2 hit=3/4 cp=7 auth=68 inj=0 down=0
+[  20.5s] st1/defend p=0.401 hp=100+123 ammo=41/150 objD=3.7 en=6 tgt=None@None K=2 hit=6/11 cp=3 auth=68 inj=0 down=0
+[  25.5s] st1/defend p=0.525 hp=95+117 ammo=40/150 objD=2.8 en=3 tgt=None@None K=5 hit=7/12 cp=3 auth=68 inj=0 down=0
+[  29.7s] 决策卡: 火力覆盖申请 · 目标区已标定 / artillery
+[  30.5s] st1/defend p=0.65 hp=85+102 ammo=40/150 objD=2.8 en=8 tgt=None@None K=5 hit=7/12 cp=4 auth=68 inj=0 down=0
+[  31.5s] 决策选择: 呼叫 155mm 全威力覆盖 -> true
+[  35.5s] st1/defend p=0.775 hp=90+105 ammo=41/183 objD=2.8 en=4 tgt=None@None K=5 hit=7/12 cp=2 auth=71 inj=0 down=0
+[  40.5s] st1/defend p=0.9 hp=88+102 ammo=41/183 objD=2.8 en=4 tgt=None@None K=5 hit=7/12 cp=2 auth=71 inj=0 down=0
+[  45.6s] st1/defend p=1 hp=100+125 ammo=41/183 objD=2.8 en=3 tgt=None@None K=6 hit=7/12 cp=3 auth=71 inj=0 down=0
+[  46.0s] stage 2 boss 击败「典狱长」WARDEN-09
+[  47.8s] stuck at 22.7,29.5
+[  50.6s] st2/boss p=0.62 hp=57+55 ammo=35/231 objD=8.2 en=2 tgt=典狱长 WARDEN-09@6.4 K=9 hit=13/18 cp=1 auth=71 inj=1 down=0
+[  55.8s] stage 3 extract 前往东南停机坪撤离
+[  55.8s] st3/extract p=0 hp=82+60 ammo=27/264 objD=19.6 en=6 tgt=None@None K=9 hit=21/26 cp=2 auth=71 inj=1 down=0
+[  60.8s] st3/extract p=0 hp=100+84 ammo=41/264 objD=16.1 en=3 tgt=None@None K=9 hit=21/26 cp=3 auth=71 inj=1 down=0
+FINAL {"result": {"success": true, "rating": "S", "score": 353, "time": 64.98333333333217, "kills": 10, "headshots": 0, "accuracy": 0.8076923076923077, "damage": 2611, "damageTaken": 322, "objectives": 4, "assists": 12, "allyDowns": 0, "authority": 71, "decisions": 2, "abandoned": 0, "grudgeMax": 0, "decisionLog": [{"t": 4, "text": "决策「敌军投降 · 步枪兵」→ 让他带路，指出火力点"}, {"t": 4, "text": "利用降兵：威信 -2（68）"}, {"t": 4, "text": "利用降兵：服从度 +1（100）"}, {"t": 31, "text": "决策「火力覆盖申请 · 目标区已标定」→ 呼叫 155mm 全威力覆盖"}, {"t": 31, "text": "果断呼叫火力：威信 +3（71）"}, {"t": 31, "text": "果断呼叫火力：服从度 +4（100）"}], "nextMission": "tidal", "nextMissionName": "潮汐夺岛"}, "errs": [], "real_elapsed": 49.9}
