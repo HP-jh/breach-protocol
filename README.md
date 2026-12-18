@@ -1,9 +1,9 @@
-# BREACH PROTOCOL / 破阵协议 — v0.14.0
+# BREACH PROTOCOL / 破阵协议 — v0.15.0
 
-单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。**
+单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。**
 
-> 当前版本：**v0.14.0 五语版（中 / 英 / 法 / 德 / 日，i18n 2.0）· 战场抉择（Field Decisions）+ 伤情系统**（单文件 2,791,899 bytes，sha256 `4efba5d7676629ca6a57ca3eeaf1df1e637e5dd28d08e49f5da3745f9a31c540`，内置 Three.js r158，零外网依赖）。
-> 每名队员都有独立个性、背景、战斗语音与岗位被动；队长拥有 8 种指令、3 项指挥条令、3 种协同战术与 OVERSEER 的实时 FRAGO；v0.12.0 新增**三档难度（新兵/老兵/硬核）、卧倒与伤情状态、以及会真实改变战场与队友态度的临场决策系统（威信 / 服从度 / 复仇率）**；v0.13.0 新增**中英双语实时切换**；v0.14.0 扩展到**法 / 德 / 日**，三本词典各 2,332 条，界面与 HUD 全量本地化。
+> 当前版本：**v0.15.0 写实战场大改（五语：中 / 英 / 法 / 德 / 日）· 动态战场 + AI 载具 + 水下战斗 + 双主武器**（单文件 2,861,225 bytes，sha256 `5a86ad26f78e41dbc85354aa199c9e6d32a7642b94b31e2e31e6a3837a02089f`，内置 Three.js r158，零外网依赖）。
+> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 8 种指令、3 项指挥条令与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,356 条）。v0.15.0 新增：**持久战场扇区与夺控、敌方装甲纵队/武直/突击艇从基地真实出击、友军 AI 装甲车组「铁砧-2」、写实坦克与歼-20/隐身机建模、轻武器对空跳弹与坦克不朝天开炮、QW-2 便携防空导弹、QBS-06 水下步枪、三槽武器（主/副主/手枪）、游泳/潜泳/氧气、外海钻井平台与 8 座岛礁、歼-20 降速与 860m 空域**。
 
 ![v0.11 主菜单：AEGIS-7 联合作战指挥中心](screenshots/v11_01_menu_command_center.png)
 
@@ -48,13 +48,14 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 | `7` `8` `9` (in battle) | Field decision card options (11–15 s countdown) |
 | `Esc` | Pause |
 
-**What's in the box (v0.12 – v0.14)**
+**What's in the box (v0.12 – v0.15)**
 
 - **Five-language UI (v0.14)** — Chinese, English, French, German and Japanese, switchable live; fully offline, no machine translation at runtime.
 - **Three difficulty tiers** — Recruit (default, slower enemy reaction, extra armour and a stim, tactical hints), Veteran, Hardcore.
 - **Field decisions** — wounded-man calls, enemy surrender, fire-support requests, mutiny and self-rescue cards. Every choice moves authority, compliance and each member's grudge, and changes the fight.
 - **Injury and posture** — prone, four injury tiers, bleeding, hit stagger, dragging and field dressing.
-- **Living squad** — 10 members with their own personality, backstory, combat voice lines and role passives; a three-level command chain with live FRAGO directives from OVERSEER.
+- **Living squad** — 10 members with their own personality, backstory, combat voice lines and role passives; a three-level command chain with live FRAGO directives from OVERSEER. In v0.15 every operator has a grade (S/A/B/C) and a five-field dossier.
+- **v0.15 realistic battlefield** — persistent capture sectors; enemy armoured columns, attack helicopters and assault boats launch from their real bases; a friendly AI APC crew patrols the port; reworked realistic tank and J-20 / stealth-jet models; small arms ricochet off aircraft while tanks never shoot at the sky; QW-2 MANPADS and QBS-06 underwater rifle; triple weapon slots; soldiers swim, dive and manage oxygen; a wider 860×860 m airspace with offshore platforms and outer islands.
 
 **Notes**
 
@@ -63,6 +64,36 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - Weapon, vehicle and joint-fire numbers are game design, not a military simulation.
 
 The Chinese sections below describe every system in detail (field decisions, injury, difficulty tiers, living squad, command chain 2.0, joint-ops console, project structure, version history).
+
+---
+
+## v0.15.0 新增：写实战场大改
+
+> 单文件 `BREACH_PROTOCOL.html`（2,861,225 bytes，sha256 `5a86ad26f78e41dbc85354aa199c9e6d32a7642b94b31e2e31e6a3837a02089f`，17 个模块，五语词典各 2,356 条）。
+
+1. **人物档案与分级加深** — `BP.PERSONA_DEPTH`：10 名干员各有 S/A/B/C 等级、军衔称谓、岗位契合度，以及五栏档案：性格底色（nature）、出身（origin）、执行风格（commandStyle）、压力反应（stressResponse）、成长弧线（growthArc）。部署界面槽位卡显示等级徽章，点选后显示完整档案。
+2. **双主武器 + 三槽位** — 每名干员可携带主武器 + 副主武器 + 手枪（游戏中 `1 / 2 / 3` 或滚轮切换）。新增 **QW-2 便携防空导弹**（自动锁定 260m 内空中目标，防空伤害 ×3.4）与 **QBS-06 水下步枪**（水下伤害 ×2.4，仅水下可击发）。
+3. **士兵游泳 / 潜泳 / 氧气** — 跳入水中即进入游泳状态（`Space` 上浮、`Ctrl/C` 下潜、`Shift` 游动加速），头部没入水面后开始潜泳并消耗氧气 6.8/s；氧气耗尽每秒扣血 8.5，上浮后 30/s 恢复；非水下武器在水中无法击发；靠近浅滩自动上岸。
+4. **动态战场（`BP.Battlefield`）** — 9 个持久扇区（西门、仓库、油库、北门、指挥所、滩头、前哨、中继站、山脊），进入未被己方控制的扇区并清空敌人后驻守 8 秒即可夺控（CP+1）。敌人不再凭空刷波：巡逻队（2–3 人）、装甲纵队（1 辆坦克 + 2 名护送步兵）、武装直升机与突击快艇均从最近的敌方基地**真实出发**，沿路径/路点推进；动态单位总量上限 6，敌数上限约 44。玩家靠近或触发条件后按 28s / 46s / 58s / 86s 的节奏出动。
+5. **友军 AI 载具车组** — 港区部署友军「铁砧-2」装甲车（青蓝识别条与信标），沿 8 字路线巡逻并自动用 30mm 炮压制 30m 内地面敌人，可被敌方火力击伤。
+6. **写实建模** — 坦克重做为三代主战坦克：大倾角首上、侧裙板、7 对负重轮、楔形炮塔颊、爆反块、烟幕弹发射器、周视镜、双天线、尾舱栅栏篮、热护套 125mm 炮管与炮口制退器。歼-20 重做菱形前机身、尖锥机头、鸭翼、三角翼、外倾双垂尾、DSI 进气道、双发喷口辉光与翼下挂架；敌方隐身机同步新模。
+7. **防空规则修正** — 轻武器（`pen < 0.42` 且无 `antiAir`）击中空中目标一律跳弹（dealt 0）；地面坦克/敌方载具不再朝天开炮（玩家在喷气机/直升机上或高度 > 4.2 时 `sees=false`）；爆炸对空伤害：防空导弹 ×3.4、非防空弹种 ×0.04；PL-15 锁定 360m、PL-10 锁定 130m。
+8. **更大战场与空域** — 天空球半径 300→760、海面 520→1400、雾密度整体调低；新增 `outerTheater()`：8 座远景岛礁、2 座海上钻井平台（停机坪 + 塔架灯，位于 (170,-150) 与 (-160,240)）与 16 个航道浮标灯标。歼-20 速度 112→64（加力 84→50），高度上限 86→165，活动范围扩大到 ±430（860×860m）；快艇可航行至 ±418。
+9. **HUD 与五语** — 底部新增三槽武器栏（1/2/3）、姿态栏显示「游泳 / 潜泳 + 深度 + 氧气%」、CIC 行追加扇区夺控状态、潜泳时叠加蓝色水下图调；v0.15 关键新词（副主武器、潜泳、氧气、便携防空导弹、水下步枪、扇区、装甲纵队等）已补入 en / fr / de / ja 四语词典。
+
+**v0.15 截图（云端无头 Chromium 实拍，1600×900）**
+
+![v0.15 中文部署页：S 级人物档案、五栏档案与 13 把副主武器](screenshots/v15_01_deploy_persona_dualgun_zh.png)
+![v0.15 写实三代主战坦克近景](screenshots/v15_02_tank_realistic_model.png)
+![v0.15 友军 AI 装甲车组「铁砧-2」](screenshots/v15_03_friendly_apc_crew.png)
+![v0.15 敌方武装直升机出击](screenshots/v15_04_enemy_heli_sortie.png)
+![v0.15 AEGIS 基地歼-20 近景](screenshots/v15_05_j20_beauty.png)
+![v0.15 新隐身敌机建模](screenshots/v15_06_enemy_stealth_jet_new_model.png)
+![v0.15 潜泳 + QBS-06 水下 HUD（氧气 86% / 深 3.0m / 三槽武器）](screenshots/v15_07_underwater_qbs06_hud.png)
+![v0.15 海面游泳](screenshots/v15_08_frogman_surface_swim.png)
+![v0.15 动态战场 + 港区 HUD 扇区夺控行](screenshots/v15_09_dynamic_battlefield_hud_zh.png)
+
+**云端 QA（`qa/v15_qa.py`）**：`version=0.15.0`，`BP.Battlefield=true`，`PRIMARY_IDS` 末尾 `['manpads','qbs06']`，部署页档案/等级/副主武器卡正常，开局三槽武器，下潜 1.6s 后 `y=-5.8, depth=3.77m, o2=89.5`，QBS-06 水下可击发、手枪水下不可击发，`requestPatrol / spawnConvoy / spawnHeliSortie / spawnBoatRaid` 全部成功，手枪对空 `ricochet:true, dealt:0`，`VehicleSys.enter` 登上歼-20 1 秒后速度 49.8，`errors=[]`。截图脚本 `qa/shots_v15.py` 最终 `errs=[]`。
 
 ---
 
@@ -304,6 +335,7 @@ src/js/12_warfare.js     战场事件 + 固定基地/占领/补给/巡逻队
 src/js/13_command.js     v0.10 Theater 态势 / Ambient 全景 / JointOps 联合火力
 src/js/14_personas.js    v0.11 10 人个性档案/语音/条令/协同战术/FRAGO
 src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/五类事件卡）
+src/js/16_battlefield.js v0.15 动态战场扇区 / 基地出击（巡逻·装甲纵队·武直·快艇）/ 友军 AI 装甲车组
 src/styles.css / src/body.html / src/index.template.html
 src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
 src/i18n/en.json         v0.13 英文词典（2,332 条）
@@ -342,3 +374,4 @@ node tools/build.mjs
 - 云端验证环境为无头 Chromium（SwiftShader 软件渲染），无法测出 i7-13620H 核显真机帧率；本轮新增语音与 FRAGO 均为事件驱动，真机手感与帧率仍以本机 Chrome 验收为准。
 - 武器、载具与联合作战数值为游戏化设计，不宣称军事仿真精度；真实战场调研见 `docs/TACTICAL_RESEARCH_V5.md`。
 - 联合火力打击点会同时伤害范围内敌军并造成屏幕震动，不结算玩家友伤；敌方电子干扰仅限制卫星、歼-20 与小队侦察链路，炮兵与舰炮保持可用。
+- **v0.15.0**：写实战场大改 —— 人物分级与五栏档案、双主武器三槽位、QW-2 / QBS-06、游泳潜泳氧气、动态扇区与基地真实出击、友军 APC 车组、写实坦克与歼-20/隐身机建模、防空跳弹与坦克对地规则、860×860m 空域与外海岛礁平台；新增 `16_battlefield.js`（17 模块），四语词典各 2,356 条。

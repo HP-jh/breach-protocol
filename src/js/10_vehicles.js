@@ -571,7 +571,7 @@
       const dir = camDir(p.yaw, p.pitch);
       const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
       const boost = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
-      const targetSpd = thr > 0 ? (boost ? 112 : 84) : thr < 0 ? 46 : 68;
+      const targetSpd = thr > 0 ? (boost ? 64 : 50) : thr < 0 ? 28 : 40;
       v.speedCur = damp(v.speedCur, targetSpd, 1.15, dt);
       const tvx = dir.x * v.speedCur, tvy = dir.y * v.speedCur, tvz = dir.z * v.speedCur;
       const steerK = 1 - Math.exp(-2.7 * dt);
@@ -585,15 +585,15 @@
         ny = minAlt; if (v.velY < 0) v.velY = 0; p.pitch = Math.max(p.pitch, 0.04);
         if (G.runTime - (v._pullToast || -99) > 4.5) { v._pullToast = G.runTime; BP.toast && BP.toast('高度过低 · 电传自动拉起！', 'warn', 1400); }
       }
-      if (ny > 86) { ny = 86; if (v.velY > 0) v.velY = 0; }
-      // low-altitude obstacle collision (only when below rooftop/obstacle height)
-      if (ny < 21 && BP.collidesAt && BP.collidesAt(nx, nz, ny, 1.9, 3.0, 0.45)) {
+      if (ny > 165) { ny = 165; if (v.velY > 0) v.velY = 0; }
+      // low-altitude obstacle collision (only when below rooftop/obstacle height and inside the harbor area)
+      if (ny < 21 && nx > -60 && nx < 170 && nz > -55 && nz < 115 && BP.collidesAt && BP.collidesAt(nx, nz, ny, 1.9, 3.0, 0.45)) {
         if (!BP.collidesAt(nx, v.pos.z, ny, 1.9, 3.0, 0.45)) { nz = v.pos.z; v.velZ *= -0.22; }
         else if (!BP.collidesAt(v.pos.x, nz, ny, 1.9, 3.0, 0.45)) { nx = v.pos.x; v.velX *= -0.22; }
         else { ny = Math.max(ny, 22.0); v.velY = Math.max(v.velY, 3); }
         if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast('歼-20接近障碍 · 拉高规避！', 'warn', 1300); }
       }
-      v.pos.set(clamp(nx, -200, 200), ny, clamp(nz, -200, 200));
+      v.pos.set(clamp(nx, -430, 430), ny, clamp(nz, -430, 430)); // v0.15: expanded 860×860 m air combat box over open sea
       // attitude follows camera heading/pitch with bank from turn rate
       const dyaw = normAngle(p.yaw - (v._prevCamYaw != null ? v._prevCamYaw : p.yaw)); v._prevCamYaw = p.yaw;
       v.yaw = angleLerp(v.yaw, p.yaw + Math.PI, 1 - Math.exp(-8 * dt));
@@ -650,7 +650,7 @@
         }
         return best;
       };
-      const lockTgt = pickAir(210, 0.25);
+      const lockTgt = pickAir(360, 0.25);
       v.lockTargetName = lockTgt ? lockTgt.displayName : '';
       // --- 30mm cannon (LMB) ---
       if (Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
@@ -669,17 +669,18 @@
       }
       // --- PL-15 medium-range missile (RMB) ---
       if (Input.adsPressed && v.secondaryCd <= 0 && v.justBoarded <= 0) {
-        const tgt = pickAir(210, 0.12);
+        const tgt = pickAir(360, 0.12);
         if (!tgt) {
-          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 未锁定目标 · 将准星指向 210m 内的敌机', 'info', 1500); }
+          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 未锁定目标 · 将准星指向 360m 内的敌机', 'info', 1500); }
         } else if (v.secAmmo <= 0) {
           if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 已打光 · 返回基地补给，或按 Q 使用 PL-10', 'warn', 1800); }
         } else {
           v.secAmmo--; v.secondaryCd = 1.7; v.hudT = 0;
           const side = v.secAmmo % 2 ? 1 : -1;
           const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
-          const speed = 118;
-          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: 280, radius: 5.6, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: 2.35, life: 11, vehicleMul: 1, weapon: { name: 'PL-15 中距空空导弹', pen: 0.72 } });
+          const speed = 140; // PL-15: faster so 350 m shots connect before the target crosses the whole map
+          // extend PL-15 life for 360 m engagements
+          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: 280, radius: 5.6, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: 2.35, life: 11, vehicleMul: 1, weapon: { name: 'PL-15 中距空空导弹', pen: 0.72, antiAir: true } });
           FX.flash(origin, 70, 0.09, 0xffb15c); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 6, 0xffd08a, 6, 0.05, 5, 0.35);
           try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
           p.shake = Math.min(1, p.shake + 0.22);
@@ -690,9 +691,9 @@
       // --- PL-10 short-range missile (Q) ---
       if (Input.justKeys && Input.justKeys.has('KeyQ') && (v.wvrCd || 0) <= 0 && v.justBoarded <= 0) {
         Input.justKeys.delete('KeyQ');
-        const tgt = pickAir(98, 0.02);
+        const tgt = pickAir(130, 0.02);
         if (!tgt) {
-          if (G.runTime - (v._wvrMsgT || -99) > 1.3) { v._wvrMsgT = G.runTime; BP.toast && BP.toast('PL-10 未锁定 · 把敌机拉进 98m 准星锥内', 'info', 1500); }
+          if (G.runTime - (v._wvrMsgT || -99) > 1.3) { v._wvrMsgT = G.runTime; BP.toast && BP.toast('PL-10 未锁定 · 把敌机拉进 130m 准星锥内', 'info', 1500); }
         } else if (v.wvrAmmo <= 0) {
           BP.toast && BP.toast('PL-10 已打光 · 返回基地补给', 'warn', 1800);
         } else {
@@ -725,10 +726,13 @@
       const tvx = cf.x * (iz > 0 ? 16 : iz < 0 ? -6 : 0) + cr.x * ix * 7.5;
       const tvz = cf.z * (iz > 0 ? 16 : iz < 0 ? -6 : 0) + cr.z * ix * 7.5;
       v.velX = damp(v.velX, tvx, 2.0, dt); v.velZ = damp(v.velZ, tvz, 2.0, dt);
+      const OUTER_SEA_ISLES = [[230, 120, 44], [300, -60, 36], [-210, 160, 50], [-250, -110, 34], [120, 310, 42], [-110, -280, 38], [360, 230, 26], [-330, 40, 28]];
       const seaOK = (x, z) => {
         if (x < 54.6 && Math.abs(z) < 47.5) return false; // inner harbour platform + quay buffer
-        if (x > 186 || Math.abs(z) > 140) return false;
+        if (x > 418 || x < -418 || Math.abs(z) > 418) return false; // v0.15: 836×836 m open-sea theater
         if (BP.onLand && BP.onLand(x, z)) return false; // v6: jungle island shoreline blocks boats
+        for (const [ox, oz, or] of OUTER_SEA_ISLES) if (Math.hypot(x - ox, z - oz) < or * 0.8 + 3) return false;
+        if (Math.hypot(x - 170, z + 150) < 24 || Math.hypot(x + 160, z - 240) < 24) return false; // offshore platforms
         for (const o of (G.world.seaObstacles || [])) if (Math.hypot(x - o.x, z - o.z) < o.r + 2.7) return false;
         return true;
       };
@@ -737,7 +741,7 @@
       else if (seaOK(nx, v.pos.z)) { v.pos.x = nx; v.velZ *= -0.2; }
       else if (seaOK(v.pos.x, nz)) { v.pos.z = nz; v.velX *= -0.2; }
       else { v.velX *= -0.25; v.velZ *= -0.25; }
-      v.pos.x = clamp(v.pos.x, 55, 186); v.pos.z = clamp(v.pos.z, -138, 138);
+      v.pos.x = clamp(v.pos.x, 55, 418); v.pos.z = clamp(v.pos.z, -418, 418);
       if (G.runTime - (v._seaToast || -99) > 3.5 && (Math.abs(nx - v.pos.x) > 0.05 || Math.abs(nz - v.pos.z) > 0.05)) { v._seaToast = G.runTime; BP.toast && BP.toast('前方浅滩/障碍，注意规避', 'info', 1200); }
       const spd = Math.hypot(v.velX, v.velZ);
       const H = p.yaw + Math.PI;

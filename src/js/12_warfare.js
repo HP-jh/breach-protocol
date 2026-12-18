@@ -626,10 +626,9 @@
           this.patrolT = 17;
           const alive = (G.enemies || []).filter(e => e.alive).length;
           if (alive < 11 && BP.Director && BP.Director.spawnEnemy) {
-            this.spawnPatrol();
-            // keep the open theater lively: if the sector is quiet, send a second patrol group
-            const alive2 = (G.enemies || []).filter(e => e.alive).length;
-            if (alive2 < 6) this.spawnPatrol();
+            // v0.15: 真实动态战场——巡逻队从敌方基地步行/沿路出发，不再在锚点凭空现身
+            if (BP.Battlefield && BP.Battlefield.requestPatrol) { BP.Battlefield.requestPatrol(); const alive2 = (G.enemies || []).filter(e => e.alive).length; if (alive2 < 6) BP.Battlefield.requestPatrol(); }
+            else this.spawnPatrol();
           }
         }
       }

@@ -470,10 +470,10 @@
   const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
   const START_UNLOCKED_ATTS = ['rds', 'holo', 'compensator', 'angled', 'vertical', 'extended', 'quickdraw', 'light'];
   const DEFAULT_LOADOUTS = {
-    assault: { primary: 'ar', atts: { optic: 'rds', muzzle: 'compensator', grip: 'angled', mag: 'extended', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] },
-    recon: { primary: 'dmr', atts: { optic: 'rds', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['drone'] },
-    support: { primary: 'lmg', atts: { optic: 'holo', muzzle: 'compensator', grip: 'vertical', mag: 'extended', stock: 'light' }, sidearmAtts: {}, supports: ['ammo'] },
-    expert: { primary: 'smg', atts: { optic: 'holo', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] }
+    assault: { primary: 'ar', primary2: 'shotgun', atts: { optic: 'rds', muzzle: 'compensator', grip: 'angled', mag: 'extended', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] },
+    recon: { primary: 'dmr', primary2: 'ar', atts: { optic: 'rds', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['drone'] },
+    support: { primary: 'lmg', primary2: 'gl', atts: { optic: 'holo', muzzle: 'compensator', grip: 'vertical', mag: 'extended', stock: 'light' }, sidearmAtts: {}, supports: ['ammo'] },
+    expert: { primary: 'smg', primary2: 'bullpup', atts: { optic: 'holo', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] }
   };
 
   function defaultSave() {
@@ -509,6 +509,7 @@
       if (p.squadSize !== 10 && p.squadSize !== 5 && p.squadSize !== 3) p.squadSize = 10;
     }
     if (raw.loadouts) for (const op of OPERATORS.map(o => o.id)) if (raw.loadouts[op]) base.loadouts[op] = { ...base.loadouts[op], ...raw.loadouts[op], atts: { ...(raw.loadouts[op].atts || {}) }, supports: Array.isArray(raw.loadouts[op].supports) ? raw.loadouts[op].supports : ['smoke'] };
+    for (const op of OPERATORS.map(o => o.id)) { const lo = base.loadouts[op]; if (!BP.PRIMARY_IDS.includes(lo.primary2)) lo.primary2 = lo.primary === 'ar' ? 'smg' : 'ar'; }
     if (raw.selectedOperator && OPERATORS.some(o => o.id === raw.selectedOperator)) base.selectedOperator = raw.selectedOperator;
     base.settings = { ...DEFAULT_SETTINGS, ...base.settings };
     return base;
@@ -627,6 +628,7 @@
   function getLoadout(opId) { return G.save.loadouts[opId || G.save.selectedOperator]; }
   function setSquadSize(n) { const v = n === 10 ? 10 : n === 5 ? 5 : 3; if (G.save && G.save.progress) { G.save.progress.squadSize = v; G.save.progress._v5mig = true; saveNow(); } return v; }
   function setPrimary(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary = weaponId; saveNow(); } }
+  function setPrimary2(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary2 = weaponId; saveNow(); } }
   function setAttachment(slot, attId) {
     const lo = getLoadout(); if (attId && !isAttachmentUnlocked(attId)) { BP.toast('该配件尚未解锁', 'warn'); return false; }
     const att = attId ? BP.getAttachment(attId) : null; if (att && att.slot !== slot) return false;
@@ -819,7 +821,7 @@
   BP.initSave = initSave; BP.saveNow = saveNow; BP.defaultSave = defaultSave; BP.xpNeedLevel = xpNeedLevel; BP.opXpNeed = opXpNeed; BP.wpXpNeed = wpXpNeed;
   BP.budgetTotal = budgetTotal; BP.computeLoadoutCost = computeLoadoutCost; BP.sanitizeLoadout = sanitizeLoadout;
   BP.isOperatorUnlocked = isOperatorUnlocked; BP.isAttachmentUnlocked = isAttachmentUnlocked; BP.isMissionUnlocked = isMissionUnlocked; BP.getLoadout = getLoadout;
-  BP.setPrimary = setPrimary; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
+  BP.setPrimary = setPrimary; BP.setPrimary2 = setPrimary2; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
   BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
   BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
   BP.PATROL_MISSION = PATROL_MISSION; BP.DIFF_TIERS = DIFF_TIERS; BP.getCampaignState = getCampaignState; BP.getNextMissionId = getNextMissionId; BP.pickAutoInsertion = pickAutoInsertion; BP.autoDirector = autoDirector; BP.missionStage = missionStage; BP.stageTier = stageTier; BP.openPatrol = openPatrol;

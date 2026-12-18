@@ -674,12 +674,14 @@
     const playerSlot = clamp((prog().playerSlot != null ? prog().playerSlot | 0 : 0), 0, 9);
     const slotNow = (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[playerSlot]) || (BP.SQUAD_POSITIONS && BP.SQUAD_POSITIONS[0]) || { slot: 0, short: '队长', callsign: '顾锋', name: '队长 · 顾锋', label: '队长', desc: '', passive: '' };
     const slotPersona = BP.getPersona ? BP.getPersona(slotNow.id) : null;
-    const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => { const pe = BP.getPersona ? BP.getPersona(sp.id) : null; return `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><span class="ds-no">${sp.slot === 0 ? 'CMD' : String(sp.slot).padStart(2, '0')}</span><span class="ds-tx"><b>${esc(sp.short)} · ${esc(sp.callsign)}</b><em>${esc(pe ? pe.traitTag + ' · ' + pe.personality : sp.label)}</em></span></button>`; }).join('');
+    const slotCards = (BP.SQUAD_POSITIONS || []).map(sp => { const pe = BP.getPersona ? BP.getPersona(sp.id) : null; return `<button class="d-slot ${sp.slot === playerSlot ? 'active' : ''} ${sp.slot === 0 ? 'cmd' : ''}" data-action="select-slot" data-slot="${sp.slot}"><span class="ds-no">${sp.slot === 0 ? 'CMD' : String(sp.slot).padStart(2, '0')}</span><span class="ds-tx"><b>${esc(sp.short)} · ${esc(sp.callsign)}${pe && pe.grade ? ` <i class="grade-pill g-${esc(pe.grade)}">${esc(pe.grade)}</i>` : ''}</b><em>${esc(pe ? pe.traitTag + ' · ' + pe.personality : sp.label)}</em></span></button>`; }).join('');
     const personaHTML = slotPersona ? `<div class="persona-card">
       <div class="pc-head"><b>${esc(slotNow.name)}</b><span class="pc-tag">${esc(slotPersona.traitTag)} · ${esc(slotPersona.personality)}</span></div>
+      ${slotPersona.grade ? `<div class="pc-grade"><span class="grade-badge g-${esc(slotPersona.grade)}">评级 ${esc(slotPersona.grade)}</span><b>${esc(slotPersona.rankLabel || '')}</b><em>${esc(slotPersona.roleFit || '')}</em></div>` : ''}
       <div class="pc-quote">“${esc(slotPersona.motto)}”</div>
       <div class="pc-trait"><b>${esc(slotPersona.traitName)}</b><span>${esc(slotPersona.traitDesc)}</span></div>
       <p class="pc-bio">${esc(slotPersona.bio)}</p>
+      ${slotPersona.nature ? `<div class="pc-dossier"><div><em>性格底色</em><span>${esc(slotPersona.nature)}</span></div><div><em>成长成因</em><span>${esc(slotPersona.origin)}</span></div><div><em>执行风格</em><span>${esc(slotPersona.commandStyle)}</span></div><div><em>压力反应</em><span>${esc(slotPersona.stressResponse)}</span></div><div><em>成长弧线</em><span>${esc(slotPersona.growthArc)}</span></div></div>` : ''}
       <div class="pc-meta"><span><em>岗位</em>${esc(slotNow.label)} — ${esc(slotNow.desc)}</span><span><em>被动</em>${esc(slotNow.passive)}</span><span><em>喜欢</em>${esc(slotPersona.likes)}　<em>不喜</em>${esc(slotPersona.dislikes)}</span></div>
       <div class="pc-bond"><b>默契搭档</b> ${esc(slotPersona.bondNote)}</div>
       <div class="pc-voice">“${esc(slotPersona.voice.ack[0])}”</div>
@@ -693,6 +695,7 @@
       <div class="mod-box" style="margin-top:7px;border-left-color:var(--cyan)"><b style="color:var(--cyan)">战役导演自动选线</b><span>${esc(autoDir ? autoDir.insertionReason : '按战役进度自动指派路线')}<br>难度阶级：${esc(autoDir ? autoDir.difficultyLabel : BP.stageTier(BP.missionStage(missionId)).label)}（每完成一个主线任务递增一阶，不在中途跳级）。</span></div>`;
     const opCards = BP.OPERATORS.map(o => { const un = BP.isOperatorUnlocked(o.id); const ov = o.id === opId ? '当前' : (un ? '可用' : '未解锁'); return `<button class="d-op ${o.id === opId ? 'active' : ''} ${un ? '' : 'locked'}" style="--op-color:${o.color}" data-action="select-op" data-op="${o.id}" data-from="deploy" ${un ? '' : 'disabled'}><em>${esc(o.roleEn)}</em><b>${esc(o.name.split(' / ')[0])}</b><span>${ov}</span></button>`; }).join('');
     const weaponCards = BP.PRIMARY_IDS.map(id => { const w = BP.WEAPONS[id]; return `<button class="d-weapon ${lo.primary === id ? 'active' : ''}" data-action="deploy-weapon" data-weapon="${id}"><div class="dw-top"><b>${esc(w.short)}</b><em>${esc(w.code)}</em></div><span>${esc(w.cls)}</span></button>`; }).join('');
+    const weaponCards2 = BP.PRIMARY_IDS.map(id => { const w = BP.WEAPONS[id]; return `<button class="d-weapon ${lo.primary2 === id ? 'active' : ''}" data-action="deploy-weapon2" data-weapon="${id}"><div class="dw-top"><b>${esc(w.short)}</b><em>${esc(w.code)}</em></div><span>${esc(w.cls)}</span></button>`; }).join('');
     const attEditor = BP.ATT_SLOTS.map(slot => {
       const list = BP.ATTACHMENTS.filter(a => a.slot === slot.id);
       return `<div class="d-att-row"><span>${slot.label}</span><button class="att-chip none ${!lo.atts[slot.id] ? 'active' : ''}" data-action="toggle-att" data-slot="${slot.id}" data-att="">无</button>${list.map(a => attChipHTML(a, slot.id, lo)).join('')}</div>`;
@@ -723,7 +726,9 @@
             <div class="mod-box" style="margin-top:8px;border-left-color:${op.color}"><b style="color:${op.color}">${esc(op.skillName)}</b><span>${esc(op.passive)}<br>E · ${esc(op.skill)}（冷却 ${op.cooldown}s）</span></div></div>
         </div>
         <div class="deploy-col">
-          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · ${BP.PRIMARY_IDS.length} 类主武器（1 键）+ P9 手枪（2 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
+          <div class="deploy-card"><div class="dc-head"><b>主武器</b><span>PRIMARY · ${BP.PRIMARY_IDS.length} 类主武器（1 键）</span></div><div class="d-weapon-grid">${weaponCards}</div></div>
+          <div class="deploy-card"><div class="dc-head"><b>副主武器 · 多武器携带</b><span>2 号槽 · 双主武器（2 键）+ P9 手枪（3 键）</span></div><div class="d-weapon-grid">${weaponCards2}</div>
+            <div class="mod-box" style="margin-top:6px;border-left-color:var(--cyan)"><b style="color:var(--cyan)">三栖多武器配置</b><span>1 / 2 / 3 键切换「主武器 · 副主武器 · 手枪」，滚轮循环。新增：<b>QW-2 便携防空导弹</b>（锁定 260m 内敌机，轻武器对空跳弹）、<b>QBS-06 水下步枪</b>（潜泳时唯一可击发武器，水下伤害 ×2.4）。士兵现在默认双持两把主武器。</span></div></div>
           <div class="deploy-card"><div class="dc-head"><b>配件与预设</b><span>ATTACHMENTS · ${BP.attachmentCost(lo.atts || {})} 点</span></div>
             <div class="preset-row" style="margin-top:0;margin-bottom:8px">${presetBtns}</div>
             ${attEditor}
@@ -1499,8 +1504,8 @@
     // v0.12 姿态 / 伤情 / 威信
     const stEl = el('hudStance');
     if (stEl) {
-      const mode = p.prone ? 'prone' : p.crouched ? 'crouch' : 'stand';
-      const label = p.prone ? '卧倒' : p.crouched ? '蹲伏' : p.sprinting ? '冲刺' : '站立';
+      const mode = p.swimming ? 'swim' : p.prone ? 'prone' : p.crouched ? 'crouch' : 'stand';
+      const label = p.swimming ? (p.submerged ? `潜泳 ${Math.round(p.oxygen)}% · 深 ${p.depth.toFixed(1)}m` : `游泳 ${Math.round(p.oxygen)}%`) : p.prone ? '卧倒' : p.crouched ? '蹲伏' : p.sprinting ? '冲刺' : '站立';
       if (state.stanceLabel !== label) { state.stanceLabel = label; stEl.innerHTML = `<b>B</b> ${label}`; }
       if (state.stanceMode !== mode) { state.stanceMode = mode; stEl.className = `status-chip stance ${mode}`; }
     }
@@ -1511,6 +1516,13 @@
       if (state.injLabel !== label) { state.injLabel = label; injEl.textContent = label; }
       if (state.injCls !== cls) { state.injCls = cls; injEl.className = `status-chip injury ${cls}`; }
     }
+    // v0.15 潜泳蓝色水下图调（纯 CSS 叠层，零 GPU 后处理开销）
+    let uwTint = document.getElementById('uwTint');
+    if (p.submerged && !p.dead) {
+      if (!uwTint) { uwTint = document.createElement('div'); uwTint.id = 'uwTint'; document.body.appendChild(uwTint); }
+      if (uwTint.style.display !== 'block') uwTint.style.display = 'block';
+      uwTint.style.opacity = '1';
+    } else if (uwTint && uwTint.style.display !== 'none') { uwTint.style.display = 'none'; }
     const auEl = el('hudAuthority');
     if (auEl) { const a = Math.round(G.authority != null ? G.authority : 70); if (state.authV !== a) { state.authV = a; auEl.textContent = a; auEl.style.color = a < 35 ? '#ff8a76' : ''; } }
     // weapon
@@ -1522,7 +1534,9 @@
     setText('hudReserve', w.reserve);
     const ammoEl = el('hudAmmo'); if (ammoEl) { toggleClass(ammoEl, 'low', w.ammo > 0 && w.ammo <= Math.max(2, Math.ceil(ws.mag * .25))); toggleClass(ammoEl, 'empty', w.ammo <= 0); }
     let wstate = '';
-    if (p.isSwitching) wstate = '切换武器…';
+    if (p.swimming && p.submerged && !(ws.underwater)) wstate = '潜泳中 · 仅水下武器（QBS-06）可击发 · Space 上浮';
+    else if (p.swimming && wstate !== '' && false) wstate = '';
+    else if (p.isSwitching) wstate = '切换武器…';
     else if (w.state === 'reloading') wstate = w.reloadEmpty ? '空仓换弹…' : '换弹中…';
     else if (w.state === 'inspecting') wstate = '检视武器';
     else if (w.ammo <= 0 && w.reserve <= 0) wstate = '弹药耗尽 · 呼叫弹药空投';
@@ -1532,7 +1546,9 @@
     else if (p.sprinting) wstate = '冲刺';
     setText('hudWeaponState', wstate);
     setText('slotPrimaryName', p.weapons.primary.s.short || p.weapons.primary.s.name);
+    if (p.weapons.primary2) setText('slotPrimary2Name', p.weapons.primary2.s.short || p.weapons.primary2.s.name);
     toggleClass(el('slotPrimary'), 'active', p.current === 'primary' && !p.isSwitching);
+    toggleClass(el('slotPrimary2'), 'active', p.current === 'primary2' && !p.isSwitching);
     toggleClass(el('slotSidearm'), 'active', p.current === 'sidearm' && !p.isSwitching);
     // reload hint
     const rh = el('reloadHint');
@@ -1592,7 +1608,7 @@
     if (!state.hudTelT || G.time >= state.hudTelT) {
       state.hudTelT = G.time + 0.9;
       if (BP.Theater) { const th = BP.Theater.metrics(); setText('hsAir', '空优 ' + th.air + '%'); setText('hsSea', '制海 ' + th.sea + '%'); setText('hsLand', '陆控 ' + th.land + '%'); }
-      setText('hudCicText', BP.Theater ? BP.Theater.currentFeed(1) : '联合战区链路已建立');
+      setText('hudCicText', (BP.Theater ? BP.Theater.currentFeed(1) : '联合战区链路已建立') + (BP.Battlefield && BP.Battlefield.hudLine ? ' · ' + BP.Battlefield.hudLine() : ''));
       const hd = el('hqDirective'), hdD = G.hqDirective;
       if (hd) {
         const showHd = !!(hdD && D.stageActive && G.mode === 'playing');
@@ -1731,6 +1747,7 @@
       case 'launch-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'deploy-back': renderHub('map'); break;
       case 'deploy-weapon': BP.setPrimary(ds.weapon); syncShowGun(); renderDeploy(G.deployMission); break;
+      case 'deploy-weapon2': if (BP.setPrimary2) BP.setPrimary2(ds.weapon); AudioSys.ui(); renderDeploy(G.deployMission); break;
       case 'toggle-support': BP.toggleSupport(ds.kind); renderDeploy(G.deployMission); break;
       case 'toggle-veteran': BP.toggleVeteran(); AudioSys.ui(); renderDeploy(G.deployMission); break;
       case 'toggle-squad': { const cur = (prog().squadSize || 10); BP.setSquadSize(cur === 10 ? 5 : cur === 5 ? 3 : 10); AudioSys.ui(); renderDeploy(G.deployMission); break; }

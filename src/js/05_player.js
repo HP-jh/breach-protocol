@@ -68,7 +68,7 @@
       this.injury = 0; this.bleed = 0; this.staggerT = 0; this.injuryShown = 0;
       this.hp = 100; this.maxHp = 100; this.armor = 100; this.maxArmor = 100; this.stims = 2; this.grenades = 2;
       this.cp = 4; this.maxCp = 6; this.cpTimer = 0;
-      this.weapons = { primary: null, sidearm: null }; this.current = 'primary'; this.lastSlot = 'sidearm';
+      this.weapons = { primary: null, primary2: null, sidearm: null }; this.current = 'primary'; this.lastSlot = 'sidearm';
       this.switchState = null; this.sprintT = 0; this.adsT = 0; this.adsActive = false;
       this.shotTimer = 0; this.autoReloadDelay = 0; this.meleeCd = 0; this.meleeT = -1; this.grenadeCd = 0;
       this.bobPhase = 0; this.bobAmp = 0; this.landDip = 0; this.landVel = 0; this.stepDist = 0;
@@ -86,6 +86,8 @@
       this.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, damage: 0, damageTaken: 0, grenadeKills: 0, meleeKills: 0, cpSpent: 0, supportsUsed: 0, stimsUsed: 0, armorUsed: 0 };
       this.eye = EYE_STAND; this.baseFov = 88;
       this.vehicleRef = null;
+      // v0.15 两栖：游泳/潜泳/氧气
+      this.swimming = false; this.submerged = false; this.oxygen = 100; this.depth = 0; this._drownT = 0;
       // camera children
       this.viewRoot = new THREE.Group(); this.viewRoot.name = 'viewRoot';
       this.anchor = new THREE.Group(); this.viewRoot.add(this.anchor);
@@ -128,6 +130,7 @@
       this.bobPhase = 0; this.bobAmp = 0; this.landDip = 0; this.landVel = 0; this.shake = 0; this.suppressed = 0; this.damageDirs = [];
       this.lastDamageAt = -99; this.inCombatAt = -99; this.healing = 0; this.healRate = 0; this.dead = false;
       this.skillCd = 0; this.skillBuffT = 0; this.scanT = 0; this.recoilDebtP = 0; this.recoilDebtY = 0; this.kickZ = 0; this.kickRX = 0; this.kickRZ = 0; this.kickRY = 0;
+      this.swimming = false; this.submerged = false; this.oxygen = 100; this.depth = 0; this._drownT = 0;
       this.swayX = 0; this.swayY = 0; this.sprintT = 0; this.stepDist = 0; this.triggerHeld = false; this.triggerEdge = false;
       this.recoilHeat = 0; this.braceT = 0; this.triggerHeld = false; this.triggerEdge = false; this.roleSkillCd = 0;
       this.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, damage: 0, damageTaken: 0, grenadeKills: 0, meleeKills: 0, cpSpent: 0, supportsUsed: 0, stimsUsed: 0, armorUsed: 0 };
@@ -163,6 +166,12 @@
       if (this.operatorId === 'assault') { pStats.reload *= 0.85; pStats.emptyReload *= 0.85; sStats.reload *= 0.85; sStats.emptyReload *= 0.85; }
       if (this.operatorId === 'expert') { pStats.adsTime *= 0.82; sStats.adsTime *= 0.82; }
       this.weapons.primary = new WeaponRuntime(pStats);
+      // v0.15: second primary (backup primary) — soldiers can carry a primary, a backup primary and a sidearm.
+      const p2Id = (loadout.primary2 && BP.PRIMARY_IDS.includes(loadout.primary2)) ? loadout.primary2 : (loadout.primary === 'ar' ? 'smg' : 'ar');
+      const p2Stats = BP.computeWeaponStats(p2Id, {});
+      if (this.operatorId === 'assault') { p2Stats.reload *= 0.85; p2Stats.emptyReload *= 0.85; }
+      if (this.operatorId === 'expert') { p2Stats.adsTime *= 0.82; }
+      this.weapons.primary2 = new WeaponRuntime(p2Stats);
       this.weapons.sidearm = new WeaponRuntime(sStats);
       this.current = 'primary'; this.lastSlot = 'sidearm';
       // attach viewmodel
@@ -312,6 +321,10 @@
         return false;
       }
       const s = w.s;
+      if (this.submerged && !s.underwater) {
+        this.shotTimer = 0.35; AudioSys.dryFire(); BP.toast('水下无法击发常规枪械 · 按 1/2 切换 QBS-06 水下步枪或上浮', 'warn', 1900);
+        return false;
+      }
       // cancel sprint on firing
       this.sprinting = false;
       w.ammo--; this.shotTimer = 60 / s.rpm;
@@ -406,7 +419,8 @@
           const en = hitEnemy, zone = hitZone;
           const falloff = this.falloff(eT, s);
           const zoneMul = zone === 'head' ? (en.isBoss ? 1.55 : 2.0) : zone === 'limb' ? 0.72 : 1.0;
-          const dmg = s.dmg * (this.dmgMul || 1) * zoneMul * falloff;
+          let dmg = s.dmg * (this.dmgMul || 1) * zoneMul * falloff;
+          if (s.underwater) dmg *= this.submerged ? 2.4 : 0.55;
           const res = en.takeDamage(dmg, zone, { point: endPoint, weapon: s, dir: { x: dx, y: dy, z: dz }, source: this, sourceType: 'player' });
           if (res && res.dealt > 0) {
             anyHit = true; hitEnemies.add(en); if (zone === 'head' && res.dealt > dmg * 0.9) anyHead = true;
@@ -492,6 +506,28 @@
         if (D) D.fireRocket(mp, { x: baseDir.x * s.speed, y: baseDir.y * s.speed, z: baseDir.z * s.speed }, { kind: 'at', owner: 'player', dmg: s.dmg, radius: s.splash, pen: s.pen, gravity: s.gravity, speed: s.speed, vehicleMul: s.vehicleMul || 1.6, weapon: s });
       } else if (s.special === 'gl') {
         if (D) D.fireRocket(mp, { x: baseDir.x * s.speed, y: baseDir.y * s.speed + 1.7, z: baseDir.z * s.speed }, { kind: 'gl', owner: 'player', dmg: s.dmg, radius: s.splash, pen: s.pen, gravity: s.gravity, speed: s.speed, vehicleMul: 1.0, weapon: s, fuse: 4 });
+      } else if (s.special === 'manpads') {
+        if (D) {
+          // v0.15: IR seeker locks the most centred air target within 260 m (jets / helis / UCAV / loitering munitions)
+          const cp0 = Math.cos(this.pitch), sp0 = Math.sin(this.pitch);
+          const bd0 = { x: -Math.sin(this.yaw) * cp0, y: sp0, z: -Math.cos(this.yaw) * cp0 };
+          let tgt = null, best = 1e9;
+          for (const e of G.enemies) {
+            if (!e.alive || !(e.isJet || e.isHeli || e.isUCAV || e.isKamikaze)) continue;
+            const dx = e.pos.x - this.pos.x, dy = e.pos.y - (this.pos.y + this.eyeHeight), dz = e.pos.z - this.pos.z; const dl = Math.hypot(dx, dy, dz);
+            if (dl > 260 || dl < 8) continue;
+            const dot = (dx * bd0.x + dy * bd0.y + dz * bd0.z) / dl; if (dot < 0.55) continue;
+            const sc = dl * (1.4 - dot); if (sc < best) { best = sc; tgt = e; }
+          }
+          if (!tgt) {
+            BP.toast('QW-2 未锁定 · 把准星抬向 260m 内的敌机 / 直升机 / 无人机', 'info', 1900);
+            w.ammo++; // return the round: no seeker lock, no launch
+            return;
+          }
+          D.fireRocket(mp, { x: baseDir.x * s.speed, y: baseDir.y * s.speed, z: baseDir.z * s.speed }, { kind: 'manpads', owner: 'player', dmg: s.dmg, radius: s.splash, pen: s.pen, gravity: 0, speed: s.speed, homing: true, target: tgt, turnRate: 3.4, life: 8.5, vehicleMul: 1, antiAir: true, weapon: s });
+          BP.toast(`QW-2 发射 → ${tgt.displayName || '空中目标'} · 红外锁定`, 'good', 2100);
+          BP.radio('小队频道', '便携防空导弹发射，空中目标锁定！', 1700);
+        }
       } else if (s.special === 'swarm') {
         if (D) {
           const n = D.launchSwarm({ x: this.pos.x + baseDir.x * 0.6, y: this.pos.y + this.eyeHeight + 0.35, z: this.pos.z + baseDir.z * 0.6 }, baseDir, s.swarmCount || 6, 'player', { dmg: s.swarmDmg, radius: s.swarmRadius, pen: s.pen, weapon: s, speed: 12 });
@@ -657,12 +693,64 @@
       if (Input.justKeys.has('KeyZ')) this.useRoleAbility();
       if (Input.justKeys.has('KeyQ')) this.switchTo(this.lastSlot);
       if (Input.justKeys.has('Digit1')) this.switchTo('primary');
-      if (Input.justKeys.has('Digit2')) this.switchTo('sidearm');
-      for (const code of ['Digit3', 'Digit4', 'Digit5', 'Digit6']) {
+      if (Input.justKeys.has('Digit2')) this.switchTo('primary2');
+      if (Input.justKeys.has('Digit3')) this.switchTo('sidearm');
+      for (const code of ['Digit4', 'Digit5', 'Digit6']) {
         if (Input.justKeys.has(code)) { if (!this._slotWarned || G.runTime - this._slotWarned > 3) { this._slotWarned = G.runTime; BP.toast(`槽位 ${code.slice(-1)} 未装备 · 战前部署可更换主武器`, 'info', 1600); } }
       }
-      if (Input.wheel !== 0) this.switchTo(this.current === 'primary' ? 'sidearm' : 'primary');
+      if (Input.wheel !== 0) { const order = ['primary', 'primary2', 'sidearm']; const ni = (order.indexOf(this.current) + (Input.wheel > 0 ? 1 : 2)) % 3; this.switchTo(order[ni]); }
 
+      // ---- v0.15 两栖：入水检测 / 游泳 / 潜泳 / 氧气 ----
+      const SEA_Y = -0.58;
+      if (!this.swimming) {
+        const overWater = !BP.onLand(this.pos.x, this.pos.z);
+        // 从码头/栈桥边缘走出或从低处落入海面时转入游泳状态（舷高约 0.9m，正常行走不会穿越水岸）
+        if (overWater && (this.pos.y < 0.12 || (!this.onGround && this.pos.y < 0.3))) {
+          this.swimming = true; this.onGround = false; this.prone = false; this.proneAmt = 0; this.crouched = false; this.crouchAmt = 0; this.sprinting = false; this.sliding = false;
+          this.submerged = false; this.pos.y = -1.85; this.vel.set(0, 0, 0); this.oxygen = Math.max(this.oxygen, 55); this.depth = 0;
+          if (G.runTime - (this._swimInAt || -99) > 2) { this._swimInAt = G.runTime; BP.toast && BP.toast('已入水 · W 游动 / Shift 加速 / Ctrl 下潜 / Space 上浮 · 数字键 2 的 QBS-06 水下步枪可开火', 'info', 3000); }
+          if (BP.Director) BP.Director.noise(this.pos, 6);
+        }
+      }
+      if (this.swimming) {
+        const fwdX = -Math.sin(this.yaw), fwdZ = -Math.cos(this.yaw), rightX = Math.cos(this.yaw), rightZ = -Math.sin(this.yaw);
+        this.sprinting = false; this.crouched = false; this.prone = false; this.sliding = false; this.onGround = false; this.standT = 0;
+        this.crouchAmt = damp(this.crouchAmt, 0, 10, dt); this.proneAmt = damp(this.proneAmt, 0, 8, dt);
+        this.bobAmp = damp(this.bobAmp, 0, 8, dt);
+        const swimX = (Input.down('KeyD') ? 1 : 0) - (Input.down('KeyA') ? 1 : 0), swimZ = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
+        const brisk = Input.down('ShiftLeft') || Input.down('ShiftRight');
+        const dive = Input.down('ControlLeft') || Input.down('ControlRight') || Input.down('KeyC');
+        const rise = Input.down('Space') || Input.down('KeyE') && false;
+        // 上浮 / 下潜（Ctrl 或 C 下潜，Space 上浮；松开时缓慢回浮）
+        if (dive) this.pos.y = approach(this.pos.y, -5.8, 2.7 * dt);
+        else if (rise) this.pos.y = approach(this.pos.y, -1.85, 3.6 * dt);
+        else if (this.pos.y < -1.85) this.pos.y = Math.min(-1.85, this.pos.y + 0.5 * dt);
+        let swx = fwdX * swimZ + rightX * swimX, swz = fwdZ * swimZ + rightZ * swimX; const swl = Math.hypot(swx, swz); if (swl > 0.001) { swx /= swl; swz /= swl; }
+        const swimSpd = (brisk ? 4.5 : 3.2) * (dive ? 0.78 : 1) * this.injurySpeedMul * (this.staggerT > 0 ? 0.8 : 1) * (G.dragT > 0 ? 0.6 : 1);
+        this.vel.x = approach(this.vel.x, swx * swimSpd, 18 * dt); this.vel.z = approach(this.vel.z, swz * swimSpd, 18 * dt); this.vel.y = 0;
+        const WB = G.world.bounds;
+        let nx = clamp(this.pos.x + this.vel.x * dt, WB.minX + 1.5, WB.maxX - 1.5), nz = clamp(this.pos.z + this.vel.z * dt, WB.minZ + 1.5, WB.maxZ - 1.5);
+        // 靠岸：游到浅滩/码头边且接近水面时自动上岸
+        if (BP.onLand(nx, nz) && this.pos.y > -2.5) {
+          const shoreY = BP.spawnFloorAt ? BP.spawnFloorAt(nx, nz) : 0;
+          if (shoreY <= 0.9) {
+            this.pos.x = nx; this.pos.z = nz; this.pos.y = shoreY + 0.02; this.swimming = false; this.submerged = false; this.onGround = true; this.vel.set(0, 0, 0);
+            BP.toast && BP.toast('已上岸', 'good', 1200);
+          } else { this.vel.x *= -0.2; this.vel.z *= -0.2; }
+        } else { this.pos.x = nx; this.pos.z = nz; }
+        const headY = this.pos.y + 1.45;
+        this.submerged = headY < SEA_Y - 0.12;
+        this.depth = Math.max(0, SEA_Y - headY);
+        if (this.submerged) {
+          if (G.runTime - this.lastDamageAt > 5) this.oxygen -= dt * 6.8; // 刚受击时屏息更稳
+          if (this.oxygen <= 0) {
+            this.oxygen = 0; this.hp -= 8.5 * dt; this._drownT = (this._drownT || 0) + dt;
+            if (this._drownT > 1.3) { this._drownT = 0; BP.toast && BP.toast('缺氧！立即按 Space 上浮换气', 'danger', 1600); }
+            if (this.hp <= 0) { this.hp = 0; this.die(); }
+          }
+        } else { this.oxygen = Math.min(100, this.oxygen + dt * 30); this._drownT = 0; }
+        if (brisk && Math.hypot(this.vel.x, this.vel.z) > 1.2) { this.stepDist += Math.hypot(this.vel.x, this.vel.z) * dt; if (this.stepDist > 2.4) { this.stepDist = 0; AudioSys.step && AudioSys.step(false, 'water'); if (BP.Director) BP.Director.noise(this.pos, 3); } }
+      } else {
       // ---- Crouch / slide / jump ----
       const wantSprint = Input.down('ShiftLeft') || Input.down('ShiftRight');
       const ctrlPressed = Input.justKeys.has('ControlLeft') || Input.justKeys.has('ControlRight');
@@ -674,7 +762,6 @@
         AudioSys.step(true); if (BP.Director) BP.Director.noise(this.pos, 8);
       }
       const holdCrouch = Input.down('KeyC');
-      // v0.12: B 卧倒 / 起身。卧倒后射界更稳、被发现概率更低，但移速接近爬行
       if (Input.justKeys.has('KeyB') && this.onGround && !this.sliding) {
         if (this.prone) {
           if (!BP.collidesAt(this.pos.x, this.pos.z, this.pos.y, H_CROUCH, RADIUS, STEP)) { this.prone = false; this.crouched = true; this.standT = 0.35; }
@@ -688,7 +775,6 @@
       const wantCrouch = (holdCrouch || this.sliding) && !this.prone;
       if (wantCrouch) this.crouched = true;
       else if (this.crouched && !this.prone) {
-        // can only stand if no obstacle overhead
         if (!BP.collidesAt(this.pos.x, this.pos.z, this.pos.y, H_STAND, RADIUS, STEP)) this.crouched = false;
       }
       if (this.sliding) {
@@ -710,7 +796,6 @@
       let maxSpeed = this.sliding ? 10.4 : this.prone ? PRONE : this.crouched ? CROUCH : this.sprinting ? SPRINT : WALK;
       maxSpeed *= spdMul;
       if (this.sliding) {
-        // steer lightly while sliding; maintain momentum with decay
         const decay = 2.4; this.vel.x *= Math.max(0, 1 - decay * dt * 0.35); this.vel.z *= Math.max(0, 1 - decay * dt * 0.35);
         if (wl > 0.1) { this.vel.x += wishX * 5.5 * dt; this.vel.z += wishZ * 5.5 * dt; }
       } else if (this.onGround) {
@@ -719,7 +804,6 @@
         this.vel.x = approach(this.vel.x, tx, acc * dt); this.vel.z = approach(this.vel.z, tz, acc * dt);
         if (wl < 0.05) { const f = Math.max(0, 1 - 11 * dt); this.vel.x *= f; this.vel.z *= f; }
       } else {
-        // air control: steer but preserve momentum
         if (wl > 0.05) { this.vel.x += (wishX * maxSpeed - this.vel.x) * clamp(1.6 * dt, 0, 1); this.vel.z += (wishZ * maxSpeed - this.vel.z) * clamp(1.6 * dt, 0, 1); }
       }
       // Jump
@@ -731,14 +815,17 @@
       // Horizontal move with collision (x then z)
       const height = this.crouched ? H_CROUCH : H_STAND;
       const nx = this.pos.x + this.vel.x * dt;
-      if (!BP.collidesAt(nx, this.pos.z, this.pos.y + 0.02, height, RADIUS, STEP)) this.pos.x = nx; else {
-        // try step up tiny? collision function already ignores steps <= feet+STEP, so blocked means wall
-        this.vel.x = 0;
-      }
+      if (!BP.collidesAt(nx, this.pos.z, this.pos.y + 0.02, height, RADIUS, STEP)) this.pos.x = nx; else this.vel.x = 0;
       const nz = this.pos.z + this.vel.z * dt;
       if (!BP.collidesAt(this.pos.x, nz, this.pos.y + 0.02, height, RADIUS, STEP)) this.pos.z = nz; else this.vel.z = 0;
       // vertical
       const floor = BP.floorAt(this.pos.x, this.pos.z, this.pos.y, STEP);
+      const overWaterNow = !BP.onLand(this.pos.x, this.pos.z);
+      if (overWaterNow && this.pos.y < 0.72 && floor <= 0.02) {
+        // 跳/跌入水面：直接进入游泳状态（海面 y=-0.58，浮游姿态 y=-1.85）
+        this.swimming = true; this.submerged = false; this.onGround = false; this.pos.y = Math.min(this.pos.y, -1.85); this.vel.set(0, 0, 0); this.oxygen = Math.max(this.oxygen, 55);
+        if (G.runTime - (this._swimInAt || -99) > 2) { this._swimInAt = G.runTime; BP.toast && BP.toast('已入水 · W 游动 / Shift 加速 / Ctrl 下潜 / Space 上浮 · 2 号槽 QBS-06 可开火', 'info', 3000); }
+      } else {
       if (this.onGround) {
         if (floor < this.pos.y - 0.12) { this.onGround = false; }
         else if (floor > this.pos.y) { this.pos.y = Math.min(floor, this.pos.y + 6 * dt + 0.01); if (floor - this.pos.y < 0.03) this.pos.y = floor; }
@@ -750,12 +837,11 @@
         if (this.pos.y <= fl) {
           const impact = -this.vel.y; this.pos.y = fl; this.vel.y = 0; this.onGround = true;
           if (impact > 2.5) { this.landVel = -Math.min(0.9, impact * 0.045); this.shake = Math.min(1, this.shake + Math.min(0.45, impact * 0.035)); AudioSys.land(impact > 7); if (BP.Director) BP.Director.noise(this.pos, impact > 7 ? 10 : 5); }
-          if (this.sprinting && (Input.down('ControlLeft') || Input.down('ControlRight'))) { /* slide on landing handled next frame by ctrl press only */ }
         }
       } else {
-        // safety: if ground vanished under feet while moving sideways
         const fl2 = BP.floorAt(this.pos.x, this.pos.z, this.pos.y + 0.05, 0.2);
         if (fl2 < this.pos.y - 0.2) { this.onGround = false; }
+      }
       }
       // footsteps & bob
       const hs = Math.hypot(this.vel.x, this.vel.z);
@@ -770,9 +856,10 @@
       } else { this.bobAmp = damp(this.bobAmp, 0, 8, dt); }
       // landing dip spring
       this.landVel += (-this.landDip * 90 - this.landVel * 14) * dt; this.landDip += this.landVel * dt;
+      }
 
       // ---- ADS ----
-      this.adsActive = (Input.adsDown && !this.sprinting && !this.sliding && this.meleeT < 0 && this.healing <= 0 && this.grenadeCd < 0.5);
+      this.adsActive = (Input.adsDown && !this.sprinting && !this.sliding && !this.swimming && this.meleeT < 0 && this.healing <= 0 && this.grenadeCd < 0.5);
       const canAds = this.adsActive && !this.switchState && (w.state === 'ready' || (w.state === 'reloading' && false));
       const adsTarget = canAds ? 1 : 0;
       const adsRate = 1 / Math.max(0.06, w.s.adsTime * (this.operatorId === 'expert' ? 0.82 : 1));

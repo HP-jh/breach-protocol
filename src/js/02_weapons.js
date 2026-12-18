@@ -110,6 +110,21 @@
       rangeStart: 100, rangeEnd: 170, minMult: 0.86, pen: 0.92, noise: 55, kick: 0.115, inspectTime: 2.7, zoom: 2,
       color: 0x2b302c, accent: 0xe7b34a, tagline: 'v0.9 大口径反器材步枪：半自动点杀重装兵、载具与远距目标', model: 'amr'
     },
+    manpads: {
+      id: 'manpads', slot: 'primary', name: 'QW-2「前卫」便携防空导弹', short: 'QW-2', cls: '便携式防空导弹', code: 'MANPADS-12', auto: false, bolt: false, pellets: 1,
+      dmg: 310, rpm: 18, mag: 1, reserve: 3, reload: 3.6, emptyReload: 4.1, spreadHip: 1.2, spreadAds: 0.05,
+      moveSpread: 0.7, recoilPitch: 0.05, recoilYaw: 0.015, recoilRecover: 5, spreadBloom: 2.2, bloomCap: 1.4, adsFov: 28, adsTime: 0.36,
+      rangeStart: 140, rangeEnd: 260, minMult: 1, pen: 0.9, antiAir: true, noise: 58, kick: 0.12, inspectTime: 2.6, zoom: 2, moveMul: 0.9,
+      special: 'manpads', splash: 4.6, speed: 86, gravity: 0,
+      color: 0x334034, accent: 0x7ee3ff, tagline: 'v0.15 专打直升机、战机与无人机的红外制导导弹 · 锁定准星内 260m 内的空中目标', model: 'manpads'
+    },
+    qbs06: {
+      id: 'qbs06', slot: 'primary', name: 'QBS-06「潜龙」水下步枪', short: 'QBS-06', cls: '水下步枪', code: 'UW-13', auto: true, bolt: false, pellets: 1,
+      dmg: 62, rpm: 320, mag: 20, reserve: 120, reload: 2.3, emptyReload: 2.7, spreadHip: 2.4, spreadAds: 0.85,
+      moveSpread: 0.35, recoilPitch: 0.016, recoilYaw: 0.008, recoilRecover: 9, spreadBloom: 1.6, bloomCap: 1.1, adsFov: 60, adsTime: 0.2,
+      rangeStart: 14, rangeEnd: 26, minMult: 0.4, pen: 0.38, noise: 20, kick: 0.03, inspectTime: 2.1, zoom: 1, underwater: true,
+      color: 0x1f2f33, accent: 0x66e0d0, tagline: 'v0.15 专用水下箭形弹：水下伤害 ×2.4，陆上衰减严重；换弹后可在水中与敌潜水员交战', model: 'qbs06'
+    },
     pistol: {
       id: 'pistol', slot: 'sidearm', name: 'P9「袖刺」', short: 'P9', cls: '副武器 · 手枪', code: 'PST-07', auto: false, bolt: false, pellets: 1,
       dmg: 27, rpm: 320, mag: 15, reserve: 90, reload: 1.5, emptyReload: 1.85, spreadHip: 1.3, spreadAds: 0.3,
@@ -118,7 +133,7 @@
       color: 0x252c31, accent: 0x9aa8b1, tagline: '快速切换的贴身副武器', model: 'pistol'
     }
   };
-  const PRIMARY_IDS = ['ar', 'smg', 'shotgun', 'dmr', 'sniper', 'lmg', 'gl', 'at', 'swarm', 'bullpup', 'amr'];
+  const PRIMARY_IDS = ['ar', 'smg', 'shotgun', 'dmr', 'sniper', 'lmg', 'gl', 'at', 'swarm', 'bullpup', 'amr', 'manpads', 'qbs06'];
   const WEAPON_LIST = [...PRIMARY_IDS, 'pistol'].map(id => WEAPONS[id]);
 
   const PRESETS = [
@@ -202,10 +217,10 @@
   // Builds a 3D model pointing toward -Z. Returns group + muzzle/eject hooks.
   function buildWeaponModel(id, atts = {}, opts = {}) {
     const w = WEAPONS[id] || WEAPONS.ar;
-    const style = { ar: [0x303b43, 0x53c5cb, 0x171c20, 0x697782], smg: [0x20262b, 0xe8a63a, 0x101417, 0x57616a], shotgun: [0x34352f, 0xc68445, 0x161713, 0x7b5a3b], dmr: [0x303a2f, 0xa5b271, 0x151913, 0x667061], sniper: [0x182026, 0x54d4da, 0x0c1013, 0x50616d], lmg: [0x2d2c28, 0xf0a72e, 0x121210, 0x66645d], gl: [0x2f332c, 0xf2a63c, 0x141613, 0x676a5c], at: [0x3c4634, 0xff9a3c, 0x171a14, 0x6c7564], swarm: [0x24362f, 0x6ff0a8, 0x101915, 0x5f8072], bullpup: [0x28332f, 0x6fe0b0, 0x121715, 0x63746e], amr: [0x2b302c, 0xe7b34a, 0x121412, 0x6f7166], pistol: [0x262e34, 0xa6b4bd, 0x111518, 0x677782] }[w.model];
+    const style = { ar: [0x303b43, 0x53c5cb, 0x171c20, 0x697782], smg: [0x20262b, 0xe8a63a, 0x101417, 0x57616a], shotgun: [0x34352f, 0xc68445, 0x161713, 0x7b5a3b], dmr: [0x303a2f, 0xa5b271, 0x151913, 0x667061], sniper: [0x182026, 0x54d4da, 0x0c1013, 0x50616d], lmg: [0x2d2c28, 0xf0a72e, 0x121210, 0x66645d], gl: [0x2f332c, 0xf2a63c, 0x141613, 0x676a5c], at: [0x3c4634, 0xff9a3c, 0x171a14, 0x6c7564], swarm: [0x24362f, 0x6ff0a8, 0x101915, 0x5f8072], bullpup: [0x28332f, 0x6fe0b0, 0x121715, 0x63746e], amr: [0x2b302c, 0xe7b34a, 0x121412, 0x6f7166], manpads: [0x334034, 0x7ee3ff, 0x131914, 0x617066], qbs06: [0x1f2f33, 0x66e0d0, 0x0d1517, 0x4e6a6e], pistol: [0x262e34, 0xa6b4bd, 0x111518, 0x677782] }[w.model];
     const body = wMat(style[0], 0.62, 0.38), accent = wMat(style[1], 0.45, 0.4), dark = wMat(style[2], 0.25, 0.72), steel = wMat(style[3], 0.85, 0.26);
     const g = new THREE.Group();
-    const baseTip = { ar: -0.86, smg: -0.54, shotgun: -0.9, dmr: -1.0, sniper: -1.15, lmg: -0.98, gl: -0.78, at: -1.12, swarm: -0.62, bullpup: -0.9, amr: -1.22, pistol: -0.34 }[w.model];
+    const baseTip = { ar: -0.86, smg: -0.54, shotgun: -0.9, dmr: -1.0, sniper: -1.15, lmg: -0.98, gl: -0.78, at: -1.12, swarm: -0.62, bullpup: -0.9, amr: -1.22, manpads: -0.96, qbs06: -0.86, pistol: -0.34 }[w.model];
     const m = w.model;
     let tipZ = baseTip;
 
@@ -243,6 +258,36 @@
       // folded bipod & carry handle
       box(g, 0.035, 0.035, 0.55, 0.095, -0.09, -0.75, steel, 0.2); box(g, 0.035, 0.035, 0.55, -0.095, -0.09, -0.75, steel, 0.2);
       box(g, 0.04, 0.05, 0.4, 0, 0.2, -0.2, accent); box(g, 0.02, 0.025, 0.5, 0.082, 0.085, 0.05, accent);
+    } else if (m === 'manpads') {
+      // v0.15 QW-2 man-portable air-defence system: long fibre-glass launch tube, battery/cooling grip, IFF antenna, seeker dome
+      cyl(g, 0.09, 0.09, 1.5, 0, 0.03, -0.18, body, 'z', 12);
+      cyl(g, 0.115, 0.115, 0.16, 0, 0.03, -0.98, dark, 'z', 12); cyl(g, 0.115, 0.115, 0.2, 0, 0.03, 0.56, dark, 'z', 12);
+      // frontal seeker head with transparent IR dome
+      cyl(g, 0.085, 0.07, 0.2, 0, 0.03, -1.16, dark, 'z', 12);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.074, 12, 8), new THREE.MeshBasicMaterial({ color: 0x7ee3ff, transparent: true, opacity: 0.55 }));
+      dome.position.set(0, 0.03, -1.27); dome.scale.z = 0.75; g.add(dome);
+      // grip / trigger / battery pack & cooling unit under tube
+      box(g, 0.06, 0.15, 0.08, 0, -0.12, 0.05, dark, -0.25); box(g, 0.09, 0.13, 0.22, 0.11, -0.1, 0.12, body);
+      box(g, 0.03, 0.03, 0.07, 0.11, -0.02, 0.12, accent); box(g, 0.07, 0.07, 0.26, -0.12, 0.02, 0.12, dark);
+      // flip-up targeting sight + antenna
+      box(g, 0.075, 0.075, 0.09, 0.08, 0.13, 0.1, dark); box(g, 0.05, 0.05, 0.02, 0.08, 0.13, 0.055, accent);
+      box(g, 0.012, 0.18, 0.012, -0.1, 0.2, 0.2, steel, 0.2); box(g, 0.02, 0.02, 0.42, 0.092, 0.09, -0.3, accent);
+      // shoulder rest
+      box(g, 0.12, 0.08, 0.08, 0, -0.1, 0.44, dark);
+    } else if (m === 'qbs06') {
+      // v0.15 QBS-06 underwater rifle: skeletonised long barrel, big straight arrow-dart magazine, open muzzle brake
+      box(g, 0.105, 0.13, 0.44, 0, 0.02, 0.02, body); box(g, 0.08, 0.05, 0.4, 0, 0.115, -0.02, dark);
+      box(g, 0.085, 0.09, 0.38, 0, 0.02, -0.38, body);
+      cyl(g, 0.02, 0.02, 0.78, 0, 0.03, -0.9, steel, 'z', 10); cyl(g, 0.038, 0.038, 0.18, 0, 0.03, -1.22, dark, 'z', 10);
+      // muzzle slots
+      box(g, 0.055, 0.02, 0.04, 0, 0.07, -1.22, accent); box(g, 0.055, 0.02, 0.04, 0, -0.01, -1.22, accent);
+      // long straight 20-round arrow magazine, angled slightly forward
+      box(g, 0.07, 0.31, 0.1, 0, -0.2, -0.08, wMat(0x15242a, 0.3, 0.55), 0.08); box(g, 0.082, 0.035, 0.09, 0, -0.355, -0.06, accent, 0.08);
+      box(g, 0.05, 0.13, 0.1, 0, -0.11, 0.12, dark, 0.3);
+      // folding stock + grip + diving light rail
+      box(g, 0.03, 0.035, 0.28, 0.06, 0.03, 0.38, steel); box(g, 0.03, 0.035, 0.28, -0.06, 0.03, 0.38, steel);
+      box(g, 0.1, 0.11, 0.07, 0, 0.01, 0.54, dark); box(g, 0.06, 0.05, 0.12, 0.085, 0.09, -0.42, accent);
+      box(g, 0.02, 0.02, 0.5, 0.072, 0.065, -0.25, accent);
     } else if (m === 'smg') {
       box(g, 0.105, 0.13, 0.36, 0, 0.01, 0.02, body); box(g, 0.09, 0.055, 0.3, 0, 0.1, -0.02, dark);
       box(g, 0.085, 0.085, 0.2, 0, 0.005, -0.24, body); cyl(g, 0.019, 0.019, 0.23, 0, 0.025, -0.42, steel);

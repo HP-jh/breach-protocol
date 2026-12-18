@@ -180,41 +180,78 @@
   }
 
   function createTankMesh(st) {
+    // v0.15 写实化主战坦克（ZTZ-99A 风格三代谢尔）：楔形炮塔、倾斜首上装甲、侧裙板、爆反模块、炮塔尾舱与热像仪
     const root = new THREE.Group(); const hullG = new THREE.Group(); root.add(hullG);
     const armor = cMat(st.armor, 0.62, 0.46), cloth = cMat(st.cloth, 0.42, 0.66), dark = cMat(0x0e1110, 0.35, 0.72), steel = cMat(0x4b5348, 0.78, 0.36);
     const accent = cMat(st.accent, 0.4, 0.4, st.accent, 0.16); const glow = new THREE.MeshBasicMaterial({ color: st.visor, toneMapped: false });
-    // lower hull + sloped glacis + rear engine deck
-    const lower = part(hullG, GEO_BOX, cloth, 3.15, 0.62, 5.3, 0, 0.95, 0);
-    part(hullG, GEO_BOX, armor, 3.25, 0.28, 1.7, 0, 1.33, 1.85, -0.34, 0, 0);
-    part(hullG, GEO_BOX, armor, 3.25, 0.26, 1.5, 0, 1.3, -1.9, 0.1, 0, 0);
-    const rear = part(hullG, GEO_BOX, dark, 2.4, 0.16, 1.05, 0, 1.58, -2.15); // engine deck weak spot
-    for (let i = 0; i < 6; i++) { part(hullG, GEO_BOX, armor, 0.14, 0.4, 0.72, -1.72, 1.06, -2.1 + i * 0.86); part(hullG, GEO_BOX, armor, 0.14, 0.4, 0.72, 1.72, 1.06, -2.1 + i * 0.86); }
-    // tracks + road wheels
+    // ---- 车体：承载式底盘 + 倾斜装甲 ----
+    const lower = part(hullG, GEO_BOX, cloth, 3.05, 0.62, 5.25, 0, 0.88, 0);
+    const glacis = part(hullG, GEO_BOX, armor, 2.95, 0.22, 2.0, 0, 1.34, 1.92, -0.58, 0, 0);           // 大倾角首上装甲
+    part(hullG, GEO_BOX, armor, 2.85, 0.2, 0.86, 0, 1.06, 2.9, -0.95, 0, 0);                              // 首下迎弹板
+    part(hullG, GEO_BOX, dark, 2.6, 0.12, 0.22, 0, 0.72, 3.12);                                           // 推土铲/下挂
+    part(hullG, GEO_BOX, armor, 2.9, 0.24, 1.35, 0, 1.34, -1.95, 0.08, 0, 0);                             // 发动机顶甲板
+    const rear = part(hullG, GEO_BOX, dark, 2.35, 0.13, 0.95, 0, 1.48, -2.22);                            // 引擎格栅（弱点）
+    for (let i = 0; i < 5; i++) { part(hullG, GEO_BOX, steel, 2.2, 0.035, 0.09, 0, 1.56, -2.55 + i * 0.18); }
+    for (let i = 0; i < 4; i++) { part(hullG, GEO_BOX, armor, 0.52, 0.1, 0.4, -1.08 + i * 0.72, 1.58, -1.28); } // 动力舱盖板
+    // 首上爆反模块（两块楔形）
+    for (const sx of [-1, 1]) {
+      part(hullG, GEO_BOX, cloth, 1.28, 0.12, 0.5, sx * 0.76, 1.52, 1.58, -0.58, 0, 0);
+      part(hullG, GEO_BOX, armor, 1.28, 0.06, 0.5, sx * 0.76, 1.585, 1.6, -0.58, 0, 0);
+    }
+    // 车侧裙板 + 负重轮 + 履带
     const wheels = [];
     for (const sx of [-1.48, 1.48]) {
-      const tr = part(hullG, GEO_BOX, dark, 0.62, 0.72, 5.75, sx, 0.62, -0.05);
-      for (let i = 0; i < 6; i++) { const wh = part(hullG, GEO_CYL, steel, 0.3, 0.14, 0.3, sx, 0.55, -2.25 + i * 0.9, 0, 0, Math.PI / 2); wheels.push(wh); }
-      part(hullG, GEO_BOX, armor, 0.66, 0.2, 5.7, sx, 1.02, -0.05);
+      part(hullG, GEO_BOX, dark, 0.64, 0.78, 5.85, sx, 0.6, -0.02);                                      // 履带
+      for (let i = 0; i < 7; i++) { part(hullG, GEO_BOX, armor, 0.2, 0.46, 0.72, sx * 1.82, 0.82, -2.4 + i * 0.78); } // 侧裙板段
+      for (let i = 0; i < 6; i++) { const wh = part(hullG, GEO_CYL, steel, 0.31, 0.16, 0.31, sx * 1.48, 0.54, -2.15 + i * 0.86, 0, 0, Math.PI / 2); wheels.push(wh); part(hullG, GEO_CYL, dark, 0.12, 0.19, 0.12, sx * 1.48, 0.54, -2.15 + i * 0.86, 0, 0, Math.PI / 2); }
+      part(hullG, GEO_CYL, steel, 0.25, 0.15, 0.25, sx * 1.48, 0.68, 2.58, 0, 0, Math.PI / 2);           // 诱导轮
+      part(hullG, GEO_CYL, dark, 0.22, 0.16, 0.22, sx * 1.48, 0.7, -2.62, 0, 0, Math.PI / 2);             // 主动轮
+      part(hullG, GEO_BOX, accent, 0.66, 0.12, 0.9, sx * 1.5, 1.1, 1.1);                                   // 敌我识别条
+      part(hullG, GEO_BOX, armor, 0.2, 0.2, 0.45, sx * 1.5, 0.95, 2.75, 0.2, 0, 0);                        // 前挡泥板
     }
-    // turret (independent yaw) + main gun
-    const turret = new THREE.Group(); turret.position.set(0, 1.72, -0.25); hullG.add(turret);
-    const turretMesh = part(turret, GEO_BOX, armor, 2.25, 0.62, 2.55, 0, 0.12, 0);
-    part(turret, GEO_BOX, armor, 2.0, 0.34, 1.0, 0, 0.48, 0.72, 0.24, 0, 0);
-    part(turret, GEO_BOX, armor, 0.34, 0.5, 2.3, -1.24, 0.1, 0); part(turret, GEO_BOX, armor, 0.34, 0.5, 2.3, 1.24, 0.1, 0);
-    for (let i = 0; i < 4; i++) { part(turret, GEO_BOX, cloth, 0.16, 0.42, 0.42, -1.44, 0.12, -0.8 + i * 0.55); part(turret, GEO_BOX, cloth, 0.16, 0.42, 0.42, 1.44, 0.12, -0.8 + i * 0.55); }
-    part(turret, GEO_BOX, dark, 1.5, 0.34, 0.6, 0, 0.12, -1.45);
-    part(turret, GEO_CYL, armor, 0.42, 0.22, 0.42, -0.5, 0.52, -0.25); part(turret, GEO_CYL, dark, 0.36, 0.06, 0.36, -0.5, 0.64, -0.25);
-    part(turret, GEO_BOX, steel, 0.05, 0.9, 0.05, -0.92, 0.85, -0.85, 0.12, 0, 0.08);
-    part(turret, GEO_BOX, accent, 0.44, 0.14, 0.5, 0.78, 0.42, 0.35);
-    part(turret, GEO_SPH, glow, 0.075, 0.07, 0.05, 0.72, 0.5, 0.72);
-    part(turret, GEO_BOX, dark, 0.55, 0.42, 0.5, 0, 0.12, 1.42); // mantlet
-    const barrel = part(turret, GEO_CYL, steel, 0.13, 3.5, 0.13, 0, 0.1, 3.05, Math.PI / 2, 0, 0);
-    part(turret, GEO_CYL, dark, 0.19, 0.34, 0.19, 0, 0.1, 4.78, Math.PI / 2, 0, 0);
-    part(turret, GEO_CYL, dark, 0.2, 0.5, 0.2, 0, 0.1, 2.2, Math.PI / 2, 0, 0);
-    // periscope + side ERA bricks
-    for (let i = 0; i < 3; i++) { part(turret, GEO_BOX, cloth, 0.34, 0.16, 0.1, -0.75 + i * 0.75, 0.46, 1.26); }
+    // 车体前灯组 + 拖钩
+    for (const sx of [-1, 1]) {
+      part(hullG, GEO_BOX, armor, 0.4, 0.16, 0.1, sx * 0.95, 1.08, 3.26); part(hullG, GEO_SPH, new THREE.MeshBasicMaterial({ color: 0xfff1c9, toneMapped: false }), 0.11, 0.09, 0.05, sx * 0.95, 1.1, 3.33);
+      part(hullG, GEO_BOX, dark, 0.12, 0.16, 0.22, sx * 0.8, 0.78, 3.3);
+    }
+    // ---- 炮塔：楔形正面 + 尾舱 + 观瞄 + 爆反 ----
+    const turret = new THREE.Group(); turret.position.set(0, 1.62, -0.2); hullG.add(turret);
+    const turretMesh = part(turret, GEO_BOX, armor, 2.1, 0.5, 2.35, 0, 0.12, -0.08);                     // 炮塔主体
+    // 楔形正面装甲（左右颊）
+    for (const sx of [-1, 1]) {
+      part(turret, GEO_BOX, armor, 0.86, 0.46, 1.15, sx * 0.82, 0.14, 1.02, 0, sx * -0.42, 0);
+      for (let i = 0; i < 3; i++) part(turret, GEO_BOX, cloth, 0.32, 0.3, 0.24, sx * (0.48 + i * 0.26), 0.15, 1.3 - i * 0.2, 0, sx * -0.42, 0); // 楔形爆反
+      part(turret, GEO_BOX, armor, 0.26, 0.44, 2.0, sx * 1.02, 0.1, -0.25);                                // 炮塔侧装甲
+      for (let i = 0; i < 4; i++) part(turret, GEO_BOX, cloth, 0.14, 0.36, 0.4, sx * 1.18, 0.1, -0.9 + i * 0.46); // 侧爆反块
+      // 烟雾弹发射器（每组 4 管，向后倾斜）
+      for (let i = 0; i < 4; i++) part(turret, GEO_CYL, dark, 0.055, 0.22, 0.055, sx * (0.98 + i * 0.055), 0.34, 0.66, 0.55, 0, sx * 0.28);
+      // 激光告警接收器
+      part(turret, GEO_BOX, dark, 0.12, 0.1, 0.12, sx * 0.86, 0.48, 0.3);
+    }
+    // 炮塔顶部：车长周视镜、炮长热像仪、舱盖、天线
+    part(turret, GEO_BOX, armor, 1.5, 0.14, 1.0, 0, 0.41, -0.55);                                        // 顶甲板
+    part(turret, GEO_CYL, armor, 0.36, 0.12, 0.36, -0.5, 0.5, -0.3);                                      // 车长舱盖
+    part(turret, GEO_CYL, dark, 0.09, 0.28, 0.09, -0.5, 0.68, -0.3); part(turret, GEO_SPH, glow, 0.075, 0.075, 0.06, -0.5, 0.82, -0.3); // 周视镜
+    part(turret, GEO_BOX, dark, 0.3, 0.22, 0.34, 0.62, 0.55, 0.28);                                       // 炮长热像仪罩
+    part(turret, GEO_BOX, new THREE.MeshBasicMaterial({ color: 0x6fd8e6, toneMapped: false, transparent: true, opacity: 0.55 }), 0.2, 0.13, 0.04, 0.62, 0.55, 0.46);
+    part(turret, GEO_BOX, steel, 0.05, 0.72, 0.05, -0.92, 0.86, -0.85, 0.12, 0, 0.08);                     // 电台天线
+    part(turret, GEO_BOX, steel, 0.045, 0.58, 0.045, 0.9, 0.78, -0.95, -0.08, 0, -0.06);
+    // 尾舱 + 栅栏储物篮（尾舱是真实弱点位置）
+    part(turret, GEO_BOX, dark, 1.75, 0.42, 0.62, 0, 0.1, -1.42);
+    for (let i = 0; i < 5; i++) { part(turret, GEO_BOX, steel, 0.05, 0.36, 0.05, -0.8 + i * 0.4, 0.1, -1.74); }
+    part(turret, GEO_BOX, steel, 1.7, 0.05, 0.05, 0, 0.28, -1.74); part(turret, GEO_BOX, steel, 1.7, 0.05, 0.6, 0, -0.08, -1.5);
+    part(turret, GEO_BOX, cloth, 0.5, 0.26, 0.36, 0.52, 0.18, -1.48); part(turret, GEO_BOX, cloth, 0.44, 0.22, 0.32, -0.5, 0.16, -1.48);
+    // 炮盾 + 125mm 滑膛炮（热护套分段 / 抽烟装置 / 炮口制退器）
+    part(turret, GEO_BOX, dark, 0.62, 0.46, 0.46, 0, 0.12, 1.28);                                          // 防盾
+    const barrel = part(turret, GEO_CYL, steel, 0.115, 4.2, 0.115, 0, 0.1, 3.3, Math.PI / 2, 0, 0);
+    for (let i = 0; i < 4; i++) part(turret, GEO_CYL, dark, 0.145, 0.42, 0.145, 0, 0.1, 1.8 + i * 0.7, Math.PI / 2, 0, 0); // 热护套
+    part(turret, GEO_CYL, armor, 0.205, 0.56, 0.205, 0, 0.1, 2.5, Math.PI / 2, 0, 0);                     // 抽烟装置
+    part(turret, GEO_CYL, dark, 0.19, 0.36, 0.19, 0, 0.1, 5.24, Math.PI / 2, 0, 0);                        // 炮口制退器
+    part(turret, GEO_BOX, dark, 0.06, 0.26, 0.34, 0, 0.1, 5.24);
+    part(turret, GEO_BOX, armor, 0.68, 0.5, 0.12, 0, 0.12, 1.36, 0, 0, 0);                                  // 防盾附加块
+    part(turret, GEO_SPH, glow, 0.07, 0.06, 0.04, 0.62, 0.55, 0.49);                                       // 热像仪镜片
     root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-    return { root, hullG, turret, barrel, turretMesh, lower, rear, wheels, barrelBaseZ: 3.05 };
+    return { root, hullG, turret, barrel, turretMesh, glacis, lower, rear, wheels, barrelBaseZ: 3.3 };
   }
 
   function createUCAVMesh(st) {
@@ -291,23 +328,61 @@
   }
 
   function createJetMesh(st) {
+    // v0.15 敌方隐身战机重做：鸭翼 + 三角翼 + 外倾双垂尾 + DSI 进气道 + 双发尾喷口，远看也能辨认五代机轮廓
     const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
     const armor = cMat(st.armor, 0.55, 0.42), cloth = cMat(st.cloth, 0.4, 0.62), dark = cMat(0x0d1114, 0.35, 0.7), steel = cMat(0x68737a, 0.75, 0.38);
     const accent = cMat(st.accent, 0.42, 0.4, st.accent, 0.18); const glow = new THREE.MeshBasicMaterial({ color: st.visor, toneMapped: false });
-    const fus = part(body, GEO_BOX, cloth, 1.5, 0.72, 7.4, 0, 0.05, 0.2);
-    part(body, GEO_CONE, armor, 0.55, 2.1, 0.55, 0, 0.02, 5.6, Math.PI / 2, 0, 0);
-    part(body, GEO_SPH, glow, 0.4, 0.3, 0.62, 0, 0.36, 2.7);
-    part(body, GEO_BOX, armor, 0.94, 0.26, 1.7, 0, 0.47, 1.15);
-    const wl = part(body, GEO_BOX, armor, 4.6, 0.12, 2.9, -2.55, 0.02, -0.85, 0, 0.38, 0); const wr = part(body, GEO_BOX, armor, 4.6, 0.12, 2.9, 2.55, 0.02, -0.85, 0, -0.38, 0);
-    part(body, GEO_BOX, accent, 0.65, 0.13, 2.3, -3.95, 0.05, -1.2, 0, 0.38, 0); part(body, GEO_BOX, accent, 0.65, 0.13, 2.3, 3.95, 0.05, -1.2, 0, -0.38, 0);
+    const canopy = cMat(0x081a22, 0.25, 0.14, 0x1c7d8e, 0.65);
+    // 机身：菱形截面（上下两条压扁的棱线）+ 前机身收窄 + 尾段双发
+    const fus = part(body, GEO_BOX, cloth, 1.55, 0.7, 7.1, 0, 0.02, 0.25);
+    const spine = part(body, GEO_BOX, armor, 1.08, 0.34, 3.3, 0, 0.33, 0.55);
+    const fore = part(body, GEO_BOX, cloth, 1.05, 0.42, 2.0, 0, -0.01, 4.25, 0, 0, Math.PI / 4);           // 旋转 45° 的菱形前机身
+    fore.scale.set(0.78, 0.78, 2.1);
+    part(body, GEO_CONE, armor, 0.5, 2.1, 0.5, 0, -0.02, 5.95, Math.PI / 2, 0, 0);                         // 尖锥机头
+    part(body, GEO_BOX, dark, 0.95, 0.1, 0.55, 0, 0.16, 5.1, 0, 0, Math.PI / 4);                            // 菱形截面过渡
+    // 座舱盖 + 风挡 + 脊背
+    part(body, GEO_SPH, canopy, 0.5, 0.36, 1.1, 0, 0.38, 3.35);
+    part(body, GEO_BOX, dark, 0.52, 0.1, 0.7, 0, 0.55, 2.95);
+    part(body, GEO_BOX, armor, 0.34, 0.1, 2.1, 0, 0.54, 1.3);
+    // 主三角翼（后缘前掠切角）
+    const wl = part(body, GEO_BOX, armor, 4.9, 0.09, 2.7, -2.72, 0.0, -1.35, 0, 0.46, 0);
+    const wr = part(body, GEO_BOX, armor, 4.9, 0.09, 2.7, 2.72, 0.0, -1.35, 0, -0.46, 0);
+    part(body, GEO_BOX, accent, 4.6, 0.035, 0.16, -2.6, 0.055, -1.02, 0, 0.46, 0);
+    part(body, GEO_BOX, accent, 4.6, 0.035, 0.16, 2.6, 0.055, -1.02, 0, -0.46, 0);
+    part(body, GEO_BOX, dark, 0.85, 0.07, 1.2, -4.5, 0.0, -2.35, 0, 0.46, 0);
+    part(body, GEO_BOX, dark, 0.85, 0.07, 1.2, 4.5, 0.0, -2.35, 0, -0.46, 0);
+    // 鸭翼（前后缘切角）
     for (const sx of [-1, 1]) {
-      part(body, GEO_BOX, armor, 0.12, 1.6, 1.5, sx * 0.86, 0.86, -2.55, 0, 0, sx * -0.25);
-      part(body, GEO_BOX, dark, 0.45, 0.55, 1.9, sx * 0.95, 0.0, 0.25);
-      part(body, GEO_CYL, dark, 0.42, 1.3, 0.42, sx * 0.52, 0.05, -3.65, Math.PI / 2, 0, 0);
-      part(body, GEO_CYL, glow, 0.32, 0.12, 0.32, sx * 0.52, 0.05, -4.32, Math.PI / 2, 0, 0);
-      part(body, GEO_CYL, steel, 0.1, 1.8, 0.1, sx * 2.1, -0.22, -0.45, Math.PI / 2, 0, 0);
-      part(body, GEO_BOX, accent, 0.1, 0.1, 0.5, sx * 2.1, -0.22, 0.5);
+      part(body, GEO_BOX, armor, 1.62, 0.065, 0.9, sx * 1.38, 0.15, 2.55, 0, sx * 0.34, 0);
+      part(body, GEO_BOX, accent, 1.5, 0.035, 0.11, sx * 1.38, 0.19, 2.82, 0, sx * 0.34, 0);
+      // DSI 进气道（外侧唇口 + 内凹）
+      part(body, GEO_BOX, cloth, 0.58, 0.52, 1.5, sx * 0.95, -0.12, 1.1);
+      part(body, GEO_BOX, dark, 0.46, 0.4, 0.16, sx * 0.95, -0.12, 1.8);
+      part(body, GEO_BOX, steel, 0.52, 0.05, 0.12, sx * 0.95, 0.14, 1.83);
+      // 外倾双垂尾 + 方向舵
+      part(body, GEO_BOX, armor, 0.1, 1.8, 1.5, sx * 1.02, 0.98, -2.75, 0, 0, sx * -0.27);
+      part(body, GEO_BOX, accent, 0.11, 0.2, 1.35, sx * 1.26, 1.8, -2.8, 0, 0, sx * -0.27);
+      part(body, GEO_BOX, dark, 0.08, 0.5, 0.36, sx * 1.36, 0.6, -3.35, 0, 0, sx * -0.27);
+      // 腹鳍
+      part(body, GEO_BOX, armor, 0.08, 0.62, 0.9, sx * 0.8, -0.48, -2.8, 0, 0, sx * 0.32);
+      // 翼下挂架 + 导弹
+      part(body, GEO_BOX, dark, 0.13, 0.2, 1.2, sx * 2.5, -0.17, -1.35, 0, sx * 0.46, 0);
+      part(body, GEO_CYL, steel, 0.06, 1.4, 0.06, sx * 2.58, -0.3, -1.3, Math.PI / 2, 0, 0);
+      part(body, GEO_CONE, accent, 0.065, 0.26, 0.065, sx * 2.58, -0.3, 0.42, Math.PI / 2, 0, 0);
+      // 双发动机喷口（带矢量喷口环）
+      part(body, GEO_CYL, dark, 0.44, 2.2, 0.44, sx * 0.48, 0.0, -3.85, Math.PI / 2, 0, 0);
+      part(body, GEO_CYL, steel, 0.4, 0.38, 0.4, sx * 0.48, 0.0, -5.05, Math.PI / 2, 0, 0);
+      part(body, GEO_SPH, glow, 0.25, 0.25, 0.24, sx * 0.48, 0.0, -5.28);
+      // 进气口/机翼航行灯
+      part(body, GEO_SPH, glow, 0.09, 0.06, 0.09, sx * 2.56, 0.0, -0.9);
     }
+    // 机腹弹舱门缝 + 翼根边条 + 敌我识别灯条
+    part(body, GEO_BOX, dark, 1.05, 0.05, 2.7, 0, -0.34, 0.1);
+    part(body, GEO_BOX, dark, 0.04, 0.045, 2.55, 0, -0.37, 0.1);
+    part(body, GEO_BOX, accent, 0.16, 0.035, 2.4, 0, 0.53, -0.4);
+    part(body, GEO_BOX, accent, 0.45, 0.11, 0.1, 0, 0.52, 0.4);
+    part(body, GEO_SPH, new THREE.MeshBasicMaterial({ color: 0xff5a4a, toneMapped: false }), 0.1, 0.08, 0.1, -2.1, 0.02, -2.2);
+    part(body, GEO_SPH, new THREE.MeshBasicMaterial({ color: 0x63ff9a, toneMapped: false }), 0.1, 0.08, 0.1, 2.1, 0.02, -2.2);
     root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     return { root, body, hitMeshes: [{ mesh: fus, zone: 'chest' }, { mesh: wl, zone: 'limb' }, { mesh: wr, zone: 'limb' }], rotors: [] };
   }
@@ -760,6 +835,16 @@
     // ---- v4: Main Battle Tank 「铁砧」 -----------------------------------------
     updateTank(dt, sees) {
       const p = G.player; const px = p.pos.x - this.pos.x, pz = p.pos.z - this.pos.z; const pd = Math.hypot(px, pz) || 1;
+      // v0.15：主战坦克没有防空火控——玩家在战机/直升机上时，炮手只能继续搜索地面目标，不会朝天开炮
+      const pAir = !!(p.vehicleRef && (p.vehicleRef.type === 'jet' || p.vehicleRef.type === 'heli')) || (!p.vehicleRef && p.pos.y > 4.2);
+      if (pAir) {
+        sees = false;
+        let ga = null, gd = 44;
+        for (const a of G.allies) { if (!a.alive || a.downed) continue; const d = Math.hypot(a.pos.x - this.pos.x, a.pos.z - this.pos.z); if (d < gd) { gd = d; ga = a; } }
+        this.airHoldT = (this.airHoldT || 0) + dt;
+        if (ga) { this.lastKnown.copy(ga.pos); this.lastSeen = G.runTime - 3; this.turretYaw = angleLerp(this.turretYaw, Math.atan2(ga.pos.x - this.pos.x, ga.pos.z - this.pos.z), 1 - Math.exp(-1.2 * dt)); }
+        else if (this.airHoldT > 2.6 && this.moving) { /* keep moving on patrol route */ }
+      }
       const desiredYaw = Math.atan2(px, pz);
       // turret traverses independently and slower when suppressed
       const aimYaw = (sees || this.lostT < 4) ? desiredYaw : (this.moving ? this.moveYaw() : this.turretYaw);
@@ -980,7 +1065,7 @@
       this.orbitAng += this.boatOrbitDir * dt * 0.36;
       const R = 30 + Math.sin(G.runTime * 0.23 + this.seed) * 5;
       let tx = p.pos.x + Math.cos(this.orbitAng) * R, tz = p.pos.z + Math.sin(this.orbitAng) * R;
-      tx = clamp(tx, 64, 168); tz = clamp(tz, 12, 118);
+      tx = clamp(tx, 64, 410); tz = clamp(tz, -400, 410);
       for (const o of (G.world.seaObstacles || [])) { const ddx = tx - o.x, ddz = tz - o.z, dd = Math.hypot(ddx, ddz) || 1; const min = o.r + 4; if (dd < min) { tx = o.x + ddx / dd * min; tz = o.z + ddz / dd * min; } }
       if (BP.ISLAND) { const I = BP.ISLAND, ddx = tx - I.x, ddz = tz - I.z; const e = (ddx * ddx) / ((I.rx + 6) * (I.rx + 6)) + (ddz * ddz) / ((I.rz + 6) * (I.rz + 6)); if (e < 1) { const dd = Math.hypot(ddx, ddz) || 1; tx = I.x + ddx / dd * (I.rx + 8); tz = I.z + ddz / dd * (I.rz + 8); } }
       if (!this.boatWp) this.boatWp = { x: tx, z: tz };
@@ -1313,6 +1398,16 @@
       if (!this.alive) return { dealt: 0, killed: false, head: false };
       const pen = clamp((opts.weapon && opts.weapon.pen) ?? 0.2, 0, 0.95);
       let final;
+      // v0.15 防空规则：步枪/冲锋枪/手枪等轻武器打不到高速空中目标，只有 MANPADS、机炮、导弹等防空武器有效
+      if (this.def.armorClass === 'air' && pen < 0.42 && !(opts.weapon && opts.weapon.antiAir)) {
+        this.lastHitInfo = { source: opts.sourceType || 'other', head: false, weaponName: opts.weapon && opts.weapon.name ? opts.weapon.name : '轻武器', byPlayer: opts.sourceType === 'player' };
+        if (G.runTime - (this.airRicochetToastT || -99) > 3.8) {
+          this.airRicochetToastT = G.runTime;
+          FX.sparkBurst({ x: this.pos.x, y: this.pos.y, z: this.pos.z }, { x: 0, y: 1, z: 0 }, 4, 0xbfd7e0, 3.2, 0.03, 6, 0.22);
+          BP.toast && BP.toast('轻武器无法命中空中目标 · 换 QW-2 便携防空导弹，或登上直-9 / 歼-20 空战', 'warn', 2400);
+        }
+        return { dealt: 0, killed: false, head: false, ricochet: true };
+      }
       if (this.def.armorClass === 'vehicle') {
         // small arms ricochet off MBT armour; only AT rockets / autocannon / HEAT can penetrate
         if (pen < 0.4) {
@@ -2237,6 +2332,7 @@
       SquadTactics.reset();
       FX.reset();
       if (BP.Jungle) BP.Jungle.reset();
+      if (BP.Battlefield) BP.Battlefield.reset();
       if (BP.Warfare) BP.Warfare.reset();
       G.jammerActive = false;
       if (BP.Bases) BP.Bases.hideBanner();
@@ -2417,6 +2513,7 @@
       // v5: spawn player-operable vehicles (tank / attack helicopter / patrol boat) after the player exists
       if (BP.VehicleSys) BP.VehicleSys.reset();
       if (BP.Bases) BP.Bases.begin(missionDef);
+      if (BP.Battlefield) BP.Battlefield.begin(missionDef);
       // Allies: v5 10-man special-forces squad (player + 9), A/B teams of five.
       // Roles mirror a fireteam: A/B teams alternate bounding overwatch; surplus slots are riflemen (ROOK).
       const ss = (G.save && G.save.progress && G.save.progress.squadSize) || 10;
@@ -2592,6 +2689,7 @@
       if (BP.Jungle) BP.Jungle.update(dt);
       if (BP.Warfare) BP.Warfare.update(dt);
       if (BP.Bases) BP.Bases.update(dt);
+      if (BP.Battlefield) BP.Battlefield.update(dt);
       // update enemies & keep per-frame movement for animation
       for (const e of G.enemies) {
         if (e.alive) { const before = e.lastPos; const bx = e.pos.x, bz = e.pos.z; before.copy(e.pos); e.update(dt); e._vx = e.moving ? Math.sin(e.yaw) * e.def.speed : 0; e._vz = e.moving ? Math.cos(e.yaw) * e.def.speed : 0; updateEnemyMovementVisuals(e, dt); e.lastPos.set(bx, e.pos.y, bz); }
@@ -3029,7 +3127,9 @@
         } else if (r.owner === 'enemy') {
           for (let si = 1; si <= 3 && !hitEnt; si++) {
             const sx = ox + (nx - ox) * si / 3, sy = oy + (ny - oy) * si / 3, sz = oz + (nz - oz) * si / 3;
-            if (p && !p.dead && Math.hypot(sx - p.pos.x, sz - p.pos.z) < pRad && Math.abs(sy - pYc) < pYh) { hitEnt = p; break; }
+            // v0.15: tank main gun cannot engage aircraft: no hit if player is airborne in jet/heli
+        const airVeh = p && p.vehicleRef && (p.vehicleRef.type === 'jet' || p.vehicleRef.type === 'heli');
+        if (p && !p.dead && !airVeh && Math.hypot(sx - p.pos.x, sz - p.pos.z) < pRad && Math.abs(sy - pYc) < pYh) { hitEnt = p; break; }
             for (const a of G.allies) { if (a.alive && !a.downed && Math.hypot(sx - a.pos.x, sz - a.pos.z) < 0.9 && Math.abs(sy - (a.pos.y + 1.1)) < 1.1) { hitEnt = a; break; } }
           }
         }
@@ -3047,7 +3147,7 @@
         if (hitEnt) boom = { x: nx, y: r.homing ? Math.max(floor + 0.5, ny) : ny, z: nz, direct: hitEnt };
         else if (hitCol) boom = { x: ox + dx * wT, y: oy + dy * wT, z: oz + dz * wT, direct: null };
         else if (ny <= floor + 0.14) boom = { x: nx, y: floor + 0.2, z: nz, direct: null };
-        else if (r.life <= 0 || r.fuse <= 0 || nx < -220 || nx > 220 || nz < -220 || nz > 220 || ny < -5 || ny > 95) boom = { x: nx, y: Math.max(floor + 0.2, ny), z: nz, direct: null };
+        else if (r.life <= 0 || r.fuse <= 0 || nx < -460 || nx > 460 || nz < -460 || nz > 460 || ny < -12 || ny > 240) boom = { x: nx, y: Math.max(floor + 0.2, ny), z: nz, direct: null };
         if (boom) {
           if (r.mesh && r.mesh.parent) r.mesh.parent.remove(r.mesh);
           G.rockets.splice(i, 1);
@@ -3072,6 +3172,9 @@
         // v0.9: air-to-air warheads are optimised against aircraft (continuous-rod / proximity fragmentation)
         if ((e.isJet || e.isHeli) && opts.kind === 'pl15') dmg *= 4.2;
         else if ((e.isJet || e.isHeli) && opts.kind === 'pl10') dmg *= 2.5;
+        else if ((e.isJet || e.isHeli || e.isUCAV || e.isKamikaze) && opts.kind === 'manpads') dmg *= 3.4;
+        // v0.15: non-AA ground ordnance (tank HEAT, boat gun, AT rocket, grenade launcher) is not fused for fast air targets
+        else if ((e.isJet || e.isHeli) && (opts.kind === 'tank' || opts.kind === 'boatHeavy' || opts.kind === 'at' || opts.kind === 'gl' || opts.kind === 'heliRocket')) dmg *= 0.04;
         let zone = 'chest';
         if (e.isVehicle) {
           zone = 'hull';

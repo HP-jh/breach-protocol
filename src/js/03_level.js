@@ -675,10 +675,10 @@
     buildTextures();
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050b0e);
-    scene.fog = new THREE.FogExp2(0x081317, 0.0105);
+    scene.fog = new THREE.FogExp2(0x081317, 0.0062);
 
     // ---- Sky, moon, stars, water ------------------------------------------
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), new THREE.ShaderMaterial({
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(760, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: new THREE.Color(0x030911) }, mid: { value: new THREE.Color(0x0b1f2b) }, horizon: { value: new THREE.Color(0x3a3a35) }, glow: { value: new THREE.Color(0xd2853f) } },
       vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -688,12 +688,39 @@
     const moon = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 14), new THREE.MeshBasicMaterial({ color: 0xc8dce8, fog: false }));
     moon.position.set(-100, 108, -180); scene.add(moon);
     const starGeo = new THREE.BufferGeometry(); const sp = [];
-    for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 270; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
+    for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 640; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
     const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })); scene.add(stars);
     // v6 perf: Phong instead of PBR Standard on the full-screen ocean (cheaper on integrated GPUs)
     const seaMat = new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x8ab1bd, specular: 0x3a626e, shininess: 46 });
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
+    // v0.15 大地图：外海战区（860×860m 空战/海战空间）的远景岛屿、海上钻井平台与航道浮标，提供尺度与地标
+    (function outerTheater() {
+      const rockMat = new THREE.MeshPhongMaterial({ color: 0x2a3830, shininess: 6 });
+      const rockDark = new THREE.MeshPhongMaterial({ color: 0x1b2621, shininess: 4 });
+      const steelMat = new THREE.MeshPhongMaterial({ color: 0x3d4a4d, shininess: 30 });
+      const lampMat = new THREE.MeshBasicMaterial({ color: 0xffb45a, toneMapped: false });
+      const islands = [[230, 120, 46, 13], [300, -60, 38, 10], [-210, 160, 52, 15], [-250, -110, 36, 9], [120, 310, 44, 12], [-110, -280, 40, 11], [360, 230, 28, 7], [-330, 40, 30, 8]];
+      for (const [ix, iz, ir, ih] of islands) {
+        const base = new THREE.Mesh(new THREE.ConeGeometry(ir, ih, 9, 2), rockMat); base.position.set(ix, ih * 0.5 - 0.6, iz); base.rotation.y = ix * 0.13; scene.add(base);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(ir * 0.46, ih * 0.55, 7, 1), rockDark); cap.position.set(ix + ir * 0.1, ih * 0.98, iz - ir * 0.08); scene.add(cap);
+      }
+      // 两座海上平台：带直升机甲板与塔架，作为空海战地标
+      for (const [px, pz, rot] of [[170, -150, 0.4], [-160, 240, -0.7]]) {
+        const g = new THREE.Group(); g.position.set(px, -0.2, pz); g.rotation.y = rot; scene.add(g);
+        for (const [lx, lz] of [[-12, -9], [12, -9], [-12, 9], [12, 9]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 24, 8), steelMat); leg.position.set(lx, 10, lz); g.add(leg); }
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(34, 2.2, 26), steelMat); deck.position.set(0, 23, 0); g.add(deck);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 0.5, 24), new THREE.MeshPhongMaterial({ color: 0x263235 })); pad.position.set(2, 24.3, 0); g.add(pad);
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(8, 16, 8), steelMat); tower.position.set(-11, 32, -7); g.add(tower);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 6), lampMat); lamp.position.set(-11, 41, -7); g.add(lamp);
+      }
+      // 航道浮标链（从港口向东外海延伸）
+      for (let i = 0; i < 16; i++) {
+        const bx = 78 + i * 16, bz = 22 + Math.sin(i * 0.5) * 9 + i * 1.6;
+        const buoy = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.8, 8), i % 3 === 0 ? rockDark : steelMat); buoy.position.set(bx, -0.1, bz); scene.add(buoy);
+        if (i % 3 === 0) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.35, 6, 5), lampMat); bl.position.set(bx, 1.0, bz); scene.add(bl); }
+      }
+    })();
 
     // ---- Lights (hard capped: hemi + sun + 4 point lights) -----------------
     const hemi = new THREE.HemisphereLight(0x93bdd4, 0x2a3338, 2.2); scene.add(hemi);
@@ -733,9 +760,9 @@
     world.extraLights = [lampC, lampD];
     // v8: mission visual themes (night / storm / dusk) + lightning flashes (cheap CPU, zero extra lights)
     const THEMES = {
-      night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0105, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
-      storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0175, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
-      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0095, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
+      night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0062, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
+      storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0115, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
+      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0058, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
     };
     world.env = { skyMat: sky.material, hemi, sun, rim, moon, stars, seaMat, lampA, lampB, baseLampA: 95, baseLampB: 105 };
     world.theme = 'night'; world._flashT = 0; world._nextFlash = 6;
