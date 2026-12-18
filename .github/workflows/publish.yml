@@ -16,27 +16,34 @@ jobs:
           set -euo pipefail
           mkdir -p screenshots qa src/i18n
           for attempt in 1 2 3 4 5; do
-            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/v8CMftCjnY" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/Vk3bJ8y8IR" -o /tmp/v0130_delta.tar.bz2; then break; fi
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/He4jLRf76Y" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/B9cWoW03y5" -o /tmp/v0140_delta.tar.bz2; then break; fi
             echo "download attempt $attempt failed, retrying..."; sleep 5
           done
           test -s BREACH_PROTOCOL.html
-          test -s /tmp/v0130_delta.tar.bz2
-          tar -xjf /tmp/v0130_delta.tar.bz2 -C .
-          echo "b19aec39e1be466fc556632bc558ca087e1bc6ff05a66d8af5093f1ded098afd  BREACH_PROTOCOL.html" | sha256sum -c -
+          test -s /tmp/v0140_delta.tar.bz2
+          tar -xjf /tmp/v0140_delta.tar.bz2 -C .
+          echo "4efba5d7676629ca6a57ca3eeaf1df1e637e5dd28d08e49f5da3745f9a31c540  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
           test -s src/i18n/runtime.js
           test -s src/i18n/en.json
+          test -s src/i18n/fr.json
+          test -s src/i18n/de.json
+          test -s src/i18n/ja.json
           test -s src/index.template.html
           test -s src/js/00_core.js
           test -s src/js/13_command.js
           test -s src/js/15_decisions.js
           test -s tools/build.mjs
-          grep -q "v0.13.0" README.md
-          grep -q "b19aec39e1be466fc556632bc558ca087e1bc6ff05a66d8af5093f1ded098afd" README.md
-          grep -q "14_personas.js" README.md
-          grep -q "15_decisions.js" README.md
-          grep -q "指挥链 2.0" README.md
+          test -s screenshots/v14_fr_01_menu.png
+          test -s screenshots/v14_de_04_decision.png
+          test -s screenshots/v14_ja_05_command.png
+          grep -q "v0.14.0" README.md
+          grep -q "4efba5d7676629ca6a57ca3eeaf1df1e637e5dd28d08e49f5da3745f9a31c540" README.md
+          grep -q "fr.json" README.md
+          grep -q "de.json" README.md
+          grep -q "ja.json" README.md
           grep -q "i18n" README.md
+          grep -q "五语" README.md
           rm -f .push-check
           rm -rf .publish
       - name: Commit
@@ -48,6 +55,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
-            git commit -m "release: v0.13.0 中英双语切换（运行时 i18n + 2332 条词典，README 英文概览）"
+            git commit -m "release: v0.14.0 五语国际化（中/英/法/德/日 2332 条词典，README 国际化与 v14 截图）"
             git push
           fi
