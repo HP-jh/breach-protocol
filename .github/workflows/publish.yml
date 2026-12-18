@@ -16,13 +16,13 @@ jobs:
           set -euo pipefail
           mkdir -p screenshots qa src/i18n
           for attempt in 1 2 3 4 5; do
-            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/He4jLRf76Y" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/B9cWoW03y5" -o /tmp/v0140_delta.tar.bz2; then break; fi
+            if curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 240 "https://aka.doubaocdn.com/s/wV6ZhSDpfV" -o BREACH_PROTOCOL.html && curl -fsSL --http1.1 --retry 6 --retry-delay 4 --retry-all-errors --connect-timeout 20 --max-time 300 "https://aka.doubaocdn.com/s/LeQiXU5gNk" -o /tmp/v0150_delta.tar.bz2; then break; fi
             echo "download attempt $attempt failed, retrying..."; sleep 5
           done
           test -s BREACH_PROTOCOL.html
-          test -s /tmp/v0140_delta.tar.bz2
-          tar -xjf /tmp/v0140_delta.tar.bz2 -C .
-          echo "4efba5d7676629ca6a57ca3eeaf1df1e637e5dd28d08e49f5da3745f9a31c540  BREACH_PROTOCOL.html" | sha256sum -c -
+          test -s /tmp/v0150_delta.tar.bz2
+          tar -xjf /tmp/v0150_delta.tar.bz2 -C .
+          echo "5a86ad26f78e41dbc85354aa199c9e6d32a7642b94b31e2e31e6a3837a02089f  BREACH_PROTOCOL.html" | sha256sum -c -
           test -s README.md
           test -s src/i18n/runtime.js
           test -s src/i18n/en.json
@@ -33,18 +33,17 @@ jobs:
           test -s src/js/00_core.js
           test -s src/js/13_command.js
           test -s src/js/15_decisions.js
+          test -s src/js/16_battlefield.js
           test -s tools/build.mjs
-          test -s screenshots/v14_fr_01_menu.png
-          test -s screenshots/v14_de_04_decision.png
-          test -s screenshots/v14_ja_05_command.png
-          grep -q "v0.14.0" README.md
-          grep -q "4efba5d7676629ca6a57ca3eeaf1df1e637e5dd28d08e49f5da3745f9a31c540" README.md
-          grep -q "fr.json" README.md
-          grep -q "de.json" README.md
-          grep -q "ja.json" README.md
-          grep -q "i18n" README.md
+          test -s qa/v15_qa.py
+          test -s qa/shots_v15.py
+          for n in 01_deploy_persona_dualgun_zh 02_tank_realistic_model 03_friendly_apc_crew 04_enemy_heli_sortie 05_j20_beauty 06_enemy_stealth_jet_new_model 07_underwater_qbs06_hud 08_frogman_surface_swim 09_dynamic_battlefield_hud_zh; do test -s "screenshots/v15_${n}.png"; done
+          grep -q "v0.15.0" README.md
+          grep -q "5a86ad26f78e41dbc85354aa199c9e6d32a7642b94b31e2e31e6a3837a02089f" README.md
+          grep -q "16_battlefield.js" README.md
+          grep -q "v15_09_dynamic_battlefield_hud_zh.png" README.md
+          grep -q "2356" README.md
           grep -q "五语" README.md
-          rm -f .push-check
           rm -rf .publish
       - name: Commit
         run: |
@@ -55,6 +54,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no changes to commit"
           else
-            git commit -m "release: v0.14.0 五语国际化（中/英/法/德/日 2332 条词典，README 国际化与 v14 截图）"
+            git commit -m "release: v0.15.0 写实战场大改（动态战场/AI 载具/写实建模/防空规则/游泳潜泳/双主武器）"
             git push
           fi
