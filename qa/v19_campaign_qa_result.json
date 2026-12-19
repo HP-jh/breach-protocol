@@ -1,0 +1,452 @@
+{
+ "boot": {
+  "v": "0.19.0",
+  "errs": [],
+  "hasChunks": true,
+  "hasTactical": 4,
+  "teamOrders": 8,
+  "bounds": {
+   "minX": -240,
+   "maxX": 360,
+   "minZ": -240,
+   "maxZ": 300
+  },
+  "chunkSize": 96
+ },
+ "version_0_19_0": {
+  "ok": true,
+  "v": "0.19.0"
+ },
+ "no_boot_errors": {
+  "ok": true
+ },
+ "tactical_orders_4": {
+  "ok": true
+ },
+ "team_orders_8": {
+  "ok": true
+ },
+ "bounds_600x540": {
+  "ok": true,
+  "v": {
+   "minX": -240,
+   "maxX": 360,
+   "minZ": -240,
+   "maxZ": 300
+  }
+ },
+ "smoke_spawns3_cp5_cd18": {
+  "ok": true,
+  "v": {
+   "n": 3,
+   "cp": 5,
+   "cd": 18
+  }
+ },
+ "smoke_cooldown_blocks_and_no_cp_loss": {
+  "ok": true
+ },
+ "fortify_armor_plus20_damage_minus25pct": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "fortifyT": 12,
+   "armDelta": 20,
+   "hpLoss": 7.5,
+   "cmd": "hold"
+  }
+ },
+ "decap_locks_warlord_9s_focus": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "decapT": 9,
+   "target": "头目「蝮蛇」",
+   "isSpawned": true,
+   "focus": true,
+   "cmd": "focus",
+   "cp": 5
+  }
+ },
+ "ambush_holds_then_triggers_4_8s_buff": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "st0": {
+    "armed": true,
+    "wait": 9
+   },
+   "st1": {
+    "trig": true,
+    "target": true,
+    "t": 4.58,
+    "ambN": 9,
+    "focus": true
+   }
+  }
+ },
+ "team_regroup_and_scout_orders": {
+  "ok": true,
+  "v": {
+   "okR": true,
+   "rOrder": [
+    "regroup",
+    "regroup",
+    "regroup",
+    "regroup"
+   ],
+   "okS": true,
+   "sOrder": [
+    "scout",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "t0": "scout"
+  }
+ },
+ "wheel_12_no_overlap_inside_viewport": {
+  "ok": true,
+  "v": {
+   "n": 12,
+   "ov": [],
+   "inside": true,
+   "labels": [
+    "advance",
+    "hold",
+    "focus",
+    "suppress",
+    "retreat",
+    "drone",
+    "flank",
+    "recon",
+    "smoke",
+    "fortify",
+    "decap",
+    "ambush"
+   ],
+   "teamBtns": 16,
+   "sideTeams": 5
+  }
+ },
+ "wheel_8_team_buttons_per_group": {
+  "ok": true,
+  "v": {
+   "teamBtns": 16
+  }
+ },
+ "tactical_overlay_12_orders_big_map": {
+  "ok": true,
+  "v": {
+   "n": 12,
+   "keys": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0",
+    "-",
+    "="
+   ],
+   "mapW": 998,
+   "mapH": 647,
+   "mode": "tactical"
+  }
+ },
+ "outer_islands_landable_and_stream_chunks": {
+  "ok": true,
+  "v": {
+   "northwatch": {
+    "land": true,
+    "built": 5,
+    "outerLoaded": 6
+   },
+   "eastgate": {
+    "land": true,
+    "built": 2,
+    "outerLoaded": 7
+   },
+   "tempest": {
+    "land": true,
+    "built": 2,
+    "outerLoaded": 5
+   },
+   "southsand": {
+    "land": true,
+    "built": 1,
+    "outerLoaded": 1
+   },
+   "westreef": {
+    "land": true,
+    "built": 4,
+    "outerLoaded": 4
+   }
+  }
+ },
+ "discover_all_5_cp_plus": {
+  "ok": true,
+  "v": {
+   "disc": [
+    "northwatch",
+    "eastgate",
+    "tempest",
+    "southsand",
+    "westreef"
+   ],
+   "cp": 7,
+   "outerIslands": 5,
+   "chunks": {
+    "loaded": 5,
+    "total": 20,
+    "outerLoaded": 4,
+    "outerTotal": 14,
+    "built": 4,
+    "lastBuildMs": 0.3
+   }
+  }
+ },
+ "hud_chunks_indicator": {
+  "ok": true,
+  "v": "区块 5/20"
+ },
+ "unload_outer_chunks_back_harbor": {
+  "ok": true,
+  "v": {
+   "loaded": 6,
+   "total": 20,
+   "outerLoaded": 0,
+   "outerTotal": 14,
+   "built": 0,
+   "lastBuildMs": 0.3
+  }
+ },
+ "perf": {
+  "step20_ms": 39.4,
+  "meshes": 1292,
+  "tris": 45929,
+  "sceneKids": 273,
+  "mem": null,
+  "chunks": {
+   "loaded": 6,
+   "total": 20,
+   "outerLoaded": 0,
+   "outerTotal": 14,
+   "built": 0,
+   "lastBuildMs": 0.3
+  },
+  "errs": 0
+ },
+ "perf_budget_scene_slim": {
+  "ok": true,
+  "v": {
+   "sceneKids": 273,
+   "lastBuildMs": 0.3
+  }
+ },
+ "errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "detail": {
+  "commands": {
+   "smoke_ok": true,
+   "smoke": {
+    "n": 3,
+    "cp": 5,
+    "cd": 18
+   },
+   "smoke_cd_block": false,
+   "fortify": {
+    "ok": true,
+    "fortifyT": 12,
+    "armDelta": 20,
+    "hpLoss": 7.5,
+    "cmd": "hold"
+   },
+   "decap": {
+    "ok": true,
+    "decapT": 9,
+    "target": "头目「蝮蛇」",
+    "isSpawned": true,
+    "focus": true,
+    "cmd": "focus",
+    "cp": 5
+   },
+   "ambush": {
+    "ok": true,
+    "st0": {
+     "armed": true,
+     "wait": 9
+    },
+    "st1": {
+     "trig": true,
+     "target": true,
+     "t": 4.58,
+     "ambN": 9,
+     "focus": true
+    }
+   },
+   "teams": {
+    "okR": true,
+    "rOrder": [
+     "regroup",
+     "regroup",
+     "regroup",
+     "regroup"
+    ],
+    "okS": true,
+    "sOrder": [
+     "scout",
+     "scout",
+     "scout",
+     "scout"
+    ],
+    "t0": "scout"
+   }
+  },
+  "wheel": {
+   "n": 12,
+   "ov": [],
+   "inside": true,
+   "labels": [
+    "advance",
+    "hold",
+    "focus",
+    "suppress",
+    "retreat",
+    "drone",
+    "flank",
+    "recon",
+    "smoke",
+    "fortify",
+    "decap",
+    "ambush"
+   ],
+   "teamBtns": 16,
+   "sideTeams": 5
+  },
+  "tactical": {
+   "n": 12,
+   "keys": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0",
+    "-",
+    "="
+   ],
+   "mapW": 998,
+   "mapH": 647,
+   "mode": "tactical"
+  },
+  "islands": {
+   "northwatch": {
+    "onLand": true,
+    "landing": true,
+    "water": false,
+    "h": 3.4,
+    "chunks": {
+     "loaded": 8,
+     "total": 20,
+     "outerLoaded": 6,
+     "outerTotal": 14,
+     "built": 5,
+     "lastBuildMs": 1.1
+    },
+    "errs": 0
+   },
+   "eastgate": {
+    "onLand": true,
+    "landing": true,
+    "water": false,
+    "h": 2.4,
+    "chunks": {
+     "loaded": 8,
+     "total": 20,
+     "outerLoaded": 7,
+     "outerTotal": 14,
+     "built": 2,
+     "lastBuildMs": 0.1
+    },
+    "errs": 0
+   },
+   "tempest": {
+    "onLand": true,
+    "landing": true,
+    "water": false,
+    "h": 3,
+    "chunks": {
+     "loaded": 5,
+     "total": 20,
+     "outerLoaded": 5,
+     "outerTotal": 14,
+     "built": 2,
+     "lastBuildMs": 0.3
+    },
+    "errs": 0
+   },
+   "southsand": {
+    "onLand": true,
+    "landing": true,
+    "water": false,
+    "h": 2.5,
+    "chunks": {
+     "loaded": 3,
+     "total": 20,
+     "outerLoaded": 1,
+     "outerTotal": 14,
+     "built": 1,
+     "lastBuildMs": 0.6
+    },
+    "errs": 0
+   },
+   "westreef": {
+    "onLand": true,
+    "landing": true,
+    "water": false,
+    "h": 3.2,
+    "chunks": {
+     "loaded": 5,
+     "total": 20,
+     "outerLoaded": 4,
+     "outerTotal": 14,
+     "built": 4,
+     "lastBuildMs": 0.3
+    },
+    "errs": 0
+   }
+  },
+  "disc": {
+   "disc": [
+    "northwatch",
+    "eastgate",
+    "tempest",
+    "southsand",
+    "westreef"
+   ],
+   "cp": 7,
+   "outerIslands": 5,
+   "chunks": {
+    "loaded": 5,
+    "total": 20,
+    "outerLoaded": 4,
+    "outerTotal": 14,
+    "built": 4,
+    "lastBuildMs": 0.3
+   }
+  }
+ },
+ "fails": [],
+ "pass": true
+}

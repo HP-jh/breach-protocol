@@ -1,0 +1,244 @@
+{
+ "version_0_19_0": {
+  "ok": true,
+  "v": "0.19.0"
+ },
+ "boot_no_errors": {
+  "ok": true
+ },
+ "aircraft_table_12": {
+  "ok": true,
+  "v": 12
+ },
+ "menu_airwing_entry": {
+  "ok": true
+ },
+ "hub_airwing_roster_research": {
+  "ok": true,
+  "v": {
+   "start": 1,
+   "sel": 1,
+   "res": 8
+  }
+ },
+ "hub_six_missions_and_controls": {
+  "ok": true,
+  "v": {
+   "ms": 6
+  }
+ },
+ "research_wingman_satEW_j10c": {
+  "ok": true,
+  "v": {
+   "w": true,
+   "e": true,
+   "j": true,
+   "parts": 185
+  }
+ },
+ "runway_roll_takeoff_and_wingmen": {
+  "ok": true,
+  "v": {
+   "s0": {
+    "ok": true,
+    "st": "ground",
+    "z": -58.6,
+    "wm": 2
+   },
+   "s1": {
+    "st": "air",
+    "spd": 41.1,
+    "y": 7.5
+   },
+   "e": []
+  }
+ },
+ "progressive_bvr_lock_and_hud": {
+  "ok": true,
+  "v": {
+   "n0": 6,
+   "mid": {
+    "n": 6,
+    "pct": 0.39,
+    "hold": true,
+    "dur": 0.64,
+    "hud": "block",
+    "mk": 2,
+    "radar": true,
+    "card": true,
+    "warnText": ""
+   },
+   "after": {
+    "n": 5,
+    "cd": 1.55,
+    "toast": "PL-15 中距空空导弹 发射 → ACE · F-22A「赤隼」 · 锁定完成"
+   },
+   "release": {
+    "p1": 0.2,
+    "p2": 0
+   }
+  }
+ },
+ "afterburner_fuel_drain_recharge": {
+  "ok": true,
+  "v": {
+   "a0": 1,
+   "a1": 0.86,
+   "sp1": 61.6,
+   "sp2": 44.8,
+   "a3": 1
+  }
+ },
+ "wave1_strike_bombs_base_fail": {
+  "ok": true,
+  "v": {
+   "roles": [
+    "strike",
+    "strike"
+   ],
+   "saw50": true,
+   "sawWarn": "AEGIS 基地 100%突防机距跑道 228m",
+   "hp": 0,
+   "active": false,
+   "win": false,
+   "reason": "base_destroyed",
+   "baseHp": 0,
+   "mode": "results"
+  }
+ },
+ "wave3_escort_vip_hunter_and_rescue": {
+  "ok": true,
+  "v": {
+   "hp0": 5200,
+   "roles": [
+    "hunter",
+    "hunter",
+    "drone",
+    "drone"
+   ],
+   "hunters": 2,
+   "sawVipRocket": true,
+   "sawVipWarn": true,
+   "hp1": 4657,
+   "mk": 1,
+   "lost": true,
+   "alive": false,
+   "deduct": 1000
+  }
+ },
+ "wingman_damage_and_loss": {
+  "ok": true,
+  "v": {
+   "h0": 260,
+   "h1": 140,
+   "dead": true,
+   "vis": false
+  }
+ },
+ "wave5_awacs_datalink_collapse": {
+  "ok": true,
+  "v": {
+   "roles": [
+    "awacs",
+    "escort",
+    "escort",
+    "escort",
+    "escort"
+   ],
+   "dl": true,
+   "e7": true,
+   "dl2": false,
+   "downT": 9.8,
+   "toast": "敌数据链瘫痪 10 秒！剩余敌机导弹装填变慢、制导精度下降"
+  }
+ },
+ "wave6_boss_two_phases_and_collapse": {
+  "ok": true,
+  "v": {
+   "boss": true,
+   "n0": 5,
+   "hp0": 3387,
+   "phase": 0,
+   "n1": 7,
+   "phase1": 1,
+   "debuff": 7.9,
+   "phase2": 2,
+   "n2": 7,
+   "warn": "雷达受扰 · 锁定 -50% 7.7s",
+   "bossDown": true,
+   "alive": 0,
+   "wl": "winwait",
+   "kills": 1
+  }
+ },
+ "six_missions_win_S_result_saved": {
+  "ok": true,
+  "v": {
+   "mode": "results",
+   "active": false,
+   "win": true,
+   "rating": "S",
+   "kills": 23,
+   "xp": 949,
+   "parts": 251,
+   "hull": 68,
+   "baseHp": 100,
+   "vipLost": false,
+   "objectivesOk": true,
+   "overlay": "空战 2.0 结算 // AIR SUPREMACY 2.0 AFTER-ACTION\n制空权达成 · 六阶段全部完成\n",
+   "errs": []
+  }
+ },
+ "save_export_import_backup_legacy_v017": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "a": {
+    "lv": 6,
+    "comp": 3,
+    "squad": 18,
+    "sorties": 2,
+    "kills": 23
+   },
+   "lr": true,
+   "l": {
+    "lv": 6,
+    "comp": 3,
+    "squad": 18,
+    "air": true
+   },
+   "fmt": "breach-protocol-save",
+   "bk": true
+  }
+ },
+ "settings_save_tab_and_hub_airwing_tab": {
+  "ok": true,
+  "v": {
+   "tabs": [
+    "controls",
+    "access",
+    "save"
+   ],
+   "has": true,
+   "airTab": true,
+   "ms": 6
+  }
+ },
+ "campaign_aegis_jet_runway_takeoff": {
+  "ok": true,
+  "v": {
+   "r": true,
+   "jz": -58.6,
+   "ok": true,
+   "st": "air",
+   "spd": 42.4,
+   "errs": []
+  }
+ },
+ "errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "fails": [],
+ "pass": true
+}

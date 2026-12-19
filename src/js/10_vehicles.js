@@ -133,7 +133,7 @@
         fireCd: 0, secondaryCd: 0, wvrCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'jet' ? AC.gun.ammo : type === 'boat' ? 520 : 0, shots: 0,
         secAmmo: type === 'jet' ? AC.bvr.count : 0, wvrAmmo: type === 'jet' ? AC.wvr.count : 0, exhausts: m.exhausts || [],
         recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99,
-        flares: type === 'jet' ? AC.flares : 3, flareCd: 0, flareT: 0, lockWarn: false,
+        flares: type === 'jet' ? AC.flares : 3, flareCd: 0, flareT: 0, lockWarn: false, abFuel: type === 'jet' ? 1 : 0, awLockT: 0, awLockHold: false, awLockTarget: null,
         // v0.18 realistic airfield lifecycle + fixed table
         aircraftId: acId, aircraft: AC, airState: type === 'jet' ? (cfg.airState || (cfg.airborne ? 'air' : 'ground')) : null,
         gear: m.gear || null, throttle: type === 'jet' ? 0 : 0, groundY: jetGroundY,
@@ -691,13 +691,21 @@
       if (st0 === 'ground') { this.updateJetGround(p, v, dt, A); return; }
       if (st0 === 'landing' || st0 === 'rollout') { this.updateJetLanding(p, v, dt, A); return; }
       p.pitch = clamp(p.pitch, -A.pitchLimit, A.pitchLimit);
+      const awMode = !!(G.airWar && BP.AirWar && BP.AirWar.active);
+      // v0.19: A/D roll/yaw assist in air combat (mouse keeps fine aim, A/D adds a keyboard break-turn)
+      if (awMode) { const rud = (Input.down('KeyD') ? 1 : 0) - (Input.down('KeyA') ? 1 : 0); if (rud) p.yaw -= rud * 1.05 * dt; }
       const cf = camFwd(p.yaw), cr = camRight(p.yaw);
       const dir = camDir(p.yaw, p.pitch);
       const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
-      const boost = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
+      const boostKey = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
+      if (v.abFuel == null) v.abFuel = 1;
+      // v0.19 afterburner fuel: continuous AB drains the tank; release Shift to recharge (decision: when to spend energy)
+      if (boostKey && thr >= 0 && v.abFuel > 0.02) { v.abFuel = Math.max(0, v.abFuel - dt * (awMode ? 0.115 : 0.16)); v._abEmptyToast = false; }
+      else { v.abFuel = Math.min(1, v.abFuel + dt * (awMode ? 0.052 : 0.065)); if (boostKey && thr >= 0 && v.abFuel <= 0.02 && !v._abEmptyToast && G.runTime - (v._abEmptyT || -99) > 4) { v._abEmptyT = G.runTime; v._abEmptyToast = true; BP.toast && BP.toast('加力燃料耗尽 · 松开 Shift 等待回充', 'warn', 1500); } }
+      const boost = boostKey && v.abFuel > 0.001;
       const thrN = clamp((v.throttle || 0) + dt * (thr > 0 ? 1.4 : thr < 0 ? -1.8 : 0), 0, 1);
       v.throttle = thrN;
-      // fixed throttle table: cruise / military / afterburner
+      // fixed throttle table: cruise / military / afterburner (AB gated by fuel)
       const targetSpd = thr > 0 ? (boost ? A.ab : A.mil) : thr < 0 ? A.minSpeed : A.cruise;
       v.speedCur = damp(v.speedCur, targetSpd, 0.9 + A.accel * 0.42, dt);
       // gun recoil settle: pitch climbs from each shot, recovers with fixed stability
@@ -791,6 +799,45 @@
       v.lockTargetName = lockTgt ? lockTgt.displayName : '';
       // --- cannon (LMB) ---
       const GUN = A.gun;
+      // --- v0.19 air-combat sensors (Air Supremacy mode): progressive BVR lock, WVR cue, gun lead pipper ---
+      let wvrPrev = null;
+      if (awMode) {
+        const BVRc = A.bvr;
+        const hold = !!(Input.adsDown || Input.adsPressed);
+        if (!hold) { v.awLockHold = false; v._awLockFired = false; v.awLockT = Math.max(0, (v.awLockT || 0) - dt * 3.2); }
+        if (hold && BVRc) {
+          if (lockTgt) {
+            v.awLockHold = true;
+            if (v.awLockTarget !== lockTgt) { v.awLockTarget = lockTgt; v.awLockT = 0; v._awLockFired = false; }
+            const awT = lockTgt._aw || {};
+            let dur = 0.46 + clamp((lockTgt.ac ? (lockTgt.ac.rcs || 0.5) : 0.5) * 0.42, 0, 0.3) + (awT.isAwacs ? 0.15 : 0) + (awT.ace ? 0.16 : 0) + (awT.boss ? 0.2 : 0) + (awT.evadeT > 0 ? 0.28 : 0);
+            const deb = (BP.AirWar && BP.AirWar.lockDebuffT) || 0; if (deb > 0) dur *= 2;
+            v.awLockDur = dur;
+            v.awLockT = v._awLockFired ? dur : Math.min(dur, (v.awLockT || 0) + dt);
+            const pctL = clamp(v.awLockT / dur, 0, 1);
+            if (pctL > 0.05 && G.runTime - (v._awToneT || -99) > (pctL >= 1 ? 0.11 : 0.18)) {
+              v._awToneT = G.runTime;
+              try { AudioSys.tone && AudioSys.tone(pctL >= 1 ? 1260 : 480 + pctL * 620, pctL >= 1 ? 1260 : 480 + pctL * 620, pctL >= 1 ? 0.09 : 0.045, pctL >= 1 ? 0.055 : 0.035, 'square'); } catch (e) { }
+            }
+          } else {
+            v.awLockHold = false; v.awLockTarget = null; v.awLockT = 0; v.awLockDur = 0.8; v._awLockFired = false;
+            if (G.runTime - (v._lockMsgT || -99) > 1.8) { v._lockMsgT = G.runTime; BP.toast && BP.toast(`${BVRc.name} 扫描中 · 将准星指向 ${BVRc.range}m 内的敌机并按住右键锁定`, 'info', 1500); }
+          }
+        }
+        if (A.wvr) wvrPrev = pickAir(A.wvr.range, A.wvr.lock);
+        v.awWvrTarget = wvrPrev;
+        v.awLead = null;
+        if (GUN) {
+          const lt = lockTgt || wvrPrev || pickAir(560, 0.45);
+          if (lt && lt.alive) {
+            const dl = Math.hypot(lt.pos.x - v.pos.x, lt.pos.y - v.pos.y, lt.pos.z - v.pos.z);
+            if (dl < 760 && dl > 6) {
+              const tt0 = dl / (GUN.speed || 235);
+              v.awLead = { tgt: lt, p: { x: lt.pos.x + (lt._vx || 0) * tt0, y: lt.pos.y + (lt._vy || 0) * tt0, z: lt.pos.z + (lt._vz || 0) * tt0 } };
+            }
+          }
+        }
+      } else { v.awLockHold = false; v.awLockTarget = null; v.awLockT = 0; v.awLockDur = 0.8; v.awWvrTarget = null; v.awLead = null; }
       if (GUN && Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
         if (v.ammo <= 0) { v.reloadT = 2.8; v.hudT = 0; BP.toast && BP.toast(`${GUN.name} 装填中…`, 'info', 1100); try { AudioSys.reload && AudioSys.reload(); } catch (e) { } }
         else if (v.fireCd <= 0) {
@@ -812,26 +859,35 @@
           if (G.stats) G.stats.playerJetShots = (G.stats.playerJetShots || 0) + 1;
         }
       }
-      // --- BVR missile (RMB) ---
+      // --- BVR missile (RMB): Air Supremacy 2.0 = hold RMB to build lock, auto-launch at 100% ---
       const BVR = A.bvr;
-      if (BVR && Input.adsPressed && v.secondaryCd <= 0 && v.justBoarded <= 0) {
+      const fireBvr = (tgt) => {
+        if (!BVR || !tgt || v.secAmmo <= 0 || v.secondaryCd > 0 || v.justBoarded > 0) return false;
+        v.secAmmo--; v.secondaryCd = BVR.cd; v.hudT = 0;
+        const side = v.secAmmo % 2 ? 1 : -1;
+        const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
+        const speed = BVR.speed;
+        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: BVR.dmg, radius: BVR.radius, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: BVR.turn, life: 11, vehicleMul: 1, weapon: { name: BVR.name, pen: 0.72, antiAir: true } });
+        FX.flash(origin, 70, 0.09, 0xffb15c); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 6, 0xffd08a, 6, 0.05, 5, 0.35);
+        try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
+        p.shake = Math.min(1, p.shake + 0.20);
+        BP.toast && BP.toast(`${BVR.name} 发射 → ${tgt.displayName} · 锁定完成`, 'good', 2000);
+        if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
+        return true;
+      };
+      if (BVR && awMode) {
+        if (v.awLockHold && (v.awLockT || 0) >= (v.awLockDur || 0) - 1e-4 && !v._awLockFired && v.awLockTarget && v.awLockTarget.alive) {
+          if (v.secondaryCd > 0) { /* launcher cooldown: keep the lock, fire as soon as ready */ }
+          else if (v.secAmmo <= 0) { if (G.runTime - (v._lockMsgT || -99) > 1.8) { v._lockMsgT = G.runTime; BP.toast && BP.toast(`${BVR.name} 已打光 · 按 Q 使用近距弹，或按 F 返航整备`, 'warn', 1800); } v._awLockFired = true; }
+          else if (fireBvr(v.awLockTarget)) { v._awLockFired = true; v.awLockT = 0; v.awLockHold = false; v.awLockTarget = null; }
+        }
+      } else if (BVR && Input.adsPressed && v.secondaryCd <= 0 && v.justBoarded <= 0) {
         const tgt = pickAir(BVR.range, BVR.lock);
         if (!tgt) {
           if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast(`${BVR.name} 未锁定 · 将准星指向 ${BVR.range}m 内的敌机`, 'info', 1500); }
         } else if (v.secAmmo <= 0) {
           if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast(`${BVR.name} 已打光 · 返回基地补给，或按 Q 使用近距弹`, 'warn', 1800); }
-        } else {
-          v.secAmmo--; v.secondaryCd = BVR.cd; v.hudT = 0;
-          const side = v.secAmmo % 2 ? 1 : -1;
-          const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
-          const speed = BVR.speed;
-          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: BVR.dmg, radius: BVR.radius, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: BVR.turn, life: 11, vehicleMul: 1, weapon: { name: BVR.name, pen: 0.72, antiAir: true } });
-          FX.flash(origin, 70, 0.09, 0xffb15c); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 6, 0xffd08a, 6, 0.05, 5, 0.35);
-          try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
-          p.shake = Math.min(1, p.shake + 0.20);
-          BP.toast && BP.toast(`${BVR.name} 发射 → ${tgt.displayName} · 主动雷达锁定`, 'good', 2200);
-          if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
-        }
+        } else fireBvr(tgt);
       }
       // --- WVR missile (Q) ---
       const WVR = A.wvr;
@@ -954,9 +1010,10 @@
         const stab = Math.round(clamp(1 - (v.stabPenalty || 0), 0, 1) * 100);
         const stTxt = st === 'ground' ? `停机坪/跑道 · W 油门滑跑(≥${Math.round(A.takeoff * 3.6)}km/h) 抬头拉起 · A/D 转向` :
           st === 'landing' ? 'ILS 自动进近降落中 · 再按 F 取消' : st === 'rollout' ? '跑道减速滑行中…' :
-            `W/S 油门 · Shift 加力 · 鼠标瞄准 · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
-        txt = `<b>${A.name}</b> <span style="color:#9fb2b8;font-size:11px">${A.tag}</span> · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · <b>${kmh}km/h</b> · ${alt}m · 油门 ${Math.round((v.throttle || 0) * 100)}%<br>` +
-          `${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${bvr.name} <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · ${wvr.name} <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + (v.wvrCd || 0).toFixed(1) + 's)' : ''}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b>${v.lockTargetName ? ` · <b style="color:#63ff9a">锁定 ${v.lockTargetName}</b>` : ''}<br><span style="color:#9fb2b8;font-size:11px">${stTxt} · F ${st === 'air' ? '降落引导' : st === 'landing' ? '取消降落' : '离机'}</span>`;
+            `W/S 油门 · Shift 加力 · A/D 急转修正 · 鼠标瞄准 · 右键按住锁定 · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
+        const abP = Math.round((v.abFuel == null ? 1 : v.abFuel) * 100);
+        txt = `<b>${A.name}</b> <span style="color:#9fb2b8;font-size:11px">${A.tag}</span> · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · <b>${kmh}km/h</b> · ${alt}m · 油门 ${Math.round((v.throttle || 0) * 100)}% · 加力 <b style="color:${abP < 25 ? '#ff8a76' : '#63e5ea'}">${abP}%</b><br>` +
+          `${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${bvr.name} <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · ${wvr.name} <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + (v.wvrCd || 0).toFixed(1) + 's)' : ''}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b>${v.lockTargetName ? ` · <b style="color:${v.awLockHold ? '#63ff9a' : '#f0ad2f'}">${v.awLockHold ? '锁定 ' + Math.round(clamp((v.awLockT || 0) / (v.awLockDur || 0.6), 0, 1) * 100) + '% ' : '瞄准 '}${v.lockTargetName}</b>` : ''}<br><span style="color:#9fb2b8;font-size:11px">${stTxt} · F ${st === 'air' ? '降落引导' : st === 'landing' ? '取消降落' : '离机'}</span>`;
         if (G.airWar && BP.AirWar && BP.AirWar.active && BP.AirWar.hudExtra) { try { txt += '<br>' + BP.AirWar.hudExtra(v, p); } catch (e) { } }
       }
       else if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
