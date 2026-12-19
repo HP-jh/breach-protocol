@@ -1,9 +1,10 @@
-# BREACH PROTOCOL / 破阵协议 — v0.20.0
+# BREACH PROTOCOL / 破阵协议 — v0.21.0
 
 单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。** **v0.16.0「可扩充编制与连排指挥」：小队编制 10 / 14 / 18 人（A/B/C/D 四个火力组）、班组独立指令、5 种作战计划、5 种协同战术、完整指挥链与扩编指挥点。** **v0.17.0「开放战区流式加载与指挥 3.1」：战区扩至 600 × 540 m（5 座可登陆外岛：北望岛 / 东门礁 / 风暴礁 / 南沙洲 / 西礁岛），96 m 区块按需流式构建与卸载；全队指令扩充到 12 条（新增烟雾掩护 / 掘壕固守 / 斩首指令 / 设伏待击），班组指令扩充到 8 种（新增收拢 / 前哨侦察）。**
 
-> 当前版本：**v0.20.0「制空权 3.0 · 非对称空战 / AIR SUPREMACY 3.0」—— 不是「任务更多」，而是让每架飞机、每个僚机、每个环境都改变打法。**
-> **v0.20.0 新增：** ① **非对称机型**：13 机型各有 `doctrine`（长处 / 短板）与真实生效的 `mods`：歼-20 空优格斗（盘旋 +10%、锁定 +15%、散布 -14%、反跑道 -25%）、F-35A 隐身反跑道专精（单机 63% 跑道毁伤、盘旋 -10%）、歼-16 重型打击（反跑道 +30%）、歼-36 六代三发制空（PL-17 ×4、锁定 +20%）、F-47 六代电子战/无人协同（AIM-174B ×2、敌方锁定更慢）；双方都有六代机、超远程弹与中近距导弹。② **僚机自主算法**：我方 GJ-11 / 敌方 MQ-28 不再木讷跟随——按 ROE「自主交战 / 护航贴身 / 集火长机目标 / 自由猎杀」用威胁评分选敌、有限弹 6 发 / 干扰弹 4 枚、自主发现来袭导弹后规避并释放干扰弹；敌方 MQ-28 会主动卡在玩家与 F-35/F-47 长机之间。③ **环境变化**：六波横跨黎明 / 正午 / 黄昏（BVR -5%）/ 雷暴（BVR -12% 且视野抖动）/ 深夜 / 破晓，不再只有黑夜。④ **功能与视野**：`V/B` 切换目标、`G` 自动武器（自动锁定/发射中距弹、近距弹与超远程弹）、`H` 自动防御（被锁自动放干扰弹）、`M` 全屏战术地图、`T` 三档 FOV、`E` 超远程弹；HUD 模式条与目标切换让单机也能打出体系感。⑤ 研发新增歼-36（180 XP / 90 零件，共 9 项），机库显示每架机的非对称特性 / 短板。
+> 当前版本：**v0.21.0「制空权 4.0 · 八维性能与持久制空战役 / AIR SUPREMACY 4.0」—— 不再几轮打完，也不再只是「武器数量不同」。**
+> **v0.21.0 新增：** ① **八维机体性能体系**：13 机型逐一建模「隐身 / 雷达感知 / 能量超巡 / 机动 / 电子战 / 挂载火力 / 续航 / 体系协同」八维，并真实接入飞行与战斗——机动/转向、极速/加力、加速、加力油耗/回充、BVR/WVR/重型弹装填、锁定速度、雷达/标记探测距离、敌方发现与开火距离、敌方导弹转向与干扰持续、干扰弹半径/冷却、僚机伤害/射速与老练度；② **五项派生评级**「制空 / 突防打击 / 态势感知 / 生存 / 持续」+ 特性标签 + 机库「实装修正」数值条：歼-36 制空 93 / 感知 95、F-35 突防 96、F-47 感知 97，F-22 盘旋修正最高、歼-16 持续/挂载最稳、歼-10C 轻量灵活，彻底告别只差导弹数量；③ **持久制空战役（无尽战役循环）**：战区维护「作战日 / 累计架次 / 周期 / 制空权 / 敌士气 / 连胜 / 威胁等级 / 僚机老练度 / 历史日志」，每架次按战区态势自动生成 **3–5 个动态阶段**（反跑道拦截 / 隐身蜂群 / 空优扫荡 / 护航空警-500 / 体系破击 / 王牌对决 / 六代机猎杀），环境按阶段连续轮转；胜利推高制空权、压低敌士气并锻炼僚机，失败触发反扑与跑道抢修扣费；**制空权到 100% 不会结束**，而是进入更高威胁周期；④ 修复 F-47 66% 血量阶段相位未置位（干扰永久化 / 一阶段强化失效）与干扰弹半径被旧逻辑绕过的问题；⑤ 六阶段教学任务链仍可单独游玩，旧存档 `airwing.campaign` 自动补默认值。
+> **v0.20.0（历史）：** ① **非对称机型**：13 机型各有 `doctrine`（长处 / 短板）与真实生效的 `mods`：歼-20 空优格斗（盘旋 +10%、锁定 +15%、散布 -14%、反跑道 -25%）、F-35A 隐身反跑道专精（单机 63% 跑道毁伤、盘旋 -10%）、歼-16 重型打击（反跑道 +30%）、歼-36 六代三发制空（PL-17 ×4、锁定 +20%）、F-47 六代电子战/无人协同（AIM-174B ×2、敌方锁定更慢）；双方都有六代机、超远程弹与中近距导弹。② **僚机自主算法**：我方 GJ-11 / 敌方 MQ-28 不再木讷跟随——按 ROE「自主交战 / 护航贴身 / 集火长机目标 / 自由猎杀」用威胁评分选敌、有限弹 6 发 / 干扰弹 4 枚、自主发现来袭导弹后规避并释放干扰弹；敌方 MQ-28 会主动卡在玩家与 F-35/F-47 长机之间。③ **环境变化**：六波横跨黎明 / 正午 / 黄昏（BVR -5%）/ 雷暴（BVR -12% 且视野抖动）/ 深夜 / 破晓，不再只有黑夜。④ **功能与视野**：`V/B` 切换目标、`G` 自动武器（自动锁定/发射中距弹、近距弹与超远程弹）、`H` 自动防御（被锁自动放干扰弹）、`M` 全屏战术地图、`T` 三档 FOV、`E` 超远程弹；HUD 模式条与目标切换让单机也能打出体系感。⑤ 研发新增歼-36（180 XP / 90 零件，共 9 项），机库显示每架机的非对称特性 / 短板。
 > **v0.19.0 新增：**「制空权」从 6 波绕圈清怪升级为 6 个目标各不相同的阶段任务：① 拦截 · 要地防空（2 架 F/A-18E 突防机直扑 AEGIS-7 跑道，距 62 m 投弹，基地完整度 100→50→0，归零判负）；② 护航反制 · 无人机蜂群（2×F-35A + 3×MQ-28）；③ 护航 · 保卫空警-500（友军 VIP 5200 HP，2 架 HUNTER 与 2 架 MQ-28 绕过玩家专程猎杀，损失扣 1000 分并令敌方隐身机在 260 m 外从雷达消失）；④ 双机王牌 · 能量对决（ACE F-22A「赤隼 / 夜枭」，被咬尾急转、来袭导弹放干扰）；⑤ 体系破击 · 猎杀 E-7A 预警机（活着时敌方导弹射程 385 m、装填 ×0.8、转向 ×1.14、精度更高；击落触发 10 秒数据链瘫痪并 +800）；⑥ ACE · 六代机猎杀（F-47，66% 血量释放电子干扰 + 2 架 MQ-28 增援，32% 进入狂暴，击落后其余敌机溃散）。
 > **空战操作与反馈升级：** 右键 BVR 改为**按住渐进锁定**（锁定环随目标 RCS/距离/干扰/王牌身份/数据链 0.46–1.0 s 累积，满环自动发射，松开回退），`Q` 近距弹在射程内给出 Q 提示，机炮新增黄色前置准星（带目标速度提前量），`Shift` 加力消耗**加力燃料**（约 8.7 s 耗尽，松开缓慢回充，耗尽时明显降速），`A/D` 可做空中急转修正；新增 `#awHud` 战术层：3D 目标框 / 距离 / 血条 / 锁定环 / 屏外箭头、VIP 青框、僚机标记、来袭导弹 ⚠ 标记、右下航向朝上 500 m 雷达（高度刻线、预警机方框、BOSS 菱形、VIP 三角、导弹红点）、顶部告警条（导弹来袭方向与距离、基地完整度、突防机距跑道、空警-500 状态、敌方数据链 ONLINE/瘫痪、雷达受扰、卫星电子战）、阶段任务卡（5.4 s 自动收起）与逐帧伤害数字；敌方 HUNTER 导弹可打空警-500、玩家僚机可被击落，结算新增基地完整度 / 护航目标 / 目标达成判定（S 级要求基地无损、VIP 存活、分数 ≥14500 且机体耐久 ≥50%）。新空战文本为中英双语（fr/de/ja 下回落中文/英文，原 2,510 条五语词典不变）。
 >
@@ -65,6 +66,8 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - **Living squad** — 10 members with their own personality, backstory, combat voice lines and role passives; a three-level command chain with live FRAGO directives from OVERSEER. In v0.15 every operator has a grade (S/A/B/C) and a five-field dossier.
 - **v0.15 realistic battlefield** — persistent capture sectors; enemy armoured columns, attack helicopters and assault boats launch from their real bases; a friendly AI APC crew patrols the port; reworked realistic tank and J-20 / stealth-jet models; small arms ricochet off aircraft while tanks never shoot at the sky; QW-2 MANPADS and QBS-06 underwater rifle; triple weapon slots; soldiers swim, dive and manage oxygen; a wider 860×860 m airspace with offshore platforms and outer islands.
 - **v0.16 scalable squad & company-level command** — switch squad size in deployment between 10 (A/B fireteams), 14 (A/B/C, +1 CP cap) and 18 (A/B/C/D battlegroup, +2 CP cap); every fireteam can receive its own order (advance / hold / flank / suppress / focus / retreat) for 1 CP; five operation plans (Standard, Lightning Assault, Converging Attack, Elastic Defense, Infiltrate & Decapitate); two new combos (Swarm Strike with 5 loitering munitions, Frontline Medevac); dynamic chain-of-command panel; 18-man roster on the tactical map; reserve slots 10–17 with their own callsigns, roles and team leaders.
+
+- **v0.21 eight-dimension airframes & Enduring Air Campaign** — every airframe is profiled across eight dimensions (stealth / sensor / energy / maneuver / EW / payload / endurance / cooperation) that actually drive flight, turn and acceleration, afterburner burn, lock time, radar/marker range, enemy detection and missile-launch range, missile guidance, flare radius, reload, and wingman damage/rate. Five derived ratings (air / strike / awareness / survive / sustain), trait tags and live modifier readouts make the J-36, F-47, F-35 and F-22 play differently — not just carry different missiles. The Enduring Air Campaign keeps a live theater (war day, sorties, cycle, air control, enemy morale, streak, threat and wing veterancy); each sortie auto-generates 3–5 dynamic phases (anti-runway intercept, stealth swarm, sweep, AWACS escort, system break, ace duel, 6th-gen hunt) with rotating day/weather environments. Winning pushes air control up and veterans your wingmen; losing triggers counter-pushes and runway repair bills. Reaching 100% air control does **not** end the game — the enemy reconstitutes into a higher-threat cycle. The six-stage story chain remains selectable.
 
 - **v0.17 streamed open theater & Field Command 3.1** — the theater grows to **600 × 540 m** with **5 landable outer islands** (Northwatch, Eastgate Reef, Tempest Reef, South Sandbar, West Reef); the world is split into **96 m chunks** built lazily around the player (17×17 vertex-coloured terrain patches, instanced trees/rocks, landmark props) and GPU resources are disposed when chunks unload; first landing on each island awards +1 CP and syncs its terrain chunk; the HUD shows live `Chunks loaded/total`, the tactical map plots every island and loaded sector, and the minimap is a zoomed local view. **Field Command 3.1** adds 4 squad orders — Smoke Screen (3 grenades, 13 s corridor, 2 CP), Dig In (+20 armour, −25% damage for 12 s, 1 CP), Decapitation Order (auto-locks the highest-value target within 85 m, +25% damage for 9 s, 2 CP) and Ambush (hold fire 12 s, 19 m trigger ring, opening volley +50%, 2 CP), all with independent cooldowns, HUD timers and four-language voices — plus 2 new fireteam orders: Regroup and Vanguard Recon (marks enemies within 20 m).
 
@@ -416,6 +419,8 @@ src/js/13_command.js     v0.10 Theater 态势 / Ambient 全景 / JointOps 联合
 src/js/14_personas.js    v0.11 10 人个性档案/语音/条令/协同战术/FRAGO
 src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/五类事件卡）
 src/js/16_battlefield.js v0.15 动态战场扇区 / 基地出击（巡逻·装甲纵队·武直·快艇）/ 友军 AI 装甲车组
+src/js/17_aircraft.js    v0.18–v0.21 13 机型参数/建模/八维性能与派生评级（BP.AirDims）
+src/js/18_airwar.js      v0.18–v0.21 制空权 4.0：八维 HUD/机库研发/6 阶段剧情/持久制空战役
 src/styles.css / src/body.html / src/index.template.html
 src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
 src/i18n/en.json         v0.17.0 英文词典（2,510 条）
@@ -423,7 +428,7 @@ src/i18n/fr.json         v0.17.0 法文词典（2,510 条）
 src/i18n/de.json         v0.17.0 德文词典（2,510 条）
 src/i18n/ja.json         v0.17.0 日文词典（2,510 条）
 vendor/three.min.js      内置 Three.js r158
-tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，17 个模块 + i18n 注入）
+tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，19 个模块 + i18n 注入）
 docs/                    战术调研文档
 qa/                      QA 报告、自动化检查脚本与结果（v17_qa.py、v17_qa_result.json、v17_cmd_probe.py、v17_i18n_probe.py、v17_shots.py、v161_qa.py、autoplay_v161.py、autoplay_v161_tidal_v17.log 等）
 screenshots/             README 与发布截图（v17_* 流式地图/指挥 3.1、v16_* 编制与指挥、v15_* 写实战场、v14_* 五语界面、v12_* 决策与伤情）
@@ -437,7 +442,8 @@ node tools/build.mjs
 
 ## 版本历史
 
-- **v0.20.0**（当前）：制空权 3.0 · 非对称空战 —— 13 机型 doctrine/mods（歼-20 空优、F-35 反跑道 63%、歼-16 重打击、歼-36 六代三发 + PL-17 ×4、F-47 + AIM-174B）、僚机 ROE 4 模式与威胁评分自主选敌/规避/干扰弹、敌方 MQ-28 主动护航长机、六阶段黎明/正午/黄昏/雷暴/深夜/破晓环境（雷暴 BVR -12%）、V/B 切目标、E 超远程弹、G 自动武器、H 自动防御、T 视野、M 战术地图；空战 QA 27/27 + 战役回归 20/20 通过。
+- **v0.21.0**（当前）：制空权 4.0 · 八维性能与持久制空战役 —— 13 机型八维数据（stealth/sensor/energy/maneuver/ew/payload/endurance/coop）真实接入飞行/锁定/敌方开火/导弹/干扰弹/装填/僚机；五项派生评级（制空/突防/感知/生存/持续）与特性标签、机库实装修正面板；持久制空战役（作战日/架次/周期/制空权/敌士气/威胁/僚机老练度/日志，每架次自动 3–5 阶段、环境轮转、100% 转生更高威胁周期、失败反扑与跑道抢修扣费）；修复 F-47 阶段相位与干扰弹半径判定；空战专项 QA 23/23 + 地面战役回归 23/23 通过。
+- **v0.20.0**：制空权 3.0 · 非对称空战 —— 13 机型 doctrine/mods（歼-20 空优、F-35 反跑道 63%、歼-16 重打击、歼-36 六代三发 + PL-17 ×4、F-47 + AIM-174B）、僚机 ROE 4 模式与威胁评分自主选敌/规避/干扰弹、敌方 MQ-28 主动护航长机、六阶段黎明/正午/黄昏/雷暴/深夜/破晓环境（雷暴 BVR -12%）、V/B 切目标、E 超远程弹、G 自动武器、H 自动防御、T 视野、M 战术地图；空战 QA 27/27 + 战役回归 20/20 通过。
 - **v0.19.0**：制空权 2.0 —— 六阶段目标任务（要地防空拦截 / 无人机蜂群 / 空警-500 护航 / 双机王牌 / E-7A 数据链破击 / F-47 两阶段 BOSS）、按住右键渐进 BVR 锁定、加力燃料、机炮前置准星、A/D 急转修正、敌机掩体 / 规避 / 咬尾急转 / 放干扰行为、敌方导弹可打 VIP 与僚机；新增 3D 目标框 / 锁定环 / 屏外箭头 / 500 m 航向雷达 / 顶部 RWR 告警条 / 阶段任务卡 / 伤害数字；QA 20/20 空战 + 20/20 战役回归通过。
 - **v0.18.0**：制空权纯空战板块、AEGIS-7 跑道滑跑起降与 ILS、东西阵营 12 机型、8 项机库研发、忠诚僚机与卫星电子战、存档导出 / 导入 / 备份。
 - **v0.17.0**：开放战区流式加载与指挥系统 3.1 —— 世界 600×540 m、5 座可登陆外岛、96 m 区块懒构建/卸载与 GPU 释放、登岛发现 +1 CP、HUD 区块计数、全战区战术地图与局部缩放小地图；全队指令 8→12（烟雾掩护 / 掘壕固守 / 斩首指令 / 设伏待击），班组指令 6→8（收拢 / 前哨侦察）；修复东岸前哨沙袋 NaN 几何体；五语词典各 2,510 条，英/法/德残留中文 0；QA 20/20 通过，OP-04 自动试玩 S / 390 / 47.9 s / 0 报错。
@@ -462,10 +468,106 @@ node tools/build.mjs
 - 联合火力打击点会同时伤害范围内敌军并造成屏幕震动，不结算玩家友伤；敌方电子干扰仅限制卫星、歼-20 与小队侦察链路，炮兵与舰炮保持可用。
 - **v0.15.0**：写实战场大改 —— 人物分级与五栏档案、双主武器三槽位、QW-2 / QBS-06、游泳潜泳氧气、动态扇区与基地真实出击、友军 APC 车组、写实坦克与歼-20/隐身机建模、防空跳弹与坦克对地规则、860×860m 空域与外海岛礁平台；新增 `16_battlefield.js`（17 模块），四语词典各 2,356 条。
 - **v0.16.0**：可扩充编制与连排指挥 —— 18 人战斗群最多 17 名 AI 队友，低端核显上比 10 人编制更吃 CPU；若帧率下降可在部署页切回 10/14 人。班组指令、作战计划与协同战术的数值为游戏化设计。
+- **v0.21.0**：八维数值、派生评级、实装修正系数与持久战役的制空权/士气/威胁/抢修公式均为玩法平衡设计，不宣称真实武器性能；新增文本为中 / 英双语（fr/de/ja 回落，原有五语 2,510 条词典不变）；验证环境为无头 Chromium（SwiftShader），未宣称核显真机帧率。
 - **v0.20.0**：非对称机型 mods、反跑道 63% 毁伤、僚机威胁评分与 ROE、自动武器/自动防御判定以及六种环境修正值均为玩法平衡设计；空战 3.0 新增文本为中英双语（fr/de/ja 回落）。
 - **v0.18.0**：制空权 2.0 的锁定时长、BOSS 阶段与基地 / VIP 伤害数值为游戏化设计；空间尺寸沿用 v0.18 的 720 m 半径空域，真机帧率受核显与所选机型影响。
 - **v0.17.0**：600×540 m 世界采用 96 m 区块流式加载，外岛区块仅在靠近 150 m 内构建、离开 208 m 卸载并释放；14 个外岛区块同时激活时的内存/帧率仍取决于核显性能，HUD 顶部可查看当前已加载区块数。新指令（斩首评分、设伏触发半径、烟幕时长等）与区块尺寸为游戏化设计。
 
+
+---
+
+## v0.21.0 — 制空权 4.0 · 八维性能与持久制空战役（AIR SUPREMACY 4.0）
+
+**单文件 `BREACH_PROTOCOL.html`（3,297,386 bytes，sha256 `68c9d7d31c13e9bfe5c0dd2a9eafc394209b030a0efd4e068e2be27ba41ec3dc`，19 个模块，五语词典各 2,510 条）。**
+
+这一轮解决两件事：**① 不再「玩几轮就没了」**——空战改成没有固定终点的持久战区战役；**② 不再「歼-36 和美国四代机只有武器不同」**——13 种机型拆成八维能力并真实影响飞行、锁定、敌方开火、导弹、干扰弹与僚机。
+
+### 1. 八维性能体系（固定参数，均实际生效）
+
+八维顺序：**隐身 stealth / 雷达感知 sensor / 能量超巡 energy / 机动 maneuver / 电子战 ew / 挂载火力 payload / 续航 endurance / 体系协同 coop**（0–100）。
+
+| 机型 | 隐身 | 感知 | 能量 | 机动 | 电子战 | 挂载 | 续航 | 协同 | 特性标签 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 歼-20「威龙」 | 88 | 92 | 90 | 92 | 78 | 82 | 88 | 80 | supercruise / canard / aesa / datalink |
+| 歼-35「蓝鲨」 | 86 | 84 | 80 | 84 | 78 | 70 | 82 | 84 | aesa / naval / datalink |
+| 歼-16「潜龙」 | 25 | 88 | 78 | 74 | 88 | 96 | 92 | 82 | heavyStrike / ewPod / aesa |
+| 歼-10C「猛龙」 | 42 | 78 | 74 | 90 | 66 | 60 | 66 | 60 | canard / dsi / lightDogfighter |
+| **歼-36「玄鸮」** | 82 | 98 | 99 | 86 | 88 | 94 | 94 | 95 | triEngine / supercruise / tailless / aesa / droneMother / sensorFusion |
+| **F-47「幽灵」** | 95 | 96 | 94 | 88 | 98 | 80 | 90 | 98 | supercruise / tailless / ewSuite / droneMother / sensorFusion |
+| F-35A「闪电 II」 | 92 | 97 | 70 | 68 | 88 | 76 | 82 | 92 | sensorFusion / stealthStrike / ewSuite / datalink |
+| F-22A「猛禽」 | 90 | 78 | 93 | 97 | 68 | 78 | 76 | 70 | supercruise / tvc / stealthAir |
+| F/A-18E「超级大黄蜂」 | 35 | 80 | 70 | 84 | 74 | 84 | 82 | 78 | carrier / multirole |
+| 攻击-11「利剑」 | 78 | 68 | 58 | 70 | 46 | 44 | 56 | 90 | tailless / stealthUCAV |
+| MQ-28「幽灵蝙蝠」 | 72 | 62 | 56 | 72 | 42 | 38 | 50 | 88 | cheapUCAV |
+| E-7A「楔尾」 | 8 | 99 | 36 | 22 | 76 | 10 | 86 | 99 | awacs |
+| 空警-500 | 8 | 97 | 36 | 22 | 72 | 10 | 84 | 96 | awacs |
+
+### 2. 五项派生评级（机库与机队列表直接对比）
+
+| 机型 | 制空 air | 突防打击 strike | 态势感知 aware | 生存 survive | 持续 sustain | 读法 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 歼-36 | **93** | 90 | 95 | 86 | 94 | 全能六代制空核心 |
+| F-47 | 91 | 92 | **97** | **94** | 90 | 电子战/协同/生存最强 |
+| F-35A | 78 | **96** | 93 | 84 | 83 | 空战一般，反跑道突防第一 |
+| F-22A | 86 | 81 | 73 | 83 | 75 | 制空强、感知/持续偏弱 |
+| 歼-20 | 89 | 84 | 85 | 86 | 85 | 均衡空优 |
+| 歼-16 | 83 | 77 | 86 | 64 | **90** | 重挂载/长续航，生存弱 |
+| 歼-35 | 80 | 83 | 83 | 83 | 80 | 均衡舰载隐身 |
+| 歼-10C | 70 | 62 | 70 | 63 | 63 | 轻量高机动、低成本 |
+| F/A-18E | 79 | 81 | 78 | 64 | 81 | 多用途舰载 |
+| GJ-11 | 65 | 60 | 59 | 61 | 62 | 隐身僚机 |
+| MQ-28 | 57 | 60 | 55 | 54 | 56 | 低成本可消耗僚机 |
+| E-7A | 3 | 7 | **98** | 42 | 34 | 空中预警节点 |
+| 空警-500 | 3 | 7 | **97** | 41 | 33 | 友军预警节点 |
+
+公式（`BP.AirDims.derivedOf`）：
+- `air = round(0.30*maneuver + 0.25*energy + 0.20*sensor + 0.15*payload + 0.10*ew)`
+- `strike = round(0.30*stealth + 0.25*payload + 0.15*energy + 0.15*ew + 0.15*coop + stealthStrike 特性 12 + heavyStrike 特性 8)`（截断 0–100）
+- `aware = round(0.45*sensor + 0.30*coop + 0.25*ew)`
+- `survive = round(0.35*stealth + 0.30*ew + 0.20*maneuver + 0.15*endurance)`
+- `sustain = round(0.55*endurance + 0.25*coop + 0.20*payload)`
+
+### 3. 八维 → 飞行与战斗的实装修正（`BP.AirDims.modsOf`）
+
+- **感知** → 锁定时间 `sensorLock`、标记探测距离 `markerRange`（580 × clamp(0.72 + sensor/250, 0.82, 1.22)）、雷达范围 `radarMul`；`sensorFusion` 再 ×0.92。
+- **机动** → 盘旋/转向 `turn`；`tvc` ×1.05、`canard` ×1.03。
+- **能量 / 续航** → 加速 `accel`、军推极速 `milMul`、加力极速 `abSpeed`、加力油耗 `abBurn`（更低更省）、加力回充 `abRecharge`；`supercruise` 军推 +4%、加力油耗 ×0.90；`triEngine` 加力 +3%、油耗 ×0.92。
+- **挂载** → 中距/近距/重型弹装填 `reload`；`payload` 越高装填越快。
+- **电子战** → 干扰弹破锁半径 `flareRadius`（0.78 + ew/260，`ewSuite` ×1.12）、冷却 `flareCd`、敌方发现/开火距离 `enemyMissileRange = stealthAcq × ewRange`、敌方导弹转向 `enemyMissileTurn`（`ewSuite` ×0.90）、雷达受扰锁定惩罚 `debuffMul`。
+- **协同** → 僚机伤害 `wingDmg`（`droneMother` ×1.10）、僚机射速 `wingCd`（`datalink` ×0.95），并叠加持久战役僚机老练度每级 +6%。
+- 代表性实装读数（均可在机库 `实装修正` 行核对）：歼-36 锁定 ×0.85 / 机动 ×1.02 / 加力油耗 ×0.69 / 敌方开火距离 ×0.57 / 干扰弹半径 ×1.12 / 僚机伤害 ×1.19；F-47 机动 ×1.03 / 敌方开火距离 ×0.43 / 干扰弹半径 ×1.30 / 僚机伤害 ×1.20；F-35 机动 ×0.95 / 敌方开火距离 ×0.46；F-22 机动 ×1.12（全场最高）。
+- 修复：F-47 66% 血量阶段现在正确置 `phase=1`（8 秒干扰减益 + 一阶段转向/速度/干扰弹冷却强化 + MQ-28 增援，不再永久锁死或每帧重复触发）；玩家干扰弹对来袭导弹的判定统一按 `105 × flareRadius`（以前导弹更新会无视半径直接丢锁）。
+
+### 4. 持久制空战役 · 战区态势（THEATER 4.0）
+
+- **战区状态**（`airwing.campaign`，旧档自动补默认）：`sortie` 累计架次、`day` 作战日（每 2 架次 +1）、`cycle` 周期、`control` 制空权 0–100（默认 50）、`enemyMorale` 敌士气（默认 60）、`streak / bestStreak` 连胜、`threat` 威胁等级 1–8、`wingXp / wingLevel` 僚机老练度（100 XP 升 1 级，最高 10 级，每级僚机伤害 +6%）、`log` 历史架次日志（保留最近 4 条）。
+- **每架次自动生成任务包（不是固定波次）**：阶段数 `3 + (threat≥3 ? 1 : 0) + (threat≥5 ? 1 : 0)` → 3–5 阶段；威胁 `clamp(1 + floor((sortie + (cycle-1)*4)/3) + floor(max(0, control-60)/25), 1, 8)`。阶段由 7 种任务（反跑道拦截 `intercept` / 隐身蜂群 `swarm` / 空优扫荡 `sweep` / 护航空警-500 `escort` / 体系破击 `awacs` / 王牌对决 `ace` / 六代机猎杀 `boss`）按战区状态组合去重；每 4 架次或高威胁/新周期以 BOSS 收尾；环境基准按架次/周期轮转六种（黎明 / 正午 / 黄昏 / 雷暴 / 深夜 / 破晓），阶段推进时依次切换，敌机血量/数量随威胁与阶段递增。
+- **胜利 / 失败如何改变战区**：
+  - 胜：制空权 `+6`（S +5 / A +3）+ 满血 +2 + 护航存活 +1；敌士气下降；连胜 +1；僚机获得经验（胜场 +100 XP × 评级系数）；击落与得分正常结算。失败：制空权 `-(4 + 基地被毁 5)`，敌士气 +7，连胜清零，僚机仍获部分经验；跑道受损按 `round((100 - baseHp) × 0.12)` 扣航空零件抢修费（最低 0）。
+  - **制空权到达 100%**：进入新周期 `cycle+1`，制空权重置 45%，敌士气重置 65%，威胁等级立即上升（更高难度、更长任务包），游戏不结束；**制空权跌至 0%**：重置为 12% 继续防守，同样不结束。
+  - 结算页新增「战区态势」行与「继续战役 · 下一架次 →」按钮；机库右栏新增「持久制空战役 · 战区态势」面板（制空权 / 敌士气 / 累计架次 / 僚机老练度条、下一架次自动任务包预览、历史日志、起飞按钮）。
+- **六阶段教学任务链保留**：原剧情空战（六阶段、S 级 23 击杀）仍可从机库进入，结算页提供「进入持久战役 · 第 1 架次」按钮；教学链结算不推进战区。
+- **快捷键与操作不变**：`V/B` 切目标、`E` 超远程弹、`Q` 近距弹、右键渐进锁定、`G` 自动武器、`H` 自动防御、`Z` 僚机 ROE、`C` 干扰弹、`R` 卫星电子战、`T` 视野、`M` 战术地图、`W/A/S/D` 与 `Shift` 加力。
+
+### 5. 验证与截图
+
+- **空战专项 QA 23/23 通过**（`qa/v21_airwar_qa.py` → `qa/v21_qa_result.json`）：0.21.0 启动零报错、13 机型 × 8 维完整与 13 机型特性、五项派生评级分工（歼-36 制空最高 93 / F-35 突防最高 96 / F-47 感知最高 97 / 歼-16 持续 90 且生存 64）、同一类别不再只差武器；**运行时实测**：感知维改变锁定时长（歼-36 0.348 s vs 歼-10C 0.514 s）、隐身+电子战改变敌方开火距离（300 m 歼-16 被 F-35 发射而 F-47 不被发射）、能量/续航改变加力油耗与加速、电子战改变干扰弹破锁半径（124 m 处 F-47 破锁 / 歼-20 不破锁）；持久战役默认与旧档迁移、任务包 3–5 阶段去重/环境轮转/BOSS 周期、首架次动态三阶段（拦截→护航 VIP→ACE）、整场胜利推进战区与结算/继续下一架次/存档落盘、失败反扑/连胜清零/抢修扣费、100% 转生新周期与 0% 保底 12%、六阶段教学链回归、旧剧情第 3/5/6 阶段 VIP/数据链/BOSS 两阶段、僚机协同与老练度加成、机库八维条/五项派生/特性/战役面板 UI；全程 `__BP.errors` 为空。
+- **地面战役 / 指挥 / 分块回归 23/23 通过**（`qa/v21_ground_campaign_qa.py`，`pass: true`）：12 条全队指令、8 条班组指令、轮盘 12 键无重叠、战术台大地图、5 座外岛与区块流式加载、性能预算与零报错全部保持。
+- 构建：`node tools/build.mjs` → 19 模块、五语各 2,510 键；`BREACH_PROTOCOL.html` = **3,297,386 bytes**，sha256 `68c9d7d31c13e9bfe5c0dd2a9eafc394209b030a0efd4e068e2be27ba41ec3dc`。
+
+**v0.21 截图（云端无头 Chromium 实拍）**
+
+![v0.21 制空权 4.0 机库：八维派生评级、持久制空战役战区态势与下一架次自动任务包](screenshots/v21_zh_air_hub.png)
+![v0.21 歼-36 八维性能条、五项派生评级、特性标签与实装修正明细](screenshots/v21_zh_air_dims.png)
+![v0.21 持久战役第 1/3 阶段 · 正午护航：空警-500 青标、HUNTER F-35 与 MQ-28、69% 渐进锁定](screenshots/v21_zh_campaign_escort.png)
+![v0.21 持久战役第 3/3 阶段 · 黄昏六代机猎杀：F-47 阶段干扰 -50% 锁定 6.0 s、MQ-28 增援与 F-22A 编队](screenshots/v21_zh_campaign_boss.png)
+![v0.21 持久战役 A 级结算：制空权 60% → 71%（+11）、敌士气 42%、威胁 2、继续下一架次](screenshots/v21_zh_campaign_result.png)
+
+**已知限制（v0.21）**
+
+- 八维、派生、实装修正与战役公式均为玩法平衡数值，不是真实武器性能仿真；验证环境为无头 Chromium（SwiftShader），不宣称核显真机帧率。
+- 本轮新增机库/战役/HUD 文案为中 / 英双语（`tt(zh,en)`）；fr / de / ja 下这些新文案回落中文/英文，原有五语 2,510 条词典未改动。
+- 持久战役目前以空战为主体；地面海陆空多兵种战役与空战战区尚未共享同一条「制空权」进度，地面侧仍按原有战役导演／开放战区推进。
 
 ---
 

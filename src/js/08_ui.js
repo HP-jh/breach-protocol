@@ -276,7 +276,7 @@
           <div class="jt-actions">
             <button class="btn btn-primary jt-primary" data-action="enter-hub" data-tab="map"><span class="left"><span class="idx">01</span>${playLabel}</span><span class="btn-sub">THEATER COMMAND →</span></button>
             <button class="btn btn-ghost" data-action="goto-deploy" data-mission="${esc(d.missionId)}"><span class="left"><span class="idx">02</span>快速部署 · OP-${esc(String(d.num || '00'))} ${esc(d.missionName)}</span><span class="arrow">→</span></button>
-            <button class="btn btn-ghost" data-action="hub-tab" data-tab="airwing"><span class="left"><span class="idx">03</span>制空权 · 纯空战独立板块 / AIR SUPREMACY</span><span class="arrow">→</span></button>
+            <button class="btn btn-ghost" data-action="hub-tab" data-tab="airwing"><span class="left"><span class="idx">03</span>制空权 · 空战战役与持久制空 / AIR SUPREMACY</span><span class="arrow">→</span></button>
             <div class="jt-mini-row">
               <button class="btn btn-ghost" data-action="enter-hub" data-tab="armory">3D 军械库</button>
               <button class="btn btn-ghost" data-action="enter-hub" data-tab="barracks">兵员编制</button>
@@ -1933,7 +1933,7 @@
       case 'results-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'results-hub': renderHub('map'); break;
       case 'results-retry': if (BP.retryMission) BP.retryMission(); break;
-      case 'airwar-select': case 'airwar-research': case 'airwar-repair': case 'airwar-start': case 'airwar-again': case 'airwar-hub': case 'airwar-menu': case 'airwar-finish':
+      case 'airwar-select': case 'airwar-research': case 'airwar-repair': case 'airwar-start': case 'airwar-again': case 'airwar-campaign-start': case 'airwar-campaign-next': case 'airwar-hub': case 'airwar-menu': case 'airwar-finish':
         if (BP.airwarAction && BP.airwarAction(action, ds)) break; return false;
       case 'save-export': case 'save-copy': case 'save-import-text': case 'save-import-file': case 'save-restore-backup': case 'save-export-download-legacy':
         if (BP.saveAction && BP.saveAction(action, ds)) break; return false;

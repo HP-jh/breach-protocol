@@ -162,6 +162,97 @@
       gun: null, bvr: null, wvr: null, flares: 2, missilesVisible: 0
     }
   };
+
+  // --------------------------------------------------------------------------
+  // v0.21 — 8-dimension airframe profile. Dimensions are not flavor text:
+  // every value feeds BP.AirDims.modsOf() which is consumed by the flight
+  // model, sensors, missiles, flares, endurance and wingman AI.
+  // --------------------------------------------------------------------------
+  const DIM_META = [
+    { key: 'stealth', zh: '隐身', en: 'STEALTH', note: '低可探测：缩小敌方发现/开火距离' },
+    { key: 'sensor', zh: '雷达感知', en: 'SENSOR', note: '雷达/标记范围与锁定速度' },
+    { key: 'energy', zh: '能量超巡', en: 'ENERGY', note: '加速、极速与加力效率' },
+    { key: 'maneuver', zh: '机动', en: 'MANEUVER', note: '盘旋、滚转与机头指向' },
+    { key: 'ew', zh: '电子战', en: 'EW', note: '干扰弹效果、削弱敌导弹制导' },
+    { key: 'payload', zh: '挂载火力', en: 'PAYLOAD', note: '弹药再装填速度与火力持续性' },
+    { key: 'endurance', zh: '续航', en: 'ENDURANCE', note: '加力油箱容量与回充效率' },
+    { key: 'coop', zh: '体系协同', en: 'COOP', note: '僚机伤害、射速与数据链协同' }
+  ];
+  const TRAIT_LABELS = {
+    supercruise: ['超音速巡航', 'SUPERCRUISE'], canard: ['鸭式布局', 'CANARD'], aesa: ['有源相控阵', 'AESA'], datalink: ['数据链协同', 'DATALINK'],
+    naval: ['舰载化', 'CARRIER-CAPABLE'], heavyStrike: ['重型打击平台', 'HEAVY STRIKE'], ewPod: ['电子战吊舱', 'EW POD'], dsi: ['DSI 进气道', 'DSI INLET'],
+    lightDogfighter: ['轻型格斗机', 'LIGHT DOGFIGHTER'], triEngine: ['三发超巡', 'TRI-ENGINE'], tailless: ['无尾布局', 'TAILLESS'],
+    droneMother: ['无人僚机母机', 'DRONE MOTHER'], sensorFusion: ['多源融合感知', 'SENSOR FUSION'], ewSuite: ['宽频电子战套件', 'EW SUITE'],
+    stealthStrike: ['隐身反跑道专精', 'STEALTH STRIKE'], tvc: ['矢量推力', 'TVC'], stealthAir: ['隐身制空', 'STEALTH AIR SUPERIORITY'],
+    stealthUCAV: ['隐身无人僚机', 'STEALTH UCAV'], cheapUCAV: ['低成本消耗型', 'ATTRITABLE UCAV'], carrier: ['舰载起降', 'CARRIER'],
+    multirole: ['多用途', 'MULTIROLE'], awacs: ['空中预警节点', 'AWACS NODE']
+  };
+  // dims order: stealth, sensor, energy, maneuver, ew, payload, endurance, coop
+  const DIM_DATA = {
+    j20:   { dims: { stealth: 88, sensor: 92, energy: 90, maneuver: 92, ew: 78, payload: 82, endurance: 88, coop: 80 }, traits: ['supercruise', 'canard', 'aesa', 'datalink'] },
+    j35:   { dims: { stealth: 86, sensor: 84, energy: 80, maneuver: 84, ew: 78, payload: 70, endurance: 82, coop: 84 }, traits: ['aesa', 'naval', 'datalink'] },
+    j16:   { dims: { stealth: 25, sensor: 88, energy: 78, maneuver: 74, ew: 88, payload: 96, endurance: 92, coop: 82 }, traits: ['heavyStrike', 'ewPod', 'aesa'] },
+    j10c:  { dims: { stealth: 42, sensor: 78, energy: 74, maneuver: 90, ew: 66, payload: 60, endurance: 66, coop: 60 }, traits: ['canard', 'dsi', 'lightDogfighter'] },
+    j36:   { dims: { stealth: 82, sensor: 98, energy: 99, maneuver: 86, ew: 88, payload: 94, endurance: 94, coop: 95 }, traits: ['triEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion'] },
+    f47:   { dims: { stealth: 95, sensor: 96, energy: 94, maneuver: 88, ew: 98, payload: 80, endurance: 90, coop: 98 }, traits: ['supercruise', 'tailless', 'ewSuite', 'droneMother', 'sensorFusion'] },
+    f35:   { dims: { stealth: 92, sensor: 97, energy: 70, maneuver: 68, ew: 88, payload: 76, endurance: 82, coop: 92 }, traits: ['sensorFusion', 'stealthStrike', 'ewSuite', 'datalink'] },
+    f22:   { dims: { stealth: 90, sensor: 78, energy: 93, maneuver: 97, ew: 68, payload: 78, endurance: 76, coop: 70 }, traits: ['supercruise', 'tvc', 'stealthAir'] },
+    fa18e: { dims: { stealth: 35, sensor: 80, energy: 70, maneuver: 84, ew: 74, payload: 84, endurance: 82, coop: 78 }, traits: ['carrier', 'multirole'] },
+    gj11:  { dims: { stealth: 78, sensor: 68, energy: 58, maneuver: 70, ew: 46, payload: 44, endurance: 56, coop: 90 }, traits: ['tailless', 'stealthUCAV'] },
+    mq28:  { dims: { stealth: 72, sensor: 62, energy: 56, maneuver: 72, ew: 42, payload: 38, endurance: 50, coop: 88 }, traits: ['cheapUCAV'] },
+    e7:    { dims: { stealth: 8, sensor: 99, energy: 36, maneuver: 22, ew: 76, payload: 10, endurance: 86, coop: 99 }, traits: ['awacs'] },
+    kj500: { dims: { stealth: 8, sensor: 97, energy: 36, maneuver: 22, ew: 72, payload: 10, endurance: 84, coop: 96 }, traits: ['awacs'] }
+  };
+  for (const id of Object.keys(DIM_DATA)) { if (AIRCRAFT[id]) { AIRCRAFT[id].dims = DIM_DATA[id].dims; AIRCRAFT[id].traits = DIM_DATA[id].traits; } }
+
+  function dimsOf(ac) { return (ac && ac.dims) || { stealth: 50, sensor: 50, energy: 50, maneuver: 50, ew: 50, payload: 50, endurance: 50, coop: 50 }; }
+  function traitsOf(ac) { return Array.isArray(ac && ac.traits) ? ac.traits : []; }
+  function hasTrait(ac, t) { return traitsOf(ac).indexOf(t) >= 0; }
+  // Five derived captain-facing ratings (0-100) for quick comparison.
+  function derivedOf(ac) {
+    const d = dimsOf(ac), t = traitsOf(ac);
+    const air = Math.round(0.30 * d.maneuver + 0.25 * d.energy + 0.20 * d.sensor + 0.15 * d.payload + 0.10 * d.ew);
+    let strike = 0.30 * d.stealth + 0.25 * d.payload + 0.15 * d.energy + 0.15 * d.ew + 0.15 * d.coop;
+    if (t.indexOf('stealthStrike') >= 0) strike += 12;
+    if (t.indexOf('heavyStrike') >= 0) strike += 8;
+    const aware = Math.round(0.45 * d.sensor + 0.30 * d.coop + 0.25 * d.ew);
+    const survive = Math.round(0.35 * d.stealth + 0.30 * d.ew + 0.20 * d.maneuver + 0.15 * d.endurance);
+    const sustain = Math.round(0.55 * d.endurance + 0.25 * d.coop + 0.20 * d.payload);
+    return { air, strike: Math.round(clamp(strike, 0, 100)), aware, survive, sustain };
+  }
+  // Runtime multipliers derived from dimensions + signature traits. Every
+  // consumer reads these values; they are intentionally bounded for balance.
+  function modsOf(ac) {
+    const d = dimsOf(ac), t = traitsOf(ac);
+    const has = k => t.indexOf(k) >= 0;
+    const supercruise = has('supercruise'), tri = has('triEngine'), tvc = has('tvc'), canard = has('canard');
+    const fusion = has('sensorFusion'), ewSuite = has('ewSuite'), mother = has('droneMother'), datalink = has('datalink');
+    const clampf = (v, a, b) => clamp(v, a, b);
+    const sensorLock = clampf(1 + (80 - d.sensor) * 0.004, 0.78, 1.22) * (fusion ? 0.92 : 1);
+    const turn = clampf(1 + (d.maneuver - 80) * 0.004, 0.78, 1.22) * (tvc ? 1.05 : 1) * (canard ? 1.03 : 1);
+    const accel = clampf(1 + (d.energy - 80) * 0.0045, 0.78, 1.2);
+    const milMul = clampf(1 + (d.energy - 80) * 0.002, 0.90, 1.08) * (supercruise ? 1.04 : 1);
+    const abSpeed = clampf(1 + (d.energy - 80) * 0.002, 0.92, 1.08) * (tri ? 1.03 : 1);
+    const abBurn = clampf(1 + (80 - d.energy) * 0.005, 0.62, 1.32) * clampf(1 + (80 - d.endurance) * 0.006, 0.72, 1.35) * (supercruise ? 0.90 : 1) * (tri ? 0.92 : 1);
+    const abRecharge = clampf(1 + (d.endurance - 80) * 0.004, 0.8, 1.25);
+    const reload = clampf(1.18 - d.payload / 400, 0.8, 1.2);
+    const flareRadius = clampf(0.78 + d.ew / 260, 0.85, 1.30) * (ewSuite ? 1.12 : 1);
+    const flareCd = clampf(1.16 - d.ew / 300, 0.72, 1.25);
+    const stealthAcq = clampf(0.48 + 0.72 * (1 - d.stealth / 100), 0.42, 1.15);
+    const ewRange = clampf(1.06 - d.ew * 0.0015, 0.86, 1.06) * (ewSuite ? 0.92 : 1);
+    const enemyMissileRange = stealthAcq * ewRange;
+    const enemyMissileTurn = clampf(0.80 + d.ew * 0.0022, 0.82, 1.05) * (ewSuite ? 0.9 : 1);
+    const markerRange = 580 * clampf(0.72 + d.sensor / 250, 0.82, 1.22);
+    const radarMul = clampf(0.72 + d.sensor / 300, 0.85, 1.15);
+    const wingDmg = clampf(1 + (d.coop - 75) * 0.004, 0.88, 1.15) * (mother ? 1.10 : 1);
+    const wingCd = clampf(1.12 - d.coop / 450, 0.76, 1.05) * (datalink ? 0.95 : 1);
+    const wearMul = clampf(1.12 - d.endurance / 500, 0.82, 1.05);
+    const debuffMul = clampf(1.35 - d.ew / 160, 0.45, 1.15);
+    return { sensorLock, turn, accel, milMul, abSpeed, abBurn, abRecharge, reload, flareRadius, flareCd, stealthAcq, ewRange, enemyMissileRange, enemyMissileTurn, markerRange, radarMul, wingDmg, wingCd, wearMul, debuffMul };
+  }
+  function traitLabels(ac) { return traitsOf(ac).map(k => TRAIT_LABELS[k] ? TRAIT_LABELS[k][0] : k); }
+  function traitLabelsEn(ac) { return traitsOf(ac).map(k => TRAIT_LABELS[k] ? TRAIT_LABELS[k][1] : k); }
+  BP.AirDims = { META: DIM_META, TRAIT_LABELS, dimsOf, traitsOf, hasTrait, derivedOf, modsOf, traitLabels, traitLabelsEn };
   const AIRCRAFT_LIST = Object.keys(AIRCRAFT).map(k => AIRCRAFT[k]);
   const PLAYER_IDS = ['j20', 'j35', 'j16', 'j10c', 'j36', 'f47'];
 

@@ -1,0 +1,908 @@
+{
+ "version_0_21_0_boot_clean": {
+  "ok": true,
+  "v": {
+   "v": "0.21.0",
+   "errs": 0
+  }
+ },
+ "aircraft13_player6_research9_env6_roe4_dimmeta8": {
+  "ok": true
+ },
+ "all13_have_8_dims_and_traits": {
+  "ok": true,
+  "v": {
+   "j20": [
+    8,
+    4
+   ],
+   "j35": [
+    8,
+    3
+   ],
+   "j16": [
+    8,
+    3
+   ],
+   "j10c": [
+    8,
+    3
+   ],
+   "j36": [
+    8,
+    6
+   ],
+   "f47": [
+    8,
+    5
+   ],
+   "f35": [
+    8,
+    4
+   ],
+   "f22": [
+    8,
+    3
+   ],
+   "fa18e": [
+    8,
+    2
+   ],
+   "gj11": [
+    8,
+    2
+   ],
+   "mq28": [
+    8,
+    1
+   ],
+   "e7": [
+    8,
+    1
+   ],
+   "kj500": [
+    8,
+    1
+   ]
+  }
+ },
+ "dimension_profiles_distinct_across_roles": {
+  "ok": true,
+  "v": {
+   "j20": {
+    "air": 89,
+    "strike": 84,
+    "aware": 85,
+    "survive": 86,
+    "sustain": 85
+   },
+   "j16": {
+    "air": 83,
+    "strike": 77,
+    "aware": 86,
+    "survive": 64,
+    "sustain": 90
+   },
+   "j10c": {
+    "air": 77,
+    "strike": 58,
+    "aware": 70,
+    "survive": 62,
+    "sustain": 63
+   },
+   "j36": {
+    "air": 93,
+    "strike": 90,
+    "aware": 95,
+    "survive": 86,
+    "sustain": 94
+   },
+   "f47": {
+    "air": 91,
+    "strike": 92,
+    "aware": 97,
+    "survive": 94,
+    "sustain": 90
+   },
+   "f35": {
+    "air": 78,
+    "strike": 96,
+    "aware": 93,
+    "survive": 84,
+    "sustain": 83
+   },
+   "f22": {
+    "air": 86,
+    "strike": 81,
+    "aware": 73,
+    "survive": 83,
+    "sustain": 75
+   }
+  }
+ },
+ "same_category_specialties_are_not_just_weapon_diff": {
+  "ok": true,
+  "v": {
+   "j36": {
+    "turn": 1.024,
+    "sensorLock": 0.854,
+    "abBurn": 0.686,
+    "reload": 0.945,
+    "flareRadius": 1.118,
+    "enemyMissileRange": 0.566,
+    "wingDmg": 1.188,
+    "wingCd": 0.909,
+    "milMul": 1.08,
+    "abSpeed": 1.069,
+    "markerRange": 645,
+    "radarMul": 1.047
+   },
+   "f22": {
+    "turn": 1.121,
+    "sensorLock": 1.008,
+    "abBurn": 0.862,
+    "reload": 0.985,
+    "flareRadius": 1.042,
+    "enemyMissileRange": 0.529,
+    "wingDmg": 0.98,
+    "wingCd": 0.964,
+    "milMul": 1.067,
+    "abSpeed": 1.026,
+    "markerRange": 598.6,
+    "radarMul": 0.98
+   },
+   "f35": {
+    "turn": 0.952,
+    "sensorLock": 0.857,
+    "abBurn": 1.037,
+    "reload": 0.99,
+    "flareRadius": 1.253,
+    "enemyMissileRange": 0.459,
+    "wingDmg": 1.068,
+    "wingCd": 0.87,
+    "milMul": 0.98,
+    "abSpeed": 0.98,
+    "markerRange": 642.6,
+    "radarMul": 1.043
+   },
+   "f47": {
+    "turn": 1.032,
+    "sensorLock": 0.861,
+    "abBurn": 0.787,
+    "reload": 0.98,
+    "flareRadius": 1.296,
+    "enemyMissileRange": 0.433,
+    "wingDmg": 1.201,
+    "wingCd": 0.902,
+    "milMul": 1.069,
+    "abSpeed": 1.028,
+    "markerRange": 640.3,
+    "radarMul": 1.04
+   },
+   "j16": {
+    "turn": 0.976,
+    "sensorLock": 0.968,
+    "abBurn": 0.937,
+    "reload": 0.94,
+    "flareRadius": 1.118,
+    "enemyMissileRange": 0.947,
+    "wingDmg": 1.028,
+    "wingCd": 0.938,
+    "milMul": 0.996,
+    "abSpeed": 0.996,
+    "markerRange": 621.8,
+    "radarMul": 1.013
+   },
+   "j10c": {
+    "turn": 1.071,
+    "sensorLock": 1.008,
+    "abBurn": 1.117,
+    "reload": 1.03,
+    "flareRadius": 1.034,
+    "enemyMissileRange": 0.863,
+    "wingDmg": 0.94,
+    "wingCd": 0.987,
+    "milMul": 0.988,
+    "abSpeed": 0.988,
+    "markerRange": 598.6,
+    "radarMul": 0.98
+   }
+  }
+ },
+ "runtime_sensor_dim_changes_lock_speed": {
+  "ok": true,
+  "v": {
+   "j36": {
+    "dur": 0.348,
+    "pct": 0.52,
+    "hold": true
+   },
+   "j10c": {
+    "dur": 0.514,
+    "pct": 0.35,
+    "hold": true
+   }
+  }
+ },
+ "runtime_stealth_EW_dim_changes_enemy_fire_range": {
+  "ok": true,
+  "v": {
+   "j16": {
+    "fired": true,
+    "n": 1,
+    "rangeMul": 0.947
+   },
+   "f47": {
+    "fired": false,
+    "n": 0,
+    "rangeMul": 0.433
+   }
+  }
+ },
+ "runtime_energy_endurance_dims_drive_AB_burn_and_speed": {
+  "ok": true,
+  "v": {
+   "j36": {
+    "fuel": 0.905,
+    "burn": 0.095,
+    "spd": 73.3
+   },
+   "j16": {
+    "fuel": 0.871,
+    "burn": 0.129,
+    "spd": 57.2
+   }
+  }
+ },
+ "runtime_EW_dims_change_flare_defeat_radius": {
+  "ok": true,
+  "v": {
+   "f47": {
+    "hom": false,
+    "radius": 1.296
+   },
+   "j20": {
+    "hom": true,
+    "radius": 1.08
+   }
+  }
+ },
+ "campaign_defaults_and_old_save_migration": {
+  "ok": true,
+  "v": {
+   "c1": {
+    "sortie": 0,
+    "day": 1,
+    "cycle": 1,
+    "control": 50,
+    "enemyMorale": 60,
+    "streak": 0,
+    "bestStreak": 0,
+    "threat": 1,
+    "wingXp": 0,
+    "wingLevel": 1,
+    "log": []
+   },
+   "c0": {
+    "sortie": 0,
+    "day": 1,
+    "cycle": 1,
+    "control": 50,
+    "enemyMorale": 60,
+    "streak": 0,
+    "bestStreak": 0,
+    "threat": 1,
+    "wingXp": 0,
+    "wingLevel": 1,
+    "log": []
+   }
+  }
+ },
+ "hub_8_dim_bars_5_derived_traits_and_campaign_panel": {
+  "ok": true,
+  "v": {
+   "dims": 8,
+   "deriv": 5,
+   "traits": 6,
+   "camp": 1,
+   "cpRows": 3,
+   "planLen": 3
+  }
+ },
+ "campaign_plan_3to5estages_variety_env_rotation_boss_cycle": {
+  "ok": true,
+  "v": {
+   "out": [
+    {
+     "s": 0,
+     "threat": 1,
+     "len": 3,
+     "modes": [
+      "intercept",
+      "escort",
+      "ace"
+     ],
+     "envs": [
+      1,
+      2,
+      3
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      2,
+      3,
+      2
+     ]
+    },
+    {
+     "s": 1,
+     "threat": 1,
+     "len": 3,
+     "modes": [
+      "swarm",
+      "awacs",
+      "ace"
+     ],
+     "envs": [
+      3,
+      4,
+      5
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      4,
+      3,
+      2
+     ]
+    },
+    {
+     "s": 2,
+     "threat": 1,
+     "len": 3,
+     "modes": [
+      "sweep",
+      "escort",
+      "ace"
+     ],
+     "envs": [
+      5,
+      6,
+      1
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      3,
+      3,
+      2
+     ]
+    },
+    {
+     "s": 3,
+     "threat": 2,
+     "len": 3,
+     "modes": [
+      "intercept",
+      "swarm",
+      "boss"
+     ],
+     "envs": [
+      1,
+      2,
+      3
+     ],
+     "unique": true,
+     "boss": true,
+     "compSizes": [
+      2,
+      5,
+      5
+     ]
+    },
+    {
+     "s": 4,
+     "threat": 2,
+     "len": 3,
+     "modes": [
+      "swarm",
+      "sweep",
+      "ace"
+     ],
+     "envs": [
+      3,
+      4,
+      5
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      5,
+      3,
+      2
+     ]
+    },
+    {
+     "s": 5,
+     "threat": 2,
+     "len": 3,
+     "modes": [
+      "sweep",
+      "escort",
+      "ace"
+     ],
+     "envs": [
+      5,
+      6,
+      1
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      3,
+      4,
+      2
+     ]
+    },
+    {
+     "s": 6,
+     "threat": 3,
+     "len": 4,
+     "modes": [
+      "intercept",
+      "awacs",
+      "sweep",
+      "ace"
+     ],
+     "envs": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      3,
+      4,
+      3,
+      2
+     ]
+    },
+    {
+     "s": 7,
+     "threat": 3,
+     "len": 4,
+     "modes": [
+      "swarm",
+      "sweep",
+      "escort",
+      "boss"
+     ],
+     "envs": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "unique": true,
+     "boss": true,
+     "compSizes": [
+      5,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "s": 8,
+     "threat": 3,
+     "len": 4,
+     "modes": [
+      "sweep",
+      "swarm",
+      "awacs",
+      "ace"
+     ],
+     "envs": [
+      5,
+      6,
+      1,
+      2
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      3,
+      5,
+      4,
+      2
+     ]
+    },
+    {
+     "s": 9,
+     "threat": 4,
+     "len": 4,
+     "modes": [
+      "intercept",
+      "sweep",
+      "escort",
+      "ace"
+     ],
+     "envs": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "unique": true,
+     "boss": false,
+     "compSizes": [
+      3,
+      4,
+      5,
+      3
+     ]
+    }
+   ],
+   "high": {
+    "threat": 6,
+    "len": 5,
+    "modes": [
+     "intercept",
+     "sweep",
+     "escort",
+     "swarm",
+     "boss"
+    ],
+    "comps": [
+     3,
+     5,
+     5,
+     6,
+     5
+    ]
+   }
+  }
+ },
+ "campaign_threat_scales_length_and_enemy_package": {
+  "ok": true,
+  "v": {
+   "threat": 6,
+   "len": 5,
+   "modes": [
+    "intercept",
+    "sweep",
+    "escort",
+    "swarm",
+    "boss"
+   ],
+   "comps": [
+    3,
+    5,
+    5,
+    6,
+    5
+   ]
+  }
+ },
+ "campaign_dynamic_phases_spawn_correct_roles_vip_env": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "plan": [
+    "intercept",
+    "escort",
+    "ace"
+   ],
+   "maxW": 3,
+   "w1": {
+    "modes": "intercept",
+    "roles": [
+     "strike",
+     "strike"
+    ],
+    "acs": [
+     "f35",
+     "f35"
+    ],
+    "env": 1,
+    "tot": 2
+   },
+   "w2": {
+    "modes": "escort",
+    "vip": true,
+    "hunters": 2,
+    "drones": 1,
+    "env": 2
+   },
+   "w3": {
+    "modes": "ace",
+    "vip": null,
+    "roles": [
+     "ace",
+     "ace"
+    ],
+    "env": 3
+   }
+  }
+ },
+ "campaign_win_updates_theater_and_result_overlay": {
+  "ok": true,
+  "v": {
+   "res": {
+    "win": true,
+    "wavesCleared": 3,
+    "wavesTotal": 3,
+    "rating": "S",
+    "score": 8380,
+    "campaignMode": true,
+    "baseRepairBill": 0
+   },
+   "c": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 63,
+    "prevControl": 50,
+    "controlDelta": 13,
+    "enemyMorale": 48,
+    "streak": 1,
+    "bestStreak": 1,
+    "threat": 1,
+    "wingLevel": 1,
+    "wingXp": 45,
+    "cycleNote": "",
+    "repairBill": 0,
+    "modeTitle": "王牌对决 · 第 3/3 阶段双机拦截"
+   }
+  }
+ },
+ "campaign_continue_next_sortie_persists_and_starts_new_plan": {
+  "ok": true,
+  "v": {
+   "act": true,
+   "active": true,
+   "cm": true,
+   "maxW": 3,
+   "plan": [
+    "swarm",
+    "awacs",
+    "ace"
+   ],
+   "before": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 63,
+    "enemyMorale": 48,
+    "streak": 1,
+    "bestStreak": 1,
+    "threat": 1,
+    "wingXp": 45,
+    "wingLevel": 1,
+    "log": [
+     {
+      "sortie": 1,
+      "day": 1,
+      "win": true,
+      "rating": "S",
+      "score": 8380,
+      "title": "王牌对决 · 第 3/3 阶段双机拦截",
+      "delta": 13,
+      "threat": 1
+     }
+    ]
+   },
+   "after": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 63,
+    "enemyMorale": 48,
+    "streak": 1,
+    "bestStreak": 1,
+    "threat": 1,
+    "wingXp": 45,
+    "wingLevel": 1,
+    "log": [
+     {
+      "sortie": 1,
+      "day": 1,
+      "win": true,
+      "rating": "S",
+      "score": 8380,
+      "title": "王牌对决 · 第 3/3 阶段双机拦截",
+      "delta": 13,
+      "threat": 1
+     }
+    ]
+   },
+   "saved": true,
+   "overlayMode": "none"
+  }
+ },
+ "campaign_loss_counterpush_streak_reset_repair_bill_still_continue": {
+  "ok": true,
+  "v": {
+   "res": {
+    "win": false,
+    "reason": "killed",
+    "campaign": {
+     "sortie": 1,
+     "day": 1,
+     "cycle": 1,
+     "control": 46,
+     "prevControl": 50,
+     "controlDelta": -4,
+     "enemyMorale": 67,
+     "streak": 0,
+     "bestStreak": 3,
+     "threat": 1,
+     "wingLevel": 1,
+     "wingXp": 8,
+     "cycleNote": "",
+     "repairBill": 7,
+     "modeTitle": "拦截 · 第 1/3 阶段反跑道突防"
+    },
+    "baseRepairBill": 7
+   },
+   "cp": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 46,
+    "enemyMorale": 67,
+    "streak": 0,
+    "bestStreak": 3,
+    "threat": 1,
+    "wingXp": 8,
+    "wingLevel": 1,
+    "log": [
+     {
+      "sortie": 1,
+      "day": 1,
+      "win": false,
+      "rating": "D",
+      "score": 0,
+      "title": "拦截 · 第 1/3 阶段反跑道突防",
+      "delta": -4,
+      "threat": 1
+     }
+    ]
+   },
+   "txt": "制空权 4.0 持久战役结算 // AIR SUPREMACY 4.0 CAMPAIGN REPORT\n架次失利 · 战机未能返航\n\n第 1 作战日 · 累计第 1 架次：拦截 · 第 1/3 阶段反跑道突防。制空权 50% → 46%（-4）· 敌士气 67% · 威胁等级 1 · 僚机老练度 Lv.1。持久战役继续：下一架次将按当前战区态势自动生成 3–5 个阶段。\n\nD\n战区态势\n作战日 1 · 第 1 架次 · 周期 1 · 制空权 46% (-4) · 敌士气 67% · 威胁 1 · 僚机 Lv.1\n跑道抢修扣费\n-7 航空零件\n出击机型\n歼-36「玄鸮」六代战机 J-36 NEXT-GEN AIR DOMINANCE\n击落敌机\n0 架\n完成阶段\n0 / 3\n空战得分\n0\n滞空时间\n00:01\n基地完整度 / 护航\n40% · 护航目标完好\n机体耐久\n100% → 76% (-24%)\n研发资源\n+0 XP · +6 航空零件\n空战经验池 1042\n航空零件库 508\n研发/维修入口：行动中心 › 制空权\n继续战役 · 下一架次 →\n制空权机库 / 研发 / 维修\n返回主菜单",
+   "after": {
+    "parts0": 509,
+    "parts1": 508
+   }
+  }
+ },
+ "campaign_100pct_control_rolls_to_higher_threat_cycle_not_end": {
+  "ok": true,
+  "v": {
+   "sortie": 1,
+   "day": 1,
+   "cycle": 2,
+   "control": 45,
+   "prevControl": 97,
+   "controlDelta": -52,
+   "enemyMorale": 65,
+   "streak": 2,
+   "bestStreak": 2,
+   "threat": 2,
+   "wingLevel": 1,
+   "wingXp": 45,
+   "cycleNote": "战区制空权已达 100%——敌方重组防线，进入下一周期，威胁等级继续上升！",
+   "repairBill": 0,
+   "modeTitle": "王牌对决 · 第 3/3 阶段双机拦截"
+  }
+ },
+ "campaign_control_floor_keeps_running_at_12pct": {
+  "ok": true,
+  "v": {
+   "c": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 12,
+    "prevControl": 0,
+    "controlDelta": 12,
+    "enemyMorale": 97,
+    "streak": 0,
+    "bestStreak": 0,
+    "threat": 1,
+    "wingLevel": 1,
+    "wingXp": 8,
+    "cycleNote": "制空权跌至 0%——我方退守 AEGIS-7 最后防线，下一架次将遭到反扑。",
+    "repairBill": 0,
+    "modeTitle": "拦截 · 第 1/3 阶段反跑道突防"
+   },
+   "overlay": "制空权 4.0 持久战役结算 // AIR SUPREMACY 4.0 CAMPAIGN REPORT\n架次失利 · 战机未能返航\n\n第 1 作战日 · 累计第 1 架次：拦截 · 第 1/3 阶段反跑道突防。制空权 0% → 12%（+12）· 敌士气 97% · 威胁等级 1 · 僚机老练度 Lv.1。制空权跌至 0%——我方退守 AEGIS-7 最后防线，下一架次将遭到反扑。\n\nD\n战区态势\n作战日 1 · 第 1 架次 · 周期 1 · 制空权 12% (+12) · 敌士气 97% · 威胁 1 · 僚机 Lv.1\n出击机型\n歼-36「玄鸮」六代战机 J-36 NEXT-GEN AIR DOMINANCE\n击落敌机\n0 架\n完成阶段\n0 / 3\n空战得分\n0\n滞空时间\n00:01\n基地完整度 / 护航\n100% · 护航目标完好\n机体耐久\n100% → 76% (-24%)\n研发资源\n+0 XP · +6 航空零件\n空战经验池 1490\n航空零件库 624\n研发/维修入口：行动中心 › 制空权\n继续战役 · 下一架次 →\n制空权机库 / 研发 / 维修\n返回主菜单"
+  }
+ },
+ "story_six_wave_chain_regression_and_restore_theme": {
+  "ok": true,
+  "v": {
+   "mode": "results",
+   "active": false,
+   "win": true,
+   "rating": "S",
+   "kills": 23,
+   "wc": 6,
+   "wt": 6,
+   "cm": false,
+   "overlay": "空战 4.0 结算 // AIR SUPREMACY 4.0 AFTER-ACTION\n制空权达成 · 六阶段全部完成\n\n六波不同任务全部达成——反跑道突防拦截、F-35 蜂群、黄昏护航、雷暴王牌、夜间体系破击与破晓六代机决战。\n\nS\n出击机型\n歼-36「玄鸮」六代战机 J-36 NEXT-GEN AIR DOMINANCE\n击落敌机\n23 架\n完成阶段\n6 / 6\n空战得分\n24340\n滞空时间\n00:24\n基地完整度 / 护航\n100% · 护航目标完好\n机体耐久\n100% → 94% (-6%)\n研发资源\n+948 XP · +251 航空零件\n空战经验池 2438\n航空零件库 875\n研发/维修入口：行动中心 › 制空权\n再次出击 →\n进入持久战役 · 第 1 架次 →\n制空权机库 / 研发 / 维修\n返回主菜单",
+   "again": true,
+   "campBtn": true,
+   "theme": "night",
+   "errs": []
+  }
+ },
+ "story_wave3_vip_wave5_awacs_wave6_boss_preserved": {
+  "ok": true,
+  "v": {
+   "w3": {
+    "vip": true,
+    "hunters": 2,
+    "env": 3
+   },
+   "w5": {
+    "dl": true,
+    "aw": 1,
+    "env": 5
+   },
+   "w5b": {
+    "dl": false,
+    "down": 9.8
+   },
+   "w6": {
+    "boss": true,
+    "gen": 6,
+    "n": 5,
+    "env": 6,
+    "ph1": 1,
+    "n1": 7,
+    "deb": 6.3
+   }
+  }
+ },
+ "wingman_coop_and_veterancy_multipliers": {
+  "ok": true,
+  "v": {
+   "n": 4,
+   "dmg": 1.331,
+   "cd": 0.909,
+   "ad": {
+    "sensorLock": 0.85376,
+    "turn": 1.024,
+    "accel": 1.0855,
+    "milMul": 1.07952,
+    "abSpeed": 1.06914,
+    "abBurn": 0.6863954400000001,
+    "abRecharge": 1.056,
+    "reload": 0.945,
+    "flareRadius": 1.1184615384615384,
+    "flareCd": 0.8666666666666666,
+    "stealthAcq": 0.6096,
+    "ewRange": 0.928,
+    "enemyMissileRange": 0.5657088,
+    "enemyMissileTurn": 0.9936,
+    "markerRange": 644.96,
+    "radarMul": 1.0466666666666666,
+    "wingDmg": 1.1880000000000002,
+    "wingCd": 0.908888888888889,
+    "wearMul": 0.9320000000000002,
+    "debuffMul": 0.8
+   },
+   "bonus": 1.12
+  }
+ },
+ "errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "fails": [],
+ "pass": true
+}

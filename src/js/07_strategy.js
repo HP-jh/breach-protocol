@@ -501,7 +501,8 @@
     return {
       xp: 0, parts: 35, kills: 0, sorties: 0, wins: 0, bestWave: 0, score: 0,
       selected: 'j20', researched: {}, hull: { j20: 100, j35: 100, f47: 100, f35: 100 },
-      wingmen: 0, ewUses: 0, f47PreviewSeen: false
+      wingmen: 0, ewUses: 0, f47PreviewSeen: false,
+      campaign: { sortie: 0, day: 1, cycle: 1, control: 50, enemyMorale: 60, streak: 0, bestStreak: 0, threat: 1, wingXp: 0, wingLevel: 1, log: [] }
     };
   }
   function defaultSave() {
@@ -545,6 +546,12 @@
       if (src.researched && typeof src.researched === 'object') aw.researched = { ...aw.researched, ...src.researched };
       if (src.hull && typeof src.hull === 'object') { for (const k of Object.keys(aw.hull)) if (typeof src.hull[k] === 'number' && isFinite(src.hull[k])) aw.hull[k] = clamp(Math.round(src.hull[k]), 0, 100); }
       aw.f47PreviewSeen = !!src.f47PreviewSeen;
+      if (src.campaign && typeof src.campaign === 'object') {
+        const c = src.campaign, baseC = aw.campaign || {};
+        for (const k of ['sortie', 'day', 'cycle', 'control', 'enemyMorale', 'streak', 'bestStreak', 'threat', 'wingXp', 'wingLevel']) if (typeof c[k] === 'number' && isFinite(c[k])) baseC[k] = c[k];
+        if (Array.isArray(c.log)) baseC.log = c.log.slice(-6);
+        aw.campaign = baseC;
+      }
     }
     if (raw.loadouts) for (const op of OPERATORS.map(o => o.id)) if (raw.loadouts[op]) base.loadouts[op] = { ...base.loadouts[op], ...raw.loadouts[op], atts: { ...(raw.loadouts[op].atts || {}) }, supports: Array.isArray(raw.loadouts[op].supports) ? raw.loadouts[op].supports : ['smoke'] };
     for (const op of OPERATORS.map(o => o.id)) { const lo = base.loadouts[op]; if (!BP.PRIMARY_IDS.includes(lo.primary2)) lo.primary2 = lo.primary === 'ar' ? 'smg' : 'ar'; }

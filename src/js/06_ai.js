@@ -3136,7 +3136,13 @@
           const tw = (r.target && (r.target.isWingman || r.target.isAwVip) && r.target.alive && !r.target.dead) ? r.target : null;
           if (tw || (p && !p.dead)) {
             const tx = tw ? tw.pos.x : p.pos.x, ty = tw ? tw.pos.y + (tw.isAwVip ? 0.5 : 0) : p.pos.y + 0.95, tz = tw ? tw.pos.z : p.pos.z;
-            if (!tw && p.vehicleRef && (p.vehicleRef.type === 'heli' || p.vehicleRef.type === 'jet') && (p.vehicleRef.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
+            let flareBreak = false;
+            if (!tw && p.vehicleRef && (p.vehicleRef.type === 'heli' || p.vehicleRef.type === 'jet') && (p.vehicleRef.flareT || 0) > 0) {
+              const vr = p.vehicleRef.pos;
+              const rad = p.vehicleRef.type === 'jet' ? 105 * ((BP.AirDims && p.vehicleRef.aircraft && BP.AirDims.modsOf(p.vehicleRef.aircraft).flareRadius) || 1) : 75;
+              if (Math.hypot(r.pos.x - vr.x, r.pos.y - vr.y, r.pos.z - vr.z) < rad) flareBreak = true;
+            }
+            if (flareBreak) { r.homing = false; r.lostLock = true; }
             else if (!tw && BP.smokeBlocks(r.pos.x, r.pos.y, r.pos.z, tx, ty, tz)) { r.homing = false; r.lostLock = true; }
             else {
               const cur = r.vel.length() || sp.speed || 26;

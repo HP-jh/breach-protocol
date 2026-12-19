@@ -706,22 +706,23 @@
         if (jk.has('KeyB')) { if (BP.AirWar && BP.AirWar.cycleTarget) BP.AirWar.cycleTarget(v, -1); }
         for (const k of ['KeyG', 'KeyH', 'KeyT', 'KeyM', 'KeyZ', 'KeyV', 'KeyB']) jk.delete(k);
       }
+      const AD = (BP.AirDims && A) ? BP.AirDims.modsOf(A) : null;
       const spreadMod = awMode ? ((A.mods && A.mods.spreadMul) || 1) : 1;
-      const turnMod = (A.mods && A.mods.turnMul) || 1;
+      const turnMod = ((A.mods && A.mods.turnMul) || 1) * (AD ? AD.turn : 1);
       const cf = camFwd(p.yaw), cr = camRight(p.yaw);
       const dir = camDir(p.yaw, p.pitch);
       const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
       const boostKey = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
       if (v.abFuel == null) v.abFuel = 1;
       // v0.19 afterburner fuel: continuous AB drains the tank; release Shift to recharge (decision: when to spend energy)
-      if (boostKey && thr >= 0 && v.abFuel > 0.02) { v.abFuel = Math.max(0, v.abFuel - dt * (awMode ? 0.115 : 0.16)); v._abEmptyToast = false; }
-      else { v.abFuel = Math.min(1, v.abFuel + dt * (awMode ? 0.052 : 0.065)); if (boostKey && thr >= 0 && v.abFuel <= 0.02 && !v._abEmptyToast && G.runTime - (v._abEmptyT || -99) > 4) { v._abEmptyT = G.runTime; v._abEmptyToast = true; BP.toast && BP.toast('加力燃料耗尽 · 松开 Shift 等待回充', 'warn', 1500); } }
+      if (boostKey && thr >= 0 && v.abFuel > 0.02) { v.abFuel = Math.max(0, v.abFuel - dt * (awMode ? 0.115 : 0.16) * (AD ? AD.abBurn : 1)); v._abEmptyToast = false; }
+      else { v.abFuel = Math.min(1, v.abFuel + dt * (awMode ? 0.052 : 0.065) * (AD ? AD.abRecharge : 1)); if (boostKey && thr >= 0 && v.abFuel <= 0.02 && !v._abEmptyToast && G.runTime - (v._abEmptyT || -99) > 4) { v._abEmptyT = G.runTime; v._abEmptyToast = true; BP.toast && BP.toast('加力燃料耗尽 · 松开 Shift 等待回充', 'warn', 1500); } }
       const boost = boostKey && v.abFuel > 0.001;
       const thrN = clamp((v.throttle || 0) + dt * (thr > 0 ? 1.4 : thr < 0 ? -1.8 : 0), 0, 1);
       v.throttle = thrN;
       // fixed throttle table: cruise / military / afterburner (AB gated by fuel)
-      const targetSpd = thr > 0 ? (boost ? A.ab : A.mil) : thr < 0 ? A.minSpeed : A.cruise;
-      v.speedCur = damp(v.speedCur, targetSpd, 0.9 + A.accel * 0.42, dt);
+      const targetSpd = thr > 0 ? (boost ? A.ab * (AD ? AD.abSpeed : 1) : A.mil * (AD ? AD.milMul : 1)) : thr < 0 ? A.minSpeed : A.cruise;
+      v.speedCur = damp(v.speedCur, targetSpd, 0.9 + A.accel * (AD ? AD.accel : 1) * 0.42, dt);
       // gun recoil settle: pitch climbs from each shot, recovers with fixed stability
       if (v.recoilP > 0.00001 || Math.abs(v.recoilY || 0) > 0.00001) {
         const rec = 1 - Math.exp(-A.gun.recover * dt);
@@ -754,7 +755,7 @@
       // attitude follows heading + bank from turn rate
       const dyaw = normAngle(p.yaw - (v._prevCamYaw != null ? v._prevCamYaw : p.yaw)); v._prevCamYaw = p.yaw;
       v.yaw = angleLerp(v.yaw, p.yaw + Math.PI, 1 - Math.exp(-(6.8 + A.stability * 2.0) * dt));
-      v.roll = damp(v.roll, clamp(dyaw / Math.max(dt, 0.008) * 0.42, -1.0, 1.0), 4.8 + A.roll * 0.22, dt);
+      v.roll = damp(v.roll, clamp(dyaw / Math.max(dt, 0.008) * 0.42, -1.0, 1.0), (4.8 + A.roll * 0.22) * Math.sqrt(AD ? AD.turn : 1), dt);
       const root = v.root; root.position.copy(v.pos); root.rotation.order = 'YXZ';
       root.rotation.y = v.yaw; root.rotation.x = -p.pitch; root.rotation.z = v.roll;
       if (v.gear) v.gear.visible = (v.pos.y - groundY) < 16;
@@ -777,13 +778,13 @@
       v._prevLockWarn = lockWarn; v.lockWarn = lockWarn;
       const popFlares = (auto) => {
         if (v.flares > 0 && v.flareCd <= 0) {
-          v.flares--; v.flareCd = 3.8; v.flareT = 2.5; v.hudT = 0;
+          v.flares--; v.flareCd = 3.8 * (AD ? AD.flareCd : 1); v.flareT = 2.5; v.hudT = 0;
           if (G.stats) G.stats.heliFlares = (G.stats.heliFlares || 0) + 1;
           let broken = 0;
           for (const r of (G.rockets || [])) {
             if (r.owner === 'enemy' && r.homing) {
               const dd = Math.hypot(r.pos.x - v.pos.x, r.pos.y - v.pos.y, r.pos.z - v.pos.z);
-              if (dd < 105) { r.homing = false; r.lostLock = true; broken++; }
+              if (dd < 105 * (AD ? AD.flareRadius : 1)) { r.homing = false; r.lostLock = true; broken++; }
             }
           }
           try {
@@ -843,7 +844,7 @@
             v.awLockHold = true;
             if (v.awLockTarget !== lockTgt) { v.awLockTarget = lockTgt; v.awLockT = 0; v._awLockFired = false; }
             const awT = lockTgt._aw || {};
-            let dur = (0.46 + clamp((lockTgt.ac ? (lockTgt.ac.rcs || 0.5) : 0.5) * 0.42, 0, 0.3) + (awT.isAwacs ? 0.15 : 0) + (awT.ace ? 0.16 : 0) + (awT.boss ? 0.2 : 0) + (awT.evadeT > 0 ? 0.28 : 0)) * lockMod * ((lockTgt.ac && lockTgt.ac.mods && lockTgt.ac.mods.lockResistMul) || 1);
+            let dur = (0.46 + clamp((lockTgt.ac ? (lockTgt.ac.rcs || 0.5) : 0.5) * 0.42, 0, 0.3) + (awT.isAwacs ? 0.15 : 0) + (awT.ace ? 0.16 : 0) + (awT.boss ? 0.2 : 0) + (awT.evadeT > 0 ? 0.28 : 0)) * lockMod * ((lockTgt.ac && lockTgt.ac.mods && lockTgt.ac.mods.lockResistMul) || 1) * (AD ? AD.sensorLock : 1);
             const deb = (BP.AirWar && BP.AirWar.lockDebuffT) || 0; if (deb > 0) dur *= 2;
             v.awLockDur = dur;
             v.awLockT = v._awLockFired ? dur : Math.min(dur, (v.awLockT || 0) + dt);
@@ -899,7 +900,7 @@
       const BVR = A.bvr;
       const fireBvr = (tgt) => {
         if (!BVR || !tgt || v.secAmmo <= 0 || v.secondaryCd > 0 || v.justBoarded > 0) return false;
-        v.secAmmo--; v.secondaryCd = BVR.cd; v.hudT = 0;
+        v.secAmmo--; v.secondaryCd = BVR.cd * (AD ? AD.reload : 1); v.hudT = 0;
         const side = v.secAmmo % 2 ? 1 : -1;
         const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
         const speed = BVR.speed;
@@ -915,7 +916,7 @@
       const HVY = A.heavy || null;
       const fireHeavy = (tgt) => {
         if (!HVY || !tgt || v.heavyAmmo <= 0 || (v.heavyCd || 0) > 0 || v.justBoarded > 0) return false;
-        v.heavyAmmo--; v.heavyCd = HVY.cd; v.hudT = 0;
+        v.heavyAmmo--; v.heavyCd = HVY.cd * (AD ? AD.reload : 1); v.hudT = 0;
         const side = v.heavyAmmo % 2 ? 1 : -1;
         const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
         const speed = HVY.speed;
@@ -966,7 +967,7 @@
       const WVR = A.wvr;
       const fireWvr = (tgt) => {
         if (!WVR || !tgt || v.wvrAmmo <= 0 || (v.wvrCd || 0) > 0 || v.justBoarded > 0) return false;
-        v.wvrAmmo--; v.wvrCd = WVR.cd; v.hudT = 0;
+        v.wvrAmmo--; v.wvrCd = WVR.cd * (AD ? AD.reload : 1); v.hudT = 0;
         const origin = { x: v.pos.x + dir.x * 2.0 + cr.x * 1.25, y: v.pos.y - 0.22 + dir.y * 1.0, z: v.pos.z + dir.z * 2.0 + cr.z * 1.25 };
         const speed = WVR.speed;
         BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: WVR.dmg, radius: WVR.radius, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: WVR.turn, life: 8.5, vehicleMul: 1, weapon: { name: WVR.name, pen: 0.68 } });
