@@ -3138,7 +3138,7 @@
           else {
             const cur = r.vel.length() || sp.speed || 26;
             let dx = tx - r.pos.x, dy = ty - r.pos.y, dz = tz - r.pos.z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
-            const vx = r.vel.x / cur, vy = r.vel.y / cur, vz = r.vel.z / cur; const k = clamp((sp.turnRate || 1) * dt, 0, 0.5);
+            const vx = r.vel.x / cur, vy = r.vel.y / cur, vz = r.vel.z / cur; const k = clamp((sp.turnRate || 1) * dt * 2.3, 0, 0.9);
             let nx = vx + (dx - vx) * k, ny = vy + (dy - vy) * k, nz = vz + (dz - vz) * k; const nl = Math.hypot(nx, ny, nz) || 1;
             r.vel.set(nx / nl * cur, ny / nl * cur, nz / nl * cur);
           }
@@ -3177,6 +3177,11 @@
             // v0.15: tank main gun cannot engage aircraft: no hit if player is airborne in jet/heli
         const airVeh = p && p.vehicleRef && (p.vehicleRef.type === 'jet' || p.vehicleRef.type === 'heli');
         if (p && !p.dead && !airVeh && Math.hypot(sx - p.pos.x, sz - p.pos.z) < pRad && Math.abs(sy - pYc) < pYh) { hitEnt = p; break; }
+        if (p && !p.dead && airVeh) {
+          // v0.18: air-to-air missiles / gun rockets can actually fuse on the player's aircraft (3D proximity)
+          const av = p.vehicleRef; const ar = av.type === 'jet' ? (r.homing ? 6.6 : 4.2) : 5.0;
+          if (Math.hypot(sx - av.pos.x, sy - av.pos.y, sz - av.pos.z) < ar) { hitEnt = p; break; }
+        }
             for (const a of G.allies) { if (a.alive && !a.downed && Math.hypot(sx - a.pos.x, sz - a.pos.z) < 0.9 && Math.abs(sy - (a.pos.y + 1.1)) < 1.1) { hitEnt = a; break; } }
           }
         }
@@ -3194,7 +3199,7 @@
         if (hitEnt) boom = { x: nx, y: r.homing ? Math.max(floor + 0.5, ny) : ny, z: nz, direct: hitEnt };
         else if (hitCol) boom = { x: ox + dx * wT, y: oy + dy * wT, z: oz + dz * wT, direct: null };
         else if (ny <= floor + 0.14) boom = { x: nx, y: floor + 0.2, z: nz, direct: null };
-        else if (r.life <= 0 || r.fuse <= 0 || nx < -460 || nx > 460 || nz < -460 || nz > 460 || ny < -12 || ny > 240) boom = { x: nx, y: Math.max(floor + 0.2, ny), z: nz, direct: null };
+        else if (r.life <= 0 || r.fuse <= 0 || nx < -((G.airWar && BP.AirWar && BP.AirWar.active) ? 960 : 460) || nx > ((G.airWar && BP.AirWar && BP.AirWar.active) ? 960 : 460) || nz < -((G.airWar && BP.AirWar && BP.AirWar.active) ? 960 : 460) || nz > ((G.airWar && BP.AirWar && BP.AirWar.active) ? 960 : 460) || ny < -12 || ny > ((G.airWar && BP.AirWar && BP.AirWar.active) ? 1200 : 240)) boom = { x: nx, y: Math.max(floor + 0.2, ny), z: nz, direct: null };
         if (boom) {
           if (r.mesh && r.mesh.parent) r.mesh.parent.remove(r.mesh);
           G.rockets.splice(i, 1);
@@ -3278,7 +3283,12 @@
           }
         }
       } else {
-        if (p && !p.dead) {
+        const veh0 = p && p.vehicleRef;
+        const directAir = p && !p.dead && at.direct === p && veh0 && (veh0.type === 'jet' || veh0.type === 'heli');
+        if (directAir) {
+          // v0.18: proximity-fused air-to-air missile direct hit on player aircraft
+          p.takeDamage(sp.dmg, pos, { zone: 'body' });
+        } else if (p && !p.dead) {
           const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);
           if (d < radius) {

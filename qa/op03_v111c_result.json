@@ -1,0 +1,469 @@
+{
+  "mission": "blackout",
+  "tag": "op03_v111c",
+  "real_elapsed": 72.5,
+  "final": {
+    "mode": "playing",
+    "dead": true
+  },
+  "result": {
+    "mode": "results",
+    "result": {
+      "success": false,
+      "rating": "F",
+      "score": 403,
+      "time": 63.24999999999884,
+      "kills": 24,
+      "headshots": 0,
+      "accuracy": 0.43317972350230416,
+      "damage": 4197,
+      "damageTaken": 455,
+      "objectives": 3,
+      "assists": 7,
+      "allyDowns": 0,
+      "bossKills": 1,
+      "nextMission": "blackout",
+      "nextMissionName": "断线"
+    },
+    "errs": []
+  },
+  "player": {
+    "operator": "assault",
+    "hp": 0,
+    "armor": 0,
+    "stims": 0,
+    "grenades": 2,
+    "cp": 2,
+    "maxCp": 7,
+    "dead": true,
+    "pos": {
+      "x": 32.24,
+      "y": 0,
+      "z": 19.24
+    },
+    "yaw": -0.875,
+    "pitch": 0,
+    "weapon": {
+      "id": "ar",
+      "name": "VK-7「游隼」",
+      "ammo": 38,
+      "reserve": 413,
+      "state": "ready",
+      "slot": "primary",
+      "mag": 41
+    },
+    "weapons": {
+      "primary": "ar",
+      "sidearm": "pistol"
+    },
+    "adsT": 0,
+    "sprinting": false,
+    "crouched": false,
+    "sliding": false,
+    "onGround": true,
+    "supports": {
+      "drone": 0,
+      "smoke": 1,
+      "ammo": 0,
+      "turret": 0
+    },
+    "skillCd": 3.6,
+    "skillBuffT": 0,
+    "scanT": 0,
+    "stats": {
+      "kills": 24,
+      "headshots": 0,
+      "shots": 217,
+      "hits": 94,
+      "damage": 4197.023978761051,
+      "damageTaken": 454.71114666666654,
+      "grenadeKills": 0,
+      "meleeKills": 0,
+      "cpSpent": 10,
+      "supportsUsed": 0,
+      "stimsUsed": 2,
+      "armorUsed": 191.73024,
+      "rocketKills": 0
+    },
+    "damageDirs": 1,
+    "suppressed": 0
+  },
+  "stageIndex": 3,
+  "stageType": "extract",
+  "stageTitle": "前往东南停机坪撤离",
+  "stats": {
+    "totalKills": 52,
+    "allyKills": 7,
+    "allyDowns": 0,
+    "grenadesThrown": 2,
+    "coversDestroyed": 0,
+    "timesHit": 20,
+    "spotted": 0,
+    "bossKills": 1,
+    "bossPhase": 2,
+    "bossShocks": 1,
+    "stageReached": 4,
+    "objectives": 3,
+    "tankShots": 5,
+    "ucavMissiles": 2,
+    "ucavShared": 0,
+    "enemyDroneHits": 0,
+    "tankEngineHits": 0,
+    "tankKills": 0,
+    "droneKills": 14,
+    "swarmLaunches": 5,
+    "rocketKills": 0,
+    "airKills": 0,
+    "boatKills": 0,
+    "flagshipKilled": 0,
+    "heliMissiles": 0,
+    "jetMissiles": 0,
+    "boatShots": 0,
+    "playerTankShots": 0,
+    "playerHeliShots": 0,
+    "playerBoatShots": 0,
+    "vehicleBoards": 0,
+    "vehicleKills": 0,
+    "droneStrikes": 5,
+    "medicHeals": 0,
+    "atRockets": 0,
+    "uavSorties": 0,
+    "iedsDefused": 0,
+    "iedsTriggered": 0,
+    "jungleBossKills": 0,
+    "fieldUpgrades": 0,
+    "intelFound": 0,
+    "mortarBarrages": 0,
+    "mortarShells": 0,
+    "mortarHits": 0,
+    "jammerDestroyed": 0,
+    "bossPhase2": 0,
+    "heliFlares": 0,
+    "swarmWaves": 2,
+    "swarmCoordinated": 2,
+    "swarmEvasions": 5,
+    "ordersIssued": 9,
+    "ordersCompleted": 0,
+    "ordersFailed": 0,
+    "enemyFlares": 0,
+    "captures": 1,
+    "baseResupplies": 1,
+    "playerJetShots": 0,
+    "playerJetMissiles": 0,
+    "playerJetKills": 0,
+    "_cicIntro": true,
+    "_firstBlood": true,
+    "hqDirectives": 2,
+    "tanksSpawned": 1,
+    "loitersSpawned": 7,
+    "ucavsSpawned": 1
+  },
+  "squadStats": {
+    "contacts": 2,
+    "bounds": 10,
+    "suppressBursts": 1008,
+    "radios": 15,
+    "enemyGrenades": 2,
+    "enemySmokes": 3,
+    "tankKills": 0,
+    "droneKills": 14,
+    "ucavShared": 0,
+    "swarmLaunches": 5,
+    "airKills": 0,
+    "boatKills": 0,
+    "uavSorties": 0,
+    "atRockets": 5,
+    "medicHeals": 12,
+    "droneStrikes": 5,
+    "heavyAA": 0,
+    "personaLines": 6,
+    "banter": 0,
+    "doctrineChanges": 0,
+    "combos": 1
+  },
+  "squadRoles": [
+    {
+      "name": "副队长 · 楚澜",
+      "role": "leader",
+      "label": "副队长 / A组组长",
+      "weapon": "dmr",
+      "hp": 90,
+      "maxHp": 145,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "重武器手 · 磐石",
+      "role": "heavy",
+      "label": "重武器手",
+      "weapon": "lmg",
+      "hp": 93,
+      "maxHp": 180,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "反装甲手 · 拒马",
+      "role": "at",
+      "label": "反装甲手",
+      "weapon": "ar",
+      "hp": 69,
+      "maxHp": 130,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "无人机操控手 · 蜂眼",
+      "role": "drone",
+      "label": "无人机操控手",
+      "weapon": "smg",
+      "hp": 68,
+      "maxHp": 110,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "卫生员 · 白鸽",
+      "role": "medic",
+      "label": "卫生员",
+      "weapon": "smg",
+      "hp": 60,
+      "maxHp": 120,
+      "downed": false,
+      "state": "救治中"
+    },
+    {
+      "name": "精确射手 · 鹰眼",
+      "role": "marksman",
+      "label": "精确射手",
+      "weapon": "dmr",
+      "hp": 59,
+      "maxHp": 115,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "爆破手 · 破门",
+      "role": "breacher",
+      "label": "爆破手",
+      "weapon": "smg",
+      "hp": 68,
+      "maxHp": 132,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "步枪手 · 游隼",
+      "role": "rifleman",
+      "label": "步枪手",
+      "weapon": "ar",
+      "hp": 65,
+      "maxHp": 125,
+      "downed": false,
+      "state": "集火"
+    },
+    {
+      "name": "步枪手 · 夜枭",
+      "role": "rifleman",
+      "label": "步枪手 / B组组长",
+      "weapon": "ar",
+      "hp": 65,
+      "maxHp": 125,
+      "downed": false,
+      "state": "集火"
+    }
+  ],
+  "squadSize": 10,
+  "allies": [
+    {
+      "name": "副队长 · 楚澜",
+      "op": "recon",
+      "team": 0,
+      "role": "follow",
+      "hp": 90,
+      "maxHp": 145,
+      "downed": false,
+      "reloading": false,
+      "mag": 10,
+      "x": 20,
+      "z": 21,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "重武器手 · 磐石",
+      "op": "support",
+      "team": 0,
+      "role": "follow",
+      "hp": 93,
+      "maxHp": 180,
+      "downed": false,
+      "reloading": false,
+      "mag": 30,
+      "x": 24.8,
+      "z": 25.3,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "反装甲手 · 拒马",
+      "op": "expert",
+      "team": 0,
+      "role": "follow",
+      "hp": 69,
+      "maxHp": 130,
+      "downed": false,
+      "reloading": false,
+      "mag": 20,
+      "x": 33.4,
+      "z": 18.7,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "无人机操控手 · 蜂眼",
+      "op": "rook",
+      "team": 0,
+      "role": "follow",
+      "hp": 68,
+      "maxHp": 110,
+      "downed": false,
+      "reloading": false,
+      "mag": 28,
+      "x": 28.4,
+      "z": 20.9,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "卫生员 · 白鸽",
+      "op": "rook",
+      "team": 1,
+      "role": "follow",
+      "hp": 60,
+      "maxHp": 120,
+      "downed": false,
+      "reloading": false,
+      "mag": 7,
+      "x": 25.9,
+      "z": 23.1,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "精确射手 · 鹰眼",
+      "op": "rook",
+      "team": 1,
+      "role": "follow",
+      "hp": 59,
+      "maxHp": 115,
+      "downed": false,
+      "reloading": false,
+      "mag": 8,
+      "x": 22.3,
+      "z": 18.9,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "爆破手 · 破门",
+      "op": "rook",
+      "team": 1,
+      "role": "follow",
+      "hp": 68,
+      "maxHp": 132,
+      "downed": false,
+      "reloading": false,
+      "mag": 12,
+      "x": 36.4,
+      "z": 22.1,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "步枪手 · 游隼",
+      "op": "rook",
+      "team": 1,
+      "role": "follow",
+      "hp": 65,
+      "maxHp": 125,
+      "downed": false,
+      "reloading": false,
+      "mag": 1,
+      "x": 21.7,
+      "z": 20.5,
+      "tactic": "file",
+      "cover": null
+    },
+    {
+      "name": "步枪手 · 夜枭",
+      "op": "rook",
+      "team": 1,
+      "role": "follow",
+      "hp": 65,
+      "maxHp": 125,
+      "downed": false,
+      "reloading": false,
+      "mag": 19,
+      "x": 22.8,
+      "z": 26.2,
+      "tactic": "file",
+      "cover": null
+    }
+  ],
+  "enemiesAlive": 2,
+  "events": [
+    {
+      "t": 0.8,
+      "log": "stage 0 reach 进入南侧指挥站，接管上行链路"
+    },
+    {
+      "t": 0.8,
+      "log": "order drone -> 突击兵:true"
+    },
+    {
+      "t": 3.8,
+      "log": "stage 1 defend 守住上行链路，等待数据回传"
+    },
+    {
+      "t": 16,
+      "log": "order drone -> 突击兵:true"
+    },
+    {
+      "t": 21.5,
+      "log": "order focus 「铁砧」主战坦克:true"
+    },
+    {
+      "t": 21.5,
+      "log": "combo blitz:true"
+    },
+    {
+      "t": 29.1,
+      "log": "order drone -> 重装兵:true"
+    },
+    {
+      "t": 41.6,
+      "log": "order focus 「铁砧」主战坦克:true"
+    },
+    {
+      "t": 42.2,
+      "log": "order drone -> 「铁砧」主战坦克:true"
+    },
+    {
+      "t": 45.5,
+      "log": "stage 2 boss 击败「典狱长」WARDEN-09"
+    },
+    {
+      "t": 53.3,
+      "log": "stage 3 extract 前往东南停机坪撤离"
+    },
+    {
+      "t": 56.2,
+      "log": "order drone -> 「鹞鹰」察打无人机:true"
+    },
+    {
+      "t": 61.6,
+      "log": "order focus 「鹞鹰」察打无人机:true"
+    }
+  ]
+}

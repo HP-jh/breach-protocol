@@ -1,0 +1,55 @@
+stage {'si': 4, 'type': 'airclear', 'cp': 7}
+board {'bi': 4, 'ok': True}
+[1.6] stage 4 airclear 雨林上空清场：击落来袭敌机
+[1.6] 作战计划: hammer -> true cp=6
+[1.6] 战地急救协同 -> true hp=100 cp=4
+[1.6] 决策卡: 敌军投降 · 「蝮蛇」武装分子 / surrender
+[1.6] 空战 「秃鹫」武直 · 雨林一号 d=18 err=41.4 thp=296/296 ammo=350 vhp=384 flares=3
+  state {'sim': 1.6, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 379, 'airLeft': 4, 'hp': 100, 'dead': False, 'mode': 'playing'}
+[3.6] 决策选择: 接受投降，绑了带走 -> true
+  state {'sim': 3.7, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 367, 'airLeft': 4, 'hp': 98, 'dead': False, 'mode': 'playing'}
+[4] 空战 「秃鹫」武直 · 雨林二号 d=24 err=24.7 thp=296/296 ammo=327 vhp=367 flares=3
+[4.8] 热诱弹
+  state {'sim': 5.5, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 322, 'airLeft': 4, 'hp': 93, 'dead': False, 'mode': 'playing'}
+[6.6] 空战 「秃鹫」武直 · 雨林二号 d=21 err=0.0 thp=273/296 ammo=302 vhp=305 flares=2
+  state {'sim': 7.4, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 305, 'airLeft': 4, 'hp': 91, 'dead': False, 'mode': 'playing'}
+[9.1] 热诱弹
+[9.2] 空战 「秃鹫」武直 · 雨林二号 d=19 err=0.0 thp=223/296 ammo=276 vhp=255 flares=1
+  state {'sim': 9.4, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 255, 'airLeft': 4, 'hp': 84, 'dead': False, 'mode': 'playing'}
+  state {'sim': 11.2, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 246, 'airLeft': 4, 'hp': 83, 'dead': False, 'mode': 'playing'}
+[11.7] 空战 「秃鹫」武直 · 雨林二号 d=20 err=0.0 thp=223/296 ammo=250 vhp=238 flares=1
+  state {'sim': 13.1, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 222, 'airLeft': 4, 'hp': 80, 'dead': False, 'mode': 'playing'}
+[13.7] 热诱弹
+[14.2] 空战 「秃鹫」武直 · 雨林二号 d=21 err=0.0 thp=223/296 ammo=224 vhp=209 flares=0
+  state {'sim': 15, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 197, 'airLeft': 4, 'hp': 77, 'dead': False, 'mode': 'playing'}
+[16.8] 空战 「秃鹫」武直 · 雨林一号 d=23 err=2.0 thp=268/296 ammo=199 vhp=176 flares=0
+  state {'sim': 17, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 172, 'airLeft': 4, 'hp': 92, 'dead': False, 'mode': 'playing'}
+  state {'sim': 19, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 121, 'airLeft': 4, 'hp': 86, 'dead': False, 'mode': 'playing'}
+[19.4] 空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=208/296 ammo=175 vhp=117 flares=0
+  state {'sim': 20.8, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 80, 'airLeft': 4, 'hp': 81, 'dead': False, 'mode': 'playing'}
+[21.9] 空战 「秃鹫」武直 · 雨林一号 d=20 err=0.0 thp=167/296 ammo=150 vhp=68 flares=0
+  state {'sim': 22.6, 'stage': 4, 'stageType': 'airclear', 'veh': 'heli', 'vhp': 55, 'airLeft': 4, 'hp': 78, 'dead': False, 'mode': 'playing'}
+[24.2] 使用刺激剂 hp=49 stims=3
+[24.2] 协同突击(对空) -> true 目标=「秃鹫」武直 · 雨林二号
+[24.2] 全队集火空中目标 -> true 「秃鹫」武直 · 雨林二号
+[24.2] 奔向直升机 d=86.5 pathN=6 wp0=32.3,18.0
+  state {'sim': 24.4, 'stage': 4, 'stageType': 'airclear', 'veh': None, 'vhp': None, 'airLeft': 4, 'hp': 54, 'dead': False, 'mode': 'playing'}
+[26.5] 奔向直升机 d=80.9 pathN=7 wp0=51.8,16.5
+  state {'sim': 26.6, 'stage': 4, 'stageType': 'airclear', 'veh': None, 'vhp': None, 'airLeft': 4, 'hp': 90, 'dead': False, 'mode': 'playing'}
+[27.5] 奔直升机绕障 wp=51.8,16.5 d=80.7
+[27.5] 奔向直升机 d=80.6 pathN=7 wp0=51.8,16.5
+[27.7] 使用刺激剂 hp=62 stims=2
+  state {'sim': 28.9, 'stage': 4, 'stageType': 'airclear', 'veh': None, 'vhp': None, 'airLeft': 4, 'hp': 72, 'dead': False, 'mode': 'playing'}
+[29] 奔直升机绕障 wp=51.8,16.5 d=80.6
+[29] 奔向直升机 d=80.6 pathN=7 wp0=51.8,16.5
+[30.5] 奔直升机绕障 wp=51.8,16.5 d=80.6
+[30.5] 奔向直升机 d=80.6 pathN=7 wp0=51.8,16.5
+[30.5] 使用刺激剂 hp=63 stims=1
+  state {'sim': 31.1, 'stage': 4, 'stageType': 'airclear', 'veh': None, 'vhp': None, 'airLeft': 4, 'hp': 62, 'dead': False, 'mode': 'playing'}
+[32.6] 奔向直升机 d=65.0 pathN=6 wp0=32.3,18.0
+  state {'sim': 33.1, 'stage': 4, 'stageType': 'airclear', 'veh': None, 'vhp': None, 'airLeft': 4, 'hp': 72, 'dead': False, 'mode': 'playing'}
+[34.6] 奔向直升机 d=52.1 pathN=4 wp0=17.3,21.0
+  state {'sim': 35.2, 'stage': 4, 'stageType': 'airclear', 'veh': None, 'vhp': None, 'airLeft': 4, 'hp': 30, 'dead': False, 'mode': 'playing'}
+[35.3] 决策卡: 你自己也快撑不住了 / triage
+end {'errs': [], 'air': [['「秃鹫」武直 · 雨林一号', True, 107], ['「秃鹫」武直 · 雨林二号', True, 114], ['「海东青」攻击机 · 雨林三号', True, 241], ['「海东青」攻击机 · 雨林四号', True, 241]], 'mode': 'playing', 'res': None}
+real 15.8

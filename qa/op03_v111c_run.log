@@ -1,0 +1,33 @@
+boot {'booted': True, 'v': '0.11.1', 'errs': 0}
+seed {'completed': {'silent': True, 'harbor': True}, 'xp': 39, 'level': 3, 'opLv': 3, 'wpLv': 4, 'ops': ['assault', 'support', 'recon', 'expert']}
+deploy {'mission': 'blackout', 'ins': 0, 'op': 'assault', 'lo': {'primary': 'ar', 'atts': {'optic': 'rds', 'muzzle': 'compensator', 'grip': 'angled', 'mag': 'extended', 'stock': 'light'}, 'sidearmAtts': {}, 'supports': ['smoke']}}
+launched {'mode': 'playing', 'mission': 'blackout', 'stage': 0, 'allies': 9, 'threat': 2}
+[   0.8s] stage 0 reach 进入南侧指挥站，接管上行链路
+[   0.8s] order drone -> 突击兵:true
+[   0.8s] st0/reach p=0 hp=97+96 ammo=40/150 pos=[22, 18.5] objD=8.7 en=4 tgt=突击兵@6.8 K=0 hit=1/1 cp=4 down=0
+[   3.8s] stage 1 defend 守住上行链路，等待数据回传
+[   5.8s] st1/defend p=0.052 hp=94+92 ammo=27/150 pos=[24.1, 26.8] objD=0.2 en=0 tgt=None@None K=5 hit=11/14 cp=5 down=0
+[  10.9s] st1/defend p=0.179 hp=100+100 ammo=41/150 pos=[24.1, 26.8] objD=0.2 en=0 tgt=None@None K=5 hit=11/14 cp=6 down=0
+[  16.0s] order drone -> 突击兵:true
+[  16.0s] st1/defend p=0.306 hp=100+100 ammo=40/150 pos=[24.1, 26.8] objD=0.2 en=7 tgt=突击兵@8.5 K=5 hit=12/15 cp=6 down=0
+[  21.1s] st1/defend p=0.433 hp=100+100 ammo=41/150 pos=[24.1, 26.8] objD=0.2 en=3 tgt=None@None K=9 hit=17/21 cp=6 down=0
+[  21.5s] order focus 「铁砧」主战坦克:true
+[  21.5s] combo blitz:true
+[  26.1s] st1/defend p=0.558 hp=90+74 ammo=9/150 pos=[24.1, 26.8] objD=0.2 en=3 tgt=「铁砧」主战坦克@9.9 K=9 hit=17/53 cp=3 down=0
+[  29.1s] order drone -> 重装兵:true
+[  31.1s] st1/defend p=0.684 hp=70+36 ammo=25/112 pos=[24.1, 26.8] objD=0.2 en=8 tgt=重装兵@8.2 K=13 hit=33/75 cp=3 down=0
+[  36.1s] st1/defend p=0.808 hp=79+41 ammo=9/183 pos=[24.1, 26.8] objD=0.2 en=4 tgt=「铁砧」主战坦克@9.9 K=17 hit=45/110 cp=3 down=0
+[  41.1s] st1/defend p=0.934 hp=60+15 ammo=24/145 pos=[24.1, 26.8] objD=0.2 en=4 tgt=「铁砧」主战坦克@9.9 K=17 hit=45/133 cp=3 down=0
+[  41.6s] order focus 「铁砧」主战坦克:true
+[  42.2s] order drone -> 「铁砧」主战坦克:true
+[  45.5s] stage 2 boss 击败「典狱长」WARDEN-09
+[  46.1s] st2/boss p=0.108 hp=74+0 ammo=21/246 pos=[24.1, 26.8] objD=4.7 en=3 tgt=突击兵@3.3 K=20 hit=51/158 cp=2 down=0
+[  51.1s] st2/boss p=0.918 hp=55+0 ammo=37/208 pos=[24.1, 26.8] objD=4.7 en=2 tgt=典狱长 WARDEN-09@10.3 K=21 hit=73/180 cp=2 down=0
+[  53.3s] stage 3 extract 前往东南停机坪撤离
+[  56.1s] st3/extract p=0 hp=48+6 ammo=30/241 pos=[31.9, 19.5] objD=16.6 en=3 tgt=None@None K=23 hit=79/187 cp=3 down=0
+[  56.2s] order drone -> 「鹞鹰」察打无人机:true
+[  61.1s] st3/extract p=0 hp=14+0 ammo=3/241 pos=[32.1, 19.4] objD=16.6 en=3 tgt=「鹞鹰」察打无人机@0.2 K=23 hit=93/214 cp=3 down=0
+[  61.6s] order focus 「鹞鹰」察打无人机:true
+[  62.0s] st3/extract p=0 hp=0+0 ammo=38/413 pos=[32.2, 19.2] objD=16.7 en=2 tgt=None@None K=24 hit=94/217 cp=2 down=0
+FINAL {"result": {"mode": "results", "result": {"success": false, "rating": "F", "score": 403, "time": 63.24999999999884, "kills": 24, "headshots": 0, "accuracy": 0.43317972350230416, "damage": 4197, "damageTaken": 455, "objectives": 3, "assists": 7, "allyDowns": 0, "bossKills": 1, "nextMission": "blackout", "nextMissionName": "断线"}, "errs": []}, "player": {"hp": 0, "armor": 0, "dead": true, "stats": {"kills": 24, "headshots": 0, "shots": 217, "hits": 94, "damage": 4197.023978761051, "damageTaken": 454.71114666666654, "grenadeKills": 0, "meleeKills": 0, "cpSpent": 10, "supportsUsed": 0, "stimsUsed": 2, "armorUsed": 191.73024, "rocketKills": 0}, "cp": 2}, "stats": {"totalKills": 52, "allyKills": 7, "allyDowns": 0, "grenadesThrown": 2, "coversDestroyed": 0, "timesHit": 20, "spotted": 0, "bossKills": 1, "bossPhase": 2, "bossShocks": 1, "stageReached": 4, "objectives": 3, "tankShots": 5, "ucavMissiles": 2, "ucavShared": 0, "enemyDroneHits": 0, "tankEngineHits": 0, "tankKills": 0, "droneKills": 14, "swarmLaunches": 5, "rocketKills": 0, "airKills": 0, "boatKills": 0, "flagshipKilled": 0, "heliMissiles": 0, "jetMissiles": 0, "boatShots": 0, "playerTankShots": 0, "playerHeliShots": 0, "playerBoatShots": 0, "vehicleBoards": 0, "vehicleKills": 0, "droneStrikes": 5, "medicHeals": 0, "atRockets": 0, "uavSorties": 0, "iedsDefused": 0, "iedsTriggered": 0, "jungleBossKills": 0, "fieldUpgrades": 0, "intelFound": 0, "mortarBarrages": 0, "mortarShells": 0, "mortarHits": 0, "jammerDestroyed": 0, "bossPhase2": 0, "heliFlares": 0, "swarmWaves": 2, "swarmCoordinated": 2, "swarmEvasions": 5, "ordersIssued": 9, "ordersCompleted": 0, "ordersFailed": 0, "enemyFlares": 0, "captures": 1, "baseResupplies": 1, "playerJetShots": 0, "playerJetMissiles": 0, "playerJetKills": 0, "_cicIntro": true, "_firstBlood": true, "hqDirectives": 2, "tanksSpawned": 1, "loitersSpawned": 7, "ucavsSpawned": 1}, "squadStats": {"contacts": 2, "bounds": 10, "suppressBursts": 1008, "radios": 15, "enemyGrenades": 2, "enemySmokes": 3, "tankKills": 0, "droneKills": 14, "ucavShared": 0, "swarmLaunches": 5, "airKills": 0, "boatKills": 0, "uavSorties": 0, "atRockets": 5, "medicHeals": 12, "droneStrikes": 5, "heavyAA": 0, "personaLines": 6, "banter": 0, "doctrineChanges": 0, "combos": 1}, "real_elapsed": 72.5}
+errors 0 []

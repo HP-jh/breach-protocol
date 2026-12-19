@@ -276,6 +276,7 @@
           <div class="jt-actions">
             <button class="btn btn-primary jt-primary" data-action="enter-hub" data-tab="map"><span class="left"><span class="idx">01</span>${playLabel}</span><span class="btn-sub">THEATER COMMAND →</span></button>
             <button class="btn btn-ghost" data-action="goto-deploy" data-mission="${esc(d.missionId)}"><span class="left"><span class="idx">02</span>快速部署 · OP-${esc(String(d.num || '00'))} ${esc(d.missionName)}</span><span class="arrow">→</span></button>
+            <button class="btn btn-ghost" data-action="hub-tab" data-tab="airwing"><span class="left"><span class="idx">03</span>制空权 · 纯空战独立板块 / AIR SUPREMACY</span><span class="arrow">→</span></button>
             <div class="jt-mini-row">
               <button class="btn btn-ghost" data-action="enter-hub" data-tab="armory">3D 军械库</button>
               <button class="btn btn-ghost" data-action="enter-hub" data-tab="barracks">兵员编制</button>
@@ -330,7 +331,8 @@
     { id: 'armory', name: '军械库', code: 'ARM-02', ic: '◫' },
     { id: 'intel', name: '情报室', code: 'INT-03', ic: '◎' },
     { id: 'barracks', name: '兵营', code: 'BRK-04', ic: '◉' },
-    { id: 'logistics', name: '后勤', code: 'LOG-05', ic: '▣' }
+    { id: 'airwing', name: '制空权', code: 'AIR-05', ic: '✈' },
+    { id: 'logistics', name: '后勤', code: 'LOG-06', ic: '▣' }
   ];
 
   function hubTopHTML() {
@@ -375,6 +377,7 @@
     else if (tab === 'armory') content = hubArmoryHTML();
     else if (tab === 'intel') content = hubIntelHTML();
     else if (tab === 'barracks') content = hubBarracksHTML();
+    else if (tab === 'airwing') content = (BP.AirWarUI ? BP.AirWarUI.hubHTML() : '<div style="padding:24px">Airwing module missing</div>');
     else content = hubLogisticsHTML();
     const th = BP.Theater ? BP.Theater.metrics() : { air: 34, sea: 29, land: 21, readiness: 46, isr: 36 };
     const ribbon = isArmory ? '' : `<div class="hub-ribbon">
@@ -809,14 +812,14 @@
     const obj = D && D.stage ? D.stage.title : '行动暂停';
     const reasonTxt = reason === 'lock' ? '指针锁定已释放（Esc 或窗口失焦），行动已自动暂停。' : (reason === 'blur' ? '窗口失去焦点，行动已自动暂停。' : '行动已暂停。');
     const html = `<div class="pause-shell"><div class="pause-panel">
-      <div class="pause-head"><div><div class="kicker">行动暂停 // OPERATION PAUSED</div><h2>暂停</h2><p>${esc(m ? `OP-${m.num} · ${m.name} · ${G.selectedInsertion ? G.selectedInsertion.name : ''} — ` : '')}${esc(obj)}</p></div>
+      <div class="pause-head"><div><div class="kicker">${G.airWarActive ? '制空权 // AIR SUPREMACY PAUSED' : '行动暂停 // OPERATION PAUSED'}</div><h2>暂停</h2><p>${esc(G.airWarActive ? `制空权 · 第 ${BP.AirWar ? BP.AirWar.wave : 0}/6 波 · 得分 ${BP.AirWar ? BP.AirWar.score : 0} — ` : (m ? `OP-${m.num} · ${m.name} · ${G.selectedInsertion ? G.selectedInsertion.name : ''} — ` : ''))}${esc(obj)}</p></div>
         <div style="text-align:right"><div class="kicker cyan">MISSION TIME</div><div style="font-family:var(--mono);font-size:22px;color:var(--amber);margin-top:4px">${fmtTime(G.runTime)}</div></div></div>
       <div class="pause-body">
         <div class="pause-actions">
           <div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:3px">${esc(reasonTxt)}</div>
           <button class="btn btn-primary primary" data-action="resume"><span>继续行动</span><span class="btn-sub">RESUME · LOCK POINTER</span></button>
           <button class="btn btn-ghost" data-action="open-settings" data-return="pause"><span>设置与无障碍</span><span class="arrow">→</span></button>
-          <button class="btn btn-ghost" data-action="pause-restart"><span>重新部署本任务</span><span class="arrow">↻</span></button>
+          ${G.airWarActive ? `<button class="btn btn-ghost" data-action="airwar-finish" style="border-color:rgba(240,173,47,.55)"><span>返航并结算空战</span><span class="arrow">✈</span></button>` : `<button class="btn btn-ghost" data-action="pause-restart"><span>重新部署本任务</span><span class="arrow">↻</span></button>`}
           <button class="btn btn-ghost" data-action="quit-hub"><span>返回行动中心</span><span class="arrow">→</span></button>
           <button class="btn btn-ghost" data-action="quit-menu"><span>返回主菜单</span><span class="arrow">→</span></button>
         </div>
@@ -893,11 +896,12 @@
       <div class="settings-note">无障碍说明：设置实时写入本地存档（localStorage）。若存档被浏览器禁用，游戏仍可运行，但本次进度不会保留。伤害数字默认开启；低血量与压制效果只提供视觉与音频提示，不设置时间限制。</div>`;
     const html = `<div class="settings-shell"><div class="settings-panel">
       <div class="settings-head"><div><div class="kicker">系统 // SETTINGS</div><h2>设置与无障碍</h2></div><button class="btn btn-ghost btn-sm" data-action="settings-back">← 返回</button></div>
-      <div class="settings-tabs"><button class="stab ${tb === 'controls' ? 'active' : ''}" data-action="settings-tab" data-tab="controls">操控与画面</button><button class="stab ${tb === 'access' ? 'active' : ''}" data-action="settings-tab" data-tab="access">无障碍与界面</button></div>
-      <div class="settings-body">${tb === 'controls' ? controlsTab : accessTab}</div>
+      <div class="settings-tabs"><button class="stab ${tb === 'controls' ? 'active' : ''}" data-action="settings-tab" data-tab="controls">操控与画面</button><button class="stab ${tb === 'access' ? 'active' : ''}" data-action="settings-tab" data-tab="access">无障碍与界面</button><button class="stab ${tb === 'save' ? 'active' : ''}" data-action="settings-tab" data-tab="save">存档同步 / SAVE SYNC</button></div>
+      <div class="settings-body">${tb === 'controls' ? controlsTab : tb === 'save' ? (BP.SaveUI ? BP.SaveUI.settingsHTML() : '<div style="padding:18px">Save sync module missing</div>') : accessTab}</div>
       <div class="settings-foot"><span class="muted" style="font-size:11px">修改会立即保存到本地存档</span><span style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm" data-action="reset-settings">恢复默认设置</button><button class="btn btn-primary btn-sm" data-action="settings-back">完成</button></span></div>
     </div></div>`;
     showOverlay('settings', html);
+    if (tb === 'save' && BP.SaveUI && BP.SaveUI.bind) { try { BP.SaveUI.bind(); } catch (e) { } }
   }
   function applySettings() {
     const s = settings(); const app = $('#app'); if (!app) return;
@@ -1611,6 +1615,7 @@
   }
 
   function updateHUD(dt) {
+    try { const h0 = document.getElementById('hud'); if (h0) { const pj0 = BP.G && BP.G.player && BP.G.player.vehicleRef; h0.classList.toggle('jet-hud', !!(pj0 && pj0.type === 'jet')); } } catch (e) { }
     const p = G.player; if (!p) return;
     const D = BP.Director; const s = settings(); const m = G.missionDef;
     // mission + objective
@@ -1928,6 +1933,10 @@
       case 'results-patrol': if (BP.launchPatrol) BP.launchPatrol(); break;
       case 'results-hub': renderHub('map'); break;
       case 'results-retry': if (BP.retryMission) BP.retryMission(); break;
+      case 'airwar-select': case 'airwar-research': case 'airwar-repair': case 'airwar-start': case 'airwar-again': case 'airwar-hub': case 'airwar-menu': case 'airwar-finish':
+        if (BP.airwarAction && BP.airwarAction(action, ds)) break; return false;
+      case 'save-export': case 'save-copy': case 'save-import-text': case 'save-import-file': case 'save-restore-backup': case 'save-export-download-legacy':
+        if (BP.saveAction && BP.saveAction(action, ds)) break; return false;
       default: return false;
     }
     return true;
@@ -1974,7 +1983,7 @@
     setupHudStatic(); applySettings(); bindEvents();
     // populate damage ticks
   }
-  BP.initUI = initUI; BP.renderMenu = renderMenu; BP.renderHub = renderHub; BP.renderDeploy = renderDeploy; BP.renderPause = renderPause;
+  BP.initUI = initUI; BP.renderMenu = renderMenu; BP.renderHub = renderHub; BP.renderDeploy = renderDeploy; BP.renderPause = renderPause; BP.showOverlay = showOverlay;
   BP.renderSettings = renderSettings; BP.applySettings = applySettings; BP.showResults = showResults;
   BP.openTactical = openTactical; BP.openCommandWheel = openCommandWheel; BP.closeTransient = closeTransient; BP.handleEscapeKey = handleEscapeKey;
   BP.drawTactical = drawTactical; BP.updateHUD = updateHUD; BP.hideOverlay = hideOverlay; BP.curOverlayMode = curOverlayMode;

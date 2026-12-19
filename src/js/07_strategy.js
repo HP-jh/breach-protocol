@@ -497,9 +497,17 @@
     expert: { primary: 'smg', primary2: 'bullpup', atts: { optic: 'holo', muzzle: 'compensator', grip: 'angled', mag: 'quickdraw', stock: 'light' }, sidearmAtts: {}, supports: ['smoke'] }
   };
 
+  function defaultAirwing() {
+    return {
+      xp: 0, parts: 35, kills: 0, sorties: 0, wins: 0, bestWave: 0, score: 0,
+      selected: 'j20', researched: {}, hull: { j20: 100, j35: 100, f47: 100, f35: 100 },
+      wingmen: 0, ewUses: 0, f47PreviewSeen: false
+    };
+  }
   function defaultSave() {
     const s = {
-      version: 1, settings: { ...DEFAULT_SETTINGS },
+      version: 2, settings: { ...DEFAULT_SETTINGS },
+      airwing: defaultAirwing(),
       progress: {
         level: 1, xp: 0, resources: { supply: 260, intel: 45, parts: 18 }, reputation: 0, completed: {}, best: {},
         unlockedAtts: [...START_UNLOCKED_ATTS], unlockedOps: ['assault', 'support'], threat: 0, extraBudget: 0,
@@ -529,6 +537,14 @@
       if (!raw.progress._v5mig) { p.squadSize = 10; p._v5mig = true; }
       if (!SQUAD_SIZES.includes(p.squadSize)) p.squadSize = 10;
       if ((p.playerSlot | 0) >= p.squadSize || (p.playerSlot | 0) < 0) p.playerSlot = 0;
+    }
+    if (raw.airwing && typeof raw.airwing === 'object') {
+      const aw = base.airwing; const src = raw.airwing;
+      for (const k of ['xp', 'parts', 'kills', 'sorties', 'wins', 'bestWave', 'score', 'wingmen', 'ewUses']) if (typeof src[k] === 'number' && isFinite(src[k])) aw[k] = Math.max(0, Math.round(src[k]));
+      if (src.selected) aw.selected = String(src.selected);
+      if (src.researched && typeof src.researched === 'object') aw.researched = { ...aw.researched, ...src.researched };
+      if (src.hull && typeof src.hull === 'object') { for (const k of Object.keys(aw.hull)) if (typeof src.hull[k] === 'number' && isFinite(src.hull[k])) aw.hull[k] = clamp(Math.round(src.hull[k]), 0, 100); }
+      aw.f47PreviewSeen = !!src.f47PreviewSeen;
     }
     if (raw.loadouts) for (const op of OPERATORS.map(o => o.id)) if (raw.loadouts[op]) base.loadouts[op] = { ...base.loadouts[op], ...raw.loadouts[op], atts: { ...(raw.loadouts[op].atts || {}) }, supports: Array.isArray(raw.loadouts[op].supports) ? raw.loadouts[op].supports : ['smoke'] };
     for (const op of OPERATORS.map(o => o.id)) { const lo = base.loadouts[op]; if (!BP.PRIMARY_IDS.includes(lo.primary2)) lo.primary2 = lo.primary === 'ar' ? 'smg' : 'ar'; }
@@ -746,6 +762,53 @@
     return { ok: true, def, insertion: ins, loadout: G.loadout };
   }
 
+  // ===== v0.18 Configuration / save sync =====================================
+  // Save data is browser-local by default (localStorage). Export/import lets the
+  // archive travel across browsers, profiles, machines and GitHub versions.
+  function saveSummary(save) {
+    const sv = save || G.save; const pr = (sv && sv.progress) || {}; const aw = (sv && sv.airwing) || defaultAirwing();
+    return {
+      level: pr.level || 1, threat: pr.threat || 0, completed: Object.keys(pr.completed || {}).filter(k => pr.completed[k]).length,
+      squadSize: pr.squadSize || 10, missions: pr.totalMissions || 0, deployCount: pr.deployCount || 0,
+      resources: { ...(pr.resources || {}) }, airwingXp: aw.xp || 0, airwingSorties: aw.sorties || 0, airwingKills: aw.kills || 0,
+      lastMission: pr.lastMission || 'silent', updatedAt: sv && sv.updatedAt || null
+    };
+  }
+  function exportSaveBundle() {
+    if (G.save) G.save.updatedAt = new Date().toISOString();
+    return { format: BP.SAVE_FORMAT || 'breach-protocol-save', version: 2, gameVersion: BP.VERSION, exportedAt: new Date().toISOString(), save: G.save };
+  }
+  function serializeSave() { return JSON.stringify(exportSaveBundle(), null, 2); }
+  function normalizeImportedSave(input) {
+    let raw = input;
+    if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { return { ok: false, reason: '不是有效的 JSON 存档文本' }; } }
+    if (!raw || typeof raw !== 'object') return { ok: false, reason: '存档内容为空或格式错误' };
+    if (raw.format === (BP.SAVE_FORMAT || 'breach-protocol-save') || (raw.save && raw.exportedAt)) raw = raw.save;
+    if (!raw || typeof raw !== 'object') return { ok: false, reason: '存档包缺少 save 字段' };
+    if (!raw.progress || typeof raw.progress !== 'object') return { ok: false, reason: '存档缺少 progress 段落，已拒绝导入' };
+    const merged = mergeSave(defaultSave(), raw);
+    return { ok: true, save: merged };
+  }
+  function importSaveObject(input, opts = {}) {
+    const res = normalizeImportedSave(input);
+    if (!res.ok) return res;
+    const prev = JSON.stringify(G.save);
+    try { localStorage.setItem(BP.SAVE_BACKUP_KEY || 'breach_protocol_save_v1_backup', prev); } catch (e) { }
+    G.save = res.save; G.settings = G.save.settings;
+    for (const op of OPERATORS.map(o => o.id)) sanitizeLoadout(op);
+    if (!isOperatorUnlocked(G.save.selectedOperator)) G.save.selectedOperator = 'assault';
+    if (!MISSIONS_BY_ID[G.save.progress.lastMission]) G.save.progress.lastMission = 'silent';
+    G.save.importedAt = new Date().toISOString(); G.save.updatedAt = G.save.importedAt;
+    BP.writeSave(G.save);
+    if (opts.apply !== false && BP.applySettings) { try { BP.applySettings(); } catch (e) { } }
+    return { ok: true, summary: saveSummary(G.save) };
+  }
+  function restoreSaveBackup() {
+    const raw = BP.loadSaveBackup ? BP.loadSaveBackup() : null;
+    if (!raw) return { ok: false, reason: '没有可恢复的上一份自动备份' };
+    return importSaveObject(raw);
+  }
+
   function finishMission(success) {
     if (G.result && G.result._active) return G.result;
     const def = G.missionDef; if (!def) return null;
@@ -859,5 +922,6 @@
   BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.SQUAD_SIZES = SQUAD_SIZES; BP.TEAM_NAMES = TEAM_NAMES; BP.TEAM_DEFS = TEAM_DEFS;
   BP.squadPositions = squadPositions; BP.teamOfSlot = teamOfSlot; BP.activeTeams = activeTeams; BP.nextSquadSize = nextSquadSize;
   BP.setSquadSize = setSquadSize; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+  BP.defaultAirwing = defaultAirwing; BP.saveSummary = saveSummary; BP.exportSaveBundle = exportSaveBundle; BP.serializeSave = serializeSave; BP.normalizeImportedSave = normalizeImportedSave; BP.importSaveObject = importSaveObject; BP.restoreSaveBackup = restoreSaveBackup;
   BP.PATROL_MISSION = PATROL_MISSION; BP.DIFF_TIERS = DIFF_TIERS; BP.getCampaignState = getCampaignState; BP.getNextMissionId = getNextMissionId; BP.pickAutoInsertion = pickAutoInsertion; BP.autoDirector = autoDirector; BP.missionStage = missionStage; BP.stageTier = stageTier; BP.openPatrol = openPatrol;
 })();

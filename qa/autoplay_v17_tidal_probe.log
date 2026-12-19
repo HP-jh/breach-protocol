@@ -1,0 +1,56 @@
+boot {'booted': True, 'v': '0.16.0', 'errs': 0}
+seed {'completed': {'silent': True, 'harbor': True, 'blackout': True}, 'squad': 18, 'slot': 0, 'diff': 'recruit', 'op': 'assault'}
+start {'ok': True, 'mission': 'tidal', 'operator': 'assault'}
+launched {'mode': 'playing', 'mission': 'tidal', 'stage': 0, 'allies': 17, 'cp': 7, 'maxCp': 9}
+[   0.3s] stage 0 reach 抵达东栈桥登乘区
+[   0.3s] 作战计划: hammer -> true cp=6
+[   0.3s] st0/reach p=0 hp=100+125 veh=None/None ammo=41/150 pos=[44.5, 17.2] vy=None objD=8.5 en=8 air=0 tgt=None@None K=0 hit=0/0 cp=6 down=0
+[   1.3s] 决策卡: 敌军投降 · 步枪兵 / surrender
+[   2.0s] stage 1 kill 击沉指挥快艇「黑鲨」
+[   2.0s] 登乘快艇 F d=9.4
+[   3.4s] 决策选择: 接受投降，绑了带走 -> true
+[   5.3s] st1/kill p=1 hp=91+125 veh=boat/389 ammo=41/150 pos=[67.5, 23.4] vy=-0.5 objD=19.3 en=9 air=0 tgt=None@None K=1 hit=0/0 cp=7 down=0
+[   6.6s] stage 2 reach 抢滩登陆：驶向东岸滩头
+[  10.4s] st2/reach p=1 hp=74+125 veh=boat/263 ammo=41/150 pos=[92.8, 64.4] vy=-0.6 objD=7.3 en=10 air=0 tgt=None@None K=1 hit=0/0 cp=8 down=0
+[  11.4s] stage 3 hack 渗透东岸前哨，夺取指挥终端
+[  11.4s] 离开登乘区 d=3.2 前往 100,67.6 wp=101.3,67.5 rpD=4.4
+[  13.3s] 开启补给箱 前哨补给箱 d=2.2
+[  13.9s] 补给三选一: 战地急救包 -> true
+[  15.4s] st3/hack p=0.141 hp=96+81 veh=None/None ammo=41/150 pos=[114.6, 63.4] vy=None objD=1.1 en=9 air=0 tgt=None@None K=1 hit=0/0 cp=9 down=0
+[  17.7s] 使用刺激剂 hp=76 stims=5
+[  18.9s] 使用刺激剂 hp=63 stims=4
+[  20.0s] stage 4 airclear 雨林上空清场：击落来袭敌机
+[  20.0s] 战地急救协同 -> true hp=81 cp=7
+[  20.0s] 协同突击(对空) -> true 目标=「秃鹫」武装直升机
+[  20.0s] 全队集火空中目标 -> true 「秃鹫」武装直升机
+[  20.0s] 奔向直升机 d=18.4 pathN=4 wp0=113.3,64.5
+[  20.5s] 使用刺激剂 hp=66 stims=3
+[  20.5s] st4/airclear p=0 hp=79+18 veh=None/None ammo=41/216 pos=[113.3, 62.4] vy=None objD=20 en=12 air=4 tgt=None@None K=1 hit=0/0 cp=5 down=0
+[  22.1s] 奔向直升机 d=18.9 pathN=3 wp0=113.3,69.0
+[  24.4s] 奔向直升机 d=12.5 pathN=2 wp0=120.8,73.5
+[  25.6s] st4/airclear p=0 hp=96+11 veh=None/None ammo=41/348 pos=[120.5, 73.1] vy=None objD=8.1 en=14 air=4 tgt=None@None K=1 hit=0/0 cp=7 down=0
+[  26.2s] 登乘直升机 F d=6.4
+[  26.3s] 热诱弹
+[  26.5s] 热诱弹
+[  30.6s] st4/airclear p=0 hp=116+61 veh=heli/334 ammo=41/447 pos=[128.3, 73.3] vy=25.9 objD=2.7 en=14 air=4 tgt=None@None K=1 hit=0/0 cp=7 down=0
+[  32.0s] 热诱弹
+[  35.6s] st4/airclear p=0 hp=109+61 veh=heli/272 ammo=41/447 pos=[129.5, 74.3] vy=27.6 objD=2.2 en=14 air=4 tgt=None@None K=1 hit=0/0 cp=8 down=0
+[  36.3s] 热诱弹
+[  40.6s] st4/airclear p=0 hp=101+61 veh=heli/206 ammo=41/447 pos=[131, 69] vy=28.7 objD=7.6 en=17 air=4 tgt=None@None K=1 hit=0/0 cp=8 down=0
+[  45.7s] st4/airclear p=0 hp=93+61 veh=heli/140 ammo=41/447 pos=[131.3, 74.3] vy=28.7 objD=3.7 en=17 air=4 tgt=None@None K=1 hit=0/0 cp=8 down=0
+[  50.7s] st4/airclear p=0 hp=87+61 veh=heli/91 ammo=41/447 pos=[135.3, 72.9] vy=28.7 objD=7.9 en=17 air=4 tgt=None@None K=1 hit=0/0 cp=8 down=0
+[  55.4s] 使用刺激剂 hp=53 stims=2
+[  55.7s] 奔向直升机 d=85.0 pathN=6 wp0=32.3,18.0
+[  55.7s] st4/airclear p=0 hp=90+125 veh=None/None ammo=41/447 pos=[57.6, 18.9] vy=None objD=90.7 en=18 air=4 tgt=None@None K=1 hit=0/3 cp=8 down=0
+[  57.9s] 奔向直升机 d=81.0 pathN=7 wp0=51.8,16.5
+[  57.9s] 奔直升机绕障 wp=51.8,16.5 d=81.0
+[  58.1s] 奔向直升机 d=81.0 pathN=7 wp0=51.8,16.5
+[  58.5s] 使用刺激剂 hp=76 stims=2
+[  59.8s] 使用刺激剂 hp=50 stims=1
+[  60.0s] 奔向直升机 d=71.8 pathN=7 wp0=36.8,18.0
+[  60.7s] st4/airclear p=0 hp=68+54 veh=None/None ammo=12/480 pos=[40.7, 17.5] vy=None objD=105.1 en=21 air=4 tgt=None@None K=1 hit=0/32 cp=8 down=0
+[  61.9s] 奔向直升机 d=60.5 pathN=5 wp0=29.3,21.0
+[  62.2s] 决策卡: 你自己也快撑不住了 / triage
+[  63.3s] st4/airclear p=0 hp=0+0 veh=None/None ammo=3/480 pos=[27.4, 20.7] vy=None objD=114.8 en=21 air=4 tgt=None@None K=1 hit=0/41 cp=8 down=0
+FINAL {"result": {"success": false, "rating": "F", "score": 194, "time": 64.49903333333216, "kills": 1, "headshots": 0, "accuracy": 0, "damage": 2231, "damageTaken": 952, "objectives": 4, "assists": 12, "allyDowns": 0, "bossKills": 0, "nextMission": "tidal", "nextMissionName": "潮汐夺岛", "cpSpent": 6}, "errs": [], "real_elapsed": 64.9, "stage": 4, "stageTitle": "雨林上空清场：击落来袭敌机"}
+errors 0 []

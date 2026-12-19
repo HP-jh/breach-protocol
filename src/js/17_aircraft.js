@@ -1,0 +1,699 @@
+/* ==========================================================================
+   17_aircraft.js  v0.18 — fixed aircraft performance tables + procedural
+   high-fidelity 3D aircraft models (lofted chined fuselages, DSI bumps,
+   DSI inlet lips, swept extruded airfoils, canted fins, serrated nozzles,
+   panel-line textures, landing gear). No external assets, zero network.
+   ========================================================================== */
+(function () {
+  'use strict';
+  const BP = window.BP, THREE = window.THREE, G = BP.G;
+  const clamp = BP.clamp;
+
+  // Fixed flight / weapon performance table. Every aircraft uses the same
+  // field names so the flight model, HUD, research screen and QA read one source.
+  const AIRCRAFT = {
+    j20: {
+      id: 'j20', model: 'j20', faction: 'east', gen: 5, name: '歼-20「威龙」', short: 'J-20', en: 'J-20 MIGHTY DRAGON', role: '重型隐身制空战机', tag: '5TH GEN · 重型制空',
+      desc: '鸭翼 + 边条翼 + 升力体机身，DSI 无附面层隔道进气道，双发加力，内置弹舱。超音速截击与超视距空战核心。',
+      enemy: false, unlock: null, clearance: 1.26,
+      hp: 560, armor: 0.30, rcs: 0.05, stability: 0.86,
+      cruise: 42, mil: 52, ab: 66, minSpeed: 30, takeoff: 31, accel: 0.95, brake: 0.62, climb: 0.95, turn: 2.75, roll: 5.2, pitchLimit: 0.92,
+      gun: { name: '30mm 转管机炮', dmg: 26, cd: 0.06, speed: 235, spread: 0.0036, ammo: 480, recoil: 0.0014, recover: 4.2 },
+      bvr: { name: 'PL-15 中距空空导弹', dmg: 280, speed: 142, turn: 2.35, count: 6, range: 360, lock: 0.12, cd: 1.7, radius: 5.6 },
+      wvr: { name: 'PL-10 近距格斗弹', dmg: 195, speed: 104, turn: 4.4, count: 4, range: 135, lock: 0.02, cd: 1.05, radius: 4.8 },
+      flares: 8, missilesVisible: 4
+    },
+    j35: {
+      id: 'j35', model: 'j35', faction: 'east', gen: 5, name: '歼-35「蓝鲨」', short: 'J-35', en: 'J-35 BLUE SHARK', role: '中型隐身多用途战机', tag: '5TH GEN · 舰载多用途',
+      desc: '单座双发中型隐身战机，DSI 进气道、梯形主翼、全动平尾与外倾双垂尾，可折叠机翼与尾钩。珠海航展公开亮相的空军型改型。',
+      enemy: false, unlock: { xp: 80, parts: 40, label: '歼-35 设计资料' }, clearance: 1.18,
+      hp: 520, armor: 0.28, rcs: 0.04, stability: 0.90,
+      cruise: 40, mil: 50, ab: 64, minSpeed: 28, takeoff: 29, accel: 1.02, brake: 0.68, climb: 1.02, turn: 2.95, roll: 5.6, pitchLimit: 0.94,
+      gun: { name: '25mm 机炮', dmg: 23, cd: 0.055, speed: 225, spread: 0.0032, ammo: 500, recoil: 0.0011, recover: 4.6 },
+      bvr: { name: 'PL-15E 中距弹', dmg: 255, speed: 136, turn: 2.4, count: 4, range: 330, lock: 0.13, cd: 1.8, radius: 5.4 },
+      wvr: { name: 'PL-10E 格斗弹', dmg: 190, speed: 104, turn: 4.5, count: 6, range: 132, lock: 0.015, cd: 1.0, radius: 4.8 },
+      flares: 8, missilesVisible: 4
+    },
+    j16: {
+      id: 'j16', model: 'j16', faction: 'east', gen: 4.5, name: '歼-16「潜龙」', short: 'J-16', en: 'J-16 GADFLY', role: '双座重型多用途战机', tag: '4.5 GEN · 重型打击',
+      desc: '双座双发重型多用途平台，大航程、大载弹量，翼下重型挂架可执行制空与对海突击。',
+      enemy: false, unlock: { xp: 50, parts: 30, label: '歼-16 飞行手册' }, clearance: 1.22,
+      hp: 600, armor: 0.34, rcs: 0.9, stability: 0.82,
+      cruise: 41, mil: 50, ab: 62, minSpeed: 29, takeoff: 32, accel: 0.86, brake: 0.58, climb: 0.88, turn: 2.45, roll: 4.6, pitchLimit: 0.9,
+      gun: { name: '30mm 机炮', dmg: 28, cd: 0.065, speed: 225, spread: 0.0042, ammo: 420, recoil: 0.0017, recover: 3.7 },
+      bvr: { name: 'PL-15 中距弹', dmg: 270, speed: 140, turn: 2.2, count: 6, range: 350, lock: 0.12, cd: 1.9, radius: 5.6 },
+      wvr: { name: 'PL-10 格斗弹', dmg: 185, speed: 102, turn: 4.1, count: 4, range: 125, lock: 0.02, cd: 1.15, radius: 4.8 },
+      flares: 8, missilesVisible: 6
+    },
+    j10c: {
+      id: 'j10c', model: 'j10c', faction: 'east', gen: 4.5, name: '歼-10C「猛龙」', short: 'J-10C', en: 'J-10C VIGOROUS DRAGON', role: '轻型单发多用途战机', tag: '4.5 GEN · 轻量化',
+      desc: '鸭式布局 + 三角翼 + 单发，DSI 进气道，轻巧灵活，瞬时盘旋与滚转响应突出。',
+      enemy: false, unlock: { xp: 30, parts: 20, label: '歼-10C 飞控参数' }, clearance: 1.12,
+      hp: 470, armor: 0.24, rcs: 0.4, stability: 0.94,
+      cruise: 40, mil: 50, ab: 65, minSpeed: 27, takeoff: 28, accel: 1.06, brake: 0.7, climb: 1.05, turn: 3.25, roll: 6.2, pitchLimit: 0.96,
+      gun: { name: '23mm 机炮', dmg: 21, cd: 0.05, speed: 220, spread: 0.0030, ammo: 500, recoil: 0.0009, recover: 4.8 },
+      bvr: { name: 'PL-15 中距弹', dmg: 250, speed: 138, turn: 2.4, count: 4, range: 320, lock: 0.13, cd: 1.8, radius: 5.2 },
+      wvr: { name: 'PL-10 格斗弹', dmg: 185, speed: 102, turn: 4.5, count: 4, range: 130, lock: 0.015, cd: 1.0, radius: 4.8 },
+      flares: 6, missilesVisible: 2
+    },
+    f47: {
+      id: 'f47', model: 'f47', faction: 'west', gen: 6, name: 'F-47「幽灵」六代战机', short: 'F-47', en: 'F-47 NEXT-GEN AIR DOMINANCE', role: '第六代有人-无人协同制空平台', tag: '6TH GEN · NGAD 预览',
+      desc: '无尾宽体升力布局 + 前置鸭翼 + 融合机身，第六代数字孪生预览平台。具备忠诚僚机协同、宽频隐身与电子战套件；敌方空优中队列装。',
+      enemy: false, preview: true, unlock: { xp: 200, parts: 100, label: '六代机技术预览共享' }, clearance: 1.12,
+      hp: 640, armor: 0.33, rcs: 0.012, stability: 0.92,
+      cruise: 45, mil: 56, ab: 72, minSpeed: 29, takeoff: 30, accel: 1.12, brake: 0.66, climb: 1.08, turn: 3.1, roll: 5.8, pitchLimit: 0.96,
+      gun: { name: '27mm 智能机炮', dmg: 26, cd: 0.055, speed: 240, spread: 0.0026, ammo: 520, recoil: 0.0010, recover: 5.0 },
+      bvr: { name: 'JATM 远程空空导弹', dmg: 300, speed: 150, turn: 2.6, count: 6, range: 400, lock: 0.12, cd: 1.6, radius: 5.8 },
+      wvr: { name: 'AIM-9X 格斗弹', dmg: 200, speed: 106, turn: 4.7, count: 4, range: 140, lock: 0.01, cd: 0.95, radius: 4.9 },
+      flares: 10, missilesVisible: 4, builtinWingmen: 2
+    },
+    f35: {
+      id: 'f35', model: 'f35', faction: 'west', gen: 5, name: 'F-35A「闪电 II」', short: 'F-35A', en: 'F-35A LIGHTNING II', role: '隐身多用途战机', tag: '5TH GEN · 西方阵营',
+      desc: '单发隐身多用途战机，DSI 进气道与融合航电，传感器融合能力强。',
+      enemy: true, unlock: null, clearance: 1.15,
+      hp: 480, armor: 0.26, rcs: 0.06, stability: 0.88,
+      cruise: 40, mil: 49, ab: 62, minSpeed: 28, takeoff: 29, accel: 0.94, brake: 0.64, climb: 0.92, turn: 2.7, roll: 5.1, pitchLimit: 0.91,
+      gun: { name: '25mm 机炮', dmg: 23, cd: 0.065, speed: 220, spread: 0.0038, ammo: 400, recoil: 0.0012, recover: 4.2 },
+      bvr: { name: 'AIM-120D 中距弹', dmg: 245, speed: 134, turn: 2.2, count: 4, range: 310, lock: 0.13, cd: 2.0, radius: 5.2 },
+      wvr: { name: 'AIM-9X 格斗弹', dmg: 180, speed: 100, turn: 4.2, count: 2, range: 120, lock: 0.02, cd: 1.2, radius: 4.6 },
+      flares: 6, missilesVisible: 2
+    },
+    f22: {
+      id: 'f22', model: 'f22', faction: 'west', gen: 5, name: 'F-22A「猛禽」', short: 'F-22A', en: 'F-22A RAPTOR', role: '重型隐身制空战机', tag: '5TH GEN · 西方阵营',
+      desc: '双发矢量推力、菱形机翼、外倾双垂尾与二元矩形喷口，超音速巡航与过失速机动兼备。',
+      enemy: true, unlock: null, clearance: 1.18,
+      hp: 540, armor: 0.28, rcs: 0.04, stability: 0.89,
+      cruise: 43, mil: 53, ab: 68, minSpeed: 29, takeoff: 30, accel: 1.04, brake: 0.64, climb: 1.0, turn: 3.0, roll: 5.6, pitchLimit: 0.94,
+      gun: { name: '20mm M61 机炮', dmg: 25, cd: 0.06, speed: 230, spread: 0.0032, ammo: 480, recoil: 0.0012, recover: 4.4 },
+      bvr: { name: 'AIM-120D 中距弹', dmg: 265, speed: 140, turn: 2.4, count: 6, range: 340, lock: 0.12, cd: 1.8, radius: 5.5 },
+      wvr: { name: 'AIM-9X 格斗弹', dmg: 190, speed: 104, turn: 4.5, count: 2, range: 128, lock: 0.015, cd: 1.1, radius: 4.7 },
+      flares: 8, missilesVisible: 4
+    },
+    fa18e: {
+      id: 'fa18e', model: 'fa18e', faction: 'west', gen: 4.5, name: 'F/A-18E「超级大黄蜂」', short: 'F/A-18E', en: 'F/A-18E SUPER HORNET', role: '舰载多用途战机', tag: '4.5 GEN · 西方阵营',
+      desc: '舰载双发多用途战机，大边条翼与双外倾垂尾，格斗与对海打击均衡。',
+      enemy: true, unlock: null, clearance: 1.20,
+      hp: 500, armor: 0.30, rcs: 1.1, stability: 0.9,
+      cruise: 38, mil: 47, ab: 59, minSpeed: 27, takeoff: 29, accel: 0.9, brake: 0.66, climb: 0.86, turn: 2.9, roll: 5.4, pitchLimit: 0.93,
+      gun: { name: '20mm M61 机炮', dmg: 22, cd: 0.055, speed: 225, spread: 0.0036, ammo: 480, recoil: 0.0010, recover: 4.5 },
+      bvr: { name: 'AIM-120C 中距弹', dmg: 235, speed: 132, turn: 2.2, count: 4, range: 300, lock: 0.13, cd: 2.0, radius: 5.2 },
+      wvr: { name: 'AIM-9X 格斗弹', dmg: 180, speed: 100, turn: 4.3, count: 2, range: 120, lock: 0.02, cd: 1.15, radius: 4.6 },
+      flares: 6, missilesVisible: 4
+    },
+    gj11: {
+      id: 'gj11', model: 'gj11', faction: 'east', gen: 5, drone: true, name: '攻击-11「利剑」僚机', short: 'GJ-11', en: 'GJ-11 SHARP SWORD', role: '飞翼隐身无人作战飞机', tag: 'UCAV · 忠诚僚机',
+      desc: '飞翼布局隐身无人作战飞机，内置弹舱，可与有人战机编队执行侦察、诱饵与协同突击。',
+      enemy: false, aiOnly: true, clearance: 1.0, hp: 220, armor: 0.16, rcs: 0.03, stability: 1.0,
+      cruise: 40, mil: 48, ab: 54, minSpeed: 26, takeoff: 26, accel: 0.95, brake: 0.7, climb: 0.8, turn: 2.6, roll: 4.5, pitchLimit: 0.85,
+      gun: null, bvr: { name: '小型空空弹', dmg: 95, speed: 105, turn: 2.2, count: 2, range: 160, lock: 0.15, cd: 6.0, radius: 4.0 }, wvr: null, flares: 2, missilesVisible: 0
+    },
+    mq28: {
+      id: 'mq28', model: 'mq28', faction: 'west', gen: 5, drone: true, name: 'MQ-28「幽灵蝙蝠」僚机', short: 'MQ-28', en: 'MQ-28 GHOST BAT', role: '协同作战无人机', tag: 'UCAV · 忠诚僚机',
+      desc: '西方阵营低成本可消耗协同作战无人机，鸭翼/V 尾布局，充当诱饵与传感器前哨。',
+      enemy: true, aiOnly: true, clearance: 1.0, hp: 180, armor: 0.12, rcs: 0.08, stability: 1.0,
+      cruise: 38, mil: 46, ab: 50, minSpeed: 24, takeoff: 24, accel: 0.9, brake: 0.7, climb: 0.75, turn: 2.3, roll: 4.2, pitchLimit: 0.8,
+      gun: null, bvr: { name: '小型空空弹', dmg: 85, speed: 100, turn: 2.0, count: 2, range: 150, lock: 0.16, cd: 6.5, radius: 4.0 }, wvr: null, flares: 1, missilesVisible: 0
+    },
+    e7: {
+      id: 'e7', model: 'e7', faction: 'west', gen: 4.5, name: 'E-7A「楔尾」预警机', short: 'E-7A', en: 'E-7A WEDGETAIL AWACS', role: '空中预警指挥机', tag: 'AWACS · 高价值目标',
+      desc: '背负式有源相控阵雷达预警机。击落可瘫痪敌方空情指挥，是空战波次的关键目标。',
+      enemy: true, aiOnly: true, clearance: 1.7, hp: 520, armor: 0.18, rcs: 4.0, stability: 1.0,
+      cruise: 24, mil: 27, ab: 29, minSpeed: 20, takeoff: 25, accel: 0.4, brake: 0.5, climb: 0.35, turn: 0.9, roll: 1.2, pitchLimit: 0.4,
+      gun: null, bvr: null, wvr: null, flares: 2, missilesVisible: 0
+    },
+    kj500: {
+      id: 'kj500', model: 'e7', faction: 'east', gen: 4.5, name: '空警-500 预警机', short: 'KJ-500', en: 'KJ-500 AEW&C', role: '空中预警指挥机', tag: 'AWACS · 友军支援',
+      desc: '三面有源相控阵固定圆盘雷达，为东方阵营提供远距空情与电子战支援。',
+      enemy: false, aiOnly: true, clearance: 1.7, hp: 480, armor: 0.18, rcs: 4.0, stability: 1.0,
+      cruise: 24, mil: 27, ab: 29, minSpeed: 20, takeoff: 25, accel: 0.4, brake: 0.5, climb: 0.35, turn: 0.9, roll: 1.2, pitchLimit: 0.4,
+      gun: null, bvr: null, wvr: null, flares: 2, missilesVisible: 0
+    }
+  };
+  const AIRCRAFT_LIST = Object.keys(AIRCRAFT).map(k => AIRCRAFT[k]);
+  const PLAYER_IDS = ['j20', 'j35', 'j16', 'j10c', 'f47'];
+
+  // --------------------------------------------------------------------------
+  // Procedural model helpers
+  // --------------------------------------------------------------------------
+  const texCache = new Map(), matCache = new Map(), geoCache = new Map();
+  function panelTexture(key, baseHex, lineHex, accentHex) {
+    if (texCache.has(key)) return texCache.get(key);
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    const base = '#' + baseHex.toString(16).padStart(6, '0');
+    x.fillStyle = base; x.fillRect(0, 0, 256, 256);
+    // subtle tonal noise / weathering
+    for (let i = 0; i < 120; i++) {
+      x.fillStyle = `rgba(${i % 2 ? '255,255,255' : '0,0,0'},${0.012 + (i % 5) * 0.004})`;
+      x.fillRect((i * 53) % 256, (i * 97) % 256, 12 + (i % 4) * 18, 2 + (i % 3) * 3);
+    }
+    // panel seams
+    x.strokeStyle = 'rgba(' + ((lineHex >> 16) & 255) + ',' + ((lineHex >> 8) & 255) + ',' + (lineHex & 255) + ',0.52)';
+    x.lineWidth = 1.2;
+    for (let i = 0; i <= 256; i += 32) { x.beginPath(); x.moveTo(i + 0.5, 0); x.lineTo(i + 0.5, 256); x.stroke(); x.beginPath(); x.moveTo(0, i + 0.5); x.lineTo(256, i + 0.5); x.stroke(); }
+    x.strokeStyle = 'rgba(0,0,0,0.30)'; x.lineWidth = 2;
+    for (let i = 16; i < 256; i += 64) { x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
+    // rivet dots
+    x.fillStyle = 'rgba(0,0,0,0.22)';
+    for (let i = 8; i < 256; i += 32) for (let j = 8; j < 256; j += 32) { x.beginPath(); x.arc(i, j, 1.0, 0, 6.28); x.fill(); }
+    // low-vis hazard / formation accent strip
+    if (accentHex != null) { x.fillStyle = 'rgba(' + ((accentHex >> 16) & 255) + ',' + ((accentHex >> 8) & 255) + ',' + (accentHex & 255) + ',0.34)'; x.fillRect(0, 118, 256, 5); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4;
+    texCache.set(key, t); return t;
+  }
+  function insigniaTexture(key, side) {
+    if (texCache.has(key)) return texCache.get(key);
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.clearRect(0, 0, 128, 128); x.globalAlpha = 0.58;
+    const col = side === 'east' ? '#d8b34a' : '#b7c4cc';
+    const drawStar = (cx, cy, r, rot) => { x.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.42 : r; const a = -Math.PI / 2 + i * Math.PI / 5 + (rot || 0); const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; if (i === 0) x.moveTo(px, py); else x.lineTo(px, py); } x.closePath(); };
+    x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 6;
+    if (side === 'east') { drawStar(64, 42, 23, 0); x.fill(); x.beginPath(); x.moveTo(22, 84); x.lineTo(106, 84); x.stroke(); x.beginPath(); x.moveTo(34, 98); x.lineTo(94, 98); x.stroke(); }
+    else { drawStar(46, 64, 24, 0); x.fill(); x.fillRect(66, 56, 42, 16); x.strokeStyle = '#1b2329'; x.lineWidth = 3; x.strokeRect(66, 56, 42, 16); x.fillStyle = col; x.fillRect(84, 48, 6, 32); }
+    const t = new THREE.CanvasTexture(c); t.anisotropy = 4; texCache.set(key, t); return t;
+  }
+  function getMats(id) {
+    if (matCache.has(id)) return matCache.get(id);
+    const cfg = {
+      j20: [0x59646b, 0x2b3338, 0x3d484f, 0x7a5a2c], j35: [0x6d7d88, 0x2e3940, 0x4f5f6a, 0x8a6b38], j16: [0x4e5f6c, 0x242e35, 0x34454f, 0x7d6236],
+      j10c: [0x87959d, 0x39454c, 0x5e6b73, 0x8f7540], f47: [0x3e4448, 0x1c2023, 0x2b3135, 0x606a70], f35: [0x4d565c, 0x242b2f, 0x373f44, 0x6f787e],
+      f22: [0x485258, 0x22292d, 0x333c42, 0x697278], fa18e: [0x64737c, 0x2c363d, 0x46535c, 0x76848c], gj11: [0x40494f, 0x1e2428, 0x2d353a, 0x0d1012],
+      mq28: [0x7d8a91, 0x3a444a, 0x5d686e, 0x22292d], e7: [0x7c898f, 0x3b464c, 0x59666d, 0x4f5a60]
+    }[id] || [0x59646b, 0x2b3338, 0x3d484f, 0x7a5a2c];
+    const [base, dark, wing, line] = cfg; const side = (AIRCRAFT[id] && AIRCRAFT[id].faction) || 'east';
+    const tx = panelTexture('tex_' + id, base, line, side === 'east' ? 0x55b7c0 : 0x909aa0);
+    const txW = panelTexture('texW_' + id, wing, line, null);
+    const m = {
+      skin: new THREE.MeshStandardMaterial({ map: tx, color: 0xffffff, metalness: 0.46, roughness: 0.44 }),
+      wing: new THREE.MeshStandardMaterial({ map: txW, color: 0xffffff, metalness: 0.42, roughness: 0.47, side: THREE.DoubleSide }),
+      dark: new THREE.MeshStandardMaterial({ color: dark, metalness: 0.5, roughness: 0.5, side: THREE.DoubleSide }),
+      glass: new THREE.MeshStandardMaterial({ color: 0x12262f, metalness: 0.9, roughness: 0.08, emissive: 0x123a46, emissiveIntensity: 0.55, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
+      nozzle: new THREE.MeshStandardMaterial({ color: 0x3c4145, metalness: 0.85, roughness: 0.34, side: THREE.DoubleSide }),
+      inner: new THREE.MeshBasicMaterial({ color: 0x090c0e }),
+      accent: new THREE.MeshStandardMaterial({ color: side === 'east' ? 0x4ba9b3 : 0x8a9499, metalness: 0.4, roughness: 0.45 }),
+      tire: new THREE.MeshStandardMaterial({ color: 0x141719, roughness: 0.9 }),
+      strut: new THREE.MeshStandardMaterial({ color: 0x8e979c, metalness: 0.8, roughness: 0.32 }),
+      decalE: new THREE.MeshBasicMaterial({ map: insigniaTexture('ins_east', 'east'), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+      decalW: new THREE.MeshBasicMaterial({ map: insigniaTexture('ins_west', 'west'), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+      red: new THREE.MeshBasicMaterial({ color: 0xff5148, toneMapped: false }), green: new THREE.MeshBasicMaterial({ color: 0x63ff9a, toneMapped: false }),
+      white: new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false })
+    };
+    matCache.set(id, m); return m;
+  }
+  function cacheGeo(key, make) { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); }
+
+  function loftGeometry(sections, radial = 16) {
+    const pos = [], uv = [], idx = []; const rings = sections.length;
+    for (let s = 0; s < rings; s++) {
+      const sec = sections[s], n = sec.n || 2.5;
+      for (let j = 0; j <= radial; j++) {
+        const a = j / radial * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const x = Math.sign(ca) * Math.pow(Math.abs(ca), 2 / n) * sec.w;
+        const y = (sec.y || 0) + Math.sign(sa) * Math.pow(Math.abs(sa), 2 / n) * (sa >= 0 ? sec.ht : sec.hb);
+        pos.push(x, y, sec.z); uv.push(j / radial * 2, s / Math.max(1, rings - 1) * 2);
+      }
+    }
+    const row = radial + 1;
+    for (let s = 0; s < rings - 1; s++) for (let j = 0; j < radial; j++) {
+      const a = s * row + j, b = a + row, c = a + 1, d = b + 1; idx.push(a, b, c, b, d, c);
+    }
+    // nose and tail caps
+    for (const [s, flip] of [[0, false], [rings - 1, true]]) {
+      const sec = sections[s]; const ci = pos.length / 3; pos.push(0, sec.y || 0, sec.z); uv.push(0.5, 0.5);
+      for (let j = 0; j < radial; j++) { const a = s * row + j, b = a + 1; if (flip) idx.push(ci, a, b); else idx.push(ci, b, a); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  function planformGeometry(pts, thick, bevel) {
+    const shape = new THREE.Shape(); pts.forEach((p, i) => { if (i === 0) shape.moveTo(p[0], -p[1]); else shape.lineTo(p[0], -p[1]); }); shape.closePath();
+    const b = bevel != null ? bevel : Math.min(0.06, thick * 0.42);
+    const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: b > 0, bevelThickness: b * 0.65, bevelSize: b, bevelSegments: 1, curveSegments: 2 });
+    g.rotateX(-Math.PI / 2); g.translate(0, -thick / 2, 0); g.computeVertexNormals(); return g;
+  }
+  function finGeometry(ptsZY, thick) {
+    const shape = new THREE.Shape(); ptsZY.forEach((p, i) => { const sx = -p[0], sy = p[1]; if (i === 0) shape.moveTo(sx, sy); else shape.lineTo(sx, sy); }); shape.closePath();
+    const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 1 });
+    g.translate(0, 0, -thick / 2); g.rotateY(Math.PI / 2); g.computeVertexNormals(); return g;
+  }
+  function intakeLipGeometry(w, h, d) {
+    const shape = new THREE.Shape();
+    shape.moveTo(-w * 0.5, -h * 0.42); shape.lineTo(w * 0.48, -h * 0.46); shape.lineTo(w * 0.42, h * 0.46); shape.lineTo(-w * 0.46, h * 0.4); shape.closePath();
+    const hole = new THREE.Path(); hole.moveTo(-w * 0.34, -h * 0.28); hole.lineTo(w * 0.32, -h * 0.31); hole.lineTo(w * 0.28, h * 0.3); hole.lineTo(-w * 0.31, h * 0.26); hole.closePath(); shape.holes.push(hole);
+    return new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.025, bevelSegments: 1 });
+  }
+  function addMesh(parent, geo, material, x, y, z, rx, ry, rz, sx, sy, sz) {
+    const m = new THREE.Mesh(geo, material); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0); if (sx != null) m.scale.set(sx, sy == null ? sx : sy, sz == null ? sx : sz); parent.add(m); return m;
+  }
+  function addCylZ(parent, mat, r1, r2, len, x, y, z, seg) {
+    const g = cacheGeo('cyl_' + r1 + '_' + r2 + '_' + len + '_' + (seg || 16), () => { const c = new THREE.CylinderGeometry(r1, r2, len, seg || 16, 1, true); c.rotateX(Math.PI / 2); return c; });
+    return addMesh(parent, g, mat, x, y, z);
+  }
+  function addDSI(body, M, sx, x, y, z, w, h, zBack) {
+    // DSI bump (compression hump) + trapezoid inlet lip + dark duct
+    const bump = addMesh(body, cacheGeo('dsiBump', () => new THREE.SphereGeometry(1, 14, 10)), M.skin, x, y, z + 0.42, 0, sx * 0.06, 0, w * 0.6, h * 0.56, 1.02);
+    const lip = addMesh(body, cacheGeo('dsiLip_' + w + '_' + h, () => intakeLipGeometry(w, h, 0.30)), M.wing, x, y - 0.03, z - 0.14, 0, sx * -0.07, 0);
+    const duct = addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, x, y - 0.03, z + 0.30, 0, sx * -0.07, 0, w * 0.62, h * 0.56, 1.3);
+    const hole = addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, x + sx * 0.01, y - 0.03, z + 0.02, 0, sx * -0.07, 0, w * 0.50, h * 0.44, 0.12);
+    return [bump, lip, duct, hole];
+  }
+  function addGear(body, M, A, cfg) {
+    const gear = new THREE.Group(); body.add(gear);
+    const wheelGeo = cacheGeo('wheel', () => { const g = new THREE.CylinderGeometry(0.26, 0.26, 0.15, 14); g.rotateZ(Math.PI / 2); return g; });
+    const strutGeo = cacheGeo('strut', () => new THREE.CylinderGeometry(0.045, 0.045, 1, 6));
+    const one = (x, z, len, pair) => {
+      addMesh(gear, strutGeo, M.strut, x, -len * 0.5, z, 0, 0, 0, 1, len, 1);
+      if (pair) { addMesh(gear, wheelGeo, M.tire, x - 0.14, -len, z); addMesh(gear, wheelGeo, M.tire, x + 0.14, -len, z); }
+      else addMesh(gear, wheelGeo, M.tire, x, -len, z);
+      // gear bay door hint
+      addMesh(gear, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, x, -len * 0.35, z, 0, 0, 0, pair ? 0.72 : 0.42, 0.025, 0.72);
+    };
+    const cl = cfg.clearance || 1.15;
+    one(0, cfg.noseZ != null ? cfg.noseZ : 3.2, cl - 0.26, false);
+    one(-(cfg.mainX || 1.15), cfg.mainZ != null ? cfg.mainZ : -0.55, cl - 0.26, true);
+    one((cfg.mainX || 1.15), cfg.mainZ != null ? cfg.mainZ : -0.55, cl - 0.26, true);
+    return gear;
+  }
+  function addMissile(body, M, x, y, z, len, light) {
+    const g = new THREE.Group(); g.position.set(x, y, z); body.add(g);
+    addCylZ(g, light ? M.accent : M.white, 0.07, 0.07, len, 0, 0, 0, 8);
+    addMesh(g, cacheGeo('noseCone', () => { const c = new THREE.ConeGeometry(0.07, 0.28, 8); c.rotateX(Math.PI / 2); return c; }), M.white, 0, 0, len * 0.5 + 0.12);
+    for (let k = 0; k < 4; k++) addMesh(g, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, Math.cos(k * Math.PI / 2) * 0.10, Math.sin(k * Math.PI / 2) * 0.10, -len * 0.38, 0, 0, k * Math.PI / 2, 0.02, 0.17, 0.28);
+    return g;
+  }
+  function addNozzle(body, M, x, y, z, r, len, flat) {
+    const g = new THREE.Group(); g.position.set(x, y, z); body.add(g);
+    const outer = cacheGeo('noz_' + r + '_' + len + '_' + (flat ? 'f' : 'c'), () => { const c = new THREE.CylinderGeometry(r * 0.84, r, len, 16, 1, true); c.rotateX(Math.PI / 2); return c; });
+    const n = addMesh(g, outer, M.nozzle, 0, 0, 0, 0, 0, 0, flat ? 1.22 : 1, flat ? 0.62 : 1, 1);
+    addMesh(g, cacheGeo('innerCone', () => { const c = new THREE.ConeGeometry(0.72, 1, 16, 1, true); c.rotateX(-Math.PI / 2); return c; }), M.inner, 0, 0, -0.1, 0, 0, 0, r * 0.9, r * 0.9, len * 0.72);
+    // serrated petals
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; addMesh(g, cacheGeo('petal', () => new THREE.BoxGeometry(0.09, 0.035, 0.18)), M.nozzle, Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98 * (flat ? 0.62 : 1), -len * 0.5, 0, 0, a + Math.PI / 2); }
+    return g;
+  }
+  function addDecal(body, M, side, x, y, z, scale, sx) {
+    const mat = side === 'east' ? M.decalE : M.decalW;
+    const g = cacheGeo('decal', () => new THREE.PlaneGeometry(1, 1));
+    return addMesh(body, g, mat, x, y, z, -Math.PI / 2, 0, 0, scale, scale, 1);
+  }
+  function addCanopy(body, M, x, y, z, w, h, l) {
+    addMesh(body, cacheGeo('canopy', () => new THREE.SphereGeometry(1, 18, 12)), M.glass, x, y, z, 0, 0, 0, w, h, l);
+    // canopy sill frame
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, x, y - h * 0.42, z, 0, 0, 0, w * 1.72, 0.06, l * 1.3);
+    // pilot helmet + ejection seat silhouette
+    addMesh(body, cacheGeo('helmet', () => new THREE.SphereGeometry(1, 10, 8)), M.dark, x, y + 0.02, z + l * 0.26, 0, 0, 0, 0.16, 0.17, 0.18);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, x, y - h * 0.22, z - l * 0.08, 0, 0, 0, w * 0.8, h * 0.36, l * 0.42);
+  }
+
+  // --------------------------------------------------------------------------
+  // Individual airframes — planforms follow published / air-show silhouettes
+  // --------------------------------------------------------------------------
+  function buildJ20(M, root, body) {
+    const fus = cacheGeo('j20_fus', () => loftGeometry([
+      { z: 5.75, w: 0.03, ht: 0.03, hb: 0.03, y: 0.0, n: 2 }, { z: 5.15, w: 0.15, ht: 0.13, hb: 0.11, y: 0.0, n: 2.4 }, { z: 4.2, w: 0.35, ht: 0.27, hb: 0.23, y: 0.02, n: 2.8 },
+      { z: 3.0, w: 0.62, ht: 0.39, hb: 0.37, y: 0.04, n: 2.8 }, { z: 2.1, w: 0.84, ht: 0.48, hb: 0.44, y: 0.04, n: 2.7 }, { z: 0.8, w: 1.04, ht: 0.48, hb: 0.50, y: 0.0, n: 2.6 },
+      { z: -1.2, w: 1.18, ht: 0.42, hb: 0.48, y: 0.0, n: 2.7 }, { z: -3.3, w: 1.12, ht: 0.36, hb: 0.42, y: 0.0, n: 2.7 }, { z: -4.92, w: 0.80, ht: 0.30, hb: 0.31, y: 0.0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    // sharp chined forebody
+    const chinePts = [[0.34, 4.65], [0.72, 3.35], [0.98, 1.5], [0.92, 0.1], [0.58, 4.65], [0.34, 0.1]];
+    for (const sx of [-1, 1]) { const m = addMesh(body, cacheGeo('j20_chine', () => planformGeometry(chinePts, 0.075, 0.02)), M.wing, 0, -0.02, 0); m.scale.x = sx; }
+    addCanopy(body, M, 0, 0.43, 2.38, 0.43, 0.34, 1.18);
+    for (const sx of [-1, 1]) {
+      addDSI(body, M, sx, sx * 1.02, -0.12, 1.55, 0.56, 0.48, -0.7);
+      // canards
+      const can = cacheGeo('j20_canard', () => planformGeometry([[0.84, 2.35], [2.16, 2.20], [2.04, 1.56], [0.88, 1.44]], 0.075, 0.025));
+      const cm = addMesh(body, can, M.wing, 0.06, 0.20, 0, 0, sx * -0.08, sx * 0.095); cm.scale.x = sx;
+      // cropped delta main wing
+      const wingG = cacheGeo('j20_wing', () => planformGeometry([[0.86, 1.32], [5.98, -1.78], [5.74, -2.56], [1.02, -3.06]], 0.13, 0.045));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.03, 0, 0, 0, -0.035); wm.scale.x = sx;
+      // flap seam strip + nav light
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.4, -0.03, -2.52, 0, sx * 0.45, 0, 3.0, 0.02, 0.06);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.92, -0.05, -1.96, 0, 0, 0, 0.09);
+      // canted twin vertical tails (all-moving)
+      const finG = cacheGeo('j20_fin', () => finGeometry([[-1.72, 0.35], [-3.42, 0.35], [-4.48, 1.78], [-3.10, 1.78]], 0.09));
+      addMesh(body, finG, M.wing, sx * 1.04, 0.05, 0, 0, 0, -sx * 0.27);
+      // under-wing pylon + PL-15
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.55, -0.22, -1.30, 0, sx * 0.48, 0, 0.13, 0.22, 1.25);
+      addMissile(body, M, sx * 2.58, -0.40, -1.28, 2.7, false);
+      // tail ventral strake
+      const vs = cacheGeo('j20_ventral', () => finGeometry([[-2.9, -0.28], [-4.75, -0.30], [-4.55, -0.62], [-3.0, -0.52]], 0.06));
+      addMesh(body, vs, M.wing, sx * 0.52, 0.02, 0, 0, 0, sx * 0.22);
+      // weapon-bay door seam
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.36, -0.49, -0.5, 0, 0, 0, 0.45, 0.025, 2.45);
+      // nozzles + afterburner anchors
+      addNozzle(body, M, sx * 0.50, 0.0, -5.28, 0.42, 0.95, false);
+    }
+    addDecal(body, M, 'east', 3.75, 0.045, -1.72, 1.15);
+    addDecal(body, M, 'east', -3.75, 0.045, -1.72, 1.15);
+    // nose pitot + IRST + EOTS
+    addCylZ(body, M.strut, 0.018, 0.03, 0.7, 0, 0.02, 6.05, 6);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.dark, 0, 0.14, 3.95, 0, 0, 0, 0.16, 0.12, 0.28);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, -0.40, 3.15, 0.3, 0, 0, 0.34, 0.12, 0.52);
+    // aft beavertail / spine IFF
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.45, -2.3, 0, 0, 0, 0.30, 0.04, 2.4);
+    return addGear(body, M, AIRCRAFT.j20, { clearance: 1.26, noseZ: 3.1, mainX: 1.22, mainZ: -0.65 });
+  }
+  function buildJ35(M, root, body) {
+    const fus = cacheGeo('j35_fus', () => loftGeometry([
+      { z: 5.35, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2 }, { z: 4.8, w: 0.14, ht: 0.12, hb: 0.11, y: 0, n: 2.4 }, { z: 3.9, w: 0.33, ht: 0.26, hb: 0.23, y: 0.02, n: 2.8 },
+      { z: 2.8, w: 0.60, ht: 0.39, hb: 0.37, y: 0.04, n: 2.8 }, { z: 1.95, w: 0.80, ht: 0.50, hb: 0.44, y: 0.03, n: 2.7 }, { z: 0.6, w: 0.97, ht: 0.46, hb: 0.48, y: 0, n: 2.6 },
+      { z: -1.3, w: 1.02, ht: 0.38, hb: 0.42, y: 0, n: 2.7 }, { z: -3.1, w: 0.95, ht: 0.32, hb: 0.36, y: 0, n: 2.7 }, { z: -4.6, w: 0.68, ht: 0.27, hb: 0.27, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    const chinePts = [[0.32, 4.35], [0.7, 3.05], [0.92, 1.4], [0.86, 0.2], [0.55, 4.35], [0.31, 0.2]];
+    for (const sx of [-1, 1]) { const m = addMesh(body, cacheGeo('j35_chine', () => planformGeometry(chinePts, 0.07, 0.02)), M.wing, 0, -0.02, 0); m.scale.x = sx; }
+    addCanopy(body, M, 0, 0.45, 2.25, 0.45, 0.38, 1.28);
+    for (const sx of [-1, 1]) {
+      addDSI(body, M, sx, sx * 0.94, -0.11, 1.35, 0.52, 0.46, -0.65);
+      // clipped trapezoid wing with fold line
+      const wingG = cacheGeo('j35_wing', () => planformGeometry([[0.82, 1.28], [5.28, -1.55], [5.02, -2.24], [0.96, -2.72]], 0.115, 0.04));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.025, 0, 0, 0, -0.03); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.55, 0.0, -1.78, 0, sx * 0.44, 0, 0.045, 0.025, 1.15); // wing-fold seam
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.0, -0.025, -2.2, 0, sx * 0.44, 0, 2.5, 0.02, 0.05);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.23, -0.04, -1.72, 0, 0, 0, 0.08);
+      // canted twin tails (shorter than J-20)
+      const finG = cacheGeo('j35_fin', () => finGeometry([[-1.55, 0.3], [-3.05, 0.3], [-4.05, 1.62], [-2.86, 1.62]], 0.085));
+      addMesh(body, finG, M.wing, sx * 0.92, 0.05, 0, 0, 0, -sx * 0.30);
+      const vs = cacheGeo('j35_ventral', () => finGeometry([[-2.5, -0.26], [-4.25, -0.28], [-4.05, -0.56], [-2.6, -0.46]], 0.055));
+      addMesh(body, vs, M.wing, sx * 0.46, 0.02, 0, 0, 0, sx * 0.22);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.25, -0.2, -1.1, 0, sx * 0.46, 0, 0.12, 0.2, 1.15);
+      addMissile(body, M, sx * 2.28, -0.37, -1.08, 2.45, false);
+      addNozzle(body, M, sx * 0.46, 0.0, -4.92, 0.37, 0.86, false);
+    }
+    addDecal(body, M, 'east', 3.35, 0.04, -1.52, 1.0); addDecal(body, M, 'east', -3.35, 0.04, -1.52, 1.0);
+    addCylZ(body, M.strut, 0.016, 0.028, 0.6, 0, 0.02, 5.62, 6);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.dark, 0, 0.12, 3.72, 0, 0, 0, 0.14, 0.11, 0.24);
+    // arrestor hook under tail
+    addCylZ(body, M.strut, 0.025, 0.03, 1.1, 0, -0.42, -4.2, 6);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.41, -2.1, 0, 0, 0, 0.24, 0.035, 2.1);
+    return addGear(body, M, AIRCRAFT.j35, { clearance: 1.18, noseZ: 3.0, mainX: 1.05, mainZ: -0.55 });
+  }
+  function buildF47(M, root, body) {
+    // NGAD / F-47: tailless broad blended lambda planform + forward canards, no vertical tails.
+    const fus = cacheGeo('f47_fus', () => loftGeometry([
+      { z: 5.65, w: 0.04, ht: 0.04, hb: 0.04, y: 0, n: 2 }, { z: 5.0, w: 0.28, ht: 0.15, hb: 0.15, y: 0, n: 2.8 }, { z: 3.95, w: 0.66, ht: 0.24, hb: 0.23, y: 0.01, n: 3.0 },
+      { z: 2.55, w: 1.04, ht: 0.34, hb: 0.32, y: 0.02, n: 3.0 }, { z: 1.0, w: 1.42, ht: 0.38, hb: 0.34, y: 0, n: 2.8 }, { z: -1.0, w: 1.58, ht: 0.32, hb: 0.30, y: 0, n: 2.7 },
+      { z: -3.0, w: 1.32, ht: 0.24, hb: 0.22, y: 0, n: 2.7 }, { z: -4.45, w: 0.84, ht: 0.18, hb: 0.16, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    // flattened chined leading-edge blending into lambda wing
+    for (const sx of [-1, 1]) {
+      const chinePts = [[0.48, 4.2], [1.05, 2.8], [1.50, 1.0], [1.16, -0.7], [0.54, 4.2], [0.44, -0.7]];
+      const cm = addMesh(body, cacheGeo('f47_chine', () => planformGeometry(chinePts, 0.10, 0.03)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      // broad blended lambda wing (mostly one piece with fuselage reference)
+      const wingG = cacheGeo('f47_wing', () => planformGeometry([[1.0, 1.9], [5.85, -1.42], [5.48, -2.55], [1.42, -3.28]], 0.15, 0.055));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.02); wm.scale.x = sx;
+      // forward canards (small, swept)
+      const canG = cacheGeo('f47_canard', () => planformGeometry([[0.62, 3.05], [1.86, 2.72], [1.72, 2.22], [0.66, 2.12]], 0.07, 0.025));
+      const cm2 = addMesh(body, canG, M.wing, 0.04, 0.12, 0, 0, sx * -0.06, sx * 0.04); cm2.scale.x = sx;
+      // no vertical tail; wingtip control surfaces & nav lights
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.55, -0.01, -2.42, 0, sx * 0.5, 0, 3.0, 0.025, 0.055);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.78, -0.01, -1.55, 0, 0, 0, 0.085);
+      // flush 2D serrated nozzles under blended aft body
+      addNozzle(body, M, sx * 0.55, -0.04, -4.60, 0.40, 0.72, true);
+      // flush DSI intake along lower chine
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, sx * 1.05, -0.20, 1.25, 0, sx * 0.12, 0, 0.44, 0.18, 0.5);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 1.02, -0.23, 1.0, 0, sx * 0.12, 0, 0.52, 0.24, 1.0);
+      // internal weapons bay seams
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.38, -0.32, -0.6, 0, 0, 0, 0.5, 0.025, 2.8);
+      addMissile(body, M, sx * 3.1, -0.18, -1.48, 2.5, false);
+    }
+    addCanopy(body, M, 0, 0.34, 2.35, 0.43, 0.26, 1.15);
+    addDecal(body, M, 'west', 3.72, 0.055, -1.62, 1.15); addDecal(body, M, 'west', -3.72, 0.055, -1.62, 1.15);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.55, 0, 0.01, 5.92, 6);
+    // electro-optical windows
+    for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.34, 0.12, 4.42, 0, sx * 0.2, 0, 0.24, 0.08, 0.6);
+    return addGear(body, M, AIRCRAFT.f47, { clearance: 1.12, noseZ: 3.15, mainX: 1.35, mainZ: -0.75 });
+  }
+  function buildF35(M, root, body) {
+    const fus = cacheGeo('f35_fus', () => loftGeometry([
+      { z: 5.25, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2 }, { z: 4.75, w: 0.16, ht: 0.13, hb: 0.12, y: 0, n: 2.4 }, { z: 3.85, w: 0.38, ht: 0.27, hb: 0.24, y: 0.02, n: 2.8 },
+      { z: 2.65, w: 0.66, ht: 0.42, hb: 0.39, y: 0.04, n: 2.8 }, { z: 1.65, w: 0.86, ht: 0.50, hb: 0.45, y: 0.03, n: 2.7 }, { z: 0.2, w: 1.05, ht: 0.50, hb: 0.50, y: 0, n: 2.6 },
+      { z: -1.6, w: 1.05, ht: 0.42, hb: 0.45, y: 0, n: 2.7 }, { z: -3.2, w: 0.86, ht: 0.34, hb: 0.36, y: 0, n: 2.6 }, { z: -4.45, w: 0.54, ht: 0.28, hb: 0.28, y: 0, n: 2.4 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    addCanopy(body, M, 0, 0.46, 2.3, 0.42, 0.36, 1.2);
+    for (const sx of [-1, 1]) {
+      addDSI(body, M, sx, sx * 1.0, -0.12, 1.42, 0.58, 0.50, -0.8);
+      const wingG = cacheGeo('f35_wing', () => planformGeometry([[0.9, 1.38], [4.82, -1.36], [4.55, -2.15], [1.0, -2.62]], 0.125, 0.04));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.03, 0, 0, 0, -0.03); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.8, -0.03, -2.08, 0, sx * 0.48, 0, 2.5, 0.02, 0.055);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 4.78, -0.04, -1.52, 0, 0, 0, 0.08);
+      const finG = cacheGeo('f35_fin', () => finGeometry([[-1.55, 0.3], [-3.0, 0.3], [-3.9, 1.55], [-2.82, 1.55]], 0.085));
+      addMesh(body, finG, M.wing, sx * 0.96, 0.05, 0, 0, 0, -sx * 0.28);
+      const vs = cacheGeo('f35_ventral', () => finGeometry([[-2.45, -0.26], [-4.05, -0.28], [-3.85, -0.54], [-2.55, -0.45]], 0.055));
+      addMesh(body, vs, M.wing, sx * 0.45, 0.02, 0, 0, 0, sx * 0.22);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.2, -0.2, -1.0, 0, sx * 0.46, 0, 0.12, 0.2, 1.1);
+      addMissile(body, M, sx * 2.22, -0.37, -0.98, 2.2, false);
+      addNozzle(body, M, 0, 0, -4.82, 0.48, 0.88, false);
+    }
+    addDecal(body, M, 'west', 3.15, 0.04, -1.35, 1.0); addDecal(body, M, 'west', -3.15, 0.04, -1.35, 1.0);
+    addCylZ(body, M.strut, 0.018, 0.028, 0.55, 0, 0.01, 5.52, 6);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.dark, 0, 0.12, 4.2, 0, 0, 0, 0.18, 0.10, 0.55); // EOTS prism
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.49, 0.35, 0, 0, 0, 0.28, 0.1, 1.3);
+    return addGear(body, M, AIRCRAFT.f35, { clearance: 1.15, noseZ: 3.0, mainX: 1.1, mainZ: -0.5 });
+  }
+  function buildF22(M, root, body) {
+    const fus = cacheGeo('f22_fus', () => loftGeometry([
+      { z: 5.45, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2 }, { z: 4.9, w: 0.17, ht: 0.13, hb: 0.12, y: 0, n: 2.4 }, { z: 3.95, w: 0.44, ht: 0.28, hb: 0.25, y: 0.02, n: 2.8 },
+      { z: 2.7, w: 0.74, ht: 0.43, hb: 0.36, y: 0.03, n: 2.8 }, { z: 1.5, w: 1.02, ht: 0.50, hb: 0.40, y: 0.03, n: 2.8 }, { z: 0, w: 1.30, ht: 0.46, hb: 0.38, y: 0, n: 2.8 },
+      { z: -1.8, w: 1.22, ht: 0.36, hb: 0.34, y: 0, n: 2.7 }, { z: -3.4, w: 0.88, ht: 0.28, hb: 0.28, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    for (const sx of [-1, 1]) {
+      // caret-style trapezoid intakes blended into chine
+      const inl = addMesh(body, cacheGeo('f22_inlet', () => intakeLipGeometry(0.66, 0.50, 0.34)), M.wing, sx * 1.04, -0.14, 1.22, 0, sx * -0.12, sx * 0.10);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, sx * 1.08, -0.14, 1.18, 0, sx * -0.12, sx * 0.10, 0.46, 0.32, 0.12);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 1.03, -0.14, 1.48, 0, sx * -0.12, sx * 0.10, 0.6, 0.42, 1.15);
+      // diamond wing
+      const wingG = cacheGeo('f22_wing', () => planformGeometry([[1.12, 1.35], [5.35, -1.32], [5.08, -2.12], [1.18, -2.58]], 0.13, 0.045));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.02, 0, 0, 0, -0.035); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.2, -0.02, -2.0, 0, sx * 0.47, 0, 2.8, 0.02, 0.06);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.3, -0.03, -1.46, 0, 0, 0, 0.085);
+      // canted tails
+      const finG = cacheGeo('f22_fin', () => finGeometry([[-1.55, 0.32], [-3.2, 0.32], [-4.1, 1.72], [-2.9, 1.72]], 0.095));
+      addMesh(body, finG, M.wing, sx * 1.12, 0.06, 0, 0, 0, -sx * 0.29);
+      const hs = cacheGeo('f22_stab', () => planformGeometry([[1.0, -1.9], [3.3, -2.95], [3.05, -3.5], [0.95, -2.8]], 0.08, 0.025));
+      const sm = addMesh(body, hs, M.wing, 0, 0.02, 0); sm.scale.x = sx;
+      addNozzle(body, M, sx * 0.56, 0.0, -4.12, 0.46, 0.82, true);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.55, -0.19, -1.15, 0, sx * 0.46, 0, 0.12, 0.2, 1.15);
+      addMissile(body, M, sx * 2.55, -0.36, -1.15, 2.4, false);
+    }
+    addCanopy(body, M, 0, 0.46, 2.38, 0.42, 0.33, 1.14);
+    addDecal(body, M, 'west', 3.55, 0.04, -1.4, 1.05); addDecal(body, M, 'west', -3.55, 0.04, -1.4, 1.05);
+    addCylZ(body, M.strut, 0.016, 0.028, 0.52, 0, 0.01, 5.7, 6);
+    return addGear(body, M, AIRCRAFT.f22, { clearance: 1.18, noseZ: 3.05, mainX: 1.25, mainZ: -0.6 });
+  }
+  function buildFA18(M, root, body) {
+    const fus = cacheGeo('f18_fus', () => loftGeometry([
+      { z: 5.15, w: 0.04, ht: 0.04, hb: 0.04, y: 0, n: 2 }, { z: 4.65, w: 0.19, ht: 0.16, hb: 0.14, y: 0, n: 2.3 }, { z: 3.7, w: 0.43, ht: 0.32, hb: 0.29, y: 0.02, n: 2.5 },
+      { z: 2.4, w: 0.72, ht: 0.48, hb: 0.44, y: 0.03, n: 2.5 }, { z: 0.8, w: 0.92, ht: 0.48, hb: 0.48, y: 0, n: 2.5 }, { z: -1.4, w: 0.96, ht: 0.40, hb: 0.42, y: 0, n: 2.5 },
+      { z: -3.2, w: 0.76, ht: 0.32, hb: 0.33, y: 0, n: 2.4 }, { z: -4.35, w: 0.42, ht: 0.25, hb: 0.25, y: 0, n: 2.3 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    addCanopy(body, M, 0, 0.45, 2.35, 0.45, 0.38, 1.45);
+    for (const sx of [-1, 1]) {
+      // LEX (leading-edge extension)
+      const lex = cacheGeo('f18_lex', () => planformGeometry([[0.6, 2.8], [1.35, 1.9], [1.54, 1.2], [0.9, 1.25], [0.56, 2.8], [0.88, 1.2]], 0.11, 0.035));
+      const lm = addMesh(body, lex, M.wing, 0, 0.01, 0); lm.scale.x = sx;
+      // trapezoid wing with folded tip
+      const wingG = cacheGeo('f18_wing', () => planformGeometry([[0.9, 1.28], [4.65, -0.92], [4.45, -1.98], [0.96, -2.5]], 0.13, 0.045));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.02, 0, 0, 0, -0.03); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.4, 0.0, -1.55, 0, sx * 0.42, 0, 0.04, 0.025, 1.05);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 4.6, -0.03, -1.05, 0, 0, 0, 0.08);
+      // canted twin tails (large)
+      const finG = cacheGeo('f18_fin', () => finGeometry([[-1.35, 0.28], [-3.0, 0.28], [-3.95, 1.58], [-2.62, 1.58]], 0.09));
+      addMesh(body, finG, M.wing, sx * 0.92, 0.05, 0, 0, 0, -sx * 0.38);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.6, -0.18, -0.95, 0, sx * 0.4, 0, 0.12, 0.2, 1.1);
+      addMissile(body, M, sx * 2.62, -0.35, -0.95, 2.2, false);
+      addNozzle(body, M, sx * 0.44, 0.0, -4.72, 0.35, 0.8, false);
+    }
+    addDecal(body, M, 'west', 3.25, 0.045, -1.35, 1.0); addDecal(body, M, 'west', -3.25, 0.045, -1.35, 1.0);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.55, 0, 0.0, 5.4, 6);
+    return addGear(body, M, AIRCRAFT.fa18e, { clearance: 1.2, noseZ: 3.0, mainX: 1.05, mainZ: -0.55 });
+  }
+  function buildJ16(M, root, body) {
+    const fus = cacheGeo('j16_fus', () => loftGeometry([
+      { z: 5.5, w: 0.04, ht: 0.04, hb: 0.04, y: 0, n: 2 }, { z: 5.0, w: 0.18, ht: 0.15, hb: 0.14, y: 0, n: 2.3 }, { z: 4.05, w: 0.46, ht: 0.31, hb: 0.28, y: 0.02, n: 2.5 },
+      { z: 2.7, w: 0.82, ht: 0.48, hb: 0.42, y: 0.03, n: 2.5 }, { z: 1.0, w: 1.02, ht: 0.50, hb: 0.48, y: 0, n: 2.5 }, { z: -1.2, w: 1.05, ht: 0.42, hb: 0.44, y: 0, n: 2.5 },
+      { z: -3.3, w: 0.86, ht: 0.32, hb: 0.34, y: 0, n: 2.4 }, { z: -4.9, w: 0.42, ht: 0.24, hb: 0.24, y: 0, n: 2.3 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    // twin-seat canopy (two bubble humps)
+    addCanopy(body, M, 0, 0.48, 2.55, 0.42, 0.34, 0.9);
+    addMesh(body, cacheGeo('canopy', () => new THREE.SphereGeometry(1, 18, 12)), M.glass, 0, 0.47, 1.55, 0, 0, 0, 0.4, 0.32, 0.85);
+    for (const sx of [-1, 1]) {
+      // LERX + wing + twin tails + twin engines spaced apart
+      const lex = cacheGeo('j16_lex', () => planformGeometry([[0.66, 2.5], [1.65, 1.55], [1.72, 0.85], [0.75, 0.85], [0.5, 2.5], [0.7, 0.85]], 0.12, 0.035));
+      const lm = addMesh(body, lex, M.wing, 0, 0.02, 0); lm.scale.x = sx;
+      const wingG = cacheGeo('j16_wing', () => planformGeometry([[1.0, 1.35], [5.35, -0.8], [5.15, -2.05], [1.02, -2.75]], 0.13, 0.045));
+      const wm = addMesh(body, wingG, M.wing, 0, 0.02, 0, 0, 0, 0.035); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.3, 0.03, -2.0, 0, sx * 0.4, 0, 2.8, 0.02, 0.06);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.3, 0.0, -0.92, 0, 0, 0, 0.08);
+      const finG = cacheGeo('j16_fin', () => finGeometry([[-1.5, 0.32], [-3.1, 0.32], [-4.15, 1.85], [-2.82, 1.85]], 0.095));
+      addMesh(body, finG, M.wing, sx * 1.04, 0.06, 0, 0, 0, -sx * 0.10);
+      addNozzle(body, M, sx * 0.58, 0.0, -4.92, 0.43, 0.9, false);
+      // heavy under-wing stores
+      for (let k = 0; k < 2; k++) { addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * (2.3 + k * 1.25), -0.18, -1.05 - k * 0.2, 0, sx * 0.42, 0, 0.13, 0.22, 1.2); addMissile(body, M, sx * (2.3 + k * 1.25), -0.36, -1.05 - k * 0.2, 2.7, false); }
+    }
+    // tail sting between engines
+    addCylZ(body, M.dark, 0.1, 0.13, 1.8, 0, 0.02, -4.9, 8);
+    addDecal(body, M, 'east', 3.7, 0.085, -1.45, 1.1); addDecal(body, M, 'east', -3.7, 0.085, -1.45, 1.1);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.6, 0, 0.0, 5.75, 6);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.dark, 0, 0.13, 4.2, 0, 0, 0, 0.15, 0.11, 0.3);
+    return addGear(body, M, AIRCRAFT.j16, { clearance: 1.22, noseZ: 3.25, mainX: 1.15, mainZ: -0.55 });
+  }
+  function buildJ10(M, root, body) {
+    const fus = cacheGeo('j10_fus', () => loftGeometry([
+      { z: 5.2, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2 }, { z: 4.7, w: 0.16, ht: 0.14, hb: 0.13, y: 0, n: 2.4 }, { z: 3.85, w: 0.38, ht: 0.29, hb: 0.27, y: 0.02, n: 2.7 },
+      { z: 2.65, w: 0.62, ht: 0.46, hb: 0.42, y: 0.03, n: 2.7 }, { z: 1.5, w: 0.76, ht: 0.48, hb: 0.46, y: 0.02, n: 2.6 }, { z: 0, w: 0.84, ht: 0.42, hb: 0.46, y: 0, n: 2.6 },
+      { z: -1.9, w: 0.78, ht: 0.34, hb: 0.38, y: 0, n: 2.6 }, { z: -3.5, w: 0.56, ht: 0.28, hb: 0.3, y: 0, n: 2.4 }, { z: -4.5, w: 0.36, ht: 0.24, hb: 0.24, y: 0, n: 2.3 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    addCanopy(body, M, 0, 0.46, 2.35, 0.42, 0.36, 1.22);
+    // chin-mounted DSI intake
+    addMesh(body, cacheGeo('dsiBump', () => new THREE.SphereGeometry(1, 14, 10)), M.skin, 0, -0.34, 2.05, 0, 0, 0, 0.62, 0.38, 0.95);
+    addMesh(body, cacheGeo('j10_intake', () => intakeLipGeometry(0.78, 0.48, 0.34)), M.wing, 0, -0.46, 1.62, 0, 0, 0);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, -0.46, 1.68, 0, 0, 0, 0.56, 0.32, 0.14);
+    for (const sx of [-1, 1]) {
+      const canG = cacheGeo('j10_canard', () => planformGeometry([[0.58, 2.65], [1.72, 2.5], [1.62, 2.04], [0.62, 1.96]], 0.068, 0.022));
+      const cm = addMesh(body, canG, M.wing, 0.03, 0.22, 0, 0, sx * -0.06, sx * 0.08); cm.scale.x = sx;
+      const wingG = cacheGeo('j10_wing', () => planformGeometry([[0.7, 1.45], [4.65, -1.55], [4.35, -2.5], [0.82, -2.92]], 0.115, 0.04));
+      const wm = addMesh(body, wingG, M.wing, 0, 0.0, 0, 0, 0, -0.045); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.9, 0.0, -2.35, 0, sx * 0.42, 0, 2.4, 0.02, 0.055);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 4.6, -0.02, -1.72, 0, 0, 0, 0.08);
+      // ventral fins
+      const vs = cacheGeo('j10_ventral', () => finGeometry([[-2.1, -0.28], [-3.8, -0.3], [-3.55, -0.58], [-2.2, -0.48]], 0.055));
+      addMesh(body, vs, M.wing, sx * 0.42, 0.02, 0, 0, 0, sx * 0.25);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.25, -0.13, -1.32, 0, sx * 0.46, 0, 0.12, 0.2, 1.1);
+      addMissile(body, M, sx * 2.28, -0.3, -1.3, 2.3, false);
+    }
+    // single tall vertical tail
+    const finG = cacheGeo('j10_fin', () => finGeometry([[-1.35, 0.3], [-3.25, 0.32], [-4.15, 2.22], [-2.85, 2.22]], 0.095));
+    addMesh(body, finG, M.wing, 0, 0.08, 0);
+    addNozzle(body, M, 0, 0.0, -4.84, 0.46, 0.85, false);
+    addDecal(body, M, 'east', 3.1, 0.04, -1.5, 0.95); addDecal(body, M, 'east', -3.1, 0.04, -1.5, 0.95);
+    addCylZ(body, M.strut, 0.016, 0.028, 0.9, 0, 0.0, 5.65, 6);
+    return addGear(body, M, AIRCRAFT.j10c, { clearance: 1.12, noseZ: 3.0, mainX: 1.02, mainZ: -0.45 });
+  }
+  function buildGJ11(M, root, body) {
+    // flying-wing stealth UCAV (cranked kite)
+    const fus = cacheGeo('gj11_body', () => loftGeometry([
+      { z: 4.3, w: 0.04, ht: 0.05, hb: 0.04, y: 0, n: 2.4 }, { z: 3.4, w: 0.36, ht: 0.22, hb: 0.18, y: 0, n: 3.0 }, { z: 1.8, w: 0.86, ht: 0.30, hb: 0.24, y: 0, n: 3.0 },
+      { z: -0.8, w: 1.10, ht: 0.28, hb: 0.22, y: 0, n: 3.0 }, { z: -2.9, w: 0.72, ht: 0.20, hb: 0.16, y: 0, n: 2.8 }, { z: -3.7, w: 0.3, ht: 0.12, hb: 0.1, y: 0, n: 2.5 }
+    ], 16));
+    addMesh(body, fus, M.skin);
+    const wingG = cacheGeo('gj11_wing', () => planformGeometry([[0.8, 1.8], [4.55, -1.45], [4.05, -2.55], [1.5, -2.72], [0.55, -3.55]], 0.14, 0.055));
+    for (const sx of [-1, 1]) { const wm = addMesh(body, wingG, M.wing, 0, 0, 0); wm.scale.x = sx; }
+    // dorsal intake hump + exhaust slit
+    addMesh(body, cacheGeo('dsiBump', () => new THREE.SphereGeometry(1, 14, 10)), M.skin, 0, 0.25, 1.25, 0, 0, 0, 0.46, 0.25, 1.15);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, 0.23, 2.1, -0.2, 0, 0, 0.38, 0.14, 0.12);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.04, -3.28, 0, 0, 0, 1.05, 0.14, 0.5);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, 0.04, -3.56, 0, 0, 0, 0.86, 0.10, 0.06);
+    // EO turret + LEO / IFF
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.glass, 0, -0.2, 2.5, 0, 0, 0, 0.22, 0.13, 0.3);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.26, -0.5, 0, 0, 0, 0.12, 0.035, 2.6);
+    addDecal(body, M, 'east', 2.7, 0.09, -1.46, 0.9); addDecal(body, M, 'east', -2.7, 0.09, -1.46, 0.9);
+    const ex = new THREE.Group(); ex.position.set(0, 0.04, -3.64); body.add(ex); ex.visible = false;
+    return { gear: null, exhaustGroup: ex };
+  }
+  function buildMQ28(M, root, body) {
+    const fus = cacheGeo('mq28_fus', () => loftGeometry([
+      { z: 3.4, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2.2 }, { z: 2.7, w: 0.18, ht: 0.15, hb: 0.13, y: 0, n: 2.6 }, { z: 1.4, w: 0.34, ht: 0.26, hb: 0.22, y: 0, n: 2.6 },
+      { z: -0.6, w: 0.32, ht: 0.22, hb: 0.19, y: 0, n: 2.4 }, { z: -2.6, w: 0.22, ht: 0.16, hb: 0.14, y: 0, n: 2.3 }, { z: -3.2, w: 0.1, ht: 0.1, hb: 0.08, y: 0, n: 2.1 }
+    ], 14));
+    addMesh(body, fus, M.skin);
+    // gull wing
+    for (const sx of [-1, 1]) {
+      const wingG = cacheGeo('mq28_wing', () => planformGeometry([[0.25, 0.8], [3.85, -0.35], [3.78, -1.05], [0.28, -1.2]], 0.09, 0.03));
+      const wm = addMesh(body, wingG, M.wing, 0, 0.02, 0, 0, 0, 0.06); wm.scale.x = sx;
+      // V-tail fins
+      const finG = cacheGeo('mq28_vtail', () => finGeometry([[-1.6, 0.16], [-2.95, 0.16], [-3.35, 0.95], [-2.6, 0.95]], 0.06));
+      addMesh(body, finG, M.wing, sx * 0.42, 0.08, 0, 0, 0, -sx * 0.52);
+      // forward canard / sensor
+      const canG = cacheGeo('mq28_canard', () => planformGeometry([[0.3, 2.0], [1.18, 1.88], [1.1, 1.56], [0.32, 1.48]], 0.055, 0.02));
+      const cm = addMesh(body, canG, M.wing, 0, 0.12, 0); cm.scale.x = sx;
+      addCylZ(body, M.accent, 0.045, 0.045, 0.75, sx * 1.9, -0.15, -0.25, 8);
+    }
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.glass, 0, -0.1, 2.78, 0, 0, 0, 0.18, 0.14, 0.28);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 10, 8)), M.skin, 0, 0.24, 1.05, 0, 0, 0, 0.2, 0.14, 0.42);
+    addCylZ(body, M.dark, 0.24, 0.20, 0.5, 0, 0, -3.1, 10);
+    addDecal(body, M, 'west', 2.1, 0.105, -0.78, 0.62); addDecal(body, M, 'west', -2.1, 0.105, -0.78, 0.62);
+    return { gear: null };
+  }
+  function buildAWACS(M, root, body) {
+    // 4-engine AWACS with rotodome (E-7 / KJ-500 silhouette)
+    const fus = cacheGeo('awacs_fus', () => loftGeometry([
+      { z: 7.8, w: 0.08, ht: 0.08, hb: 0.08, y: 0.3, n: 2.2 }, { z: 6.9, w: 0.58, ht: 0.50, hb: 0.48, y: 0.35, n: 2.5 }, { z: 5.4, w: 0.95, ht: 0.82, hb: 0.76, y: 0.35, n: 2.6 },
+      { z: 2.2, w: 1.02, ht: 0.86, hb: 0.80, y: 0.35, n: 2.7 }, { z: -2.0, w: 1.0, ht: 0.84, hb: 0.78, y: 0.38, n: 2.6 }, { z: -5.2, w: 0.7, ht: 0.6, hb: 0.55, y: 0.55, n: 2.4 },
+      { z: -7.2, w: 0.32, ht: 0.34, hb: 0.28, y: 0.78, n: 2.2 }, { z: -8.0, w: 0.08, ht: 0.12, hb: 0.1, y: 0.9, n: 2 }
+    ], 16));
+    addMesh(body, fus, M.skin);
+    // flight deck windows
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, 0, 0.82, 5.85, 0.18, 0, 0, 1.25, 0.28, 0.52);
+    // long straight high wing + 4 turbofans
+    for (const sx of [-1, 1]) {
+      const wingG = cacheGeo('awacs_wing', () => planformGeometry([[0.7, 2.1], [7.2, 0.45], [7.2, -0.95], [0.7, -1.55]], 0.2, 0.06));
+      const wm = addMesh(body, wingG, M.wing, 0, 0.78, 0); wm.scale.x = sx;
+      // vertical winglets
+      const wl = cacheGeo('awacs_winglet', () => finGeometry([[-0.4, 0.0], [-1.2, 0.0], [-1.25, 0.9], [-0.7, 0.9]], 0.08));
+      addMesh(body, wl, M.wing, sx * 7.15, 0.82, 0.1, 0, 0, -sx * 0.1);
+      for (let k = 0; k < 2; k++) {
+        const ex = sx * (3.0 + k * 2.35);
+        addCylZ(body, M.wing, 0.34, 0.38, 1.75, ex, 0.58, 1.05, 12);
+        addCylZ(body, M.inner, 0.27, 0.27, 0.1, ex, 0.58, 1.94, 12);
+        addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), M.white, ex, 0.58, 1.92, 0, 0, 0, 0.16, 0.16, 0.16);
+      }
+      // horizontal stabilizers + twin fins
+      const hs = cacheGeo('awacs_stab', () => planformGeometry([[0.42, -6.4], [2.8, -6.9], [2.7, -7.6], [0.42, -7.5]], 0.12, 0.04));
+      const hm = addMesh(body, hs, M.wing, 0, 0.86, 0); hm.scale.x = sx;
+      const fin = cacheGeo('awacs_fin', () => finGeometry([[-6.2, 0.7], [-7.8, 0.72], [-8.1, 2.15], [-7.05, 2.15]], 0.1));
+      addMesh(body, fin, M.wing, sx * 0.48, 0.4, 0, 0, 0, -sx * 0.12);
+    }
+    // rotodome on twin pylons
+    addMesh(body, cacheGeo('rotodome', () => new THREE.CylinderGeometry(2.45, 2.45, 0.36, 28)), M.wing, 0, 1.75, -0.2, 0, 0, 0, 1, 1, 1);
+    addMesh(body, cacheGeo('rotodomeCap', () => new THREE.CylinderGeometry(1.65, 2.45, 0.16, 28)), M.skin, 0, 1.97, -0.2);
+    for (const z of [0.65, -1.05]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 1.42, z, 0, 0, 0, 0.32, 0.55, 0.20);
+    // refuel probe / radome nose detail
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.dark, 0, 0.3, 7.65, 0, 0, 0, 0.2, 0.2, 0.35);
+    // landing gear sponsons
+    const gear = new THREE.Group(); body.add(gear);
+    for (const [x, z, len] of [[-1.05, 1.3, 1.15], [1.05, 1.3, 1.15], [0, 6.2, 1.05]]) {
+      addMesh(gear, cacheGeo('strut', () => new THREE.CylinderGeometry(0.045, 0.045, 1, 6)), M.strut, x, -len * 0.5, z, 0, 0, 0, 2.2, len, 2.2);
+      addMesh(gear, cacheGeo('wheelBig', () => { const g = new THREE.CylinderGeometry(0.32, 0.32, 0.3, 14); g.rotateZ(Math.PI / 2); return g; }), M.tire, x - 0.2, -len, z); addMesh(gear, cacheGeo('wheelBig', () => { const g = new THREE.CylinderGeometry(0.32, 0.32, 0.3, 14); g.rotateZ(Math.PI / 2); return g; }), M.tire, x + 0.2, -len, z);
+    }
+    addDecal(body, M, AIRCRAFT.e7.faction === 'east' ? 'east' : 'west', 4.2, 0.99, 0.45, 1.35); addDecal(body, M, AIRCRAFT.e7.faction === 'east' ? 'east' : 'west', -4.2, 0.99, 0.45, 1.35);
+    return gear;
+  }
+
+  const BUILDERS = { j20: buildJ20, j35: buildJ35, f47: buildF47, f35: buildF35, f22: buildF22, fa18e: buildFA18, j16: buildJ16, j10c: buildJ10, gj11: buildGJ11, mq28: buildMQ28, e7: buildAWACS };
+
+  const AircraftModels = {
+    AIRCRAFT, LIST: AIRCRAFT_LIST, PLAYER_IDS,
+    get(id) { return AIRCRAFT[id] || AIRCRAFT.j20; },
+    make(id) {
+      const A = AIRCRAFT[id] || AIRCRAFT.j20; const M = getMats(A.model);
+      const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+      const builder = BUILDERS[A.model] || buildJ20;
+      let ret;
+      try { ret = builder(M, root, body) || {}; } catch (e) { console.error('aircraft build failed', id, e); ret = {}; }
+      // afterburner flames (anchored at tail; existing updateJet animates exhausts)
+      const afterMat = new THREE.MeshBasicMaterial({ color: 0xffb15c, toneMapped: false, transparent: true, opacity: 0.78 });
+      const afterMat2 = afterMat.clone(); const exhausts = [];
+      if (!A.drone && A.id !== 'e7' && A.id !== 'kj500') {
+        const xo = (A.model === 'f35' || A.model === 'j10c') ? [0] : [-0.5, 0.5];
+        const zTail = { j20: -5.85, j35: -5.45, f47: -5.02, f35: -5.36, f22: -4.62, fa18e: -5.18, j16: -5.48, j10c: -5.38 }[A.model] || -5.7;
+        for (let i = 0; i < xo.length; i++) {
+          const mm = i === 0 ? afterMat : afterMat2;
+          const fl = addMesh(body, cacheGeo('flame', () => new THREE.SphereGeometry(1, 10, 8)), mm, (A.model === 'f47' ? xo[i] * 1.1 : xo[i]), A.model === 'f47' ? -0.04 : 0.0, zTail, 0, 0, 0, A.model === 'f35' || A.model === 'j10c' ? 0.36 : 0.31, A.model === 'f35' || A.model === 'j10c' ? 0.36 : 0.31, 0.95);
+          exhausts.push({ mesh: fl, mat: mm });
+        }
+      }
+      const gear = ret.gear !== undefined ? ret.gear : (body.children.find(o => o.isGroup && o.children.length >= 6 && o.position.y === 0) || null);
+      // tag every mesh for raycast damage
+      const meshes = []; root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true; o.userData.zone = 'chest'; meshes.push(o); } });
+      root.userData.aircraftId = id; root.userData.meshes = meshes;
+      return { root, body, exhausts, gear, meshes, aircraft: A, height: 1.2 };
+    }
+  };
+
+  BP.AIRCRAFT = AIRCRAFT; BP.AIRCRAFT_LIST = AIRCRAFT_LIST; BP.AircraftModels = AircraftModels;
+})();

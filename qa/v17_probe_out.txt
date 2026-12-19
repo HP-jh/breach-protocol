@@ -1,0 +1,310 @@
+{
+ "boot": {
+  "errs": [],
+  "bounds": {
+   "minX": -240,
+   "maxX": 360,
+   "minZ": -240,
+   "maxZ": 300
+  },
+  "chunks": {
+   "loaded": 7,
+   "total": 19,
+   "outerLoaded": 2,
+   "outerTotal": 14,
+   "built": 0,
+   "lastBuildMs": 0
+  },
+  "merge": {
+   "mergedDraws": 89,
+   "sourceMeshes": 2503,
+   "savedCalls": 2414,
+   "chunks": 7
+  },
+  "nav": {
+   "cols": 400,
+   "rows": 360
+  },
+  "islands": [
+   [
+    "northwatch",
+    228,
+    128,
+    "198.1",
+    "115.8"
+   ],
+   [
+    "eastgate",
+    302,
+    18,
+    "278.6",
+    "17.0"
+   ],
+   [
+    "tempest",
+    112,
+    232,
+    "98.4",
+    "212.3"
+   ],
+   [
+    "southsand",
+    -146,
+    -150,
+    "-126.4",
+    "-135.5"
+   ],
+   [
+    "westreef",
+    -152,
+    162,
+    "-128.5",
+    "143.8"
+   ]
+  ]
+ },
+ "start": {
+  "mode": "playing",
+  "pos": [
+   "0.0",
+   "0.00",
+   "-37.0"
+  ],
+  "chunks": {
+   "loaded": 6,
+   "total": 19,
+   "outerLoaded": 1,
+   "outerTotal": 14,
+   "built": 0,
+   "lastBuildMs": 0
+  },
+  "sceneKids": 275,
+  "mem": 28
+ },
+ "northwatch": {
+  "tp": {
+   "x": 228.75,
+   "y": 3.43,
+   "z": 128.25
+  },
+  "onLand": false,
+  "h": 3.4,
+  "landH": 0.62,
+  "chunks": {
+   "loaded": 8,
+   "total": 19,
+   "outerLoaded": 6,
+   "outerTotal": 14,
+   "built": 5,
+   "lastBuildMs": 0.7
+  },
+  "discovered": [
+   "northwatch"
+  ],
+  "sceneKids": 277,
+  "mem": 28,
+  "after": {
+   "pos": [
+    "228.8",
+    "3.40",
+    "128.3"
+   ],
+   "onLand": false,
+   "chunks": {
+    "loaded": 8,
+    "total": 19,
+    "outerLoaded": 6,
+    "outerTotal": 14,
+    "built": 5,
+    "lastBuildMs": 0.7
+   },
+   "errs": []
+  }
+ },
+ "eastgate": {
+  "tp": {
+   "x": 302.25,
+   "y": 2.43,
+   "z": 18.75
+  },
+  "onLand": false,
+  "h": 2.4,
+  "landH": 0.62,
+  "chunks": {
+   "loaded": 8,
+   "total": 19,
+   "outerLoaded": 7,
+   "outerTotal": 14,
+   "built": 2,
+   "lastBuildMs": 0.1
+  },
+  "discovered": [
+   "northwatch",
+   "eastgate"
+  ],
+  "sceneKids": 277,
+  "mem": 28,
+  "after": {
+   "pos": [
+    "302.3",
+    "2.40",
+    "18.8"
+   ],
+   "onLand": false,
+   "chunks": {
+    "loaded": 8,
+    "total": 19,
+    "outerLoaded": 7,
+    "outerTotal": 14,
+    "built": 2,
+    "lastBuildMs": 0.1
+   },
+   "errs": []
+  }
+ },
+ "tempest": {
+  "tp": {
+   "x": 111.75,
+   "y": 3.03,
+   "z": 231.75
+  },
+  "onLand": false,
+  "h": 3,
+  "landH": 0.62,
+  "chunks": {
+   "loaded": 5,
+   "total": 19,
+   "outerLoaded": 5,
+   "outerTotal": 14,
+   "built": 2,
+   "lastBuildMs": 0.2
+  },
+  "discovered": [
+   "northwatch",
+   "eastgate",
+   "tempest"
+  ],
+  "sceneKids": 274,
+  "mem": 28,
+  "after": {
+   "pos": [
+    "111.8",
+    "3.00",
+    "231.8"
+   ],
+   "onLand": false,
+   "chunks": {
+    "loaded": 5,
+    "total": 19,
+    "outerLoaded": 5,
+    "outerTotal": 14,
+    "built": 2,
+    "lastBuildMs": 0.2
+   },
+   "errs": []
+  }
+ },
+ "southsand": {
+  "tp": {
+   "x": -146.25,
+   "y": 2.53,
+   "z": -149.25
+  },
+  "onLand": false,
+  "h": 2.5,
+  "landH": 0.62,
+  "chunks": {
+   "loaded": 2,
+   "total": 19,
+   "outerLoaded": 1,
+   "outerTotal": 14,
+   "built": 1,
+   "lastBuildMs": 1.8
+  },
+  "discovered": [
+   "northwatch",
+   "eastgate",
+   "tempest",
+   "southsand"
+  ],
+  "sceneKids": 272,
+  "mem": 28,
+  "after": {
+   "pos": [
+    "-146.3",
+    "2.50",
+    "-149.3"
+   ],
+   "onLand": false,
+   "chunks": {
+    "loaded": 2,
+    "total": 19,
+    "outerLoaded": 1,
+    "outerTotal": 14,
+    "built": 1,
+    "lastBuildMs": 1.8
+   },
+   "errs": []
+  }
+ },
+ "westreef": {
+  "tp": {
+   "x": -152.25,
+   "y": 3.23,
+   "z": 162.75
+  },
+  "onLand": false,
+  "h": 3.2,
+  "landH": 0.62,
+  "chunks": {
+   "loaded": 5,
+   "total": 19,
+   "outerLoaded": 4,
+   "outerTotal": 14,
+   "built": 4,
+   "lastBuildMs": 0.1
+  },
+  "discovered": [
+   "northwatch",
+   "eastgate",
+   "tempest",
+   "southsand",
+   "westreef"
+  ],
+  "sceneKids": 275,
+  "mem": 28,
+  "after": {
+   "pos": [
+    "-152.3",
+    "3.20",
+    "162.8"
+   ],
+   "onLand": false,
+   "chunks": {
+    "loaded": 5,
+    "total": 19,
+    "outerLoaded": 4,
+    "outerTotal": 14,
+    "built": 4,
+    "lastBuildMs": 0.1
+   },
+   "errs": []
+  }
+ },
+ "back": {
+  "chunks": {
+   "loaded": 5,
+   "total": 19,
+   "outerLoaded": 1,
+   "outerTotal": 14,
+   "built": 0,
+   "lastBuildMs": 0.1
+  },
+  "pos": [
+   "-20.3",
+   "0.00",
+   "-20.3"
+  ],
+  "errs": []
+ }
+}

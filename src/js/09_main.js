@@ -147,6 +147,8 @@
   }
   function leaveMission() {
     exitLock(); showLockPrompt(false); Input.clear(); G.timeScale = 1;
+    if (BP.AirWar && BP.AirWar.active) { try { BP.AirWar.abort(); } catch (e) { recordError(e); } }
+    G.airWarActive = false; G.airWar = false;
     BP.uiScope && BP.uiScope(false); BP.setHudVisible(false);
     try { BP.Director.reset(); } catch (e) { recordError(e); }
     if (BP.JointOps && BP.JointOps.resetForMission) BP.JointOps.resetForMission();
@@ -236,6 +238,22 @@
   function applyLook() {
     const p = G.player; if (!p || p.dead) return;
     const s = settings(); const sens = (s.sensitivity || 1) * 0.0022;
+    const v = p.vehicleRef;
+    if (v && v.type === 'jet') {
+      const A = v.aircraft || (BP.AIRCRAFT ? BP.AIRCRAFT.j20 : null); if (!A) return;
+      if (v.airState === 'ground' || v.airState === 'rollout' || v.airState === 'landing') {
+        // on the ground / under ILS the nose-wheel steering and autopilot own yaw; mouse only trims pitch
+        p.yaw -= Input.mouseDX * sens * 0.12;
+        p.pitch = clamp(p.pitch - Input.mouseDY * sens * (s.invertY ? -1 : 1) * 0.35, -0.08, 0.55);
+        return;
+      }
+      // gun bursts temporarily degrade aiming precision; fixed stability table limits pitch authority
+      const k = 1 + clamp(v.stabPenalty || 0, 0, 1) * 0.75;
+      p.yaw -= Input.mouseDX * sens * k;
+      p.pitch -= Input.mouseDY * sens * k * (s.invertY ? -1 : 1);
+      p.pitch = clamp(p.pitch, -A.pitchLimit, A.pitchLimit);
+      return;
+    }
     p.yaw -= Input.mouseDX * sens;
     p.pitch -= Input.mouseDY * sens * (s.invertY ? -1 : 1);
     p.pitch = clamp(p.pitch, -1.45, 1.45);
@@ -324,6 +342,7 @@
       G.runTime += dtReal;
       if (BP.WorldChunks && G.player) BP.WorldChunks.update(G.player.pos, dtReal, false);
       if (G.player) G.player.update(dtReal);
+      if (G.airWarActive && BP.AirWar) { BP.AirWar.update(dtReal); if (G.mode !== 'playing') { renderWorld(); Input.endFrame(); return; } }
       BP.Director.update(dtReal);
       if (BP.JointOps && BP.JointOps.update) BP.JointOps.update(dtReal);
       FX.update(dtReal);
@@ -340,6 +359,7 @@
       const dt = dtReal * 0.15; G.runTime += dt;
       if (BP.WorldChunks && G.player) BP.WorldChunks.update(G.player.pos, dtReal, false);
       if (G.player) G.player.update(dt);
+      if (G.airWarActive && BP.AirWar) { BP.AirWar.update(dt); if (G.mode !== 'tactical' && G.mode !== 'command' && G.mode !== 'playing') { renderWorld(); Input.endFrame(); return; } }
       BP.Director.update(dt);
       if (BP.JointOps && BP.JointOps.update) BP.JointOps.update(dt);
       FX.update(dt);
@@ -603,7 +623,7 @@
     } catch (err) { view.failing = true; recordError(err); showFatal(err); }
   }
 
-  BP.exitLock = exitLock; BP.requestLock = requestLock; BP.launchFromDeploy = launchFromDeploy; BP.resumeFromPause = resumeFromPause;
+  BP.exitLock = exitLock; BP.requestLock = requestLock; BP.launchFromDeploy = launchFromDeploy; BP.resumeFromPause = resumeFromPause; BP.startPlaying = startPlaying; BP.showLockPrompt = showLockPrompt;
   BP.restartMission = restartMission; BP.retryMission = retryMission; BP.quitToHub = quitToHub; BP.quitToMenu = quitToMenu; BP.openPause = openPause;
   BP.launchPatrol = launchPatrol;
 

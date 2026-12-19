@@ -1386,3 +1386,6 @@ body.decision-on #decisionCard { right: 22px; }
 .d-slot-grid { max-height: 290px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(86,220,226,.4) transparent; }
 .doc-group label b { color: var(--amber); font-weight: 600; }
 .cmd-side-box .doc-btn b { font-family: var(--body); }
+
+/* v0.18 pure-aircraft HUD: hide on-foot weapon/vitals/squad panels while flying a jet */
+#hud.jet-hud .hud-bottom-left, #hud.jet-hud .hud-bottom-center, #hud.jet-hud .hud-bottom-right, #hud.jet-hud .squad-order, #hud.jet-hud #fragoTicker { display: none !important; }

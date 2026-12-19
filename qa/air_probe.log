@@ -1,0 +1,48 @@
+{'ok': True, 'mission': 'tidal', 'operator': 'assault'}
+adv 0 True
+adv 1 True
+adv 2 True
+adv 3 True
+stage {'si': 4, 'type': 'airclear', 'airs': [['「秃鹫」武直 · 雨林一号', 296, '140.4', '64.3'], ['「秃鹫」武直 · 雨林二号', 296, '137.3', '93.0'], ['「海东青」攻击机 · 雨林三号', 241, '149.2', '76.0'], ['「海东青」攻击机 · 雨林四号', 241, '121.7', '106.7']], 'veh': [{'type': 'tank', 'name': 'M1「铁砧」主战坦克', 'alive': True, 'x': 25, 'y': 0, 'z': 37, 'hp': 950}, {'type': 'heli', 'name': '直-9「海鹞」武装直升机', 'alive': True, 'x': -25, 'y': 0.1, 'z': 35.5, 'hp': 400}, {'type': 'boat', 'name': '「海燕」巡逻快艇', 'alive': True, 'x': 65.2, 'y': -0.5, 'z': 17, 'hp': 460}, {'type': 'jet', 'name': '歼-20「威龙」隐身战斗机', 'alive': True, 'x': -26, 'y': 0, 'z': -33.5, 'hp': 560}, {'type': 'heli', 'name': '直-9「雨林」武装直升机', 'alive': True, 'x': 128, 'y': 0.1, 'z': 76, 'hp': 400}], 'pos': [99.75, 72]}
+board {'bi': 4, 'ok': True}
+in {'veh': 'heli', 'ammo': 350, 'air': ['「秃鹫」武直 · 雨林一号', '「秃鹫」武直 · 雨林二号', '「海东青」攻击机 · 雨林三号', '「海东青」攻击机 · 雨林四号']}
+0 {'air': 4, 'tgt': '「秃鹫」武直 · 雨林一号', 'd': 23.8, 'err': 28, 'tv': [0, 0, 0], 'tpos': [142.2, 16, 64.6], 'lead': [142.2, 16, 64.6], 'vpos': [128, 0.8, 76], 'yaw': -1.12, 'pitch': 0.26, 'want': [-0.89, 0.7], 'thp': 296, 'vhp': 364, 'vammo': 350, 'scd': 0, 'flares': 3, 'fired': None, 'hp': 89, 'shots': 0, 'rockets': 6}
+20 {'air': 4, 'tgt': '「秃鹫」武直 · 雨林一号', 'd': 22.4, 'err': 0, 'tv': [-7.4, 8.7, -2], 'tpos': [135.5, 28.5, 55.3], 'lead': [134.5, 29.7, 55.1], 'vpos': [128, 25, 76], 'yaw': -0.3, 'pitch': 0.24, 'want': [-0.3, 0.24], 'thp': 15, 'vhp': 314, 'vammo': 322, 'scd': 0, 'flares': 3, 'fired': None, 'hp': 83, 'shots': 28, 'rockets': 5}
+40 {'air': 3, 'tgt': '「秃鹫」武直 · 雨林二号', 'd': 24.9, 'err': 0, 'tv': [-4, 1.5, -9], 'tpos': [107.2, 42.3, 87.3], 'lead': [106.7, 42.5, 86], 'vpos': [128, 34.6, 76], 'yaw': 2.01, 'pitch': 0.32, 'want': [2.01, 0.32], 'thp': 296, 'vhp': 269, 'vammo': 301, 'scd': 0, 'flares': 2, 'fired': None, 'hp': 77, 'shots': 49, 'rockets': 18}
+60 {'air': 3, 'tgt': '「秃鹫」武直 · 雨林二号', 'd': 22.9, 'err': 0, 'tv': [6.3, 0.1, -6.3], 'tpos': [112.6, 43.9, 61.9], 'lead': [113.4, 43.9, 61], 'vpos': [128, 34.7, 76], 'yaw': 0.77, 'pitch': 0.41, 'want': [0.77, 0.41], 'thp': 91, 'vhp': 228, 'vammo': 272, 'scd': 0, 'flares': 2, 'fired': None, 'hp': 72, 'shots': 78, 'rockets': 17}
+80 {'air': 3, 'tgt': '「秃鹫」武直 · 雨林二号', 'd': 21.8, 'err': 0, 'tv': [8.1, 0, 2.1], 'tpos': [132.8, 44, 56.9], 'lead': [133.8, 44, 57.2], 'vpos': [128, 34.7, 76], 'yaw': -0.3, 'pitch': 0.43, 'want': [-0.3, 0.43], 'thp': 33, 'vhp': 182, 'vammo': 246, 'scd': 0, 'flares': 2, 'fired': None, 'hp': 67, 'shots': 104, 'rockets': 8}
+100 {'air': 3, 'tgt': '「秃鹫」武直 · 雨林二号', 'd': 21.7, 'err': 0, 'tv': [2.9, 0, 7.8], 'tpos': [146.7, 44, 70.1], 'lead': [147, 44, 71.1], 'vpos': [128, 34.7, 76], 'yaw': -1.32, 'pitch': 0.44, 'want': [-1.32, 0.44], 'thp': 33, 'vhp': 158, 'vammo': 222, 'scd': 0, 'flares': 1, 'fired': None, 'hp': 82, 'shots': 128, 'rockets': 13}
+120 {'air': 3, 'tgt': '「秃鹫」武直 · 雨林二号', 'd': 22.6, 'err': 0, 'tv': [-5.2, 0, 7.1], 'tpos': [143.5, 44, 89.6], 'lead': [142.8, 44, 90.6], 'vpos': [128, 34.7, 76], 'yaw': -2.35, 'pitch': 0.42, 'want': [-2.35, 0.42], 'thp': 33, 'vhp': 129, 'vammo': 198, 'scd': 0, 'flares': 1, 'fired': None, 'hp': 78, 'shots': 152, 'rockets': 12}
+140 {'air': 2, 'tgt': '「海东青」攻击机 · 雨林四号', 'd': 59.5, 'err': 23.1, 'tv': [-9.2, 0, 29.4], 'tpos': [73.5, 52, 59.6], 'lead': [70.3, 52, 69.8], 'vpos': [128, 34.7, 76], 'yaw': 1.87, 'pitch': 0.29, 'want': [1.46, 0.29], 'thp': 241, 'vhp': 112, 'vammo': 177, 'scd': 0, 'flares': 0, 'fired': None, 'hp': 76, 'shots': 173, 'rockets': 14}
+160 {'air': 2, 'tgt': '「海东青」攻击机 · 雨林四号', 'd': 56.9, 'err': 0, 'tv': [26.5, 0, 12.4], 'tpos': [104.8, 52, 125], 'lead': [113.5, 52, 129.1], 'vpos': [128, 34.7, 76], 'yaw': 2.87, 'pitch': 0.3, 'want': [2.87, 0.3], 'thp': 225, 'vhp': 79, 'vammo': 151, 'scd': 0, 'flares': 0, 'fired': None, 'hp': 72, 'shots': 199, 'rockets': 14}
+180 {'air': 2, 'tgt': '「海东青」攻击机 · 雨林四号', 'd': 53.8, 'err': 0, 'tv': [15, 0, -23.2], 'tpos': [170.5, 52, 104], 'lead': [175.1, 52, 96.8], 'vpos': [128, 34.7, 76], 'yaw': -1.99, 'pitch': 0.32, 'want': [-1.99, 0.32], 'thp': 199, 'vhp': 67, 'vammo': 124, 'scd': 0, 'flares': 0, 'fired': None, 'hp': 71, 'shots': 226, 'rockets': 11}
+200 {'air': 2, 'tgt': '「海东青」攻击机 · 雨林四号', 'd': 51, 'err': 0, 'tv': [-16.4, 0, -20.2], 'tpos': [165.4, 52, 45.9], 'lead': [160.6, 52, 40], 'vpos': [128, 34.7, 76], 'yaw': -0.74, 'pitch': 0.34, 'want': [-0.74, 0.34], 'thp': 150, 'vhp': 51, 'vammo': 100, 'scd': 0, 'flares': 0, 'fired': None, 'hp': 69, 'shots': 250, 'rockets': 16}
+220 {'air': 2, 'tgt': '「海东青」攻击机 · 雨林四号', 'd': 48.5, 'err': 0, 'tv': [-20.5, 0, 13.5], 'tpos': [102.7, 52, 38.4], 'lead': [97, 52, 42.2], 'vpos': [128, 34.7, 76], 'yaw': 0.74, 'pitch': 0.36, 'want': [0.74, 0.36], 'thp': 73, 'vhp': 38, 'vammo': 73, 'scd': 0, 'flares': 0, 'fired': None, 'hp': 67, 'shots': 277, 'rockets': 17}
+240 {'air': 2, 'tgt': '「海东青」攻击机 · 雨林四号', 'd': 47.1, 'err': 0, 'tv': [12.6, 0, 20.1], 'tpos': [91.6, 52, 100.4], 'lead': [95, 52, 105.9], 'vpos': [128, 34.7, 76], 'yaw': 2.31, 'pitch': 0.37, 'want': [2.31, 0.37], 'thp': 41, 'vhp': 14, 'vammo': 44, 'scd': 0, 'flares': 0, 'fired': None, 'hp': 64, 'shots': 306, 'rockets': 15}
+Traceback (most recent call last):
+  File "/home/user/Doubao/chats/38460664062780162/qa/air_probe.py", line 60, in <module>
+    r = pg.evaluate("window.__air.step(0.1)")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python3.12/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 16843, in evaluate
+    self._sync(
+  File "/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 111, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/_page.py", line 476, in evaluate
+    return await self._main_frame.evaluate(expression, arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 346, in evaluate
+    await self._channel.send(
+  File "/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 78, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python3.12/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 636, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'pos')
+    at eval (eval at evaluate (:370:30), <anonymous>:10:47)
+    at Array.sort (<anonymous>)
+    at B.step (eval at evaluate (:370:30), <anonymous>:10:14)
+    at eval (eval at evaluate (:370:30), <anonymous>:1:14)
+    at eval (<anonymous>)
+    at UtilityScript.evaluate (<anonymous>:370:30)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)

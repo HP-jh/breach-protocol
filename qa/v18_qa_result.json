@@ -1,0 +1,127 @@
+{
+ "version_0_18_0": {
+  "ok": true,
+  "v": "0.18.0"
+ },
+ "boot_no_errors": {
+  "ok": true
+ },
+ "aircraft_table_12": {
+  "ok": true,
+  "v": 12
+ },
+ "menu_airwing_entry": {
+  "ok": true
+ },
+ "hub_airwing_roster_research": {
+  "ok": true,
+  "v": {
+   "start": 1,
+   "sel": 1,
+   "res": 8
+  }
+ },
+ "research_wingman_satEW_j10c": {
+  "ok": true,
+  "v": {
+   "w": true,
+   "e": true,
+   "j": true,
+   "parts": 185
+  }
+ },
+ "runway_roll_takeoff_and_wingmen": {
+  "ok": true,
+  "v": {
+   "s0": {
+    "ok": true,
+    "st": "ground",
+    "z": -58.6,
+    "wm": 2
+   },
+   "s1": {
+    "st": "air",
+    "spd": 41.1,
+    "y": 7.5
+   },
+   "e": []
+  }
+ },
+ "wave1_enemy_spawn_bvr_fire_kill_clear": {
+  "ok": true,
+  "v": {
+   "n0": 2,
+   "bvr": 5,
+   "ws": "clear",
+   "kills": 2,
+   "wm": 2,
+   "errs": []
+  }
+ },
+ "six_waves_win_S_result_saved": {
+  "ok": true,
+  "v": {
+   "mode": "results",
+   "active": false,
+   "win": true,
+   "rating": "S",
+   "kills": 23,
+   "xp": 755,
+   "parts": 205,
+   "hull": 94,
+   "overlay": "空战结算 // AIR SUPREMACY AFTER-ACTION\n制空权达成",
+   "errs": []
+  }
+ },
+ "save_export_import_backup_legacy_v017": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "a": {
+    "lv": 6,
+    "comp": 3,
+    "squad": 18,
+    "sorties": 1,
+    "kills": 23
+   },
+   "lr": true,
+   "l": {
+    "lv": 6,
+    "comp": 3,
+    "squad": 18,
+    "air": true
+   },
+   "fmt": "breach-protocol-save",
+   "bk": true
+  }
+ },
+ "settings_save_tab_and_hub_airwing_tab": {
+  "ok": true,
+  "v": {
+   "tabs": [
+    "controls",
+    "access",
+    "save"
+   ],
+   "has": true,
+   "airTab": true
+  }
+ },
+ "campaign_aegis_jet_runway_takeoff": {
+  "ok": true,
+  "v": {
+   "r": true,
+   "jz": -58.6,
+   "ok": true,
+   "st": "air",
+   "spd": 42.4,
+   "errs": []
+  }
+ },
+ "errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "fails": [],
+ "pass": true
+}

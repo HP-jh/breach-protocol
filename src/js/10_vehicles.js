@@ -28,6 +28,9 @@
   const STYLE_TANK = { cloth: 0x35525a, armor: 0x18262b, accent: 0x55dfe6, visor: 0x7df3ff, gunAccent: 0x55dfe6 };
   const STYLE_HELI = { cloth: 0x2c4a55, armor: 0x142229, accent: 0x5fe6ea, visor: 0x8ff7ff, gunAccent: 0x5fe6ea };
   const STYLE_BOAT = { cloth: 0x2c4a52, armor: 0x14242a, accent: 0x5fe6ea, visor: 0x8ff7ff, gunAccent: 0x5fe6ea };
+  // Fixed AEGIS runway: starts at the north apron (-26,-43.5) and runs 132 m north to -176 m.
+  const RUNWAY = { x: -26, zStart: -58, zEnd: -176, width: 8.2, groundY: 0.10, yaw: Math.PI };
+  BP.RUNWAY = RUNWAY;
 
   const VehicleSys = {
     promptEl: null, hudEl: null, lastBoardT: -99, seaToastT: -99,
@@ -88,58 +91,13 @@
       shadow.rotation.x = -Math.PI / 2; m.body.add(shadow); shadow.position.y = -1.9; // drops below fuselage; hidden at altitude by scale
       return { root: m.root, body: m.body, rotors: m.rotors, tailRotor: m.tailRotor, shadowLocal: shadow };
     },
-    makeJet() {
-      // v0.9 歼-20「威龙」 stealth fighter — twin-engine, canards, delta wings, canted twin tails.
+    makeJet(aircraftId) {
+      // v0.18: high-fidelity procedural aircraft (17_aircraft.js). Falls back to J-20.
+      const id = (BP.AIRCRAFT && BP.AIRCRAFT[aircraftId]) ? aircraftId : 'j20';
+      if (BP.AircraftModels) { const m = BP.AircraftModels.make(id); m.aircraftId = id; return m; }
       const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
-      const dark = mat(0x2a363e, 0.58, 0.42), panel = mat(0x3b4b55, 0.5, 0.46), deep = mat(0x1d2830, 0.35, 0.6), steel = mat(0x9aa6ac, 0.8, 0.3);
-      const iff = mat(0x2b6c74, 0.45, 0.4, 0x1d8d99, 0.4);
-      const canopy = mat(0x0a1e28, 0.25, 0.14, 0x1c8fa3, 0.85);
-      const glow = new THREE.MeshBasicMaterial({ color: 0x8ff7ff, toneMapped: false });
-      const afterMat = new THREE.MeshBasicMaterial({ color: 0xffb15c, toneMapped: false, transparent: true, opacity: 0.78 });
-      const afterMat2 = afterMat.clone();
-      // fuselage + chined nose
-      part(body, GEO.box, dark, 1.55, 0.62, 6.6, 0, 0, -0.35);
-      part(body, GEO.box, panel, 1.08, 0.34, 2.8, 0, 0.32, -0.9);
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.66, 3.2, 4), panel);
-      nose.rotation.x = Math.PI / 2; nose.rotation.y = Math.PI / 4; nose.position.set(0, -0.02, 4.55); nose.scale.set(1.05, 1.0, 0.68); body.add(nose);
-      // canopy + cockpit spine
-      part(body, GEO.sph, canopy, 0.5, 0.36, 1.05, 0, 0.36, 2.35);
-      part(body, GEO.box, deep, 0.3, 0.12, 1.9, 0, 0.53, 0.8);
-      // delta wings (swept, with cyan IFF leading-edge strips)
-      const wl = part(body, GEO.box, panel, 4.6, 0.085, 2.55, -2.6, -0.02, -1.7, 0, 0.52, 0);
-      const wr = part(body, GEO.box, panel, 4.6, 0.085, 2.55, 2.6, -0.02, -1.7, 0, -0.52, 0);
-      part(body, GEO.box, iff, 4.3, 0.03, 0.14, -2.48, 0.04, -1.05, 0, 0.52, 0);
-      part(body, GEO.box, iff, 4.3, 0.03, 0.14, 2.48, 0.04, -1.05, 0, -0.52, 0);
-      part(body, GEO.box, deep, 0.85, 0.07, 1.2, -4.35, 0.0, -2.55, 0, 0.52, 0); part(body, GEO.box, deep, 0.85, 0.07, 1.2, 4.35, 0.0, -2.55, 0, -0.52, 0);
-      // canards
-      for (const sx of [-1, 1]) {
-        part(body, GEO.box, panel, 1.55, 0.06, 0.85, sx * 1.28, 0.16, 2.7, 0, sx * 0.38, 0);
-        part(body, GEO.box, iff, 1.45, 0.03, 0.09, sx * 1.28, 0.195, 2.94, 0, sx * 0.38, 0);
-        // intakes
-        part(body, GEO.box, deep, 0.52, 0.48, 1.5, sx * 0.86, -0.12, 0.65);
-        part(body, GEO.box, steel, 0.46, 0.36, 0.08, sx * 0.86, -0.12, 1.42);
-        // canted twin vertical tails
-        part(body, GEO.box, panel, 0.1, 1.75, 1.45, sx * 1.08, 1.0, -3.0, 0, 0, sx * -0.24);
-        part(body, GEO.box, iff, 0.115, 0.16, 1.35, sx * 1.27, 1.82, -3.0, 0, 0, sx * -0.24);
-        // under-wing missile pylons
-        part(body, GEO.box, deep, 0.14, 0.22, 1.25, sx * 2.35, -0.16, -1.55, 0, sx * 0.52, 0);
-        part(body, GEO.cyl, steel, 0.055, 1.35, 0.055, sx * 2.42, -0.3, -1.5, Math.PI / 2, 0, 0);
-        // twin engines / nozzles
-        part(body, GEO.cyl, deep, 0.43, 2.1, 0.43, sx * 0.46, 0.0, -4.1, Math.PI / 2, 0, 0);
-        part(body, GEO.cyl, steel, 0.38, 0.34, 0.38, sx * 0.46, 0.0, -5.17, Math.PI / 2, 0, 0);
-      }
-      // weapon-bay belly + IFF spine + nav lights
-      part(body, GEO.box, deep, 0.9, 0.05, 2.6, 0, -0.33, -0.4);
-      part(body, GEO.box, iff, 0.16, 0.035, 2.9, 0, 0.56, -1.1);
-      part(body, GEO.box, glow, 0.34, 0.05, 0.12, 0, 0.42, -2.8);
-      part(body, GEO.sph, new THREE.MeshBasicMaterial({ color: 0xff5a4a, toneMapped: false }), 0.1, 0.08, 0.1, -2.05, 0.08, -1.9);
-      part(body, GEO.sph, new THREE.MeshBasicMaterial({ color: 0x63ff9a, toneMapped: false }), 0.1, 0.08, 0.1, 2.05, 0.08, -1.9);
-      // afterburner flames (flicker with throttle in updateJet)
-      const exL = part(body, GEO.sph, afterMat, 0.32, 0.32, 0.95, -0.46, 0, -5.42);
-      const exR = part(body, GEO.sph, afterMat2, 0.32, 0.32, 0.95, 0.46, 0, -5.42);
-      body.scale.setScalar(1.05);
-      root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-      return { root, body, rotors: [], exhausts: [{ mesh: exL, mat: afterMat }, { mesh: exR, mat: afterMat2 }] };
+      part(body, GEO.box, mat(0x3b4b55, 0.5, 0.46), 1.4, 0.5, 6.2, 0, 0, 0);
+      return { root, body, rotors: [], exhausts: [], gear: null };
     },
     makeBoat() {
       const m = BP.createBoatMesh(STYLE_BOAT);
@@ -158,20 +116,28 @@
 
     addVehicle(type, cfg) {
       let m, name, maxHp, armor, radius;
+      const acId = (type === 'jet') ? ((cfg.aircraft && BP.AIRCRAFT && BP.AIRCRAFT[cfg.aircraft]) ? cfg.aircraft : 'j20') : null;
+      const AC = acId ? BP.AIRCRAFT[acId] : null;
       if (type === 'tank') { m = this.makeTank(); name = 'M1「铁砧」主战坦克'; maxHp = 950; armor = 0.6; radius = 2.5; }
       else if (type === 'heli') { m = this.makeHeli(); name = '直-9「海鹞」武装直升机'; maxHp = 400; armor = 0.32; radius = 2.5; }
-      else if (type === 'jet') { m = this.makeJet(); name = '歼-20「威龙」隐身战斗机'; maxHp = 560; armor = 0.3; radius = 3.3; }
+      else if (type === 'jet') { m = this.makeJet(acId); name = AC.name; maxHp = AC.hp; armor = AC.armor; radius = 3.3; }
       else { m = this.makeBoat(); name = '「海燕」巡逻快艇'; maxHp = 460; armor = 0.42; radius = 2.6; }
       if (cfg.name) name = cfg.name; if (cfg.maxHp) maxHp = cfg.maxHp;
+      const jetGroundY = (RUNWAY.groundY + (AC ? AC.clearance : 1.2));
+      const jetStartY = (type === 'jet') ? (cfg.y != null && cfg.airborne ? cfg.y : jetGroundY) : (cfg.y != null ? cfg.y : 0);
       const v = {
         id: BP.uid('veh'), type, name, root: m.root, turret: m.turret || null, barrel: m.barrel || null, barrelBaseZ: m.barrelBaseZ || 3.05,
         wheels: m.wheels || [], rotors: m.rotors || [], tailRotor: m.tailRotor || null, wake: m.wake || null, shadowLocal: m.shadowLocal || null,
-        pos: new THREE.Vector3(cfg.x, cfg.y != null ? cfg.y : 0, cfg.z), yaw: cfg.yaw || 0, roll: 0, pitch: 0,
+        pos: new THREE.Vector3(cfg.x, jetStartY, cfg.z), yaw: cfg.yaw || 0, roll: 0, pitch: 0,
         hp: maxHp, maxHp, armor, radius, alive: true, occupied: false, speedCur: 0, velX: 0, velZ: 0, velY: 0,
-        fireCd: 0, secondaryCd: 0, wvrCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'jet' ? 480 : type === 'boat' ? 520 : 0, shots: 0,
-        secAmmo: type === 'jet' ? 6 : 0, wvrAmmo: type === 'jet' ? 4 : 0, exhausts: m.exhausts || [],
+        fireCd: 0, secondaryCd: 0, wvrCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'jet' ? AC.gun.ammo : type === 'boat' ? 520 : 0, shots: 0,
+        secAmmo: type === 'jet' ? AC.bvr.count : 0, wvrAmmo: type === 'jet' ? AC.wvr.count : 0, exhausts: m.exhausts || [],
         recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99,
-        flares: type === 'jet' ? 8 : 3, flareCd: 0, flareT: 0, lockWarn: false
+        flares: type === 'jet' ? AC.flares : 3, flareCd: 0, flareT: 0, lockWarn: false,
+        // v0.18 realistic airfield lifecycle + fixed table
+        aircraftId: acId, aircraft: AC, airState: type === 'jet' ? (cfg.airState || (cfg.airborne ? 'air' : 'ground')) : null,
+        gear: m.gear || null, throttle: type === 'jet' ? 0 : 0, groundY: jetGroundY,
+        recoilP: 0, recoilY: 0, stabPenalty: 0, landing: null, wingmanCd: 0, _prevCamYaw: null
       };
       m.root.position.copy(v.pos); m.root.rotation.order = 'YXZ'; m.root.rotation.y = v.yaw;
       m.root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
@@ -190,8 +156,9 @@
       this.addVehicle('heli', { x: -25, y: 0.12, z: 35.5, yaw: 1.15 });
       // Berth B on the east pier (outer side of the pier head)
       this.addVehicle('boat', { x: 65.2, y: -0.58, z: 17, yaw: Math.PI / 2 });
-      // v0.9: J-20 stealth fighter parked hot at AEGIS airbase (northwest pad)
-      this.addVehicle('jet', { x: -26.0, y: 0, z: -33.5, yaw: 0.65 });
+      // v0.18: J-20 parks at AEGIS north apron facing the runway. It must taxi/take off
+      // with a real ground roll — no vertical teleport lift.
+      this.addVehicle('jet', { x: RUNWAY.x, z: RUNWAY.zStart - 0.6, yaw: RUNWAY.yaw, aircraft: 'j20' });
     },
 
     walkable(x, z) {
@@ -228,14 +195,24 @@
       p.yaw = v.yaw - Math.PI; p.pitch = 0; p.pos.copy(v.pos);
       p.onGround = v.type !== 'heli' && v.type !== 'jet';
       v.justBoarded = 0.28; v.speedCur = 0; v.velX = 0; v.velZ = 0; v.velY = 0; v.fireCd = Math.max(v.fireCd, 0.2); v.hudT = 0;
-      if (v.type === 'jet') { v.pos.y = Math.max(v.pos.y, 15); v.speedCur = 56; v.velX = Math.sin(v.yaw) * v.speedCur; v.velZ = Math.cos(v.yaw) * v.speedCur; v.velY = 2.5; v.roll = 0; v.pitch = 0; v._prevCamYaw = p.yaw; p.onGround = false; }
+      if (v.type === 'jet') {
+        // v0.18: keep the airframe exactly where it is parked. Ground state requires a real takeoff roll.
+        if (!v.airState) v.airState = (v.pos.y <= (v.aircraft ? v.aircraft.clearance : 1.2) + 0.6) ? 'ground' : 'air';
+        v.speedCur = 0; v.velX = 0; v.velZ = 0; v.velY = 0; v.roll = 0; v.pitch = 0; v._prevCamYaw = p.yaw; v.landing = null; v.throttle = 0;
+        p.onGround = (v.airState === 'ground' || v.airState === 'rollout');
+      }
       v.root.position.copy(v.pos); v.root.rotation.y = v.yaw;
       if (G.camera) { G.camera.fov = v.type === 'tank' ? 70 : v.type === 'heli' ? 76 : v.type === 'jet' ? 78 : 72; G.camera.updateProjectionMatrix(); }
       if (G.stats) G.stats.vehicleBoards = (G.stats.vehicleBoards || 0) + 1;
       this.current = v; this.lastBoardT = G.runTime;
       if (Input.justKeys) Input.justKeys.delete('KeyF');
       try { AudioSys.radio(); } catch (e) { }
-      BP.toast && BP.toast(v.type === 'jet' ? '歼-20 升空 · 左键 30mm 机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落' : `已登乘 ${v.name} · 按 F 离开`, 'good', v.type === 'jet' ? 3400 : 1900);
+      if (v.type === 'jet') {
+        const g = v.aircraft.gun, b = v.aircraft.bvr, w = v.aircraft.wvr;
+        BP.toast && BP.toast(p.onGround ? `${v.name} 停机坪就绪 · W 加油门沿跑道滑跑 · A/D 前轮转向 · 速度达 ${Math.round(v.aircraft.takeoff * 3.6)}km/h 后抬高机头拉起 · F 离机` : `${v.name} 飞行中 · 左键 ${g.name} · 右键 ${b.name} · Q ${w.name} · C 干扰弹 · F 降落引导`, 'good', 3800);
+      } else {
+        BP.toast && BP.toast(`已登乘 ${v.name} · 按 F 离开`, 'good', 1900);
+      }
       this.showHud(v, p);
       return true;
     },
@@ -285,16 +262,29 @@
         BP.toast && BP.toast('已离艇 · 东栈桥', 'info', 1300); return;
       }
       if (v.type === 'jet') {
-        const base = (BP.Bases && (BP.Bases.nearestFriendly(v.pos.x, v.pos.z, 'air') || BP.Bases.nearestFriendly(v.pos.x, v.pos.z))) || { x: -26, z: -33.5, r: 30, jet: { x: -26, z: -33.5, yaw: 0.65 } };
+        // v0.18: F in the air engages ILS landing assist (never teleports/vertically lands).
+        if (v.airState === 'air') {
+          v.airState = 'landing'; v.landing = { phase: 'approach', t: 0, wp: 0 };
+          BP.toast && BP.toast('ILS 降落引导接管：自动对准 AEGIS 跑道进近并落地，再按 F 可取消', 'good', 2800);
+          return;
+        }
+        if (v.airState === 'landing') {
+          v.airState = 'air'; v.landing = null; v.velY = Math.max(v.velY || 0, 2);
+          BP.toast && BP.toast('已取消降落引导 · 手动飞行', 'info', 1600);
+          return;
+        }
+        if (v.airState === 'rollout') { BP.toast && BP.toast('跑道滑行减速中，停稳后按 F 离机', 'info', 1400); return; }
+        // ground: only leave at the AEGIS apron taxi area
+        const base = (BP.Bases && (BP.Bases.nearestFriendly(v.pos.x, v.pos.z, 'air') || BP.Bases.nearestFriendly(v.pos.x, v.pos.z))) || { x: -26, z: -33.5, r: 30 };
         const d = Math.hypot(v.pos.x - base.x, v.pos.z - base.z);
-        if (d > 34 || v.pos.y > 44) { BP.toast && BP.toast(`飞回 ${base.name || 'AEGIS 空军基地'}上空（高度 44m 以下、基地 34m 内）再按 F 返航降落`, 'warn', 2400); return; }
-        const fy = BP.floorAt ? BP.floorAt(base.x, base.z, 0.3, 0.6) : 0;
-        v.pos.set(base.x, fy, base.z); v.yaw = (base.jet && base.jet.yaw != null) ? base.jet.yaw : 0.65; v.speedCur = 0; v.velX = v.velZ = v.velY = 0; v.roll = 0; v.pitch = 0; v._prevCamYaw = null;
-        v.root.rotation.set(0, v.yaw, 0); v.root.position.copy(v.pos);
-        p.pitch = 0; p.yaw = v.yaw - Math.PI;
-        const sp = this.findExitSpot(v, p);
-        this.forceExit(p, true); p.pos.set(sp.x, sp.y, sp.z); p.vel.set(0, 0, 0); p.onGround = true;
-        BP.toast && BP.toast('歼-20已返航降落 · 接近我方基地，自动整备中', 'good', 2600);
+        if (d > 44) { BP.toast && BP.toast(`滑回 ${base.name || 'AEGIS 空军基地'} 停机坪（44 米内）停稳后再按 F 离机`, 'warn', 2400); return; }
+        let sp = this.findExitSpot(v, p);
+        if (!this.walkable(sp.x, sp.z)) { const nf = BP.navNearestFree ? BP.navNearestFree(base.x, base.z, 6) : base; sp = { x: nf.x, y: (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : 0.04) + 0.02, z: nf.z }; }
+        v.occupied = false; v.speedCur = 0; v.throttle = 0; v.justBoarded = 0.3; p.vehicleRef = null;
+        if (p.viewRoot) p.viewRoot.visible = true;
+        if (G.camera) { G.camera.fov = p.baseFov || 88; G.camera.updateProjectionMatrix(); G.camera.rotation.order = 'YXZ'; }
+        p.pitch = 0; p.onGround = true; p.vel.set(0, 0, 0); p.pos.set(sp.x, sp.y, sp.z);
+        this.current = null; this.hideUi(); BP.toast && BP.toast(`已离机 · ${v.name}`, 'info', 1500);
         return;
       }
       if (v.type === 'heli') {
@@ -565,55 +555,201 @@
       }
     },
 
+    updateJetGround(p, v, dt, A) {
+      if (!v.airState) v.airState = 'ground';
+      const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
+      const boost = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
+      v.throttle = clamp((v.throttle || 0) + (thr > 0 ? dt * 0.72 : thr < 0 ? -dt * 1.15 : -dt * 0.12), 0, 1);
+      const steer = (Input.down('KeyA') ? 1 : 0) - (Input.down('KeyD') ? 1 : 0);
+      const sp = v.speedCur || 0;
+      const steerRate = (0.42 + Math.min(1, sp / 26) * 0.62) * (sp > 1.2 ? 1 : 0.25);
+      v.yaw += steer * dt * steerRate;
+      // normalise heading so the HUD/lock orientation stays bounded
+      v.yaw = ((v.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      const target = v.throttle * (boost && v.throttle > 0.72 ? 55 : 44);
+      if (thr > 0) v.speedCur = Math.min(target, sp + A.accel * (boost && sp > 12 ? 7.6 : 6.2) * dt);
+      else if (thr < 0) v.speedCur = Math.max(0, sp - 15.5 * dt);
+      else v.speedCur = Math.max(0, sp - 2.4 * dt);
+      if (v.speedCur < 0.05) v.speedCur = 0;
+      const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
+      let nx = v.pos.x + fx * v.speedCur * dt, nz = v.pos.z + fz * v.speedCur * dt;
+      // runway / apron containment — the aircraft can only use the paved strip + AEGIS apron
+      const RW = RUNWAY; const onRunway = Math.abs(nx - RW.x) <= RW.width * 0.5 + 1.2 && nz <= RW.zStart + 2.5 && nz >= RW.zEnd - 6;
+      const nearApron = (Math.abs(nx + 26) < 6.2 && nz > -60.5 && nz < -34.5);
+      if (!onRunway && !nearApron) {
+        // steer back rather than driving onto water: clamp to the runway edge
+        nx = clamp(nx, RW.x - RW.width * 0.5 - 1.2, RW.x + RW.width * 0.5 + 1.2);
+        v.speedCur *= 0.4;
+        if (G.runTime - (v._rwyToast || -99) > 3) { v._rwyToast = G.runTime; BP.toast && BP.toast('已偏离跑道 · 前轮打滑，速度下降', 'warn', 1400); }
+      }
+      if (onRunway) nx = clamp(nx, RW.x - RW.width * 0.5 + 0.2, RW.x + RW.width * 0.5 - 0.2);
+      if (nz < RW.zEnd - 2) {
+        // runway end overshoot: if rotate speed is met, auto-assisted lift-off; otherwise brake stop
+        if (v.speedCur >= A.takeoff) { p.pitch = Math.max(p.pitch, 0.12); }
+        else { nz = Math.max(nz, RW.zEnd - 2); v.speedCur *= 0.25; if (G.runTime - (v._endToast || -99) > 2.5) { v._endToast = G.runTime; BP.toast && BP.toast('跑道末端！速度不足，已紧急刹停 · 滑回重新起飞', 'warn', 2200); } }
+      }
+      v.pos.x = nx; v.pos.z = nz;
+      const gy = (RW.groundY + A.clearance);
+      v.pos.y = damp(v.pos.y, gy, 12, dt);
+      v.velX = fx * v.speedCur; v.velZ = fz * v.speedCur; v.velY = 0;
+      // camera follows the airframe on the ground (mouse look is damped)
+      const wantYaw = v.yaw - Math.PI;
+      p.yaw = angleLerp(p.yaw, wantYaw, 1 - Math.exp(-5.5 * dt));
+      p.pitch = clamp(p.pitch, -0.08, 0.55);
+      // rotate at Vr: player pulls nose up (mouse up = positive pitch), or auto assist near the runway end
+      const nearEnd = nz < RW.zEnd + 30 && onRunway;
+      if (onRunway && v.speedCur >= A.takeoff && (p.pitch > 0.09 || nearEnd)) {
+        v.airState = 'air'; v.landing = null; v.liftOffT = G.runTime; v.throttle = Math.max(v.throttle, 0.7);
+        v.velX = fx * v.speedCur; v.velZ = fz * v.speedCur; v.velY = 3.4 + Math.max(0, p.pitch) * v.speedCur * 0.5;
+        p.yaw = v.yaw - Math.PI; p.pitch = Math.max(p.pitch, 0.10);
+        BP.toast && BP.toast(`离地爬升 · ${v.name} · 收起落架 · 左键机炮 / 右键 ${A.bvr.name}`, 'good', 2600);
+        try { AudioSys.ui && AudioSys.ui(); } catch (e) { }
+        return;
+      }
+      const root = v.root; root.position.copy(v.pos); root.rotation.order = 'YXZ';
+      root.rotation.set(-p.pitch * 0.25, v.yaw, 0);
+      if (v.gear) v.gear.visible = true;
+      if (v.exhausts) for (const ex of v.exhausts) { ex.mesh.visible = v.throttle > 0.55; if (ex.mesh.visible) { const th = v.throttle; ex.mesh.scale.set(0.2, 0.2, 0.25 + th * 1.35); ex.mat.opacity = clamp(0.25 + th * 0.6, 0.2, 0.95); ex.mat.color.setHex(boost && thr > 0 ? 0x9fdcff : 0xffb15c); } }
+      const cam = G.camera;
+      if (cam) {
+        const cf = { x: Math.sin(v.yaw), z: Math.cos(v.yaw) }, fwd = { x: Math.sin(v.yaw) * Math.cos(p.pitch), y: Math.sin(p.pitch), z: Math.cos(v.yaw) * Math.cos(p.pitch) };
+        const camY = v.pos.y + 3.0 + Math.sin(p.pitch) * 3.4;
+        cam.position.set(v.pos.x - cf.x * 11.5, camY, v.pos.z - cf.z * 11.5);
+        cam.up.set(0, 1, 0); cam.lookAt(v.pos.x + fwd.x * 48, camY + fwd.y * 48 - Math.sin(p.pitch) * 3.6, v.pos.z + fwd.z * 48);
+        cam.fov = damp(cam.fov, 68, 6, dt); cam.updateProjectionMatrix();
+      }
+      v._prevCamYaw = p.yaw;
+    },
+
+    updateJetLanding(p, v, dt, A) {
+      const L = v.landing || (v.landing = { phase: 'aisle', t: 0 });
+      const RW = RUNWAY, gY = RW.groundY + A.clearance;
+      if (v.airState === 'rollout') {
+        // decelerate down the runway after touchdown
+        v.speedCur = Math.max(0, (v.speedCur || 0) - 11.5 * dt);
+        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
+        v.pos.x = damp(v.pos.x, RW.x, 3.0, dt);
+        v.pos.z = clamp(v.pos.z + fz * v.speedCur * dt, RW.zEnd, RW.zStart + 2);
+        v.pos.y = damp(v.pos.y, gY, 10, dt);
+        v.velX = 0; v.velZ = 0; v.velY = 0; v.throttle = 0;
+        p.yaw = angleLerp(p.yaw, v.yaw - Math.PI, 1 - Math.exp(-5 * dt)); p.pitch = damp(p.pitch, 0, 5, dt);
+        if (v.speedCur < 1.4) {
+          v.speedCur = 0; v.airState = 'ground'; v.landing = null; v.throttle = 0; v.pos.x = RW.x; v.pos.z = Math.max(RW.zEnd + 6, v.pos.z); v.pos.y = gY;
+          BP.toast && BP.toast(`已降落 AEGIS 跑道 · ${v.name} 整备中 · W 可再次滑跑起飞 · 滑回停机坪按 F 离机`, 'good', 3200);
+          if (BP.AirWar && BP.AirWar.onLanded) BP.AirWar.onLanded(v, p);
+        }
+      } else {
+        // deterministic ILS: join the north entry fix (-318), then fly a stabilized approach south to the threshold
+        v.landing.t = (v.landing.t || 0) + dt;
+        if (!v.landing.wp) v.landing.wp = 1;
+        const targetX = RW.x, entryZ = -318, entryAlt = 64;
+        const tAltGlide = (z) => { const t = clamp((z - (RW.zEnd - 128)) / 128, 0, 1); return entryAlt + (gY + 0.35 - entryAlt) * t; };
+        if (v.landing.wp === 1) {
+          const dz = entryZ - v.pos.z; const dirZ = Math.abs(dz) > 4 ? Math.sign(dz) : 1; const spd = 46, step = spd * dt;
+          v.yaw = angleLerp(v.yaw, dirZ >= 0 ? 0 : Math.PI, 1 - Math.exp(-3.0 * dt));
+          if (Math.abs(dz) <= step) v.pos.z = entryZ; else v.pos.z += dirZ * step;
+          v.pos.x = damp(v.pos.x, targetX, 1.9, dt);
+          v.pos.y = damp(v.pos.y, entryAlt, 1.7, dt);
+          v.speedCur = damp(v.speedCur, spd, 1.6, dt);
+          v.roll = damp(v.roll, -dirZ * 0.22, 3, dt);
+          if (Math.abs(v.pos.z - entryZ) < 14 && Math.abs(v.pos.x - targetX) < 34) { v.landing.wp = 2; v.landing.t = 0; }
+        } else {
+          const spd = 42;
+          v.yaw = angleLerp(v.yaw, 0, 1 - Math.exp(-3.4 * dt));
+          v.pos.x = damp(v.pos.x, targetX, 2.2, dt);
+          v.pos.z = Math.min(v.pos.z + spd * dt, RW.zEnd + 14);
+          v.pos.y = damp(v.pos.y, tAltGlide(v.pos.z), 1.8, dt);
+          v.speedCur = damp(v.speedCur, spd, 1.6, dt);
+          v.roll = damp(v.roll, 0, 4, dt);
+          if (v.pos.z >= RW.zEnd + 1 && v.pos.z <= RW.zEnd + 26 && v.pos.y <= gY + 3.4) {
+            v.airState = 'rollout'; v.landing = { phase: 'rollout' }; v.speedCur = Math.min(v.speedCur || 40, 40); v.pos.y = Math.max(v.pos.y, gY);
+          }
+          if (v.landing.t > 30 && v.pos.z > RW.zEnd - 10 && v.pos.z < RW.zEnd + 70) { v.airState = 'rollout'; v.landing = { phase: 'rollout' }; }
+        }
+        const fxL = Math.sin(v.yaw), fzL = Math.cos(v.yaw);
+        v.velX = fxL * v.speedCur; v.velZ = fzL * v.speedCur; v.velY = 0;
+        p.yaw = angleLerp(p.yaw, v.yaw - Math.PI, 1 - Math.exp(-5 * dt));
+        p.pitch = damp(p.pitch, v.landing && v.landing.wp === 1 ? clamp((entryZ - v.pos.z) * 0.0018, -0.2, 0.2) : 0, 3, dt);
+      }
+      const root = v.root; root.position.copy(v.pos); root.rotation.order = 'YXZ'; root.rotation.set(-p.pitch * 0.45, v.yaw, v.roll);
+      if (v.gear) v.gear.visible = true;
+      if (v.exhausts) for (const ex of v.exhausts) { ex.mesh.visible = v.airState !== 'rollout'; if (ex.mesh.visible) { ex.mesh.scale.set(0.28, 0.28, 0.7); ex.mat.opacity = 0.42; ex.mat.color.setHex(0xffb15c); } }
+      const cam = G.camera;
+      if (cam) {
+        const cf = camFwd(p.yaw), dir = camDir(p.yaw, p.pitch);
+        cam.position.set(v.pos.x - cf.x * 13.8, v.pos.y + 4.6 - p.pitch * 2.0, v.pos.z - cf.z * 13.8);
+        cam.up.set(0, 1, 0); cam.lookAt(cam.position.x + dir.x * 48, cam.position.y + dir.y * 48, cam.position.z + dir.z * 48);
+        cam.fov = damp(cam.fov, 70, 5, dt); cam.updateProjectionMatrix();
+      }
+    },
+
     updateJet(p, v, dt) {
-      // v0.9 歼-20「威龙」: mouse fly-by-wire, throttle W/S, afterburner Shift, 30mm cannon, PL-15/PL-10, flares.
-      p.pitch = clamp(p.pitch, -0.95, 0.95);
+      // v0.18: table-driven flight model. Ground roll -> rotate -> air -> ILS -> rollout.
+      const A = v.aircraft || (BP.AIRCRAFT ? BP.AIRCRAFT.j20 : null);
+      if (!A) return;
+      const st0 = v.airState || 'ground';
+      if (st0 === 'ground') { this.updateJetGround(p, v, dt, A); return; }
+      if (st0 === 'landing' || st0 === 'rollout') { this.updateJetLanding(p, v, dt, A); return; }
+      p.pitch = clamp(p.pitch, -A.pitchLimit, A.pitchLimit);
       const cf = camFwd(p.yaw), cr = camRight(p.yaw);
       const dir = camDir(p.yaw, p.pitch);
       const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
       const boost = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
-      const targetSpd = thr > 0 ? (boost ? 64 : 50) : thr < 0 ? 28 : 40;
-      v.speedCur = damp(v.speedCur, targetSpd, 1.15, dt);
+      const thrN = clamp((v.throttle || 0) + dt * (thr > 0 ? 1.4 : thr < 0 ? -1.8 : 0), 0, 1);
+      v.throttle = thrN;
+      // fixed throttle table: cruise / military / afterburner
+      const targetSpd = thr > 0 ? (boost ? A.ab : A.mil) : thr < 0 ? A.minSpeed : A.cruise;
+      v.speedCur = damp(v.speedCur, targetSpd, 0.9 + A.accel * 0.42, dt);
+      // gun recoil settle: pitch climbs from each shot, recovers with fixed stability
+      if (v.recoilP > 0.00001 || Math.abs(v.recoilY || 0) > 0.00001) {
+        const rec = 1 - Math.exp(-A.gun.recover * dt);
+        const rp = v.recoilP * rec, ry = (v.recoilY || 0) * rec;
+        p.pitch = clamp(p.pitch - rp, -A.pitchLimit, A.pitchLimit); p.yaw -= ry; v.recoilP -= rp; v.recoilY -= ry;
+      }
+      v.stabPenalty = damp(v.stabPenalty || 0, 0, A.gun.recover * 0.9, dt);
       const tvx = dir.x * v.speedCur, tvy = dir.y * v.speedCur, tvz = dir.z * v.speedCur;
-      const steerK = 1 - Math.exp(-2.7 * dt);
+      const steerK = 1 - Math.exp(-(A.turn * 0.58 + 1.15) * dt);
       v.velX += (tvx - v.velX) * steerK; v.velY += (tvy - v.velY) * steerK; v.velZ += (tvz - v.velZ) * steerK;
       let nx = v.pos.x + v.velX * dt, ny = v.pos.y + v.velY * dt, nz = v.pos.z + v.velZ * dt;
-      // terrain floor: harbor platform / pier / jungle island + mandatory pull-up margin
       const land = BP.onLand ? BP.onLand(nx, nz) : false;
       const groundY = land ? (BP.spawnFloorAt ? BP.spawnFloorAt(nx, nz) : 0.2) : -0.58;
-      const minAlt = Math.max(6.0, groundY + 4.4);
+      const minAlt = Math.max(6.0, groundY + A.clearance + 3.6);
+      const inAirWar = !!(G.airWar && BP.AirWar && BP.AirWar.active);
+      const airMax = inAirWar ? 960 : 165, bound = inAirWar ? 880 : 430;
       if (ny < minAlt) {
         ny = minAlt; if (v.velY < 0) v.velY = 0; p.pitch = Math.max(p.pitch, 0.04);
         if (G.runTime - (v._pullToast || -99) > 4.5) { v._pullToast = G.runTime; BP.toast && BP.toast('高度过低 · 电传自动拉起！', 'warn', 1400); }
       }
-      if (ny > 165) { ny = 165; if (v.velY > 0) v.velY = 0; }
-      // low-altitude obstacle collision (only when below rooftop/obstacle height and inside the harbor area)
+      if (ny > airMax) { ny = airMax; if (v.velY > 0) v.velY = 0; }
+      // low-altitude obstacle collision over the harbor
       { const WBJ = G.world.bounds; if (ny < 21 && nx > WBJ.minX - 40 && nx < WBJ.maxX + 40 && nz > WBJ.minZ - 40 && nz < WBJ.maxZ + 40 && BP.collidesAt && BP.collidesAt(nx, nz, ny, 1.9, 3.0, 0.45)) {
         if (!BP.collidesAt(nx, v.pos.z, ny, 1.9, 3.0, 0.45)) { nz = v.pos.z; v.velZ *= -0.22; }
         else if (!BP.collidesAt(v.pos.x, nz, ny, 1.9, 3.0, 0.45)) { nx = v.pos.x; v.velX *= -0.22; }
         else { ny = Math.max(ny, 22.0); v.velY = Math.max(v.velY, 3); }
-        if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast(v.type === 'heli' ? '航空器接近障碍 · 拉高规避！' : '歼-20接近障碍 · 拉高规避！', 'warn', 1300); }
+        if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast(`${A.short} 接近障碍 · 拉高规避！`, 'warn', 1300); }
       } }
-      v.pos.set(clamp(nx, -430, 430), ny, clamp(nz, -430, 430)); // v0.15: expanded 860×860 m air combat box over open sea
-      // attitude follows camera heading/pitch with bank from turn rate
+      v.pos.set(clamp(nx, -bound, bound), ny, clamp(nz, -bound, bound));
+      // attitude follows heading + bank from turn rate
       const dyaw = normAngle(p.yaw - (v._prevCamYaw != null ? v._prevCamYaw : p.yaw)); v._prevCamYaw = p.yaw;
-      v.yaw = angleLerp(v.yaw, p.yaw + Math.PI, 1 - Math.exp(-8 * dt));
-      v.roll = damp(v.roll, clamp(dyaw / Math.max(dt, 0.008) * 0.42, -1.0, 1.0), 5.5, dt);
+      v.yaw = angleLerp(v.yaw, p.yaw + Math.PI, 1 - Math.exp(-(6.8 + A.stability * 2.0) * dt));
+      v.roll = damp(v.roll, clamp(dyaw / Math.max(dt, 0.008) * 0.42, -1.0, 1.0), 4.8 + A.roll * 0.22, dt);
       const root = v.root; root.position.copy(v.pos); root.rotation.order = 'YXZ';
       root.rotation.y = v.yaw; root.rotation.x = -p.pitch; root.rotation.z = v.roll;
+      if (v.gear) v.gear.visible = (v.pos.y - groundY) < 16;
       // afterburner flicker
       if (v.exhausts) for (const ex of v.exhausts) {
-        ex.mesh.visible = true; const th = boost && thr >= 0 ? 1.25 : 0.46 + Math.max(0, thr) * 0.34;
-        ex.mesh.scale.set(0.32, 0.32, 0.55 + th * 1.25 + rand(-0.12, 0.12));
-        ex.mat.opacity = clamp(0.35 + th * 0.5, 0.2, 0.95);
+        ex.mesh.visible = true; const th = boost && thr >= 0 ? 1.25 : 0.42 + Math.max(0, thr) * 0.36;
+        ex.mesh.scale.set(0.30, 0.30, 0.50 + th * 1.22 + rand(-0.1, 0.1));
+        ex.mat.opacity = clamp(0.32 + th * 0.5, 0.2, 0.95);
         ex.mat.color.setHex(boost && thr >= 0 ? 0x9fdcff : 0xffb15c);
       }
       // --- missile warning + flares (KeyC) ---
       let lockWarn = false;
+      const ewShield = !!(G.airWar && BP.AirWar && BP.AirWar.ewT > 0);
       for (const r of (G.rockets || [])) {
         if (r.alive === false || r.owner !== 'enemy' || !r.homing) continue;
         const dx0 = r.pos.x - v.pos.x, dy0 = r.pos.y - v.pos.y, dz0 = r.pos.z - v.pos.z;
-        if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < 95 * 95) { lockWarn = true; break; }
+        if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < 95 * 95) { if (ewShield && (r.lostLock || r._ew)) continue; lockWarn = true; break; }
       }
       if (lockWarn && !v._prevLockWarn) { BP.toast && BP.toast('导弹告警！按 C 放干扰弹或大过载机动规避', 'danger', 2200); v.hudT = 0; }
       v._prevLockWarn = lockWarn; v.lockWarn = lockWarn;
@@ -633,11 +769,11 @@
             FX.sparkBurst({ x: v.pos.x, y: v.pos.y - 0.4, z: v.pos.z }, { x: 0, y: 1, z: 0 }, 26, 0xffd27a, 13, 0.085, 2.6, 0.95, 0.8);
             AudioSys.enemyShot && AudioSys.enemyShot('ucav', 0, 2);
           } catch (e) { }
-          BP.toast && BP.toast(`歼-20 干扰弹发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2300);
-        } else if (v.flareCd > 0) BP.toast && BP.toast(`干扰弹装填中 ${v.flareCd.toFixed(1)}s`, 'warn', 1200);
+          BP.toast && BP.toast(`${A.short} ${A.faction === 'east' ? '干扰弹' : '箔条/热焰弹'}发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2200);
+        } else if (v.flareCd > 0) BP.toast && BP.toast(`干扰弹装填中 ${v.flareCd.toFixed(1)}s`, 'warn', 1100);
         else BP.toast && BP.toast('干扰弹已耗尽 · 返回基地补给', 'warn', 1500);
       }
-      // --- air target acquisition (single helper reused by PL-15 / PL-10 / HUD) ---
+      // --- air target acquisition ---
       const pickAir = (maxDist, minDot) => {
         let best = null, bs = 1e9;
         for (const e of G.enemies) {
@@ -651,70 +787,81 @@
         }
         return best;
       };
-      const lockTgt = pickAir(360, 0.25);
+      const lockTgt = pickAir(A.bvr.range, A.bvr.lock);
       v.lockTargetName = lockTgt ? lockTgt.displayName : '';
-      // --- 30mm cannon (LMB) ---
-      if (Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
-        if (v.ammo <= 0) { v.reloadT = 2.8; v.hudT = 0; BP.toast && BP.toast('30mm 机炮装填中…', 'info', 1200); try { AudioSys.reload && AudioSys.reload(); } catch (e) { } }
+      // --- cannon (LMB) ---
+      const GUN = A.gun;
+      if (GUN && Input.mouseDown && v.justBoarded <= 0 && v.reloadT <= 0) {
+        if (v.ammo <= 0) { v.reloadT = 2.8; v.hudT = 0; BP.toast && BP.toast(`${GUN.name} 装填中…`, 'info', 1100); try { AudioSys.reload && AudioSys.reload(); } catch (e) { } }
         else if (v.fireCd <= 0) {
-          v.fireCd = 0.06; v.ammo--; v.shots++;
-          const dir2 = camDir(p.yaw + rand(-0.0038, 0.0038), p.pitch + rand(-0.0038, 0.0038)); const side = v.shots % 2 ? 1 : -1;
+          v.fireCd = GUN.cd; v.ammo--; v.shots++;
+          const spread = GUN.spread * (1 + (v.stabPenalty || 0) * 0.35);
+          const dir2 = camDir(p.yaw + rand(-spread, spread), p.pitch + rand(-spread, spread)); const side = v.shots % 2 ? 1 : -1;
           const origin = { x: v.pos.x + dir2.x * 5.2 + cr.x * side * 0.72, y: v.pos.y + dir2.y * 5.2 + 0.02, z: v.pos.z + dir2.z * 5.2 + cr.z * side * 0.72 };
-          const speed = 230;
-          BP.Director.fireRocket(origin, { x: dir2.x * speed, y: dir2.y * speed, z: dir2.z * speed }, { kind: 'jetMG', light: true, owner: 'player', dmg: 26, radius: 1.45, pen: 0.62, gravity: 0, speed, life: 1.25, extraDmg: 6, weapon: { name: '歼-20 30mm 机炮', pen: 0.62 } });
+          const speed = GUN.speed;
+          BP.Director.fireRocket(origin, { x: dir2.x * speed, y: dir2.y * speed, z: dir2.z * speed }, { kind: 'jetMG', light: true, owner: 'player', dmg: GUN.dmg, radius: 1.45, pen: 0.62, gravity: 0, speed, life: 1.35, extraDmg: 6, weapon: { name: `${A.short} ${GUN.name}`, pen: 0.62 } });
           FX.flash(origin, 18, 0.04, 0xffd08a);
           if (v.shots % 3 === 1) { try { AudioSys.shot('ar', 0, true); } catch (e) { } }
+          // fixed recoil & stability model: each burst pitches nose up + slight lateral yaw wander, recovered by gun.recover
+          const rec = GUN.recoil * (G.airWar && BP.AirWar && BP.AirWar.hasFlightStabilityUpgrade && BP.AirWar.hasFlightStabilityUpgrade() ? 0.72 : 1);
+          v.recoilP = Math.min(0.09, (v.recoilP || 0) + rec);
+          v.recoilY = clamp((v.recoilY || 0) + (v.shots % 2 ? 1 : -1) * rec * 0.45, -0.035, 0.035);
+          v.stabPenalty = Math.min(1, (v.stabPenalty || 0) + rec * 15);
+          p.pitch = clamp(p.pitch - rec * 0.65, -A.pitchLimit, A.pitchLimit); p.yaw += rec * 0.25 * (v.shots % 2 ? 1 : -1);
           p.shake = Math.min(1, p.shake + 0.012); v.hudT = 0;
           if (G.stats) G.stats.playerJetShots = (G.stats.playerJetShots || 0) + 1;
         }
       }
-      // --- PL-15 medium-range missile (RMB) ---
-      if (Input.adsPressed && v.secondaryCd <= 0 && v.justBoarded <= 0) {
-        const tgt = pickAir(360, 0.12);
+      // --- BVR missile (RMB) ---
+      const BVR = A.bvr;
+      if (BVR && Input.adsPressed && v.secondaryCd <= 0 && v.justBoarded <= 0) {
+        const tgt = pickAir(BVR.range, BVR.lock);
         if (!tgt) {
-          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 未锁定目标 · 将准星指向 360m 内的敌机', 'info', 1500); }
+          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast(`${BVR.name} 未锁定 · 将准星指向 ${BVR.range}m 内的敌机`, 'info', 1500); }
         } else if (v.secAmmo <= 0) {
-          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast('PL-15 已打光 · 返回基地补给，或按 Q 使用 PL-10', 'warn', 1800); }
+          if (G.runTime - (v._lockMsgT || -99) > 1.4) { v._lockMsgT = G.runTime; BP.toast && BP.toast(`${BVR.name} 已打光 · 返回基地补给，或按 Q 使用近距弹`, 'warn', 1800); }
         } else {
-          v.secAmmo--; v.secondaryCd = 1.7; v.hudT = 0;
+          v.secAmmo--; v.secondaryCd = BVR.cd; v.hudT = 0;
           const side = v.secAmmo % 2 ? 1 : -1;
           const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
-          const speed = 140; // PL-15: faster so 350 m shots connect before the target crosses the whole map
-          // extend PL-15 life for 360 m engagements
-          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: 280, radius: 5.6, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: 2.35, life: 11, vehicleMul: 1, weapon: { name: 'PL-15 中距空空导弹', pen: 0.72, antiAir: true } });
+          const speed = BVR.speed;
+          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: BVR.dmg, radius: BVR.radius, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: BVR.turn, life: 11, vehicleMul: 1, weapon: { name: BVR.name, pen: 0.72, antiAir: true } });
           FX.flash(origin, 70, 0.09, 0xffb15c); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 6, 0xffd08a, 6, 0.05, 5, 0.35);
           try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
-          p.shake = Math.min(1, p.shake + 0.22);
-          BP.toast && BP.toast(`PL-15 发射 → ${tgt.displayName} · 中距主动锁定`, 'good', 2200);
+          p.shake = Math.min(1, p.shake + 0.20);
+          BP.toast && BP.toast(`${BVR.name} 发射 → ${tgt.displayName} · 主动雷达锁定`, 'good', 2200);
           if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
         }
       }
-      // --- PL-10 short-range missile (Q) ---
-      if (Input.justKeys && Input.justKeys.has('KeyQ') && (v.wvrCd || 0) <= 0 && v.justBoarded <= 0) {
+      // --- WVR missile (Q) ---
+      const WVR = A.wvr;
+      if (WVR && Input.justKeys && Input.justKeys.has('KeyQ') && (v.wvrCd || 0) <= 0 && v.justBoarded <= 0) {
         Input.justKeys.delete('KeyQ');
-        const tgt = pickAir(130, 0.02);
+        const tgt = pickAir(WVR.range, WVR.lock);
         if (!tgt) {
-          if (G.runTime - (v._wvrMsgT || -99) > 1.3) { v._wvrMsgT = G.runTime; BP.toast && BP.toast('PL-10 未锁定 · 把敌机拉进 130m 准星锥内', 'info', 1500); }
+          if (G.runTime - (v._wvrMsgT || -99) > 1.3) { v._wvrMsgT = G.runTime; BP.toast && BP.toast(`${WVR.name} 未锁定 · 把敌机拉进 ${WVR.range}m 准星锥内`, 'info', 1500); }
         } else if (v.wvrAmmo <= 0) {
-          BP.toast && BP.toast('PL-10 已打光 · 返回基地补给', 'warn', 1800);
+          BP.toast && BP.toast(`${WVR.name} 已打光 · 返回基地补给`, 'warn', 1800);
         } else {
-          v.wvrAmmo--; v.wvrCd = 1.05; v.hudT = 0;
+          v.wvrAmmo--; v.wvrCd = WVR.cd; v.hudT = 0;
           const origin = { x: v.pos.x + dir.x * 2.0 + cr.x * 1.25, y: v.pos.y - 0.22 + dir.y * 1.0, z: v.pos.z + dir.z * 2.0 + cr.z * 1.25 };
-          const speed = 102;
-          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: 195, radius: 4.8, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: 4.4, life: 8.5, vehicleMul: 1, weapon: { name: 'PL-10 近距空空导弹', pen: 0.68 } });
+          const speed = WVR.speed;
+          BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: WVR.dmg, radius: WVR.radius, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: WVR.turn, life: 8.5, vehicleMul: 1, weapon: { name: WVR.name, pen: 0.68 } });
           FX.flash(origin, 58, 0.08, 0xffb15c);
           try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
-          p.shake = Math.min(1, p.shake + 0.16);
-          BP.toast && BP.toast(`PL-10 发射 → ${tgt.displayName} · 红外近距锁定`, 'good', 2000);
+          p.shake = Math.min(1, p.shake + 0.15);
+          BP.toast && BP.toast(`${WVR.name} 发射 → ${tgt.displayName} · 红外近距锁定`, 'good', 2000);
           if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
         }
       }
-      // --- chase camera ---
+      // --- chase camera (bank-shifted, smoothed) ---
       const cam = G.camera;
       if (cam) {
-        cam.position.set(v.pos.x - cf.x * 11.8, v.pos.y + 4.0 - p.pitch * 2.4, v.pos.z - cf.z * 11.8);
-        cam.up.set(0, 1, 0);
-        cam.lookAt(cam.position.x + dir.x * 46, cam.position.y + dir.y * 46 - 0.5, cam.position.z + dir.z * 46);
+        const shakeK = (G.settings && G.settings.screenShake) != null ? G.settings.screenShake : 1;
+        const sh = v.lockWarn ? 0.06 : 0; const sx2 = (Math.random() - 0.5) * sh * shakeK, sy2 = (Math.random() - 0.5) * sh * shakeK;
+        cam.position.set(v.pos.x - cf.x * 13.2 + cr.x * v.roll * 2.2 + sx2, v.pos.y + 4.1 - p.pitch * 2.8 + sy2, v.pos.z - cf.z * 13.2 + cr.z * v.roll * 2.2);
+        cam.up.set(Math.sin(v.roll * 0.12), 1, 0);
+        cam.lookAt(cam.position.x + dir.x * 48, cam.position.y + dir.y * 48 - 0.5, cam.position.z + dir.z * 48);
         cam.fov = damp(cam.fov, boost && thr >= 0 ? 86 : 77, 6, dt); cam.updateProjectionMatrix();
       }
     },
@@ -800,7 +947,18 @@
       if (!this.hudEl) return;
       const hp = Math.max(0, Math.round(v.hp));
       let txt = '';
-      if (v.type === 'jet') txt = `${v.name} · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${Math.round(v.speedCur * 3.6)}km/h · ${Math.round(v.pos.y)}m · 30mm <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/480'}</b> · PL-15 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · PL-10 <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + v.wvrCd.toFixed(1) + 's)' : ''}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b>${v.lockTargetName ? ` · <b style="color:#63ff9a">锁定 ${v.lockTargetName}</b>` : ''}`;
+      if (v.type === 'jet') {
+        const A = v.aircraft || BP.AIRCRAFT.j20, st = v.airState || 'ground';
+        const kmh = Math.round((v.speedCur || 0) * 3.6), alt = Math.max(0, Math.round(v.pos.y));
+        const gun = A.gun || { name: '机炮', ammo: 0 }, bvr = A.bvr, wvr = A.wvr;
+        const stab = Math.round(clamp(1 - (v.stabPenalty || 0), 0, 1) * 100);
+        const stTxt = st === 'ground' ? `停机坪/跑道 · W 油门滑跑(≥${Math.round(A.takeoff * 3.6)}km/h) 抬头拉起 · A/D 转向` :
+          st === 'landing' ? 'ILS 自动进近降落中 · 再按 F 取消' : st === 'rollout' ? '跑道减速滑行中…' :
+            `W/S 油门 · Shift 加力 · 鼠标瞄准 · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
+        txt = `<b>${A.name}</b> <span style="color:#9fb2b8;font-size:11px">${A.tag}</span> · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · <b>${kmh}km/h</b> · ${alt}m · 油门 ${Math.round((v.throttle || 0) * 100)}%<br>` +
+          `${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${bvr.name} <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · ${wvr.name} <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + (v.wvrCd || 0).toFixed(1) + 's)' : ''}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b>${v.lockTargetName ? ` · <b style="color:#63ff9a">锁定 ${v.lockTargetName}</b>` : ''}<br><span style="color:#9fb2b8;font-size:11px">${stTxt} · F ${st === 'air' ? '降落引导' : st === 'landing' ? '取消降落' : '离机'}</span>`;
+        if (G.airWar && BP.AirWar && BP.AirWar.active && BP.AirWar.hudExtra) { try { txt += '<br>' + BP.AirWar.hudExtra(v, p); } catch (e) { } }
+      }
       else if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
       else if (v.type === 'heli') txt = `${v.name} · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 30mm 机炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/350'}</b> · 火箭 <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> · <b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}C 热诱弹 ×${v.flares}${v.flareCd > 0 ? ' (' + v.flareCd.toFixed(1) + 's)' : ''}</b> &nbsp;·&nbsp; W/S/A/D 机动 · 空格升 / Ctrl 降 · 左键机炮 · 右键火箭 · C 热诱弹 · F 降落`;
       else txt = `「海燕」巡逻快艇 · 艇体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · 甲板炮 <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/520'}</b> · 76mm <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secondaryCd > 0 ? v.secondaryCd.toFixed(1) + 's' : '就绪'}</b> &nbsp;·&nbsp; 鼠标航向 · W 加速 · 左键甲板炮 · 右键 76mm 舰炮 · F 靠泊离艇`;

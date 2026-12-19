@@ -414,7 +414,7 @@
     { id: 'fob_heron', code: 'F1', name: '苍鹭前进基地', sub: 'FOB HERON · 西南停机坪', owner: 'friendly', x: -26.5, z: 33.5, r: 6.0, kind: 'fob', flag: [-26.5, 36.9], color: 0x4adbe2 },
     { id: 'fob_petrel', code: 'F2', name: '海燕前进基地', sub: 'FOB PETREL · 东栈桥', owner: 'friendly', x: 52.5, z: 17.0, r: 4.8, kind: 'pier', flag: [55.0, 18.6], color: 0x4adbe2 },
     { id: 'fob_shore', code: 'F3', name: '雨林滩头补给点', sub: 'FOB SHORE · 丛林登陆滩', owner: 'friendly', x: 99.5, z: 72.0, r: 5.2, kind: 'beach', flag: [101.8, 75.6], color: 0x4adbe2 },
-    { id: 'air_aegis', code: 'F4', name: 'AEGIS 空军基地', sub: 'AEGIS AIRBASE · J-20', owner: 'friendly', x: -26.0, z: -33.5, r: 5.8, kind: 'airbase', air: true, flag: [-26.0, -37.8], color: 0x4adbe2, jet: { x: -26.0, z: -33.5, yaw: 0.65 } },
+    { id: 'air_aegis', code: 'F4', name: 'AEGIS 空军基地', sub: 'AEGIS AIRBASE · RUNWAY 01', owner: 'friendly', x: -26.0, z: -33.5, r: 5.8, kind: 'airbase', air: true, flag: [-26.0, -37.8], color: 0x4adbe2, jet: { x: -26.0, z: -44.1, yaw: Math.PI } },
     { id: 'enemy_cmd', code: 'E1', name: '赤潮港区指挥站', sub: 'CRIMSON COMMAND · 港区南侧', owner: 'enemy', x: 24.0, z: 27.5, r: 6.0, kind: 'command', flag: [26.8, 25.0], color: 0xff5648 },
     { id: 'enemy_radar', code: 'E2', name: '北港雷达基地', sub: 'NORTH RADAR BASE · 北闸门东侧', owner: 'enemy', x: 34.0, z: -33.5, r: 4.8, kind: 'radar', flag: [36.4, -36.4], color: 0xff5648 },
     { id: 'enemy_village', code: 'E3', name: '蝮蛇村落要塞', sub: 'VIPER VILLAGE · 丛林核心', owner: 'enemy', x: 121.0, z: 89.5, r: 5.8, kind: 'village', flag: [118.4, 92.4], color: 0xff5648 }
@@ -446,6 +446,35 @@
       dec(0.85, 0.5, 0.08, -38.2, 2.4, -33.3, M.glassCyan);
       dec(1.6, 7.0, 1.6, -16.6, 3.5, -37.8, M.steel); dec(2.2, 0.4, 2.2, -16.6, 7.2, -37.8, M.darkMetal); dec(1.8, 0.8, 0.2, -16.6, 6.4, -36.8, M.glassCyan);
       dec(0.12, 4.8, 0.12, -26.0, 2.4, -37.8, M.steel); dec(0.95, 0.55, 0.05, -25.5, 4.15, -37.8, M.glowCyan);
+      // ---- v0.18 AEGIS-7 RUNWAY 01 (fixed 132m paved strip, x=-26, z -43.5..-176) ----
+      dec(10.6, 0.10, 11.4, -26, 0.03, -39.4, M.darkMetal);                 // apron-to-threshold taxi link
+      dec(9.8, 0.10, 17.0, -26, 0.03, -50.8, M.darkMetal);                  // v0.18b extended taxiway to runway threshold
+      dec(9.8, 0.10, 134.0, -26, 0.045, -110.0, M.darkMetal);               // main runway slab
+      dec(9.8, 0.035, 0.35, -26, 0.11, -43.4, M.glowAmber);                  // threshold bar
+      dec(9.8, 0.035, 0.28, -26, 0.11, -176.8, M.glowAmber);                 // runway end bar
+      for (let i = 0; i < 11; i++) {                                          // centerline dashes
+        const z = -48 - i * 11.6; if (z < -172) break;
+        dec(0.34, 0.025, 4.4, -26, 0.105, z, M.roof);
+      }
+      for (let i = 0; i < 8; i++) {                                           // threshold piano keys
+        const x = -26 - 3.85 + i * 1.1; dec(0.46, 0.025, 2.0, x, 0.105, -46.2 + Math.abs(i - 3.5) * 0.12, M.roof);
+      }
+      for (let i = 0; i < 4; i++) {                                           // runway designator "01" blocks + aiming points
+        dec(0.95, 0.03, 0.32, -27.6, 0.105, -50.2 - i * 0.62, i === 0 || i === 3 ? M.roof : M.darkMetal);
+        dec(0.24, 0.03, 0.62, -26.0, 0.105, -50.2 - i * 0.62, M.roof);
+      }
+      for (let i = 0; i < 9; i++) {                                           // edge lights both sides
+        const z = -47 - i * 15.6;
+        dec(0.16, 0.16, 0.16, -30.95, 0.15, z, M.glowAmber); dec(0.16, 0.16, 0.16, -21.05, 0.15, z, M.glowCyan);
+      }
+      for (let i = 0; i < 4; i++) {                                           // PAPI approach lights at threshold
+        dec(0.32, 0.22, 0.32, -30.4 + i * 0.9, 0.2, -42.6, i < 2 ? M.glowAmber : M.glowCyan);
+      }
+      // hardened shelters + wingman ground stations flanking the taxiway
+      dec(5.2, 2.9, 7.2, -38.2, 1.45, -47.5, M.warehouse); dec(5.6, 0.35, 7.6, -38.2, 3.05, -47.5, M.roof);
+      dec(4.4, 2.3, 6.0, -14.0, 1.15, -49.2, M.steel); dec(4.8, 0.3, 6.4, -14.0, 2.45, -49.2, M.roof);
+      dec(0.12, 4.6, 0.12, -16.6, 2.3, -43.8, M.steel); dec(1.25, 0.24, 0.06, -17.3, 4.5, -43.8, M.glowCyan); // windsock mast
+      dec(0.95, 0.45, 0.06, -16.4, 4.7, -43.8, M.hazard);
       boxCover(-16.9, -28.8, 2.4, 0.6, sandMat, 0.12); boxCover(-35.2, -28.9, 2.4, 0.6, sandMat, -0.1);
       add({ x: -18.8, z: -31.6, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.steel, cover: true, kind: 'lowcover', name: 'airbase fuel crate' });
       // ---- F2 FOB PETREL (east pier, 52.5, 17) ----
@@ -555,7 +584,7 @@
         }
         if (G.stats) G.stats.baseResupplies = (G.stats.baseResupplies || 0) + 1;
         const key = 'enter_' + b.id; const now = G.runTime || 0;
-        if (!this._lastToast[key] || now - this._lastToast[key] > 10) {
+        if (!(G._suppressBaseToastUntil && performance.now() < G._suppressBaseToastUntil) && (!this._lastToast[key] || now - this._lastToast[key] > 10)) {
           this._lastToast[key] = now;
           BP.toast && BP.toast(`已在我方基地补给整备：${b.name} · 生命/护甲/弹药${v ? ' · 载具修复' : ''}`, 'good', 2800);
           try { BP.AudioSys && BP.AudioSys.ui && BP.AudioSys.ui(); } catch (e) { }

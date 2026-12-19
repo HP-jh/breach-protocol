@@ -24,7 +24,9 @@
 
   const BP = window.BP = window.BP || {};
   const SAVE_KEY = 'breach_protocol_save_v1';
-  const VERSION = '0.17.0';
+  const SAVE_BACKUP_KEY = 'breach_protocol_save_v1_backup';
+  const SAVE_FORMAT = 'breach-protocol-save';
+  const VERSION = '0.18.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -136,8 +138,20 @@
     return null;
   }
   function writeSave(save) {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); return true; }
+    try {
+      const next = JSON.stringify(save);
+      const prev = localStorage.getItem(SAVE_KEY);
+      // v0.18: keep a one-step rollback snapshot before every write. Never overwrite a valid
+      // backup with an empty/corrupt payload.
+      if (prev && prev !== next) { try { JSON.parse(prev); localStorage.setItem(SAVE_BACKUP_KEY, prev); } catch (e2) { } }
+      localStorage.setItem(SAVE_KEY, next);
+      return true;
+    }
     catch (e) { return false; }
+  }
+  function loadSaveBackup() {
+    try { const raw = localStorage.getItem(SAVE_BACKUP_KEY); if (raw) return JSON.parse(raw); } catch (e) { }
+    return null;
   }
 
   // Linear AABB / ray helpers shared by bullets, AI line-of-sight and shell casing logic.
@@ -220,5 +234,5 @@
   }
 
   // Expose shared helpers on BP; downstream modules are concatenated in the same closure.
-  Object.assign(BP, { THREE, $, $$, clamp, lerp, damp, rand, randInt, choose, gauss, nowSec, fmtTime, esc, dist2D, angleLerp, uid, sleep, SAVE_KEY, VERSION, G, Input, toast, radio, loadSave, writeSave, rayAABB, rayAABBT, rayCylinder, colliderBuckets, lineBlocked });
+  Object.assign(BP, { THREE, $, $$, clamp, lerp, damp, rand, randInt, choose, gauss, nowSec, fmtTime, esc, dist2D, angleLerp, uid, sleep, SAVE_KEY, VERSION, G, Input, toast, radio, loadSave, writeSave, loadSaveBackup, SAVE_BACKUP_KEY, SAVE_FORMAT, rayAABB, rayAABBT, rayCylinder, colliderBuckets, lineBlocked });
 })();

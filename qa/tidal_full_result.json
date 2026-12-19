@@ -1,0 +1,462 @@
+{
+  "mission": "tidal",
+  "tag": "tidal_full",
+  "squad": 18,
+  "real_elapsed": 65.9,
+  "final": {
+    "mode": "results",
+    "dead": true
+  },
+  "result": {
+    "mode": "results",
+    "result": {
+      "success": false,
+      "rating": "F",
+      "score": 228,
+      "time": 68.56583333333195,
+      "kills": 2,
+      "headshots": 0,
+      "accuracy": 0,
+      "damage": 2015,
+      "damageTaken": 1073,
+      "objectives": 4,
+      "assists": 16,
+      "allyDowns": 0,
+      "bossKills": 0,
+      "nextMission": "tidal",
+      "nextMissionName": "潮汐夺岛",
+      "cpSpent": 6
+    },
+    "errs": []
+  },
+  "player": {
+    "operator": "assault",
+    "hp": 0,
+    "armor": 0,
+    "stims": 0,
+    "grenades": 2,
+    "cp": 7,
+    "maxCp": 9,
+    "dead": true,
+    "pos": {
+      "x": 44.92,
+      "y": 0,
+      "z": 13.54
+    },
+    "yaw": 2.282,
+    "pitch": -0.0,
+    "weapon": {
+      "id": "ar",
+      "name": "VK-7「游隼」",
+      "ammo": 3,
+      "reserve": 348,
+      "state": "reloading",
+      "slot": "primary",
+      "mag": 41
+    },
+    "weapons": {
+      "primary": "ar",
+      "sidearm": "pistol"
+    },
+    "adsT": 0,
+    "sprinting": false,
+    "crouched": false,
+    "sliding": false,
+    "onGround": true,
+    "prone": false,
+    "stance": "stand",
+    "injury": 3,
+    "bleed": 1.35,
+    "stagger": 0,
+    "authority": 78,
+    "decisionsUsed": 2,
+    "decisionActive": false,
+    "dragT": 0,
+    "supports": {
+      "drone": 0,
+      "smoke": 1,
+      "ammo": 0,
+      "turret": 0
+    },
+    "skillCd": 6.6,
+    "skillBuffT": 0,
+    "scanT": 0,
+    "stats": {
+      "kills": 2,
+      "headshots": 0,
+      "shots": 59,
+      "hits": 0,
+      "damage": 2015.3626476216878,
+      "damageTaken": 1072.6067772437298,
+      "grenadeKills": 0,
+      "meleeKills": 0,
+      "cpSpent": 6,
+      "supportsUsed": 0,
+      "stimsUsed": 7,
+      "armorUsed": 379.5031491065348,
+      "rocketKills": 0
+    },
+    "damageDirs": 4,
+    "suppressed": 0
+  },
+  "stageIndex": 4,
+  "stageType": "airclear",
+  "stageTitle": "雨林上空清场：击落来袭敌机",
+  "stats": {
+    "totalKills": 18,
+    "allyKills": 16,
+    "allyDowns": 0,
+    "grenadesThrown": 1,
+    "coversDestroyed": 0,
+    "timesHit": 131,
+    "spotted": 0,
+    "bossKills": 0,
+    "bossPhase": 0,
+    "bossShocks": 0,
+    "stageReached": 5,
+    "objectives": 4,
+    "tankShots": 0,
+    "ucavMissiles": 0,
+    "ucavShared": 0,
+    "enemyDroneHits": 0,
+    "tankEngineHits": 0,
+    "tankKills": 0,
+    "droneKills": 0,
+    "swarmLaunches": 0,
+    "rocketKills": 0,
+    "airKills": 1,
+    "boatKills": 2,
+    "flagshipKilled": 1,
+    "heliMissiles": 29,
+    "jetMissiles": 22,
+    "boatShots": 72,
+    "playerTankShots": 0,
+    "playerHeliShots": 269,
+    "playerBoatShots": 29,
+    "vehicleBoards": 2,
+    "vehicleKills": 0,
+    "droneStrikes": 0,
+    "medicHeals": 0,
+    "atRockets": 0,
+    "uavSorties": 0,
+    "iedsDefused": 0,
+    "iedsTriggered": 3,
+    "jungleBossKills": 0,
+    "fieldUpgrades": 1,
+    "intelFound": 1,
+    "mortarBarrages": 0,
+    "mortarShells": 0,
+    "mortarHits": 0,
+    "jammerDestroyed": 0,
+    "bossPhase2": 0,
+    "heliFlares": 3,
+    "swarmWaves": 0,
+    "swarmCoordinated": 0,
+    "swarmEvasions": 0,
+    "ordersIssued": 4,
+    "ordersCompleted": 0,
+    "ordersFailed": 0,
+    "enemyFlares": 0,
+    "captures": 0,
+    "baseResupplies": 4,
+    "playerJetShots": 0,
+    "playerJetMissiles": 0,
+    "playerJetKills": 0,
+    "_cicIntro": true,
+    "_firstBlood": true,
+    "decisions": 2,
+    "authority": 78,
+    "hqDirectives": 4,
+    "apcKills": 2,
+    "dynHeliSorties": 1,
+    "vehicleLost": 1
+  },
+  "squadStats": {
+    "contacts": 1,
+    "bounds": 15,
+    "suppressBursts": 1120,
+    "radios": 14,
+    "enemyGrenades": 1,
+    "enemySmokes": 3,
+    "tankKills": 0,
+    "droneKills": 0,
+    "ucavShared": 0,
+    "swarmLaunches": 0,
+    "airKills": 1,
+    "boatKills": 2,
+    "uavSorties": 0,
+    "atRockets": 21,
+    "medicHeals": 11,
+    "droneStrikes": 0,
+    "heavyAA": 0,
+    "personaLines": 4,
+    "banter": 0,
+    "doctrineChanges": 0,
+    "combos": 2,
+    "teamOrders": 0,
+    "planChanges": 1
+  },
+  "enemiesAlive": 14,
+  "events": [
+    {
+      "t": 0.1,
+      "log": "stage 0 reach 抵达东栈桥登乘区"
+    },
+    {
+      "t": 0.1,
+      "log": "作战计划: hammer -> true cp=6"
+    },
+    {
+      "t": 2.3,
+      "log": "stage 1 kill 击沉指挥快艇「黑鲨」"
+    },
+    {
+      "t": 2.3,
+      "log": "登乘快艇 F d=11.0"
+    },
+    {
+      "t": 3,
+      "log": "决策卡: 敌军投降 · 步枪兵 / surrender"
+    },
+    {
+      "t": 4.9,
+      "log": "决策选择: 接受投降，绑了带走 -> true"
+    },
+    {
+      "t": 6.1,
+      "log": "stage 2 reach 抢滩登陆：驶向东岸滩头"
+    },
+    {
+      "t": 11.3,
+      "log": "stage 3 hack 渗透东岸前哨，夺取指挥终端"
+    },
+    {
+      "t": 11.3,
+      "log": "离开登乘区 d=3.8 前往 100,67.6 wp=101.3,67.5 rpD=4.4"
+    },
+    {
+      "t": 13.1,
+      "log": "离开登乘区 d=7.3 前往 100,67.6 wp=101.3,72.0 rpD=4.9"
+    },
+    {
+      "t": 14.2,
+      "log": "登乘区绕障 d=6.5 wp=101.3,70.5"
+    },
+    {
+      "t": 15,
+      "log": "离开登乘区 d=6.5 前往 100,67.6 wp=101.3,70.5 rpD=4.4"
+    },
+    {
+      "t": 15.7,
+      "log": "登乘区绕障 d=6.5 wp=101.3,70.5"
+    },
+    {
+      "t": 16.2,
+      "log": "使用刺激剂 hp=63 stims=3"
+    },
+    {
+      "t": 16.8,
+      "log": "离开登乘区 d=5.6 前往 100,67.6 wp=101.3,67.5 rpD=4.7"
+    },
+    {
+      "t": 17.4,
+      "log": "登乘区绕障 d=5.4 wp=101.3,67.5"
+    },
+    {
+      "t": 18.7,
+      "log": "离开登乘区 d=3.8 前往 104.5,64.8 wp=104.5,64.8 rpD=5.8"
+    },
+    {
+      "t": 20,
+      "log": "开启补给箱 前哨补给箱 d=2.3"
+    },
+    {
+      "t": 20.6,
+      "log": "补给三选一: 战地急救包 -> true"
+    },
+    {
+      "t": 23.7,
+      "log": "使用刺激剂 hp=59 stims=4"
+    },
+    {
+      "t": 25,
+      "log": "使用刺激剂 hp=64 stims=3"
+    },
+    {
+      "t": 26.1,
+      "log": "stage 4 airclear 雨林上空清场：击落来袭敌机"
+    },
+    {
+      "t": 26.1,
+      "log": "战地急救协同 -> true hp=49 cp=7"
+    },
+    {
+      "t": 26.1,
+      "log": "协同突击(对空) -> true 目标=「秃鹫」武装直升机"
+    },
+    {
+      "t": 26.1,
+      "log": "全队集火空中目标 -> true 「秃鹫」武装直升机"
+    },
+    {
+      "t": 26.1,
+      "log": "起身前往直升机"
+    },
+    {
+      "t": 26.1,
+      "log": "奔向直升机 d=18.6 pathN=4 wp0=113.3,64.5"
+    },
+    {
+      "t": 26.6,
+      "log": "使用刺激剂 hp=49 stims=2"
+    },
+    {
+      "t": 28.2,
+      "log": "使用刺激剂 hp=76 stims=1"
+    },
+    {
+      "t": 28.6,
+      "log": "奔向直升机 d=7.2 pathN=1 wp0=128.0,76.0"
+    },
+    {
+      "t": 28.8,
+      "log": "登乘直升机 F d=6.6"
+    },
+    {
+      "t": 28.8,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=22 err=62.4 thp=296/296 ammo=350 vhp=400 flares=3"
+    },
+    {
+      "t": 28.9,
+      "log": "热诱弹"
+    },
+    {
+      "t": 28.9,
+      "log": "热诱弹"
+    },
+    {
+      "t": 28.9,
+      "log": "热诱弹"
+    },
+    {
+      "t": 29.1,
+      "log": "热诱弹"
+    },
+    {
+      "t": 29.1,
+      "log": "热诱弹"
+    },
+    {
+      "t": 31.4,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=203/296 ammo=328 vhp=375 flares=2"
+    },
+    {
+      "t": 33.4,
+      "log": "热诱弹"
+    },
+    {
+      "t": 33.8,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=128/296 ammo=303 vhp=330 flares=1"
+    },
+    {
+      "t": 36.4,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=72/296 ammo=277 vhp=297 flares=1"
+    },
+    {
+      "t": 37.6,
+      "log": "热诱弹"
+    },
+    {
+      "t": 38.8,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=43/296 ammo=252 vhp=264 flares=0"
+    },
+    {
+      "t": 41.4,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=7/296 ammo=227 vhp=230 flares=0"
+    },
+    {
+      "t": 44,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=7/296 ammo=201 vhp=180 flares=0"
+    },
+    {
+      "t": 46.5,
+      "log": "空战 「秃鹫」武直 · 雨林一号 d=19 err=0.0 thp=7/296 ammo=176 vhp=147 flares=0"
+    },
+    {
+      "t": 48.9,
+      "log": "空战 「秃鹫」武直 · 雨林二号 d=16 err=0.0 thp=296/296 ammo=151 vhp=106 flares=0"
+    },
+    {
+      "t": 51.5,
+      "log": "空战 「秃鹫」武直 · 雨林二号 d=19 err=0.0 thp=286/296 ammo=125 vhp=81 flares=0"
+    },
+    {
+      "t": 54,
+      "log": "空战 「秃鹫」武直 · 雨林二号 d=19 err=0.0 thp=286/296 ammo=100 vhp=36 flares=0"
+    },
+    {
+      "t": 57.7,
+      "log": "奔直升机绕障 wp=128.0,76.0 d=87.4"
+    },
+    {
+      "t": 57.7,
+      "log": "奔向直升机 d=87.4 pathN=7 wp0=53.3,18.0"
+    },
+    {
+      "t": 58.4,
+      "log": "决策卡: 你自己也快撑不住了 / triage"
+    },
+    {
+      "t": 58.9,
+      "log": "使用刺激剂 hp=69 stims=2"
+    },
+    {
+      "t": 59.5,
+      "log": "奔向直升机 d=81.8 pathN=6 wp0=32.3,18.0"
+    },
+    {
+      "t": 60.1,
+      "log": "使用刺激剂 hp=75 stims=1"
+    },
+    {
+      "t": 60.4,
+      "log": "决策选择: 让白鸽冒险过来 -> true"
+    },
+    {
+      "t": 61.4,
+      "log": "奔向直升机 d=73.3 pathN=7 wp0=39.8,18.0"
+    },
+    {
+      "t": 62.1,
+      "log": "奔直升机绕障 wp=39.8,18.0 d=73.3"
+    },
+    {
+      "t": 62.1,
+      "log": "奔向直升机 d=73.3 pathN=7 wp0=39.8,18.0"
+    },
+    {
+      "t": 63.5,
+      "log": "奔直升机绕障 wp=39.8,18.0 d=73.3"
+    },
+    {
+      "t": 63.5,
+      "log": "奔向直升机 d=73.3 pathN=7 wp0=39.8,18.0"
+    },
+    {
+      "t": 64.8,
+      "log": "奔直升机绕障 wp=39.8,18.0 d=73.3"
+    },
+    {
+      "t": 64.8,
+      "log": "奔向直升机 d=73.3 pathN=7 wp0=39.8,18.0"
+    },
+    {
+      "t": 66.2,
+      "log": "奔直升机绕障 wp=39.8,18.0 d=73.3"
+    },
+    {
+      "t": 66.2,
+      "log": "奔向直升机 d=73.3 pathN=7 wp0=39.8,18.0"
+    }
+  ]
+}

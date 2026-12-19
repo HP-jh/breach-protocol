@@ -1,0 +1,359 @@
+{
+  "mission": "tidal",
+  "tag": "v17",
+  "squad": 18,
+  "real_elapsed": 66.6,
+  "final": {
+    "sim": 47.9,
+    "mode": "results",
+    "stage": 7,
+    "stageType": "extract",
+    "progress": 1,
+    "hp": 108,
+    "armor": 10,
+    "stims": 1,
+    "veh": null,
+    "vhp": null,
+    "vammo": null,
+    "flares": null,
+    "ammo": 41,
+    "reserve": 216,
+    "pos": [
+      125.5,
+      89.2
+    ],
+    "vy": null,
+    "objD": 4,
+    "enemies": 4,
+    "target": null,
+    "tgtD": null,
+    "airLeft": 0,
+    "kills": 4,
+    "shots": 0,
+    "hits": 0,
+    "cp": 1,
+    "alliesDown": 0,
+    "dead": false,
+    "moving": false,
+    "logs": []
+  },
+  "result": {
+    "mode": "results",
+    "result": {
+      "success": true,
+      "rating": "S",
+      "score": 390,
+      "time": 47.89999999999971,
+      "kills": 4,
+      "headshots": 0,
+      "accuracy": 0,
+      "damage": 3101,
+      "damageTaken": 530,
+      "objectives": 8,
+      "assists": 21,
+      "allyDowns": 0,
+      "bossKills": 1,
+      "nextMission": "tempest",
+      "nextMissionName": "铁幕风暴",
+      "cpSpent": 7
+    },
+    "errs": []
+  },
+  "player": {
+    "operator": "assault",
+    "hp": 108,
+    "armor": 10,
+    "stims": 1,
+    "grenades": 2,
+    "cp": 1,
+    "maxCp": 9,
+    "dead": false,
+    "pos": {
+      "x": 125.52,
+      "y": 0,
+      "z": 89.2
+    },
+    "yaw": 1.643,
+    "pitch": 0,
+    "weapon": {
+      "id": "ar",
+      "name": "VK-7「游隼」",
+      "ammo": 41,
+      "reserve": 216,
+      "state": "ready",
+      "slot": "primary",
+      "mag": 41
+    },
+    "weapons": {
+      "primary": "ar",
+      "sidearm": "pistol"
+    },
+    "adsT": 0,
+    "sprinting": false,
+    "crouched": true,
+    "sliding": false,
+    "onGround": true,
+    "prone": false,
+    "stance": "crouch",
+    "injury": 0,
+    "bleed": 0,
+    "stagger": 0,
+    "authority": 75,
+    "decisionsUsed": 1,
+    "decisionActive": false,
+    "dragT": 0,
+    "supports": {
+      "drone": 0,
+      "smoke": 1,
+      "ammo": 0,
+      "turret": 0
+    },
+    "skillCd": 4.5,
+    "skillBuffT": 0,
+    "scanT": 0,
+    "stats": {
+      "kills": 4,
+      "headshots": 0,
+      "shots": 0,
+      "hits": 0,
+      "damage": 3101.4120354552574,
+      "damageTaken": 529.895638896183,
+      "grenadeKills": 0,
+      "meleeKills": 0,
+      "cpSpent": 7,
+      "supportsUsed": 0,
+      "stimsUsed": 5,
+      "armorUsed": 181.94083403751102,
+      "rocketKills": 0
+    },
+    "damageDirs": 0,
+    "suppressed": 0
+  },
+  "stageIndex": 7,
+  "stageType": "extract",
+  "stageTitle": "丛林 LZ 登机撤离",
+  "stats": {
+    "totalKills": 34,
+    "allyKills": 21,
+    "allyDowns": 0,
+    "grenadesThrown": 0,
+    "coversDestroyed": 0,
+    "timesHit": 50,
+    "spotted": 0,
+    "bossKills": 1,
+    "bossPhase": 0,
+    "bossShocks": 0,
+    "stageReached": 8,
+    "objectives": 8,
+    "tankShots": 0,
+    "ucavMissiles": 0,
+    "ucavShared": 0,
+    "enemyDroneHits": 2,
+    "tankEngineHits": 0,
+    "tankKills": 0,
+    "droneKills": 0,
+    "swarmLaunches": 0,
+    "rocketKills": 0,
+    "airKills": 9,
+    "boatKills": 5,
+    "flagshipKilled": 1,
+    "heliMissiles": 8,
+    "jetMissiles": 5,
+    "boatShots": 40,
+    "playerTankShots": 0,
+    "playerHeliShots": 0,
+    "playerBoatShots": 44,
+    "vehicleBoards": 2,
+    "vehicleKills": 0,
+    "droneStrikes": 0,
+    "medicHeals": 0,
+    "atRockets": 0,
+    "uavSorties": 0,
+    "iedsDefused": 0,
+    "iedsTriggered": 4,
+    "jungleBossKills": 1,
+    "fieldUpgrades": 1,
+    "intelFound": 1,
+    "mortarBarrages": 0,
+    "mortarShells": 0,
+    "mortarHits": 0,
+    "jammerDestroyed": 0,
+    "bossPhase2": 1,
+    "heliFlares": 0,
+    "swarmWaves": 0,
+    "swarmCoordinated": 0,
+    "swarmEvasions": 0,
+    "ordersIssued": 3,
+    "ordersCompleted": 0,
+    "ordersFailed": 0,
+    "enemyFlares": 0,
+    "captures": 0,
+    "baseResupplies": 3,
+    "playerJetShots": 0,
+    "playerJetMissiles": 0,
+    "playerJetKills": 0,
+    "_cicIntro": true,
+    "_firstBlood": true,
+    "decisions": 1,
+    "authority": 75,
+    "cpSpent": 3,
+    "jointFires": 1,
+    "airSweeps": 1,
+    "tanksSpawned": 1,
+    "dynConvoys": 1,
+    "loitersSpawned": 2,
+    "apcKills": 1
+  },
+  "squadStats": {
+    "contacts": 1,
+    "bounds": 10,
+    "suppressBursts": 813,
+    "radios": 10,
+    "enemyGrenades": 0,
+    "enemySmokes": 2,
+    "tankKills": 0,
+    "droneKills": 0,
+    "ucavShared": 0,
+    "swarmLaunches": 0,
+    "airKills": 9,
+    "boatKills": 5,
+    "uavSorties": 0,
+    "atRockets": 14,
+    "medicHeals": 10,
+    "droneStrikes": 0,
+    "heavyAA": 0,
+    "personaLines": 3,
+    "banter": 0,
+    "doctrineChanges": 0,
+    "combos": 1,
+    "teamOrders": 0,
+    "planChanges": 1,
+    "tacticalOrders": 0,
+    "decapOrders": 0,
+    "ambushOrders": 0,
+    "ambushTriggers": 0
+  },
+  "enemiesAlive": 4,
+  "events": [
+    {
+      "t": 0.3,
+      "log": "stage 0 reach 抵达东栈桥登乘区"
+    },
+    {
+      "t": 0.3,
+      "log": "作战计划: hammer -> true cp=6"
+    },
+    {
+      "t": 0.9,
+      "log": "决策卡: 敌军投降 · 步枪兵 / surrender"
+    },
+    {
+      "t": 2,
+      "log": "stage 1 kill 击沉指挥快艇「黑鲨」"
+    },
+    {
+      "t": 2,
+      "log": "登乘快艇 F d=9.6"
+    },
+    {
+      "t": 2.9,
+      "log": "决策选择: 接受投降，绑了带走 -> true"
+    },
+    {
+      "t": 8.2,
+      "log": "stage 2 reach 抢滩登陆：驶向东岸滩头"
+    },
+    {
+      "t": 13.8,
+      "log": "stage 3 hack 渗透东岸前哨，夺取指挥终端"
+    },
+    {
+      "t": 13.8,
+      "log": "离开登乘区 d=4.3 前往 100,67.6 wp=99.8,69.8 rpD=5.2"
+    },
+    {
+      "t": 15.7,
+      "log": "离开登乘区 d=7.9 前往 100,67.6 wp=102.8,68.3 rpD=4.5"
+    },
+    {
+      "t": 17.6,
+      "log": "开启补给箱 前哨补给箱 d=2.4"
+    },
+    {
+      "t": 18.1,
+      "log": "补给三选一: 战地急救包 -> true"
+    },
+    {
+      "t": 22.6,
+      "log": "使用刺激剂 hp=75 stims=5"
+    },
+    {
+      "t": 23.8,
+      "log": "stage 4 airclear 雨林上空清场：击落来袭敌机"
+    },
+    {
+      "t": 23.8,
+      "log": "战地急救协同 -> true hp=101 cp=4"
+    },
+    {
+      "t": 23.8,
+      "log": "呼叫制空清扫 -> true cp=1 air=9"
+    },
+    {
+      "t": 23.8,
+      "log": "协同突击(对空) -> false 目标=「秃鹫」武装直升机"
+    },
+    {
+      "t": 23.8,
+      "log": "全队集火空中目标 -> true 「秃鹫」武装直升机"
+    },
+    {
+      "t": 23.8,
+      "log": "起身前往直升机"
+    },
+    {
+      "t": 23.8,
+      "log": "奔向直升机 d=18.4 pathN=4 wp0=113.3,68.3"
+    },
+    {
+      "t": 24.4,
+      "log": "使用刺激剂 hp=58 stims=4"
+    },
+    {
+      "t": 25.7,
+      "log": "使用刺激剂 hp=41 stims=4"
+    },
+    {
+      "t": 26.3,
+      "log": "奔向直升机 d=9.0 pathN=2 wp0=120.8,74.3"
+    },
+    {
+      "t": 26.9,
+      "log": "使用刺激剂 hp=11 stims=3"
+    },
+    {
+      "t": 28.7,
+      "log": "stage 5 reach 下机徒步，进入丛林集结点"
+    },
+    {
+      "t": 28.7,
+      "log": "使用刺激剂 hp=61 stims=2"
+    },
+    {
+      "t": 29.1,
+      "log": "拆诡雷 d=3.29"
+    },
+    {
+      "t": 37.1,
+      "log": "stage 6 kill 击毙丛林头目「蝮蛇」"
+    },
+    {
+      "t": 39.9,
+      "log": "stage 7 extract 丛林 LZ 登机撤离"
+    },
+    {
+      "t": 40.4,
+      "log": "stuck at 127.4,79.8"
+    }
+  ]
+}
