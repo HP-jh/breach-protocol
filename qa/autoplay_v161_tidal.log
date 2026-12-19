@@ -1,0 +1,46 @@
+boot {'booted': True, 'v': '0.16.1', 'errs': 0}
+seed {'completed': {'silent': True, 'harbor': True, 'blackout': True}, 'squad': 18, 'slot': 0, 'diff': 'recruit', 'op': 'assault'}
+start {'ok': True, 'mission': 'tidal', 'operator': 'assault'}
+launched {'mode': 'playing', 'mission': 'tidal', 'stage': 0, 'allies': 17, 'cp': 7, 'maxCp': 9}
+[   0.1s] stage 0 reach 抵达东栈桥登乘区
+[   0.1s] 作战计划: hammer -> true cp=6
+[   0.1s] st0/reach p=0 hp=100+125 veh=None/None ammo=41/150 pos=[44.5, 17.2] vy=None objD=8.5 en=8 air=0 tgt=None@None K=0 hit=0/0 cp=6 down=0
+[   1.9s] stage 1 kill 击沉指挥快艇「黑鲨」
+[   1.9s] 登乘快艇 F d=9.6
+[   2.4s] 决策卡: 敌军投降 · 步枪兵 / surrender
+[   4.3s] 决策选择: 接受投降，绑了带走 -> true
+[   5.1s] st1/kill p=1 hp=85+120 veh=boat/375 ammo=41/150 pos=[62, 21.7] vy=-0.6 objD=24.3 en=9 air=0 tgt=None@None K=1 hit=0/0 cp=7 down=0
+[   6.1s] stage 2 reach 抢滩登陆：驶向东岸滩头
+[  10.1s] st2/reach p=1 hp=94+125 veh=boat/306 ammo=41/183 pos=[92.1, 64.3] vy=-0.5 objD=7.8 en=9 air=0 tgt=None@None K=1 hit=0/0 cp=8 down=0
+[  11.1s] stage 3 hack 渗透东岸前哨，夺取指挥终端
+[  11.1s] 离开登乘区 d=3.1 前往 100,67.6 wp=101.3,67.5 rpD=4.4
+[  12.6s] 登乘区绕障 d=5.6 wp=102.8,66.0
+[  13.0s] 离开登乘区 d=4.7 前往 104.5,64.8 wp=102.8,66.0 rpD=6.2
+[  14.8s] 开启补给箱 前哨补给箱 d=2.1
+[  15.1s] st3/hack p=0 hp=79+78 veh=None/None ammo=41/183 pos=[108.2, 62.8] vy=None objD=6.6 en=9 air=0 tgt=None@None K=1 hit=0/0 cp=9 down=0
+[  15.2s] 补给三选一: 战地急救包 -> true
+[  19.5s] 使用刺激剂 hp=71 stims=5
+[  20.1s] st3/hack p=1 hp=59+0 veh=None/None ammo=41/183 pos=[114.7, 63.6] vy=None objD=0.9 en=9 air=0 tgt=None@None K=1 hit=0/0 cp=9 down=0
+[  20.8s] 使用刺激剂 hp=30 stims=4
+[  20.9s] stage 4 airclear 雨林上空清场：击落来袭敌机
+[  20.9s] 战地急救协同 -> true hp=42 cp=7
+[  20.9s] 呼叫制空清扫 -> true cp=4 air=9
+[  20.9s] 协同突击(对空) -> true 目标=「秃鹫」武装直升机
+[  20.9s] 全队集火空中目标 -> true 「秃鹫」武装直升机
+[  20.9s] 起身前往直升机
+[  20.9s] 奔向直升机 d=18.2 pathN=4 wp0=113.3,64.5
+[  21.9s] 使用刺激剂 hp=49 stims=3
+[  23.1s] 使用刺激剂 hp=62 stims=2
+[  23.4s] 奔向直升机 d=5.8 pathN=1 wp0=128.0,76.0
+[  25.2s] st4/airclear p=1 hp=120+47 veh=None/None ammo=41/363 pos=[128.6, 79.7] vy=None objD=3.7 en=5 air=0 tgt=None@None K=1 hit=0/0 cp=3 down=0
+[  25.3s] stage 5 reach 下机徒步，进入丛林集结点
+[  25.3s] 拆诡雷 d=1.00
+[  30.2s] st5/reach p=0 hp=119+47 veh=heli/389 ammo=41/363 pos=[121.4, 85.6] vy=13.3 objD=2.6 en=3 air=0 tgt=None@None K=1 hit=0/0 cp=4 down=0
+[  35.3s] st5/reach p=0 hp=119+47 veh=heli/389 ammo=41/363 pos=[116.7, 87.5] vy=6.5 objD=6.6 en=3 air=0 tgt=None@None K=1 hit=0/0 cp=4 down=0
+[  39.1s] stage 6 kill 击毙丛林头目「蝮蛇」
+[  39.9s] 指令 集火 头目「蝮蛇」:true
+[  40.3s] st6/kill p=1 hp=112+37 veh=None/None ammo=40/396 pos=[122.8, 83] vy=None objD=6.3 en=9 air=0 tgt=「蝮蛇」武装分子@9.1 K=1 hit=1/1 cp=3 down=0
+[  41.3s] stage 7 extract 丛林 LZ 登机撤离
+DONE mode= results
+FINAL {"result": {"success": true, "rating": "S", "score": 461, "time": 44.366666666666575, "kills": 2, "headshots": 0, "accuracy": 1, "damage": 1899, "damageTaken": 481, "objectives": 8, "assists": 22, "allyDowns": 0, "bossKills": 1, "nextMission": "tempest", "nextMissionName": "铁幕风暴", "cpSpent": 10}, "errs": [], "real_elapsed": 61.2, "stage": 7, "stageTitle": "丛林 LZ 登机撤离"}
+errors 0 []

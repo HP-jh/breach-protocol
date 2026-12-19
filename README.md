@@ -1,9 +1,9 @@
-# BREACH PROTOCOL / 破阵协议 — v0.16.0
+# BREACH PROTOCOL / 破阵协议 — v0.16.1
 
 单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。** **v0.16.0「可扩充编制与连排指挥」：小队编制 10 / 14 / 18 人（A/B/C/D 四个火力组）、班组独立指令、5 种作战计划、5 种协同战术、完整指挥链与扩编指挥点。**
 
-> 当前版本：**v0.16.0 可扩充编制与连排指挥（五语：中 / 英 / 法 / 德 / 日）· 10/14/18 人编制 + 班组指挥 + 作战计划**（单文件 2,888,434 bytes，sha256 `bfc55959e0b53f2a96c70d2d64554c631d6d25b6db323e24aff018e879a81c06`，内置 Three.js r158，零外网依赖）。
-> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 8 种指令、3 项指挥条令与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,382 条）。v0.16.0 新增：**小队编制 10 标准特种小队 / 14 加强分队 / 18 战斗群（A/B/C/D 四个火力组，增援槽位 10–17：C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手）；可按班组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退（1 CP/次）；5 种作战计划（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首）；新增协同战术「蜂群突击」（5 架巡飞弹）与「火线后送」（召回倒地队友）；扩编指挥点上限 14 人 +1、18 人 +2；动态 A/B/C/D 指挥链、班组指令 HUD 状态与战术地图 18 人名册**。
+> 当前版本：**v0.16.1 Tab 联合作战指挥台新增「制空清扫 / AIR SWEEP」（五语：中 / 英 / 法 / 德 / 日）**（单文件 2,906,279 bytes，sha256 `97f424a180098742dc7873c46935e1ae877e4fc7686ab7f6ffe585f8cdb305b5`，内置 Three.js r158，零外网依赖）。
+> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 8 种指令、3 项指挥条令与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,410 条）。v0.16.0 新增：**小队编制 10 标准特种小队 / 14 加强分队 / 18 战斗群（A/B/C/D 四个火力组，增援槽位 10–17：C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手）；可按班组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退（1 CP/次）；5 种作战计划（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首）；新增协同战术「蜂群突击」（5 架巡飞弹）与「火线后送」（召回倒地队友）；扩编指挥点上限 14 人 +1、18 人 +2；动态 A/B/C/D 指挥链、班组指令 HUD 状态与战术地图 18 人名册**。
 
 ![v0.11 主菜单：AEGIS-7 联合作战指挥中心](screenshots/v11_01_menu_command_center.png)
 
@@ -18,7 +18,7 @@
 - click the `中文 | EN | FR | DE | 日本語` chip in the bottom-left corner, or
 - append `?lang=zh|en|fr|de|ja` to the URL.
 
-The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,382 dictionary entries — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
+The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,410 dictionary entries — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
 
 ![v0.14 French main menu](screenshots/v14_fr_01_menu.png)
 ![v0.14 German field decision card](screenshots/v14_de_04_decision.png)
@@ -43,7 +43,7 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 | `C` / `B` | Crouch (hold) / prone ↔ stand |
 | `H` | Field stim (also stops bleeding) |
 | `X` | Captain: field command 3.0 (squad orders · fireteam orders · operation plans · doctrine · combos) · Squad member: orders panel |
-| `Tab` | Joint-ops console (click the map to call satellite, 155 mm battery, J-20 strike, AEGIS-7 naval gunfire) |
+| `Tab` | Joint-ops console (click the map to call satellite, 155 mm battery, J-20 strike, AEGIS-7 naval gunfire, or press `Q` for Air Sweep) |
 | `1`–`8` (command wheel) | Advance / hold / focus fire / suppress / retreat / drone strike / flank / recon |
 | `7` `8` `9` (in battle) | Field decision card options (11–15 s countdown) |
 | `Esc` | Pause |
@@ -65,6 +65,25 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - Weapon, vehicle and joint-fire numbers are game design, not a military simulation.
 
 The Chinese sections below describe every system in detail (field decisions, injury, difficulty tiers, living squad, command chain 2.0, joint-ops console, project structure, version history).
+
+---
+
+## v0.16.1 新增：Tab 联合作战指挥台「制空清扫 / AIR SWEEP」
+
+> 单文件 `BREACH_PROTOCOL.html`（2,906,279 bytes，sha256 `97f424a180098742dc7873c46935e1ae877e4fc7686ab7f6ffe585f8cdb305b5`，17 个模块，五语词典各 2,410 条）。
+
+1. **只扩充 Tab 联合火力栏，不改其他玩法** — 联合作战指挥台火力栏在卫星侦察 / 炮兵营 / 歼-20 空袭 / 舰炮支援之外新增第 5 张卡 **「制空清扫 / AIR SWEEP」（热键 Q）**：消耗 3 CP，冷却 45 秒，点击地图任意处或直接按 `Q` 即可呼叫，不需要选择打击点半径（覆盖「全域空域」）。
+2. **固定 3 秒后清扫一次空域** — 下达指令后 3 秒，航空兵制空编队进入空域，**一次性击落当时全部敌方空中目标**（武直 / 攻击机 / 无人机，含动态战场刷出的空中单位），并播放歼-20 通场、曳光与爆炸效果；只清扫「呼叫时」在空域内的目标，之后新起飞的敌机不受影响，不能连续清屏。
+3. **合理的呼叫限制** — 电子干扰（jamming）期间链路受限，无法呼叫；当前空域没有敌方空中目标时拒绝呼叫并提示「当前空域无敌方空中目标」；与卫星 / 歼-20 共用电子干扰规则，炮兵与舰炮不受影响。
+4. **战术台 UI 与反馈** — 火力卡显示「就绪 / 空域无敌机 / 制空进入 Xs / 冷却 Xs」状态，目标面板显示当前空中目标数、固定延时 3s、全域空域与说明；战术地图右上绘制「制空清扫 · 全域空域 / Xs 后抵达」状态条；无线电在剩 1.5 秒与 1 秒时提醒，清扫完成播报击落数量并正常计入空战击杀。
+5. **五语词条** — en / fr / de / ja 词典各 2,410 条（补入制空清扫卡片、目标面板、无线电、Toast 与说明文案共 28 条，并把 6 秒旧词条统一为 3 秒版本）。
+6. **云端 QA 与自动试玩** — 云端无头 Chromium 验证：OP-04「潮汐夺岛」阶段 4 空域共 9 个敌方空中目标（4 架任务敌机 + 5 架动态战场空中单位）→ 呼叫后 CP 8→5、冷却 45s、倒计时 3s；到点后空域目标清零、阶段自动推进至 `5:reach`，`__BP.errors=[]`；英文界面面板无中文残留；无空中目标任务正确拒绝呼叫。人类模型自动试玩脚本 `qa/autoplay_v161.py` 接入制空清扫后完整通关 OP-04：**评级 S / 461 分 / 44.4 秒（模拟）/ 8 个目标 / 空战击杀 9 / 0 报错**，结算解锁下一关 `tempest`。
+
+**v0.16.1 截图（云端无头 Chromium 实拍，1366×820）**
+
+![v0.16.1 中文 Tab 指挥台：新增「制空清扫」卡片与空域面板](screenshots/v161_tac_airclear.png)
+![v0.16.1 英文界面：Air Sweep 卡片与全英文目标说明](screenshots/v161_tac_airclear_en.png)
+![v0.16.1 制空清扫生效后阶段推进至丛林集结点](screenshots/v161_after_airclear.png)
 
 ---
 
@@ -362,14 +381,14 @@ src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/�
 src/js/16_battlefield.js v0.15 动态战场扇区 / 基地出击（巡逻·装甲纵队·武直·快艇）/ 友军 AI 装甲车组
 src/styles.css / src/body.html / src/index.template.html
 src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
-src/i18n/en.json         v0.16 英文词典（2,382 条）
-src/i18n/fr.json         v0.16 法文词典（2,382 条）
-src/i18n/de.json         v0.16 德文词典（2,382 条）
-src/i18n/ja.json         v0.16 日文词典（2,382 条）
+src/i18n/en.json         v0.16.1 英文词典（2,410 条）
+src/i18n/fr.json         v0.16.1 法文词典（2,410 条）
+src/i18n/de.json         v0.16.1 德文词典（2,410 条）
+src/i18n/ja.json         v0.16.1 日文词典（2,410 条）
 vendor/three.min.js      内置 Three.js r158
 tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，17 个模块 + i18n 注入）
 docs/                    战术调研文档
-qa/                      QA 报告、自动化检查脚本与结果（v16_qa.py、v16_result.txt、v16_build.json、v11_final_qa.txt、autoplay_human.py、human_op0*_result.json）
+qa/                      QA 报告、自动化检查脚本与结果（v161_qa.py、v161_result.txt、autoplay_v161.py、autoplay_v161_tidal.log、v16_qa.py、v16_result.txt、autoplay_human.py、human_op0*_result.json）
 screenshots/             README 与发布截图（v16_* 编制与指挥、v15_* 写实战场、v14_* 五语界面、v12_* 决策与伤情）
 ```
 

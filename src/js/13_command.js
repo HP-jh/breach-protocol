@@ -126,7 +126,7 @@
       }
       // corner labels
       x.fillStyle = '#e8f2f3'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'left'; x.fillText(opts && opts.title ? opts.title : 'LIVE THEATER // PORT AZURE', 12, 19);
-      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.16.0', 12, ch - 10);
+      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.16.1', 12, ch - 10);
       x.textAlign = 'right'; x.fillStyle = '#ffc24a'; x.fillText('◆ NEXT OP', cw - 12, 19);
       x.fillStyle = 'rgba(160,195,202,.8)'; x.fillText(`FRIENDLY ${bases.filter(b => b.owner === 'friendly').length + bases.filter(b => b.owner === 'enemy' && cp(b.id)).length} / ${bases.length}`, cw - 12, ch - 10);
       // corner brackets
@@ -258,21 +258,27 @@
   // --------------------------------------------------------------------------
   // JOINT OPS — off-map joint fire support, coordinated via the tactical console
   // --------------------------------------------------------------------------
-  const FIRE_ORDER = ['sat', 'arty', 'air', 'naval'];
+  const FIRE_ORDER = ['sat', 'arty', 'air', 'airclear', 'naval'];
   const FIRES = [
     { id: 'sat', name: '侦察卫星', short: '卫星侦察', en: 'ISR SWEEP', key: '7', cost: 1, cd: 20, radius: 42, color: '#56dce2', desc: '过顶扫描 42m 区域，标记敌军 16 秒。不造成伤害。' },
     { id: 'arty', name: '155mm 炮兵营', short: '炮兵营', en: 'ARTILLERY', key: '8', cost: 2, cd: 30, radius: 8.5, color: '#f0ad2f', desc: '5 发校射炮弹覆盖 8.5m 区域，摧毁集群与轻装甲。' },
     { id: 'air', name: '歼-20 对地打击', short: '歼-20 空袭', en: 'J-20 STRIKE', key: '9', cost: 3, cd: 42, radius: 10, color: '#ff9062', desc: '3 枚精确制导炸弹，重创 10m 内目标；电子干扰时链路受限。' },
+    { id: 'airclear', name: '制空清扫', short: '制空清扫', en: 'AIR SWEEP', key: 'Q', cost: 3, cd: 45, radius: 0, global: true, color: '#62d7ff', desc: '呼叫航空兵制空编队：固定 3 秒后进入空域，清扫当时全部敌方空中目标（武直 / 攻击机 / 无人机）。电子干扰时链路受限。' },
     { id: 'naval', name: 'AEGIS-7 舰炮', short: '舰炮支援', en: 'NAVAL GUNFIRE', key: '0', cost: 2, cd: 34, radius: 7.5, color: '#b7a7ff', desc: '4 发 127mm 舰炮弹幕，压制 7.5m 区域。' }
   ];
 
   const JointOps = {
     defs: FIRES,
     cds: {}, pending: [], zones: [], tacTarget: null, targetMission: null, lastKind: 'arty', strikeJet: null, strikeJetT: 0,
+    airSweepAt: 0, airCue: {},
     resetForMission() {
       this.cds = {}; this.pending.length = 0; this.clearZones(); this.tacTarget = null; this.targetMission = null; this.lastKind = 'arty';
+      this.airSweepAt = 0; this.airCue = {};
       if (this.strikeJet) { this.strikeJet.visible = false; this.strikeJetT = 0; }
     },
+    airThreatList() { return (G.enemies || []).filter(e => e.alive && e.def && e.def.fly && e.pos.y > 2.2); },
+    airThreatCount() { return this.airThreatList().length; },
+    airSweepIn() { return Math.max(0, (this.airSweepAt || 0) - (G.runTime || 0)); },
     def(id) { return FIRES.find(f => f.id === id) || null; },
     cd(id) { return Math.max(0, this.cds[id] || 0); },
     clearZones() {
@@ -297,7 +303,8 @@
       if (G.mode !== 'playing' && G.mode !== 'tactical' && G.mode !== 'command') return { ok: false, reason: '当前不在战斗状态' };
       if (this.cd(id) > 0.05) return { ok: false, reason: `${d.name} 冷却中 ${Math.ceil(this.cd(id))}s` };
       if (p.cp < d.cost) return { ok: false, reason: `指挥点不足（需要 ${d.cost} CP）` };
-      if ((id === 'sat' || id === 'air') && (G.jammerActive || (BP.Warfare && BP.Warfare.jamActive))) return { ok: false, reason: '敌方电子干扰中：卫星 / 空军链路受限（可呼叫炮兵或舰炮）' };
+      if ((id === 'sat' || id === 'air' || id === 'airclear') && (G.jammerActive || (BP.Warfare && BP.Warfare.jamActive))) return { ok: false, reason: '敌方电子干扰中：卫星 / 空军链路受限（可呼叫炮兵或舰炮）' };
+      if (id === 'airclear' && !this.airThreatCount()) return { ok: false, reason: '当前空域无敌方空中目标' };
       return { ok: true };
     },
     ensureStrikeJet() {
@@ -343,6 +350,12 @@
         BP.toast(`歼-20「威龙」已进入对地攻击航线 · 3 枚制导炸弹`, 'info', 2400);
         BP.radio('歼-20 01', '威龙收到，正在进入轰炸航线，目标坐标已确认。', 2600);
         try { window.AudioSys && window.AudioSys.radio && window.AudioSys.radio(); } catch (e) { }
+      } else if (id === 'airclear') {
+        this.airSweepAt = now + 3; this.airCue = {};
+        push({ kind: 'airclear', delay: 3, style: d });
+        BP.toast('制空清扫已批准 · 3 秒后航空兵进入空域', 'info', 2800);
+        BP.radio('AEGIS-7 CIC', '空军制空编队已起飞，3 秒后进入战区，届时清扫空域内全部敌机。', 3000);
+        try { window.AudioSys && window.AudioSys.radio && window.AudioSys.radio(); } catch (e) { }
       }
       if (G.mode === 'tactical' && BP.closeTransient) BP.closeTransient('tactical');
       return true;
@@ -362,6 +375,28 @@
       j.userData.to = new THREE.Vector3(tx + dx * 95, 24, tz + dz * 95);
       j.position.copy(j.userData.from); j.rotation.y = Math.atan2(dx, dz);
       this.strikeJetT = 2.6;
+    },
+    airSweep(style) {
+      const p = G.player; const list = this.airThreatList(); const d = style || this.def('airclear');
+      let killed = 0;
+      for (const e of list) {
+        if (!e.alive) continue;
+        try {
+          BP.FX && BP.FX.tracer && BP.FX.tracer({ x: e.pos.x + rand(-16, 16), y: e.pos.y + rand(18, 30), z: e.pos.z + rand(-16, 16) }, { x: e.pos.x, y: e.pos.y, z: e.pos.z }, 0x8be9ff, 0.14);
+          BP.FX && BP.FX.explosion && BP.FX.explosion({ x: e.pos.x, y: e.pos.y, z: e.pos.z }, 5.4);
+          const sp = window.AudioSys && window.AudioSys.spatial ? window.AudioSys.spatial(e.pos) : { pan: 0, dist: 20 };
+          window.AudioSys && window.AudioSys.explosion && window.AudioSys.explosion(sp.pan, sp.dist);
+        } catch (err) { }
+        const res = e.takeDamage(99999, 'chest', { weapon: { name: '制空清扫', pen: 0.95, antiAir: true }, sourceType: 'player', source: p });
+        if (res && res.killed) killed++;
+        try { if (res && res.dealt > 0 && BP.FX && BP.FX.damageNumber) BP.FX.damageNumber({ x: e.pos.x, y: e.pos.y + 1.5, z: e.pos.z }, Math.round(Math.min(res.dealt, 9999)), false, !!(res && res.killed)); } catch (err) { }
+      }
+      const cx = p ? p.pos.x : 0, cz = p ? p.pos.z : 0;
+      this.launchStrikeJet(cx, cz);
+      if (G.stats) G.stats.airSweeps = (G.stats.airSweeps || 0) + 1;
+      BP.toast('制空清扫完成 · 击落 ' + killed + ' 个空中目标', killed ? 'good' : 'info', 2800);
+      BP.radio('AEGIS-7 CIC', killed ? ('空域清扫完成，' + killed + ' 个空中目标已击落。') : '空域清扫完成，未发现空中目标。', 3000);
+      try { window.AudioSys && window.AudioSys.uiBig && window.AudioSys.uiBig(); } catch (err) { }
     },
     explodeAt(x, z, y, radius, dmg, style) {
       const pos = { x, y: Math.max(0.4, y), z };
@@ -389,10 +424,16 @@
       for (const id of FIRE_ORDER) if (this.cds[id] > 0) this.cds[id] = Math.max(0, this.cds[id] - dt);
       if (G.mode !== 'playing' && G.mode !== 'tactical' && G.mode !== 'command') return;
       const now = G.runTime;
+      if (this.airSweepAt > 0) {
+        const left = this.airSweepAt - now;
+        if (left <= 1.5 && !this.airCue.c3) { this.airCue.c3 = true; BP.radio('AEGIS-7 CIC', '制空编队 1 秒后进入空域，各小队注意空情。', 2000); }
+        if (left <= 1 && !this.airCue.c1) { this.airCue.c1 = true; BP.toast('制空清扫进入倒计时 · 1 秒', 'info', 1400); }
+        if (left <= 0) this.airSweepAt = 0;
+      }
       if (this.pending.length) {
         for (let i = this.pending.length - 1; i >= 0; i--) {
           const ev = this.pending[i];
-          if (now >= ev.at) { this.pending.splice(i, 1); this.explodeAt(ev.x, ev.z, ev.y, ev.radius, ev.dmg, ev.style); }
+          if (now >= ev.at) { this.pending.splice(i, 1); if (ev.kind === 'airclear') this.airSweep(ev.style); else this.explodeAt(ev.x, ev.z, ev.y, ev.radius, ev.dmg, ev.style); }
         }
       }
       // zones
@@ -412,7 +453,7 @@
     },
     targetInfo(id) {
       const t = this.ensureTarget(); const d = this.def(id) || this.def(this.lastKind); const p = G.player;
-      return { x: t.x, z: t.z, radius: d.radius, count: this.enemyCount(t.x, t.z, d.radius), dist: p ? Math.hypot(p.pos.x - t.x, p.pos.z - t.z) : 0, kind: d.id };
+      return { x: t.x, z: t.z, radius: d.radius, count: this.enemyCount(t.x, t.z, d.radius), dist: p ? Math.hypot(p.pos.x - t.x, p.pos.z - t.z) : 0, kind: d.id, air: this.airThreatCount(), sweeping: this.airSweepIn() };
     },
     callFromUI(id) {
       const t = this.ensureTarget(); this.lastKind = id;

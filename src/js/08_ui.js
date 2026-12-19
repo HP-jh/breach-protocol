@@ -460,7 +460,7 @@
             <div class="intel-stat"><span>已占领敌据点</span><b>${d.capturedCount} 个</b></div>
           </div>
           <div class="mod-box" style="border-left-color:var(--cyan)"><b style="color:var(--cyan)">导演指令 · ROUTE</b><span>${esc(d.insertionReason)}<br>${esc(ins.desc)}</span></div>
-          <div class="mod-box" style="border-left-color:#b7a7ff"><b style="color:#c9bcff">联合作战火力 · JOINT FIRES</b><span>战场上按 <kbd>Tab</kbd> 打开指挥台，可对地图任意点呼叫：侦察卫星 (1 CP)、155mm 炮兵营 (2 CP)、歼-20 对地打击 (3 CP)、AEGIS-7 舰炮 (2 CP)；也可在指挥台直接向可扩充小队（10 / 14 / 18 人）下达全队指令、班组指令与作战计划。</span></div>
+          <div class="mod-box" style="border-left-color:#b7a7ff"><b style="color:#c9bcff">联合作战火力 · JOINT FIRES</b><span>战场上按 <kbd>Tab</kbd> 打开指挥台，可对地图任意点呼叫：侦察卫星 (1 CP)、155mm 炮兵营 (2 CP)、歼-20 对地打击 (3 CP)、AEGIS-7 舰炮 (2 CP)，以及全域制空清扫（Q，3 CP，3 秒后清扫一次空中威胁）；也可在指挥台直接向可扩充小队（10 / 14 / 18 人）下达全队指令、班组指令与作战计划。</span></div>
           <div class="mod-box"><b>修正 · ${esc(m.modifier.name)}</b><span>${esc(m.modifier.desc)}</span></div>
           <div class="enemy-table">${comp}</div>
           <div class="intel-actions">
@@ -752,7 +752,7 @@
         </div>
       </div>
       <div class="deploy-foot">
-        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 联合作战指挥台（选点呼叫卫星 / 炮兵 / 歼-20 / 舰炮，并下达小队指令）· <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>歼-20：左键机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式 · 指挥链顶端' : '队员模式 · 接受 AI 队长命令'}）</span></div>
+        <div class="df-note"><i></i><span>进入战场后将立即锁定鼠标指针。按 <kbd>Tab</kbd> 联合作战指挥台（选点呼叫卫星 / 炮兵 / 歼-20 / 舰炮 / 制空清扫，并下达小队指令）· <kbd>X</kbd> ${slotNow.slot === 0 ? '指挥轮下令' : '受令面板'} · <kbd>Z</kbd> 岗位技能 · <kbd>Esc</kbd> 暂停。<br>歼-20：左键机炮 · 右键 PL-15 · Q PL-10 · C 干扰弹 · F 返航降落。<br>当前身份：<b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)}</b>（${slotNow.slot === 0 ? '队长模式 · 指挥链顶端' : '队员模式 · 接受 AI 队长命令'}）</span></div>
         <div class="df-actions"><span class="launch-hint">${esc(slotNow.short)} · ${esc(op.name.split(' / ')[0])} · ${esc(BP.WEAPONS[lo.primary].short)} · ${esc(m.insertions[insIdx].name)}</span><button class="btn btn-primary" data-action="launch-mission" data-mission="${missionId}"><span>进入战场</span><span class="btn-sub">DEPLOY // LOCK POINTER</span></button></div>
       </div>
     </div></div>`;
@@ -955,7 +955,8 @@
     const p = G.player; const cp = p ? p.cp : 0;
     return J.defs.map(d => {
       const cd = J.cd(d.id); const can = J.canCall(d.id); const sel = J.lastKind === d.id;
-      const stateTxt = cd > 0.05 ? `冷却 ${Math.ceil(cd)}s` : (cp < d.cost ? `CP 不足` : (can.ok ? '就绪' : '链路受限'));
+      const airIn = d.id === 'airclear' ? J.airSweepIn() : 0;
+      const stateTxt = airIn > 0.05 ? `制空进入 ${Math.ceil(airIn)}s` : (cd > 0.05 ? `冷却 ${Math.ceil(cd)}s` : (cp < d.cost ? `CP 不足` : (can.ok ? '就绪' : (d.id === 'airclear' && !J.airThreatCount() ? '空域无敌机' : '链路受限'))));
       return `<button class="tac-fire-card ${sel ? 'sel' : ''} ${!can.ok && cd <= 0.05 ? 'off' : ''}" data-action="tac-fire-select" data-kind="${d.id}" style="--fc:${d.color}">
         <span class="fc-key">${d.key}</span><div><b>${esc(d.short)}</b><span>${esc(d.en)}</span></div><em>${d.cost} CP</em>
         <small>${stateTxt}</small>
@@ -965,6 +966,12 @@
   function tacTargetInfoHTML() {
     const J = BP.JointOps; if (!J) return '';
     const d = J.def(J.lastKind) || J.defs[0]; const info = J.targetInfo(d.id); const p = G.player;
+    if (d.id === 'airclear') {
+      const left = J.airSweepIn();
+      return `<div class="tt-title"><span>空域清扫 // AIRSPACE SWEEP</span><b>${info.air} 个空中目标</b></div>
+        <div class="tt-grid"><span>清扫倒计时 <b style="color:${left > 0 ? '#ffc24a' : '#9fb3b9'}">${left > 0 ? Math.ceil(left) + 's' : '未呼叫'}</b></span><span>覆盖范围 <b>全域空域</b></span><span>固定延时 <b>3s</b></span></div>
+        <div class="tt-desc">${esc(d.desc)}</div>`;
+    }
     return `<div class="tt-title"><span>打击点 // DESIGNATED TARGET</span><b>X ${Math.round(info.x)} · Z ${Math.round(info.z)}</b></div>
       <div class="tt-grid"><span>距你 <b>${Math.round(info.dist)}m</b></span><span>覆盖半径 <b>${d.radius}m</b></span><span>范围内地面敌军 <b style="color:${info.count ? '#ff8d66' : '#9fb3b9'}">${info.count}</b></span></div>
       <div class="tt-desc">${esc(d.desc)}</div>`;
@@ -1016,12 +1023,12 @@
     const od = q('tacOrders'); if (od) od.innerHTML = tacOrdersHTML();
     const rs = q('tacRoster'); if (rs) rs.innerHTML = tacRosterHTML();
     const rh = q('tacRosterHead'); if (rh) { const nn = G.allies.length + 1; rh.textContent = `${nn} 人 · ${nn >= 18 ? 'A/B/C/D 四组' : nn >= 14 ? 'A/B/C 三组' : 'A/B 两组'}`; }
-    const mc = q('tacMapCorner'); if (mc) mc.innerHTML = `<span>目标 ${d.short}</span><b>半径 ${d.radius}m · ${d.cost} CP</b>`;
+    const mc = q('tacMapCorner'); if (mc) mc.innerHTML = d.id === 'airclear' ? `<span>目标 ${d.short}</span><b>全域空域 · ${d.cost} CP</b>` : `<span>目标 ${d.short}</span><b>半径 ${d.radius}m · ${d.cost} CP</b>`;
   }
   function renderTacticalOverlay() {
     const m = G.missionDef; const p = G.player; const D = BP.Director;
     const html = `<div class="tac-shell v10">
-      <div class="tac-head"><div><div class="kicker cyan">联合作战指挥台 // JOINT FIRES &amp; TACTICAL COMMAND</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时战区态势</h2><p>点击地图设定联合火力打击点，选择卫星 / 炮兵营 / 歼-20 / 舰炮后执行；${G.playerIsLeader ? '右侧可下达 8 种指令、切换条令与协同战术' : '右侧实时显示 AI 队长下达给你的命令与当前条令'}。时间流速 0.15×，行动不会停止。</p></div>
+      <div class="tac-head"><div><div class="kicker cyan">联合作战指挥台 // JOINT FIRES &amp; TACTICAL COMMAND</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时战区态势</h2><p>点击地图设定联合火力打击点，选择卫星 / 炮兵营 / 歼-20 / 舰炮 / 制空清扫后执行；${G.playerIsLeader ? '右侧可下达 8 种指令、切换条令与协同战术' : '右侧实时显示 AI 队长下达给你的命令与当前条令'}。时间流速 0.15×，行动不会停止。</p></div>
         <div class="tac-time">
           <div><small>OP TIME</small><div class="tt-big" id="tacTime">${fmtTime(G.runTime)}</div></div>
           <div><small>SQUAD CP</small><div class="tt-big cyan" id="tacCp">${p ? p.cp : 0}</div></div>
@@ -1039,7 +1046,7 @@
             <div class="tac-target" id="tacTargetInfo"></div>
             <div class="tac-fire-grid" id="tacFireGrid"></div>
             <button class="tac-go" id="tacGo" data-action="tac-fire-go" disabled></button>
-            <div class="tac-fire-note">卫星 / 歼-20 链路在敌方电子干扰下受限；炮兵与舰炮不受影响。快捷键 <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> 直接呼叫。</div>
+            <div class="tac-fire-note">卫星 / 歼-20 / 制空清扫链路在敌方电子干扰下受限；炮兵与舰炮不受影响。快捷键 <kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> 直接呼叫，<kbd>Q</kbd> 呼叫制空清扫（3 秒后抵达并清扫一次空域）。</div>
           </section>
           <section class="tac-box">
             <div class="tac-box-head"><b>小队指挥与条令</b><span>SQUAD CMD · DOCTRINE</span></div>
@@ -1139,6 +1146,14 @@
     if (BP.JointOps) {
       const d = BP.JointOps.def(BP.JointOps.lastKind) || BP.JointOps.def('arty'); const tg = BP.JointOps.ensureTarget(); const [gx, gy] = S(tg.x, tg.z);
       const col = d.color || '#f0ad2f'; const rr = d.radius * MAP_SCALE * s; const pulse = 1 + Math.sin(G.time * 5) * .05;
+      if (d.id === 'airclear') {
+        const left = BP.JointOps.airSweepIn();
+        const lbl = left > 0.05 ? `制空清扫 · ${Math.ceil(left)}s 后抵达` : '制空清扫 · 全域空域';
+        x.save(); x.font = '700 11px "Microsoft YaHei","Noto Sans CJK SC",sans-serif'; x.textAlign = 'right';
+        const mrx = ox + MAP_W * s, tw = x.measureText(lbl).width + 18; const bx = mrx - tw - 10, by = oy + 14;
+        x.fillStyle = 'rgba(4,9,11,.92)'; x.fillRect(bx, by, tw, 24); x.strokeStyle = col; x.lineWidth = 1.2; x.strokeRect(bx + .5, by + .5, tw - 1, 23);
+        x.fillStyle = col; x.fillText(lbl, mrx - 19, by + 16); x.restore();
+      } else {
       x.save(); x.strokeStyle = col; x.fillStyle = col; x.globalAlpha = .18; x.beginPath(); x.arc(gx, gy, rr, 0, Math.PI * 2); x.fill(); x.globalAlpha = .9; x.lineWidth = 1.8; x.setLineDash([7, 5]); x.beginPath(); x.arc(gx, gy, rr * pulse, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
       x.lineWidth = 2; x.beginPath(); x.moveTo(gx - 12, gy); x.lineTo(gx - 4, gy); x.moveTo(gx + 4, gy); x.lineTo(gx + 12, gy); x.moveTo(gx, gy - 12); x.lineTo(gx, gy - 4); x.moveTo(gx, gy + 4); x.lineTo(gx, gy + 12); x.stroke();
       x.beginPath(); x.arc(gx, gy, 3.4, 0, Math.PI * 2); x.fill();
@@ -1146,6 +1161,7 @@
       const lbl = `打击点 · ${d.short}`; x.font = '700 11px "Microsoft YaHei","Noto Sans CJK SC",sans-serif'; x.textAlign = 'center'; const tw = x.measureText(lbl).width + 16;
       x.globalAlpha = .88; x.fillStyle = 'rgba(4,9,11,.92)'; x.fillRect(gx - tw / 2, gy - rr - 22, tw, 19); x.strokeStyle = col; x.lineWidth = 1; x.strokeRect(gx - tw / 2 + .5, gy - rr - 21.5, tw - 1, 18);
       x.fillStyle = col; x.fillText(lbl, gx, gy - rr - 9); x.restore();
+      }
     }
     // corner data
     const D = BP.Director; const objTxt = D.stage ? D.stage.title : ''; const pr = D.detail || D.prompt || '';
@@ -1864,6 +1880,7 @@
         if (n >= '1' && n <= '6') { if (G.playerIsLeader) { const c = COMMANDS[parseInt(n, 10) - 1]; if (c && BP.Director.issueCommand(c.id)) { refreshTacticalDOM(); drawTactical(); } } }
         else { const kind = n === '7' ? 'sat' : n === '8' ? 'arty' : n === '9' ? 'air' : 'naval'; tryTacFire(kind); }
       }
+      if (G.mode === 'tactical' && e.code === 'KeyQ') { e.preventDefault(); tryTacFire('airclear'); }
     });
   }
 

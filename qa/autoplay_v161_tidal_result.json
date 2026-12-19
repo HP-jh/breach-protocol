@@ -1,0 +1,32 @@
+{
+  "result": {
+    "success": true,
+    "rating": "S",
+    "score": 461,
+    "time": 44.366666666666575,
+    "kills": 2,
+    "headshots": 0,
+    "accuracy": 1,
+    "damage": 1899,
+    "damageTaken": 481,
+    "objectives": 8,
+    "assists": 22,
+    "allyDowns": 0,
+    "bossKills": 1,
+    "nextMission": "tempest",
+    "nextMissionName": "铁幕风暴",
+    "cpSpent": 10
+  },
+  "errs": [],
+  "real_elapsed": 61.2,
+  "stage": 7,
+  "stageTitle": "丛林 LZ 登机撤离",
+  "bot": "qa/autoplay_v161.py (airclear enabled)",
+  "logTail": [
+    "[  20.9s] stage 4 airclear 雨林上空清场：击落来袭敌机",
+    "[  20.9s] 呼叫制空清扫 -> true cp=4 air=9",
+    "[  25.3s] stage 5 reach 下机徒步，进入丛林集结点",
+    "[  39.1s] stage 6 kill 击毙丛林头目「蝮蛇」",
+    "[  41.3s] stage 7 extract 丛林 LZ 登机撤离"
+  ]
+}

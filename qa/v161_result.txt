@@ -1,0 +1,128 @@
+{
+  "name": "v0.16.1 air sweep QA",
+  "checks": {
+    "stage4_ready": {
+      "stage": "airclear",
+      "air": 9,
+      "defs": [
+        [
+          "sat",
+          "侦察卫星",
+          1,
+          20,
+          "7"
+        ],
+        [
+          "arty",
+          "155mm 炮兵营",
+          2,
+          30,
+          "8"
+        ],
+        [
+          "air",
+          "歼-20 对地打击",
+          3,
+          42,
+          "9"
+        ],
+        [
+          "airclear",
+          "制空清扫",
+          3,
+          45,
+          "Q"
+        ],
+        [
+          "naval",
+          "AEGIS-7 舰炮",
+          2,
+          34,
+          "0"
+        ]
+      ],
+      "cp": 7,
+      "can": {
+        "ok": true
+      }
+    },
+    "air_types": [
+      "heli:15",
+      "jet:26",
+      "heli:17",
+      "jet:27",
+      "heli:15",
+      "heli:17",
+      "heli:17",
+      "jet:25",
+      "jet:26"
+    ],
+    "ui": {
+      "cards": [
+        "7 卫星侦察 ISR SWEEP 1 CP 就绪",
+        "8 炮兵营 ARTILLERY 2 CP 就绪",
+        "9 歼-20 空袭 J-20 STRIKE 3 CP 就绪",
+        "Q 制空清扫 AIR SWEEP 3 CP 就绪",
+        "0 舰炮支援 NAVAL GUNFIRE 2 CP 就绪"
+      ],
+      "target": "空域清扫 // AIRSPACE SWEEP\n9 个空中目标\n清扫倒计时 未呼叫\n覆盖范围 全域空域\n固定延时 3s\n呼叫航空兵制空编队：固定 3 秒后进入空域，清扫当时全部敌方空中目标（武直 / 攻击机 / 无人机）。电子干扰时链路受限。",
+      "go": "执行 制空清扫\n3 CP · Q"
+    },
+    "shot_tac": true,
+    "after_call": {
+      "cp": 4,
+      "cd": 44.95,
+      "pending": [
+        "airclear:2.95"
+      ],
+      "sweepIn": 2.95,
+      "mode": "playing",
+      "air": 9
+    },
+    "before_impact": {
+      "t": 3.2449999999999966,
+      "air": 9,
+      "sweepIn": 0.8,
+      "stage": "airclear",
+      "mode": "playing",
+      "hp": 9953
+    },
+    "after_impact": {
+      "t": 6.194999999999984,
+      "air": 0,
+      "sweepIn": 0,
+      "stage": "5:reach",
+      "kills": 0,
+      "cd": 44.8,
+      "airTargets": [],
+      "airKills": 9,
+      "canAgain": {
+        "ok": false,
+        "reason": "制空清扫 冷却中 45s"
+      },
+      "mode": "playing",
+      "hp": 9921,
+      "errs": []
+    },
+    "no_air_refuse": {
+      "stage": "capture",
+      "air": 0,
+      "can": {
+        "ok": false,
+        "reason": "当前空域无敌方空中目标"
+      }
+    },
+    "ui_en": {
+      "cards": [
+        "7 Satellite recon ISR SWEEP 1 CP Ready",
+        "8 Artillery battery ARTILLERY 2 CP Ready",
+        "9 J-20 airstrike J-20 STRIKE 3 CP Ready",
+        "Q Air Sweep AIR SWEEP 3 CP Ready",
+        "0 Naval gunfire NAVAL GUNFIRE 2 CP Ready"
+      ],
+      "target": "Airspace Sweep // AIRSPACE SWEEP 9 enemy air targets Sweep T-minus Not called Coverage Whole airspace Fixed delay 3s 呼叫航空兵Air control编队: 固定 3 秒后Enter空域, 清扫当时全部Enemy空中Target (武Z / 攻击机 / Drone) . 电子干扰时Link degraded.",
+      "note": "Satellite / J-20 / Air Sweep links are restricted by enemy jamming; artillery and naval guns are unaffected. Hotkeys 7 8 9 0 to call directly, Q to call Air Sweep (arrives in 3 s and sweeps the airspace once)."
+    }
+  },
+  "errors": []
+}
