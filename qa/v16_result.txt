@@ -1,0 +1,35 @@
+boot {'v': '0.16.0', 'errs': 0, 'sizes': [10, 14, 18], 'positions': 18, 'plans': 5, 'teamOrders': 6, 'combos': 5}
+deploy10 {'cards': 10, 'toggle': '10 特种小队 · A/B 各 5', 'head': '10 人小队 · 队员档案'}
+deploy14 {'cards': 14, 'size': 14, 'toggle': '14 加强分队 · A/B/C 三组'}
+deploy18 {'cards': 18, 'size': 18, 'head': '18 人小队 · 队员档案', 'reserve': 18}
+setSlot ok
+start18 {'ok': True, 'mission': 'silent', 'operator': 'assault'}
+squad18 {'allies': 17, 'teams': [4, 5, 4, 4], 'hasReserve': True, 'leader': True, 'cp': 7, 'maxCp': 9, 'size': 18, 'plan': 'standard', 'aiLeader': False}
+formation {'targets': 17, 'n': 17, 'allHave': True, 'sample': [-3.2, -39.5]}
+teamOrderC {'ok': True, 'cp': 6, 't2': 'flank', 'orders': ['flank', 'flank', 'flank', 'flank'], 'counter': 1}
+teamOrderB {'ok': True, 'cp': 5, 't1': 'hold', 'bHold': True}
+teamStatePeacetime {'cRoles': ['follow', 'follow', 'follow', 'follow'], 'states': ['C组·包抄', 'C组·包抄', 'C组·包抄', 'C组·包抄'], 'b0': 'B组·固守'}
+forceCombat {'threat': True, 'combat': True, 'roles': ['bound', 'overwatch', 'bound', 'overwatch', 'overwatch', 'overwatch', 'overwatch', 'overwatch', 'overwatch', 'flank', 'overwatch', 'overwatch', 'flank', 'overwatch', 'overwatch', 'overwatch', 'overwatch'], 'cRoles': ['flank', 'overwatch', 'overwatch', 'flank'], 'bRoles': ['overwatch', 'overwatch', 'overwatch', 'overwatch', 'overwatch'], 'dRoles': ['overwatch', 'overwatch', 'overwatch', 'overwatch'], 'aRoles': ['bound', 'overwatch', 'bound', 'overwatch']}
+planHammer {'ok': True, 'plan': 'hammer', 'cd': 18, 'cp': 6, 'orders': ['flank', 'suppress'], 'counter': 1}
+planCdBlock {'blocked': True, 'plan': 'hammer', 'cd': 18}
+planAnvil {'ok': True, 'plan': 'anvil', 'cmd': 'hold', 'allHold': True, 'mods': 0.86}
+planGhost {'ok': True, 'plan': 'ghost', 'reconT': 8, 'marksmanDmg': 1.15}
+planBlitz {'ok': True, 'plan': 'blitz', 'move': 1.1, 'dmg': 1.123}
+comboSwarm {'ok': True, 'cp': 5, 'drones': 5, 'added': 5, 'cd': 25.79999999999999}
+comboMedevac {'ok': True, 'downed': False, 'hp': 94, 'cp': 4}
+openWheel True
+wheelUI {'mode': 'command', 'heads': ['作战计划', '班组指挥', '指挥条令', '协同战术', '上级指令', '指挥链', '小队频道'], 'teamBtns': 24, 'planBtns': 5, 'comboBtns': 5, 'rosterChips': 17, 'chainChips': 17}
+domClickTeamD {'found': True, 't3': 'suppress', 'dAll': True, 'cp': 6}
+domClickPlan {'found': True, 'plan': 'hammer'}
+closeWheel {'mode': 'playing'}
+openTac True
+tacUI {'mode': 'tactical', 'rosterHead': '18 人 · A/B/C/D 四组', 'allies': 17, 'planRow': 5}
+start14 {'ok': True, 'mission': 'silent', 'operator': 'assault'}
+squad14 {'allies': 13, 'teams': [4, 5, 4, 0], 'maxCp': 8, 'active': 3}
+teamC14 {'ok': True, 'noD': True, 'cp': 6, 't2': 'focus'}
+start10 {'ok': True, 'mission': 'silent', 'operator': 'assault'}
+squad10 {'allies': 9, 'teams': [4, 5, 0, 0], 'maxCp': 7}
+startSlot10 {'ok': True, 'mission': 'silent', 'operator': 'assault'}
+playerReserve {'playerLeader': False, 'role': 'C组组长 · 增援分队', 'callsign': '青锋', 'slot': 10, 'allies': 17, 'aiLeader': '顾锋', 'hasLeaderAlly': True}
+errs final []
+{"errors": [], "version": "0.16.0"}

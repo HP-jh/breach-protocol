@@ -1,0 +1,20 @@
+{
+  "out": "/home/user/Doubao/chats/38460664062780162/BREACH_PROTOCOL.html",
+  "bytes": 2888434,
+  "kb": 2820.7,
+  "mb": 2.75,
+  "sha256": "bfc55959e0b53f2a",
+  "modules": 17,
+  "i18nLangs": [
+    "en",
+    "fr",
+    "de",
+    "ja"
+  ],
+  "i18nKeys": {
+    "en": 2382,
+    "fr": 2382,
+    "de": 2382,
+    "ja": 2382
+  }
+}

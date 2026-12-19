@@ -49,6 +49,7 @@
     feedLines() {
       let d = null; try { d = BP.autoDirector ? BP.autoDirector() : null; } catch (e) { d = null; }
       const size = (G.save && G.save.progress && G.save.progress.squadSize) || 10;
+      const teamTxt = size >= 18 ? 'A/B/C/D 四个火力组' : size >= 14 ? 'A/B/C 三个火力组' : 'A/B 两个火力组';
       const cap = this.metrics().captured;
       return [
         `AEGIS-7 CIC // 战役导演指派：${d ? `OP-${d.num || '00'} ${d.missionName} · ${d.difficultyLabel}` : '动态战区待命'}`,
@@ -56,7 +57,7 @@
         '空情 // 歼-20「威龙」双机挂载 PL-15 / PL-10 在 F4 AEGIS 空军基地待命，随时可执行对地支援。',
         `海军 // AEGIS-7 驱逐舰在东部外海战位，127mm 舰炮与战斧对地频道开放${cap ? `；已夺控敌据点 ${cap} 处` : ''}。`,
         '陆航 // 直-9 武装直升机与主战坦克可在 F1 苍鹭基地完成补给，热诱弹与主动防护系统在线。',
-        `特种小队 // 破阵小队 ${size} 人编成，A/B 两个火力组指挥链同步；重武器手、反装甲手、无人机操控手就绪。`,
+        `特种小队 // 破阵小队 ${size} 人编成，${teamTxt}指挥链同步；班组指令与作战计划已接入（X 键）；重武器手、反装甲手、无人机操控手就绪。`,
         '战区气象 // 黄昏，海况 3 级，能见度 400m，北风 3.2m/s；低空无人机侦察条件良好。'
       ];
     },
@@ -125,7 +126,7 @@
       }
       // corner labels
       x.fillStyle = '#e8f2f3'; x.font = '700 10px "DejaVu Sans Mono",monospace'; x.textAlign = 'left'; x.fillText(opts && opts.title ? opts.title : 'LIVE THEATER // PORT AZURE', 12, 19);
-      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.15.0', 12, ch - 10);
+      x.fillStyle = 'rgba(160,195,202,.72)'; x.font = '9px "DejaVu Sans Mono",monospace'; x.fillText('GRID 5M · C2 LINK AEGIS-7 · v0.16.0', 12, ch - 10);
       x.textAlign = 'right'; x.fillStyle = '#ffc24a'; x.fillText('◆ NEXT OP', cw - 12, 19);
       x.fillStyle = 'rgba(160,195,202,.8)'; x.fillText(`FRIENDLY ${bases.filter(b => b.owner === 'friendly').length + bases.filter(b => b.owner === 'enemy' && cp(b.id)).length} / ${bases.length}`, cw - 12, ch - 10);
       // corner brackets

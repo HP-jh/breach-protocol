@@ -233,7 +233,26 @@
   const COMBOS = [
     { id: 'blitz', name: '协同突击', short: '突击', cost: 2, cd: 22, desc: '全队获得 7 秒火力增益，并集火准星/最近目标。' },
     { id: 'bulwark', name: '铁壁防线', short: '防线', cost: 2, cd: 26, desc: '全队立即补充 25 护甲并转入固守，持续 6 秒压制。' },
-    { id: 'triage', name: '战地急救', short: '急救', cost: 2, cd: 30, desc: '治疗所有存活队友，并缩短倒地队友的等待时间。' }
+    { id: 'triage', name: '战地急救', short: '急救', cost: 2, cd: 30, desc: '治疗所有存活队友，并缩短倒地队友的等待时间。' },
+    { id: 'swarm', name: '蜂群突击', short: '蜂群', cost: 2, cd: 26, desc: '无人机操控手向准星目标齐射 5 架巡飞弹，适合拔除火力点与轻装甲。' },
+    { id: 'medevac', name: '火线后送', short: '后送', cost: 3, cd: 38, desc: '立即召回一名倒地队友并以 65% 生命重新投入战斗（优先救回组长）。' }
+  ];
+  // v0.16 作战计划：连排级指挥方案，切换消耗 1 CP；影响全队加成并可与班组指令叠加
+  const PLANS = [
+    { id: 'standard', name: '常规部署', short: '常规', cost: 0, desc: '不附加额外加成或惩罚，按条令与班组指令灵活作战。' },
+    { id: 'blitz', name: '闪电突击', short: '闪电突击', cost: 1, desc: '全队移速 +10%、伤害 +8%，但受到伤害 +8%。适合兵力占优时快速碾压。' },
+    { id: 'hammer', name: '分进合击', short: '分进合击', cost: 1, desc: 'A/C 组自动包抄、B/D 组自动压制，全队伤害 +6%，包抄组额外 +8%。切换时立即整队。' },
+    { id: 'anvil', name: '弹性防御', short: '弹性防御', cost: 1, desc: '全队受伤 -14%、压制 +12%，切换时全队转入固守。适合守住要点、等待火力支援。' },
+    { id: 'ghost', name: '渗透斩首', short: '渗透斩首', cost: 1, desc: '全队移速 +6%，精确射手与爆破手伤害 +15%，无人机侦察冷却 -20%；切换时立即释放一次侦察。' }
+  ];
+  // v0.16 班组（火力组）独立指令
+  const TEAM_ORDERS = [
+    { id: 'advance', name: '推进', short: '推进', desc: '该组恢复跟随全队指令与队形推进。' },
+    { id: 'hold', name: '固守', short: '固守', desc: '该组原地固守，不跟随队形移动。' },
+    { id: 'flank', name: '包抄', short: '包抄', desc: '该组绕向威胁侧翼，与正面火力形成夹击。' },
+    { id: 'suppress', name: '压制', short: '压制', desc: '该组占领掩体持续压制，不主动跃进。' },
+    { id: 'focus', name: '集火', short: '集火', desc: '该组优先集火准星目标（伤害 +25%）。' },
+    { id: 'retreat', name: '撤退', short: '撤退', desc: '该组脱离接触，向你靠拢重新整队。' }
   ];
 
   // --------------------------------------------------------------------------
@@ -244,7 +263,8 @@
     { id: 'teamkill', title: '清剿前沿火力点', metric: 'allyKills', target: 3, desc: 'AI 队友击毙 3 名敌军', reward: 'CP +1' },
     { id: 'recon', title: '让战场透明', metric: 'uavSorties', target: 1, desc: '放飞 1 次侦察无人机', reward: 'CP +1' },
     { id: 'orders', title: '保持指挥顺畅', metric: 'ordersCompleted', target: 2, desc: '完成 2 次小队指令 / 受令', reward: 'CP +1' },
-    { id: 'atwork', title: '解除装甲威胁', metric: 'atRockets', target: 1, desc: '反装甲手发射 1 枚火箭', reward: 'CP +1' }
+    { id: 'atwork', title: '解除装甲威胁', metric: 'atRockets', target: 1, desc: '反装甲手发射 1 枚火箭', reward: 'CP +1' },
+    { id: 'fireteams', title: '班组协同', metric: 'teamOrders', target: 2, desc: '对火力组下达 2 次班组指令', reward: 'CP +1' }
   ];
 
   function getPersona(slotIdOrDef) {
@@ -279,6 +299,12 @@
     else if (d.roe === 'storm') { m.fireRateMul *= 1.12; m.suppressMul *= 1.15; m.dmgMul *= 0.97; }
     if (d.posture === 'assault') { m.moveMul *= 1.10; m.dmgMul *= 1.05; m.dmgTakenMul *= 1.05; }
     else if (d.posture === 'defensive') { m.moveMul *= 0.95; m.dmgTakenMul *= 0.90; m.suppressMul *= 1.10; }
+    // v0.16 作战计划加成
+    const pl = (typeof G !== 'undefined' && G.squadPlan) || 'standard';
+    if (pl === 'blitz') { m.moveMul *= 1.10; m.dmgMul *= 1.08; m.dmgTakenMul *= 1.08; }
+    else if (pl === 'hammer') { m.dmgMul *= 1.06; if (a && (a.team | 0) % 2 === 0) m.dmgMul *= 1.08; }
+    else if (pl === 'anvil') { m.dmgTakenMul *= 0.86; m.suppressMul *= 1.12; }
+    else if (pl === 'ghost') { m.moveMul *= 1.06; m.uavCdMul *= 0.8; if (a && (a.roleId === 'marksman' || a.roleId === 'breacher')) m.dmgMul *= 1.15; }
     return m;
   }
 
@@ -535,6 +561,8 @@
   BP.PERSONA_DEPTH = PERSONA_DEPTH;
   BP.DOCTRINE_DEFS = DOCTRINE_DEFS;
   BP.COMBOS = COMBOS;
+  BP.PLANS = PLANS;
+  BP.TEAM_ORDERS = TEAM_ORDERS;
   BP.DIRECTIVES = DIRECTIVES;
   BP.defaultDoctrine = defaultDoctrine;
   BP.ensureDoctrine = ensureDoctrine;

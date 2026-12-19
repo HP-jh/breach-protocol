@@ -1228,7 +1228,7 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 .wheel-btn { width: 164px; min-height: 66px; padding: 8px 10px; }
 .wheel-btn b { font-size: 18px; }
 .wheel-btn span { font-size: 9.5px; line-height: 1.35; margin-top: 3px; }
-.cmd-side { width: 256px; max-height: 470px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+.cmd-side { width: 268px; max-height: 548px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
 .cmd-side-box { padding: 8px 9px 9px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(10,21,25,.94), rgba(5,11,14,.97)); }
 .csb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
 .csb-head b { font: 800 11px/1.1 var(--head); color: #eef7f8; letter-spacing: .05em; }
@@ -1371,3 +1371,11 @@ body.decision-on #decisionCard { right: 22px; }
 
 /* v0.15 潜泳水下图调叠层 */
 #uwTint { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: none; background: radial-gradient(ellipse at 50% 42%, rgba(24, 118, 134, .20), rgba(4, 32, 46, .58) 74%, rgba(1, 14, 22, .86) 100%); box-shadow: inset 0 0 200px rgba(0, 12, 22, .9); }
+
+/* v0.16 可扩充编制与连排指挥 */
+#allyList { max-height: 236px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(240,173,47,.45) transparent; padding-right: 2px; }
+#allyList::-webkit-scrollbar { width: 4px; }
+#allyList::-webkit-scrollbar-thumb { background: rgba(240,173,47,.45); }
+.d-slot-grid { max-height: 290px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(86,220,226,.4) transparent; }
+.doc-group label b { color: var(--amber); font-weight: 600; }
+.cmd-side-box .doc-btn b { font-family: var(--body); }

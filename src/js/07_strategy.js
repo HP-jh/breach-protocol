@@ -463,8 +463,29 @@
     { slot: 6, id: 'marksman', roleId: 'marksman', callsign: '鹰眼', name: '精确射手 · 鹰眼', short: '精确射手', label: '精确射手', desc: '接受队长命令；Z 屏息 4 秒稳住后坐力与散布', passive: '远距离击杀更稳定' },
     { slot: 7, id: 'breacher', roleId: 'breacher', callsign: '破门', name: '爆破手 · 破门', short: '爆破手', label: '爆破手', desc: '接受队长命令；Z 追加 1 枚破片手雷清掩体', passive: '额外 1 枚手雷' },
     { slot: 8, id: 'rifleman1', roleId: 'rifleman', callsign: '游隼', name: '步枪手 · 游隼', short: '步枪手', label: '步枪手', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力' },
-    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手 / B组组长', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力', groupLeader: true }
+    { slot: 9, id: 'rifleman2', roleId: 'rifleman', callsign: '夜枭', name: '步枪手 · 夜枭', short: '步枪手', label: '步枪手 / B组组长', desc: '接受队长命令；Z 短点射姿态 3 秒稳住后坐力', passive: '均衡的机动与火力', groupLeader: true },
+    // v0.16 增援编制（14 人加强分队 / 18 人战斗群）：C、D 两个预备火力组，槽位 10–17 仅在扩编时登场
+    { slot: 10, id: 'c_leader', roleId: 'leader', callsign: '青锋', name: 'C组组长 · 青锋', short: 'C组长', label: 'C组组长 · 增援分队', desc: '14/18 人编制登场；接受总指挥命令，可被单独下达班组指令；Z 稳住射击', passive: 'C 组火力 +6%，增援班组士气 +', groupLeader: true, reserve: true, team: 2 },
+    { slot: 11, id: 'c_heavy', roleId: 'heavy', callsign: '铸铁', name: '重武器手 · 铸铁', short: '重武器', label: 'C组重武器手 · 增援', desc: 'C 组持续压制 · 接受总指挥与 C 组组长的双重指挥', passive: '轻机枪对群体压制 +10%', reserve: true, team: 2 },
+    { slot: 12, id: 'c_medic', roleId: 'medic', callsign: '青囊', name: '卫生员 · 青囊', short: '卫生员', label: 'C组卫生员 · 增援', desc: 'C 组战地急救 · 靠近倒地队友按 F 扶起', passive: '治疗冷却更短', reserve: true, team: 2 },
+    { slot: 13, id: 'c_rifle', roleId: 'rifleman', callsign: '灰鹭', name: '步枪手 · 灰鹭', short: '步枪手', label: 'C组步枪手 · 增援', desc: 'C 组步枪手 · 服从班组与全队命令', passive: '均衡的机动与火力', reserve: true, team: 2 },
+    { slot: 14, id: 'd_leader', roleId: 'leader', callsign: '黑曜', name: 'D组组长 · 黑曜', short: 'D组长', label: 'D组组长 · 战斗群', desc: '18 人战斗群登场；可独立指挥 D 组包抄或固守；Z 稳住射击', passive: 'D 组火力 +6%，指挥点上限 +2（队长）', groupLeader: true, reserve: true, team: 3 },
+    { slot: 15, id: 'd_at', roleId: 'at', callsign: '雷矛', name: '反装甲手 · 雷矛', short: '反装甲', label: 'D组反装甲手 · 战斗群', desc: 'D 组反装甲 · 优先摧毁坦克、舰艇与武直', passive: '破甲火箭冷却 -8%', reserve: true, team: 3 },
+    { slot: 16, id: 'd_breacher', roleId: 'breacher', callsign: '震雷', name: '爆破手 · 震雷', short: '爆破手', label: 'D组爆破手 · 战斗群', desc: 'D 组近距突击 · 清掩体', passive: '破片手雷 +1', reserve: true, team: 3 },
+    { slot: 17, id: 'd_rifle', roleId: 'rifleman', callsign: '苍狼', name: '步枪手 · 苍狼', short: '步枪手', label: 'D组步枪手 · 战斗群', desc: 'D 组步枪手 · 服从班组与全队命令', passive: '均衡的机动与火力', reserve: true, team: 3 }
   ];
+  // v0.16 可扩充编制：10 标准 / 14 加强分队 / 18 战斗群
+  const SQUAD_SIZES = [10, 14, 18];
+  const TEAM_NAMES = ['A组', 'B组', 'C组', 'D组'];
+  const TEAM_DEFS = [
+    { id: 0, name: 'A组', role: '主攻火力组', size: [0, 4] },
+    { id: 1, name: 'B组', role: '支援掩护组', size: [5, 9] },
+    { id: 2, name: 'C组', role: '增援突击组', size: [10, 13] },
+    { id: 3, name: 'D组', role: '战斗群机动组', size: [14, 17] }
+  ];
+  function squadPositions(size) { const n = SQUAD_SIZES.includes(size | 0) ? (size | 0) : 10; return SQUAD_POSITIONS.slice(0, n); }
+  function teamOfSlot(slot) { return slot <= 4 ? 0 : slot <= 9 ? 1 : slot <= 13 ? 2 : 3; }
+  function activeTeams(size) { const n = SQUAD_SIZES.includes(size | 0) ? (size | 0) : 10; return n >= 18 ? 4 : n >= 14 ? 3 : 2; }
   const MISSIONS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
   MISSIONS_BY_ID[PATROL_MISSION.id] = PATROL_MISSION;
   const PRESET_IDS = ['assault', 'recon', 'suppression', 'antiarmor'];
@@ -506,7 +527,8 @@
       // v5: 10-man Special Forces squad by default; old saves are lifted once to 10, after that 10/5/3 is the player's choice
       // NOTE: check the RAW save flag — base.progress already has _v5mig=true, so checking p._v5mig would never migrate.
       if (!raw.progress._v5mig) { p.squadSize = 10; p._v5mig = true; }
-      if (p.squadSize !== 10 && p.squadSize !== 5 && p.squadSize !== 3) p.squadSize = 10;
+      if (!SQUAD_SIZES.includes(p.squadSize)) p.squadSize = 10;
+      if ((p.playerSlot | 0) >= p.squadSize || (p.playerSlot | 0) < 0) p.playerSlot = 0;
     }
     if (raw.loadouts) for (const op of OPERATORS.map(o => o.id)) if (raw.loadouts[op]) base.loadouts[op] = { ...base.loadouts[op], ...raw.loadouts[op], atts: { ...(raw.loadouts[op].atts || {}) }, supports: Array.isArray(raw.loadouts[op].supports) ? raw.loadouts[op].supports : ['smoke'] };
     for (const op of OPERATORS.map(o => o.id)) { const lo = base.loadouts[op]; if (!BP.PRIMARY_IDS.includes(lo.primary2)) lo.primary2 = lo.primary === 'ar' ? 'smg' : 'ar'; }
@@ -626,7 +648,16 @@
   }
   function openPatrol(insertionIndex = 0) { return prepareMission('patrol', insertionIndex, { auto: true }); }
   function getLoadout(opId) { return G.save.loadouts[opId || G.save.selectedOperator]; }
-  function setSquadSize(n) { const v = n === 10 ? 10 : n === 5 ? 5 : 3; if (G.save && G.save.progress) { G.save.progress.squadSize = v; G.save.progress._v5mig = true; saveNow(); } return v; }
+  function nextSquadSize(n) { const i = SQUAD_SIZES.indexOf(n | 0); return SQUAD_SIZES[(i + 1) % SQUAD_SIZES.length]; }
+  function setSquadSize(n) {
+    const v = SQUAD_SIZES.includes(n | 0) ? (n | 0) : 10;
+    if (G.save && G.save.progress) {
+      G.save.progress.squadSize = v; G.save.progress._v5mig = true;
+      if ((G.save.progress.playerSlot | 0) >= v) G.save.progress.playerSlot = 0;
+      saveNow();
+    }
+    return v;
+  }
   function setPrimary(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary = weaponId; saveNow(); } }
   function setPrimary2(weaponId) { const lo = getLoadout(); if (BP.PRIMARY_IDS.includes(weaponId)) { lo.primary2 = weaponId; saveNow(); } }
   function setAttachment(slot, attId) {
@@ -675,7 +706,8 @@
   }
 
   function setPlayerSlot(slot) {
-    const v = clamp(slot | 0, 0, 9);
+    const ss = (G.save && G.save.progress && G.save.progress.squadSize) || 10;
+    const v = clamp(slot | 0, 0, Math.max(0, ss - 1));
     if (G.save && G.save.progress) { G.save.progress.playerSlot = v; saveNow(); }
     return v;
   }
@@ -685,7 +717,8 @@
     const opId = G.save.selectedOperator; sanitizeLoadout(opId); const lo = getLoadout(opId);
     if (computeLoadoutCost(lo) > budgetTotal()) return { ok: false, reason: '配装超出预算' };
     const ins = def.insertions[clamp(insertionIndex | 0, 0, def.insertions.length - 1)];
-    const playerSlot = clamp((G.save.progress.playerSlot != null ? G.save.progress.playerSlot | 0 : 0), 0, 9);
+    const ssNow = SQUAD_SIZES.includes((G.save.progress.squadSize | 0)) ? (G.save.progress.squadSize | 0) : 10;
+    const playerSlot = clamp((G.save.progress.playerSlot != null ? G.save.progress.playerSlot | 0 : 0), 0, ssNow - 1);
     const slotDef = SQUAD_POSITIONS[playerSlot] || SQUAD_POSITIONS[0];
     G.missionDef = def; G.mission = def.id; G.insertion = insertionIndex; G.selectedInsertion = ins; G.loadout = JSON.parse(JSON.stringify(lo)); G.loadout.operator = opId; G.loadout.extraStims = 0;
     G.loadout.playerSlot = playerSlot; G.loadout.isLeader = playerSlot === 0; G.loadout.playerRoleId = slotDef.roleId; G.loadout.playerRoleLabel = slotDef.label; G.loadout.playerSquadDef = slotDef;
@@ -823,6 +856,8 @@
   BP.isOperatorUnlocked = isOperatorUnlocked; BP.isAttachmentUnlocked = isAttachmentUnlocked; BP.isMissionUnlocked = isMissionUnlocked; BP.getLoadout = getLoadout;
   BP.setPrimary = setPrimary; BP.setPrimary2 = setPrimary2; BP.setAttachment = setAttachment; BP.applyPreset = applyPreset; BP.toggleSupport = toggleSupport; BP.toggleVeteran = toggleVeteran; BP.selectOperator = selectOperator; BP.upgradeBudget = upgradeBudget;
   BP.predictedThreat = predictedThreat; BP.predictedRewardMult = predictedRewardMult; BP.threatPressureText = threatPressureText; BP.missionRewardPreview = missionRewardPreview;
-  BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
+  BP.SQUAD_POSITIONS = SQUAD_POSITIONS; BP.SQUAD_SIZES = SQUAD_SIZES; BP.TEAM_NAMES = TEAM_NAMES; BP.TEAM_DEFS = TEAM_DEFS;
+  BP.squadPositions = squadPositions; BP.teamOfSlot = teamOfSlot; BP.activeTeams = activeTeams; BP.nextSquadSize = nextSquadSize;
+  BP.setSquadSize = setSquadSize; BP.setPlayerSlot = setPlayerSlot; BP.prepareMission = prepareMission; BP.finishMission = finishMission; BP.unlockAll = unlockAll;
   BP.PATROL_MISSION = PATROL_MISSION; BP.DIFF_TIERS = DIFF_TIERS; BP.getCampaignState = getCampaignState; BP.getNextMissionId = getNextMissionId; BP.pickAutoInsertion = pickAutoInsertion; BP.autoDirector = autoDirector; BP.missionStage = missionStage; BP.stageTier = stageTier; BP.openPatrol = openPatrol;
 })();

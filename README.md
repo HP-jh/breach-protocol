@@ -1,9 +1,9 @@
-# BREACH PROTOCOL / 破阵协议 — v0.15.0
+# BREACH PROTOCOL / 破阵协议 — v0.16.0
 
-单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。**
+单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。** **v0.16.0「可扩充编制与连排指挥」：小队编制 10 / 14 / 18 人（A/B/C/D 四个火力组）、班组独立指令、5 种作战计划、5 种协同战术、完整指挥链与扩编指挥点。**
 
-> 当前版本：**v0.15.0 写实战场大改（五语：中 / 英 / 法 / 德 / 日）· 动态战场 + AI 载具 + 水下战斗 + 双主武器**（单文件 2,861,225 bytes，sha256 `5a86ad26f78e41dbc85354aa199c9e6d32a7642b94b31e2e31e6a3837a02089f`，内置 Three.js r158，零外网依赖）。
-> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 8 种指令、3 项指挥条令与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,356 条）。v0.15.0 新增：**持久战场扇区与夺控、敌方装甲纵队/武直/突击艇从基地真实出击、友军 AI 装甲车组「铁砧-2」、写实坦克与歼-20/隐身机建模、轻武器对空跳弹与坦克不朝天开炮、QW-2 便携防空导弹、QBS-06 水下步枪、三槽武器（主/副主/手枪）、游泳/潜泳/氧气、外海钻井平台与 8 座岛礁、歼-20 降速与 860m 空域**。
+> 当前版本：**v0.16.0 可扩充编制与连排指挥（五语：中 / 英 / 法 / 德 / 日）· 10/14/18 人编制 + 班组指挥 + 作战计划**（单文件 2,888,434 bytes，sha256 `bfc55959e0b53f2a96c70d2d64554c631d6d25b6db323e24aff018e879a81c06`，内置 Three.js r158，零外网依赖）。
+> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 8 种指令、3 项指挥条令与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,382 条）。v0.16.0 新增：**小队编制 10 标准特种小队 / 14 加强分队 / 18 战斗群（A/B/C/D 四个火力组，增援槽位 10–17：C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手）；可按班组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退（1 CP/次）；5 种作战计划（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首）；新增协同战术「蜂群突击」（5 架巡飞弹）与「火线后送」（召回倒地队友）；扩编指挥点上限 14 人 +1、18 人 +2；动态 A/B/C/D 指挥链、班组指令 HUD 状态与战术地图 18 人名册**。
 
 ![v0.11 主菜单：AEGIS-7 联合作战指挥中心](screenshots/v11_01_menu_command_center.png)
 
@@ -11,14 +11,14 @@
 
 ## English overview · 中文说明见下方
 
-**BREACH PROTOCOL** is a single-file, offline tactical FPS + joint-operations command game built with Three.js. Everything — theatre command, joint fire support, a 10-man squad with its own command chain, armour / air / naval combat, air-to-air dogfights, jungle infiltration and open-theatre warfare — lives in **one HTML file**. No install, no server, no network: double-click `BREACH_PROTOCOL.html` and it runs in Chrome.
+**BREACH PROTOCOL** is a single-file, offline tactical FPS + joint-operations command game built with Three.js. Everything — theatre command, joint fire support, a scalable 10 / 14 / 18-man squad with fireteam-level command, armour / air / naval combat, air-to-air dogfights, jungle infiltration and open-theatre warfare — lives in **one HTML file**. No install, no server, no network: double-click `BREACH_PROTOCOL.html` and it runs in Chrome.
 
 **Languages (new in v0.14.0).** The game ships in **five languages** — 中文 (zh), English (en), Français (fr), Deutsch (de) and 日本語 (ja). Pick one at any time:
 
 - click the `中文 | EN | FR | DE | 日本語` chip in the bottom-left corner, or
 - append `?lang=zh|en|fr|de|ja` to the URL.
 
-The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,332 UI strings — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
+The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,382 dictionary entries — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
 
 ![v0.14 French main menu](screenshots/v14_fr_01_menu.png)
 ![v0.14 German field decision card](screenshots/v14_de_04_decision.png)
@@ -42,13 +42,13 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 | `F` (hold) | Hack terminals, defuse IEDs, open supply crates, grab intel, board or leave a vehicle |
 | `C` / `B` | Crouch (hold) / prone ↔ stand |
 | `H` | Field stim (also stops bleeding) |
-| `X` | Captain: command wheel 2.0 · Squad member: orders panel |
+| `X` | Captain: field command 3.0 (squad orders · fireteam orders · operation plans · doctrine · combos) · Squad member: orders panel |
 | `Tab` | Joint-ops console (click the map to call satellite, 155 mm battery, J-20 strike, AEGIS-7 naval gunfire) |
 | `1`–`8` (command wheel) | Advance / hold / focus fire / suppress / retreat / drone strike / flank / recon |
 | `7` `8` `9` (in battle) | Field decision card options (11–15 s countdown) |
 | `Esc` | Pause |
 
-**What's in the box (v0.12 – v0.15)**
+**What's in the box (v0.12 – v0.16)**
 
 - **Five-language UI (v0.14)** — Chinese, English, French, German and Japanese, switchable live; fully offline, no machine translation at runtime.
 - **Three difficulty tiers** — Recruit (default, slower enemy reaction, extra armour and a stim, tactical hints), Veteran, Hardcore.
@@ -56,6 +56,7 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - **Injury and posture** — prone, four injury tiers, bleeding, hit stagger, dragging and field dressing.
 - **Living squad** — 10 members with their own personality, backstory, combat voice lines and role passives; a three-level command chain with live FRAGO directives from OVERSEER. In v0.15 every operator has a grade (S/A/B/C) and a five-field dossier.
 - **v0.15 realistic battlefield** — persistent capture sectors; enemy armoured columns, attack helicopters and assault boats launch from their real bases; a friendly AI APC crew patrols the port; reworked realistic tank and J-20 / stealth-jet models; small arms ricochet off aircraft while tanks never shoot at the sky; QW-2 MANPADS and QBS-06 underwater rifle; triple weapon slots; soldiers swim, dive and manage oxygen; a wider 860×860 m airspace with offshore platforms and outer islands.
+- **v0.16 scalable squad & company-level command** — switch squad size in deployment between 10 (A/B fireteams), 14 (A/B/C, +1 CP cap) and 18 (A/B/C/D battlegroup, +2 CP cap); every fireteam can receive its own order (advance / hold / flank / suppress / focus / retreat) for 1 CP; five operation plans (Standard, Lightning Assault, Converging Attack, Elastic Defense, Infiltrate & Decapitate); two new combos (Swarm Strike with 5 loitering munitions, Frontline Medevac); dynamic chain-of-command panel; 18-man roster on the tactical map; reserve slots 10–17 with their own callsigns, roles and team leaders.
 
 **Notes**
 
@@ -64,6 +65,29 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - Weapon, vehicle and joint-fire numbers are game design, not a military simulation.
 
 The Chinese sections below describe every system in detail (field decisions, injury, difficulty tiers, living squad, command chain 2.0, joint-ops console, project structure, version history).
+
+---
+
+## v0.16.0 新增：可扩充编制与连排指挥
+
+> 单文件 `BREACH_PROTOCOL.html`（2,888,434 bytes，sha256 `bfc55959e0b53f2a96c70d2d64554c631d6d25b6db323e24aff018e879a81c06`，17 个模块，五语词典各 2,382 条）。
+
+1. **可扩充小队编制（10 / 14 / 18 人）** — 部署页「小队编制 · SQUAD」一键循环：**10 人特种小队**（玩家 + 9 AI，A/B 两组各 5）→ **14 人加强分队**（玩家 + 13 AI，A/B/C 三组，C 组 4 人）→ **18 人战斗群**（玩家 + 17 AI，A/B/C/D 四组，每组 4–5 人）。旧存档自动迁移到新档位，`setPlayerSlot` 按当前编制限制，切回小编制时自动把玩家槽位归 0。
+2. **增援槽位 10–17** — C 组：C组组长·青锋（leader）/ 重武器手·铸铁（heavy）/ 卫生员·青囊（medic）/ 步枪手·灰鹭；D 组：D组组长·黑曜（leader）/ 反装甲手·雷矛（at）/ 爆破手·震雷（breacher）/ 步枪手·苍狼。每个槽位都有固定呼号、岗位与组长标识，**任意一个槽位都可以由玩家扮演**；玩家不选槽位 0 时，AI 总指挥顾锋接管全队。
+3. **扩编指挥带宽** — 14 人编制队长指挥点上限 +1，18 人 +2（7 → 9）；任意人数（2–17 名队友）都生成合法队形目标，17 名队友全部有站位、HUD 名单可滚动查看状态；A/C 组（偶数）与 B/D 组（奇数）交替跃进。
+4. **班组独立指令（FIRETEAM ORDERS）** — 队长在 X 指挥面板对 A/B/C/D 任意一组单独下令：推进 / 固守 / 包抄 / 压制 / 集火 / 撤退，每条 1 CP。班组指令优先于全队指令：战斗中 C 组包抄时步枪手/组长进入 `flank`，重武器/无人机/卫生员自动转入 `overwatch`，其他班组维持各自命令；「推进」清除该组覆盖、恢复跟随全队。
+5. **5 种作战计划（OPERATION PLAN）** — 常规部署 / 闪电突击（移速 +10%、伤害 +8%、受伤 +8%）/ 分进合击（A/C 包抄 + B/D 压制，全队伤害 +6%，包抄组 +8%）/ 弹性防御（受伤 -14%、压制 +12%，全队转固守）/ 渗透斩首（移速 +6%，精确射手与爆破手伤害 +15%，无人机冷却 -20%，立即侦察）。切换消耗 1 CP，18 秒冷却；与条令、班组指令乘算叠加。
+6. **5 种协同战术** — 在原有协同突击 / 铁壁防线 / 战地急救之外，新增**蜂群突击**（无人机操控手齐射 5 架巡飞弹，2 CP，26 秒 CD）与**火线后送**（立即召回一名倒地队友，优先组长，65% 生命复活，3 CP，38 秒 CD）。
+7. **指挥体系 UI** — X 指挥面板新增「作战计划」「班组指挥」两个侧栏模块（支持直接点击下令）；指挥链 L2 自动列出 A/B/C/D 组长，L1 显示计划/条令/联合火力职责；战术地图（Tab）新增作战计划快捷行、按 2/3/4 班组动态显示的名册与标题；OVERSEER 指令池新增「班组协同：下达 2 次班组指令」。
+8. **五语补充** — en / fr / de / ja 词典各增加 26 条 v0.16 术语（班组、增援、作战计划、闪电突击、分进合击、弹性防御、渗透斩首、战斗群、加强分队、火线后送、班组协同、队员档案等），总数 2,382 条。
+
+**v0.16 截图（云端无头 Chromium 实拍，1600×900，中文界面）**
+
+![v0.16 部署页：18 人战斗群与增援槽位](screenshots/v16_01_deploy_18_squad_zh.png)
+![v0.16 X 指挥面板：作战计划、A/B/C/D 班组指挥与 17 名队友分工](screenshots/v16_02_command_panel_18_zh.png)
+![v0.16 点击「分进合击」后全队按班组展开包抄/压制](screenshots/v16_03_command_panel_plan_applied_zh.png)
+![v0.16 18 人战斗群战场 HUD：17 名队友状态与班组指令显示](screenshots/v16_04_battlefield_18_zh.png)
+![v0.16 战术地图：18 人名册、班组标识与作战计划行](screenshots/v16_05_tactical_map_18_zh.png)
 
 ---
 
@@ -338,15 +362,15 @@ src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/�
 src/js/16_battlefield.js v0.15 动态战场扇区 / 基地出击（巡逻·装甲纵队·武直·快艇）/ 友军 AI 装甲车组
 src/styles.css / src/body.html / src/index.template.html
 src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
-src/i18n/en.json         v0.13 英文词典（2,332 条）
-src/i18n/fr.json         v0.14 法文词典（2,332 条）
-src/i18n/de.json         v0.14 德文词典（2,332 条）
-src/i18n/ja.json         v0.14 日文词典（2,332 条）
+src/i18n/en.json         v0.16 英文词典（2,382 条）
+src/i18n/fr.json         v0.16 法文词典（2,382 条）
+src/i18n/de.json         v0.16 德文词典（2,382 条）
+src/i18n/ja.json         v0.16 日文词典（2,382 条）
 vendor/three.min.js      内置 Three.js r158
-tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，16 个模块 + i18n 注入）
+tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，17 个模块 + i18n 注入）
 docs/                    战术调研文档
-qa/                      QA 报告、自动化检查脚本与结果（v11_final_qa.txt、autoplay_human.py、human_op0*_result.json）
-screenshots/             README 与发布截图（v11_01 … v11_10、v12_* 决策与伤情、v14_* 五语界面）
+qa/                      QA 报告、自动化检查脚本与结果（v16_qa.py、v16_result.txt、v16_build.json、v11_final_qa.txt、autoplay_human.py、human_op0*_result.json）
+screenshots/             README 与发布截图（v16_* 编制与指挥、v15_* 写实战场、v14_* 五语界面、v12_* 决策与伤情）
 ```
 
 重新构建：
@@ -357,7 +381,8 @@ node tools/build.mjs
 
 ## 版本历史
 
-- **v0.14.0**（当前）：五语国际化 —— 运行时 i18n 2.0 扩展至中 / 英 / 法 / 德 / 日，`fr/de/ja` 三本词典各 2,332 条人工翻译；左下角 `中文 | EN | FR | DE | 日本語` chip、`?lang=` 参数与浏览器语言自动匹配；`<html lang>` 同步、`tr()` 幂等、`tidy()` 数字连字符规整；云端 QA 五语菜单 / 设置 / HUD / 决策卡 / 指挥轮盘零残留中文（日文汉字误报除外）、零报错。
+- **v0.16.0**（当前）：可扩充编制与连排指挥 —— 小队编制 10 / 14 / 18 人循环切换，新增 8 个增援槽位（C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手），任意槽位均可由玩家扮演；18 人模式下非队长槽位由 AI 总指挥（槽位 0）接管指挥；扩编指挥点上限 14 人 +1、18 人 +2；新增**班组独立指令**（A/B/C/D 组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退，1 CP/次，战斗中按班组分配 bound / overwatch / flank 角色，优先于全队命令）、**5 种作战计划**（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首，切换 1 CP、18 秒冷却，与条令和班组指令叠加）、新增协同战术**蜂群突击**（5 架巡飞弹，2 CP）与**火线后送**（召回倒地队友 65% 生命，3 CP），OVERSEER 新增「班组协同」指令；指挥面板新增作战计划与班组指挥栏，战术地图与指挥链按 2/3/4 班组动态显示，HUD 支持 17 名队友列表滚动；四语词典各追加 26 条 v0.16 术语（2,356 → 2,382）。云端 QA 通过，`errors == []`。
+- **v0.14.0**：五语国际化 —— 运行时 i18n 2.0 扩展至中 / 英 / 法 / 德 / 日，`fr/de/ja` 三本词典各 2,332 条人工翻译；左下角 `中文 | EN | FR | DE | 日本語` chip、`?lang=` 参数与浏览器语言自动匹配；`<html lang>` 同步、`tr()` 幂等、`tidy()` 数字连字符规整；云端 QA 五语菜单 / 设置 / HUD / 决策卡 / 指挥轮盘零残留中文（日文汉字误报除外）、零报错。
 - **v0.13.0**：中英双语实时切换 —— 运行时 i18n 层 + 2,332 条中英词典，左下角 `中文 | EN` chip 与 `?lang=en|zh` 参数，默认中文；主菜单 / 联合作战中心 / 设置页 / 部署页 / 局内 HUD 全英文零残留，`zh` 无回归；README 补英文概览与操作表。
 - **v0.12.0**：三档难度（新兵默认 / 老兵 / 硬核，含敌方反应延迟与散布缩放）、卧倒动作与起身空间检查、玩家伤情四级（轻伤/重伤/濒危 + 流血 + 0.18–0.75s 僵直）、队友 wounded/immobile 分级与拖拽、临场决策系统（重伤员处置 / 敌军投降 / 火力覆盖 / 队员抗命 / 自救抉择，含威信-服从度-复仇率与结算统计）；新增 `15_decisions.js`（共 16 个模块）；自动试玩升级为人类水平（0.25s 反应、100° 视野、转向限速、点射、会读决策卡）。
 - **v0.11.1**：OP-03「断线」三个插入点出生坐标修复 + 全任务出生点防压掩体兜底；防守/BOSS 阶段残敌后撤平衡；云端自动实战验证 OP-01 A / OP-02 S / OP-03 S。
@@ -375,3 +400,4 @@ node tools/build.mjs
 - 武器、载具与联合作战数值为游戏化设计，不宣称军事仿真精度；真实战场调研见 `docs/TACTICAL_RESEARCH_V5.md`。
 - 联合火力打击点会同时伤害范围内敌军并造成屏幕震动，不结算玩家友伤；敌方电子干扰仅限制卫星、歼-20 与小队侦察链路，炮兵与舰炮保持可用。
 - **v0.15.0**：写实战场大改 —— 人物分级与五栏档案、双主武器三槽位、QW-2 / QBS-06、游泳潜泳氧气、动态扇区与基地真实出击、友军 APC 车组、写实坦克与歼-20/隐身机建模、防空跳弹与坦克对地规则、860×860m 空域与外海岛礁平台；新增 `16_battlefield.js`（17 模块），四语词典各 2,356 条。
+- **v0.16.0**：可扩充编制与连排指挥 —— 18 人战斗群最多 17 名 AI 队友，低端核显上比 10 人编制更吃 CPU；若帧率下降可在部署页切回 10/14 人。班组指令、作战计划与协同战术的数值为游戏化设计。
