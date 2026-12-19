@@ -26,7 +26,7 @@
   const SAVE_KEY = 'breach_protocol_save_v1';
   const SAVE_BACKUP_KEY = 'breach_protocol_save_v1_backup';
   const SAVE_FORMAT = 'breach-protocol-save';
-  const VERSION = '0.21.0';
+  const VERSION = '0.22.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {

@@ -80,6 +80,34 @@
       heavy: { name: 'PL-17 超远程空空导弹', dmg: 360, speed: 165, turn: 2.1, count: 4, range: 470, lock: 0.12, cd: 3.0, radius: 6.4 },
       flares: 10, missilesVisible: 4, builtinWingmen: 2
     },
+    j50: {
+      id: 'j50', model: 'j50', faction: 'east', gen: 6, name: '歼-50「玄隼」六代战机', short: 'J-50', en: 'J-50 CELESTIAL FALCON', role: '第六代无尾矢量制空战机', tag: '6TH GEN · 无尾矢量制空',
+      desc: '公开试飞影像中出现的无尾兰姆达翼六代制空平台：翼身融合、两侧 DSI 进气道、双发二维矢量喷口与全动翼尖，强调超巡、瞬时指向与近距空战。与歼-36 的重型三发远程制空形成轻重互补，中国六代机不再只有歼-36 一架。',
+      enemy: false, unlock: { xp: 150, parts: 70, label: '歼-50 六代机工程资料' }, clearance: 1.14,
+      doctrine: { name: '六代制空 · 兰姆达无尾/矢量指向', en: '6TH-GEN AIR SUPERIORITY', pro: '制空评级 94 为全机队最高：无尾兰姆达翼 + 二维矢量 + 全动翼尖，盘旋与指向极佳，近距格斗弹 ×6 与中距弹 ×6，超巡省油', con: '内置弹舱与航程小于歼-36（挂载 86 / 续航 90），对地突防不是强项，隐身略逊 F-47' },
+      mods: { turnMul: 1.06, lockMul: 0.85, lockResistMul: 0.92 },
+      hp: 620, armor: 0.31, rcs: 0.010, stability: 0.95,
+      cruise: 46, mil: 57, ab: 73, minSpeed: 27, takeoff: 29, accel: 1.18, brake: 0.68, climb: 1.14, turn: 3.18, roll: 6.2, pitchLimit: 0.98,
+      gun: { name: '30mm 转管机炮', dmg: 26, cd: 0.052, speed: 244, spread: 0.0024, ammo: 520, recoil: 0.0009, recover: 5.2 },
+      bvr: { name: 'PL-15 改进型中距弹', dmg: 295, speed: 150, turn: 2.65, count: 6, range: 395, lock: 0.10, cd: 1.55, radius: 5.7 },
+      wvr: { name: 'PL-10 格斗弹', dmg: 205, speed: 108, turn: 4.9, count: 6, range: 145, lock: 0.01, cd: 0.90, radius: 4.9 },
+      heavy: { name: 'PL-17 超远程空空导弹', dmg: 355, speed: 164, turn: 2.15, count: 2, range: 465, lock: 0.12, cd: 3.0, radius: 6.3 },
+      flares: 10, missilesVisible: 4, builtinWingmen: 1
+    },
+    j36b: {
+      id: 'j36b', model: 'j36b', faction: 'east', gen: 6, name: '歼-36B「玄鸮」双座指挥型', short: 'J-36B', en: 'J-36B TWIN-SEAT COMMAND', role: '第六代双座指挥 / 电子战平台', tag: '6TH GEN · 双座指挥/电子战',
+      desc: '在歼-36 三发无尾平台基础上改出的双座指挥验证型（游戏内衍生）：后座任务官专职操控无人僚机、电子战与多源融合。机背增设保形数据链脊与电子战天线阵列，可同时指挥更多忠诚僚机，是中国六代机家族里的“空中指挥所”。',
+      enemy: false, unlock: { xp: 220, parts: 110, label: '歼-36B 双座指挥型工程资料' }, clearance: 1.16,
+      doctrine: { name: '六代指挥 · 双座任务官/宽频电子战', en: '6TH-GEN COMMAND & EW', pro: '态势感知 98 / 体系协同 99，机背保形电子战阵列 + 双座任务官，僚机指挥加成，内置 2 架僚机，三发超巡与 4 枚 PL-17', con: '机动低于歼-50（84），隐身略降至 0.011 m²，研发与维护成本最高' },
+      mods: { turnMul: 0.98, lockMul: 0.78, lockResistMul: 0.88, baseMul: 0.88 },
+      hp: 680, armor: 0.34, rcs: 0.011, stability: 0.92,
+      cruise: 46, mil: 57, ab: 72, minSpeed: 29, takeoff: 31, accel: 1.10, brake: 0.64, climb: 1.06, turn: 2.96, roll: 5.4, pitchLimit: 0.94,
+      gun: { name: '30mm 转管机炮', dmg: 27, cd: 0.055, speed: 240, spread: 0.0026, ammo: 540, recoil: 0.0010, recover: 5.0 },
+      bvr: { name: 'PL-15 改进型中距弹', dmg: 300, speed: 150, turn: 2.6, count: 6, range: 405, lock: 0.10, cd: 1.5, radius: 5.8 },
+      wvr: { name: 'PL-10 格斗弹', dmg: 200, speed: 106, turn: 4.7, count: 4, range: 140, lock: 0.01, cd: 0.95, radius: 4.9 },
+      heavy: { name: 'PL-17 超远程空空导弹', dmg: 360, speed: 165, turn: 2.1, count: 4, range: 475, lock: 0.11, cd: 2.9, radius: 6.4 },
+      flares: 10, missilesVisible: 4, builtinWingmen: 2
+    },
     f47: {
       id: 'f47', model: 'f47', faction: 'west', gen: 6, name: 'F-47「幽灵」六代战机', short: 'F-47', en: 'F-47 NEXT-GEN AIR DOMINANCE', role: '第六代有人-无人协同制空平台', tag: '6TH GEN · NGAD 预览',
       desc: '无尾宽体升力布局 + 前置鸭翼 + 融合机身，第六代数字孪生预览平台。具备忠诚僚机协同、宽频隐身与电子战套件；敌方空优中队列装。',
@@ -93,6 +121,20 @@
       wvr: { name: 'AIM-9X 格斗弹', dmg: 200, speed: 106, turn: 4.7, count: 4, range: 140, lock: 0.01, cd: 0.95, radius: 4.9 },
       heavy: { name: 'AIM-174B 超远程空空导弹', dmg: 350, speed: 162, turn: 2.15, count: 2, range: 455, lock: 0.11, cd: 3.0, radius: 6.2 },
       flares: 10, missilesVisible: 4, builtinWingmen: 2
+    },
+    faxx: {
+      id: 'faxx', model: 'faxx', faction: 'west', gen: 6, name: 'F/A-XX「海影」六代舰载机', short: 'F/A-XX', en: 'F/A-XX SEA SHADE', role: '第六代舰载多用途战机', tag: '6TH GEN · 舰载多用途',
+      desc: '西方海军六代舰载机概念预览：无尾兰姆达翼、双发、可折叠翼尖与强化起落架，主打舰队防空、传感器融合与远程打击。与空军的 F-47 形成“空军电子战协同 / 海军舰载感知打击”的分工，让西方六代机也不再只有 F-47 一种。',
+      enemy: false, preview: true, unlock: { xp: 170, parts: 85, label: 'F/A-XX 舰载六代机预览共享' }, clearance: 1.16,
+      doctrine: { name: '六代舰载 · 感知融合/多用途', en: '6TH-GEN CARRIER MULTIROLE', pro: '感知 96 / 制空 93，JATM ×6 + AIM-174B ×2，RCS 0.014，可指挥 MQ-28，舰载多用途均衡', con: '隐身 91 与电子战 90 不及 F-47（95 / 98），单项不极端，依赖体系配合' },
+      mods: { turnMul: 1.03, lockMul: 0.86, lockResistMul: 1.08, baseMul: 1.04 },
+      hp: 600, armor: 0.30, rcs: 0.014, stability: 0.93,
+      cruise: 44, mil: 55, ab: 71, minSpeed: 28, takeoff: 29, accel: 1.08, brake: 0.66, climb: 1.02, turn: 3.05, roll: 5.8, pitchLimit: 0.96,
+      gun: { name: '25mm 智能机炮', dmg: 25, cd: 0.055, speed: 238, spread: 0.0028, ammo: 520, recoil: 0.0010, recover: 4.8 },
+      bvr: { name: 'JATM 远程空空导弹', dmg: 296, speed: 148, turn: 2.55, count: 6, range: 395, lock: 0.11, cd: 1.55, radius: 5.7 },
+      wvr: { name: 'AIM-9X 格斗弹', dmg: 200, speed: 106, turn: 4.7, count: 4, range: 140, lock: 0.01, cd: 0.95, radius: 4.9 },
+      heavy: { name: 'AIM-174B 超远程空空导弹', dmg: 345, speed: 162, turn: 2.15, count: 2, range: 455, lock: 0.11, cd: 3.0, radius: 6.2 },
+      flares: 10, missilesVisible: 4, builtinWingmen: 1
     },
     f35: {
       id: 'f35', model: 'f35', faction: 'west', gen: 5, name: 'F-35A「闪电 II」', short: 'F-35A', en: 'F-35A LIGHTNING II', role: '隐身打击战斗机 · 反跑道专精', tag: '5TH GEN · 战略打击',
@@ -134,11 +176,18 @@
       flares: 6, missilesVisible: 4
     },
     gj11: {
-      id: 'gj11', model: 'gj11', faction: 'east', gen: 5, drone: true, name: '攻击-11「利剑」僚机', short: 'GJ-11', en: 'GJ-11 SHARP SWORD', role: '飞翼隐身无人作战飞机', tag: 'UCAV · 忠诚僚机',
-      desc: '飞翼布局隐身无人作战飞机，内置弹舱，可与有人战机编队执行侦察、诱饵与协同突击。',
-      enemy: false, aiOnly: true, clearance: 1.0, hp: 220, armor: 0.16, rcs: 0.03, stability: 1.0,
-      cruise: 40, mil: 48, ab: 54, minSpeed: 26, takeoff: 26, accel: 0.95, brake: 0.7, climb: 0.8, turn: 2.6, roll: 4.5, pitchLimit: 0.85,
-      gun: null, bvr: { name: '小型空空弹', dmg: 95, speed: 105, turn: 2.2, count: 2, range: 160, lock: 0.15, cd: 6.0, radius: 4.0 }, wvr: null, flares: 2, missilesVisible: 0
+      id: 'gj11', model: 'gj11', faction: 'east', gen: 5, drone: true, name: '攻击-11「利剑」僚机', short: 'GJ-11', en: 'GJ-11 SHARP SWORD', role: '飞翼隐身无人作战飞机', tag: 'UCAV · 隐身忠诚僚机',
+      desc: '飞翼布局隐身无人作战飞机，内置弹舱与低可探测进气道，可与有人战机编队执行侦察、诱饵与协同突击。v0.22 补强：换装改进型小型空空弹与多源融合光电，不再只是廉价诱饵。',
+      enemy: false, aiOnly: true, clearance: 1.0, hp: 250, armor: 0.18, rcs: 0.026, stability: 1.0,
+      cruise: 41, mil: 50, ab: 57, minSpeed: 25, takeoff: 26, accel: 0.98, brake: 0.72, climb: 0.84, turn: 2.75, roll: 4.8, pitchLimit: 0.88,
+      gun: null, bvr: { name: '改进型小型空空弹', dmg: 112, speed: 110, turn: 2.4, count: 3, range: 175, lock: 0.13, cd: 5.2, radius: 4.2 }, wvr: null, flares: 3, missilesVisible: 0
+    },
+    fh97a: {
+      id: 'fh97a', model: 'fh97a', faction: 'east', gen: 5, drone: true, name: '飞鸿-97A「玄蜂」忠诚僚机', short: 'FH-97A', en: 'FH-97A LOYAL WINGMAN', role: '隐身高速无人僚机', tag: 'UCAV · 高端忠诚僚机',
+      desc: '珠海航展公开展示的飞鸿-97A 隐身无人僚机：菱形隐身机身、DSI 进气道、后掠兰姆达翼与外倾 V 尾，具备内埋弹舱与协同数据链。相比飞翼布局的攻击-11，它速度更快、机动更灵活，是歼-20 / 歼-36 / 歼-50 的“带刀护卫”；研发「飞鸿-97A 忠诚僚机」后东方阵营僚机将换装此型。',
+      enemy: false, aiOnly: true, clearance: 1.0, hp: 300, armor: 0.18, rcs: 0.025, stability: 1.0,
+      cruise: 42, mil: 52, ab: 60, minSpeed: 25, takeoff: 26, accel: 1.0, brake: 0.72, climb: 0.88, turn: 2.85, roll: 5.0, pitchLimit: 0.9,
+      gun: null, bvr: { name: 'PL-15E 协同空空弹', dmg: 132, speed: 116, turn: 2.75, count: 3, range: 195, lock: 0.12, cd: 4.6, radius: 4.4 }, wvr: null, flares: 4, missilesVisible: 0
     },
     mq28: {
       id: 'mq28', model: 'mq28', faction: 'west', gen: 5, drone: true, name: 'MQ-28「幽灵蝙蝠」僚机', short: 'MQ-28', en: 'MQ-28 GHOST BAT', role: '协同作战无人机', tag: 'UCAV · 忠诚僚机',
@@ -146,6 +195,34 @@
       enemy: true, aiOnly: true, clearance: 1.0, hp: 180, armor: 0.12, rcs: 0.08, stability: 1.0,
       cruise: 38, mil: 46, ab: 50, minSpeed: 24, takeoff: 24, accel: 0.9, brake: 0.7, climb: 0.75, turn: 2.3, roll: 4.2, pitchLimit: 0.8,
       gun: null, bvr: { name: '小型空空弹', dmg: 85, speed: 100, turn: 2.0, count: 2, range: 150, lock: 0.16, cd: 6.5, radius: 4.0 }, wvr: null, flares: 1, missilesVisible: 0
+    },
+    td7e: {
+      id: 'td7e', model: 'td7e', faction: 'east', gen: 7, name: '「苍穹」七代机技术验证机', short: 'TD-7E', en: 'TD-7E CELESTIAL DEMONSTRATOR', role: '第七代制空技术验证机（概念）', tag: '7TH GEN · 技术验证/概念预览',
+      desc: '现实世界尚无服役的第七代战斗机。本机为游戏内「七代机技术验证平台」概念设计：无尾翼身融合 + 自适应变循环双发、机载定向能反导转塔、AI 副驾驶与量子数据链，用来展示比六代机更进一步的制空概念；参数为游戏平衡设定，不代表任何真实型号。',
+      enemy: false, preview: true, unlock: { xp: 320, parts: 160, label: '七代机技术验证计划（东）' }, clearance: 1.15,
+      doctrine: { name: '七代验证 · 定向能反导/AI 副驾驶', en: '7TH-GEN TECH DEMONSTRATOR', pro: '制空 97 与能量 100 顶级；机载定向能反导约每 5 秒自动烧毁 95m 内来袭导弹；自适应变循环省油、AI 副驾驶加快锁定与装填、量子数据链强化僚机，内置 2 架僚机', con: '仅技术验证机（概念设定，非现役型号）；隐身 94 略逊西方验证机（97），研发成本极高' },
+      mods: { turnMul: 1.08, lockMul: 0.76, lockResistMul: 0.86, baseMul: 0.95 },
+      hp: 690, armor: 0.35, rcs: 0.006, stability: 0.96,
+      cruise: 48, mil: 60, ab: 78, minSpeed: 27, takeoff: 30, accel: 1.22, brake: 0.68, climb: 1.18, turn: 3.26, roll: 6.4, pitchLimit: 0.98,
+      gun: { name: '30mm 转管机炮', dmg: 28, cd: 0.05, speed: 250, spread: 0.0022, ammo: 560, recoil: 0.0008, recover: 5.4 },
+      bvr: { name: 'PL-16 七代协同中距弹', dmg: 320, speed: 156, turn: 2.75, count: 6, range: 430, lock: 0.09, cd: 1.45, radius: 5.9 },
+      wvr: { name: 'PL-10 改进型格斗弹', dmg: 212, speed: 110, turn: 5.0, count: 6, range: 150, lock: 0.008, cd: 0.85, radius: 5.0 },
+      heavy: { name: 'PL-17 超远程空空导弹', dmg: 385, speed: 170, turn: 2.2, count: 4, range: 510, lock: 0.10, cd: 2.8, radius: 6.5 },
+      flares: 12, missilesVisible: 4, builtinWingmen: 2
+    },
+    td7w: {
+      id: 'td7w', model: 'td7w', faction: 'west', gen: 7, name: '「天罚」七代机技术验证机', short: 'TD-7W', en: 'TD-7W NEMESIS DEMONSTRATOR', role: '第七代制空技术验证机（概念）', tag: '7TH GEN · 技术验证/概念预览',
+      desc: '现实世界尚无服役的第七代战斗机。本机为游戏内西方阵营的「七代机技术验证平台」概念设计：无尾折箭翼身融合 + 自适应变循环双发、机载定向能反导、AI 副驾驶与量子数据链。与东方验证机形成“东方拼能量与机动、西方拼隐身与电子战”的对称抗衡；参数为游戏平衡设定，不代表任何真实型号。',
+      enemy: false, preview: true, unlock: { xp: 340, parts: 170, label: '七代机技术验证计划（西）' }, clearance: 1.15,
+      doctrine: { name: '七代验证 · 宽频隐身/电子战', en: '7TH-GEN TECH DEMONSTRATOR', pro: '隐身 97 / 感知 99 与电子战 99 顶级；机载定向能反导约每 5 秒烧毁 95m 内来袭导弹；AI 副驾驶、自适应变循环与量子数据链，内置 2 架 MQ-28', con: '仅技术验证机（概念设定，非现役型号）；机动 92 与能量 96 略逊东方验证机（94 / 100），盘旋格斗不占优' },
+      mods: { turnMul: 1.04, lockMul: 0.78, lockResistMul: 1.12, baseMul: 0.90 },
+      hp: 680, armor: 0.34, rcs: 0.005, stability: 0.95,
+      cruise: 47, mil: 59, ab: 76, minSpeed: 28, takeoff: 30, accel: 1.16, brake: 0.66, climb: 1.10, turn: 3.16, roll: 6.0, pitchLimit: 0.96,
+      gun: { name: '27mm 智能机炮', dmg: 27, cd: 0.052, speed: 246, spread: 0.0024, ammo: 540, recoil: 0.0009, recover: 5.2 },
+      bvr: { name: 'JATM-ER 远程空空导弹', dmg: 315, speed: 154, turn: 2.7, count: 6, range: 425, lock: 0.10, cd: 1.5, radius: 5.8 },
+      wvr: { name: 'AIM-9X Block III 格斗弹', dmg: 210, speed: 108, turn: 4.9, count: 4, range: 146, lock: 0.009, cd: 0.88, radius: 5.0 },
+      heavy: { name: 'AIM-174B 超远程空空导弹', dmg: 380, speed: 168, turn: 2.2, count: 4, range: 500, lock: 0.10, cd: 2.85, radius: 6.4 },
+      flares: 12, missilesVisible: 4, builtinWingmen: 2
     },
     e7: {
       id: 'e7', model: 'e7', faction: 'west', gen: 4.5, name: 'E-7A「楔尾」预警机', short: 'E-7A', en: 'E-7A WEDGETAIL AWACS', role: '空中预警指挥机', tag: 'AWACS · 高价值目标',
@@ -185,7 +262,9 @@
     droneMother: ['无人僚机母机', 'DRONE MOTHER'], sensorFusion: ['多源融合感知', 'SENSOR FUSION'], ewSuite: ['宽频电子战套件', 'EW SUITE'],
     stealthStrike: ['隐身反跑道专精', 'STEALTH STRIKE'], tvc: ['矢量推力', 'TVC'], stealthAir: ['隐身制空', 'STEALTH AIR SUPERIORITY'],
     stealthUCAV: ['隐身无人僚机', 'STEALTH UCAV'], cheapUCAV: ['低成本消耗型', 'ATTRITABLE UCAV'], carrier: ['舰载起降', 'CARRIER'],
-    multirole: ['多用途', 'MULTIROLE'], awacs: ['空中预警节点', 'AWACS NODE']
+    multirole: ['多用途', 'MULTIROLE'], awacs: ['空中预警节点', 'AWACS NODE'],
+    commandVariant: ['双座指挥平台', 'TWO-SEAT COMMAND'], adaptiveEngine: ['自适应变循环发动机', 'ADAPTIVE-CYCLE ENGINE'],
+    aiCopilot: ['AI 副驾驶', 'AI COPILOT'], directedEnergy: ['机载定向能反导', 'DIRECTED-ENERGY PD'], quantumDatalink: ['量子数据链', 'QUANTUM DATALINK']
   };
   // dims order: stealth, sensor, energy, maneuver, ew, payload, endurance, coop
   const DIM_DATA = {
@@ -194,11 +273,17 @@
     j16:   { dims: { stealth: 25, sensor: 88, energy: 78, maneuver: 74, ew: 88, payload: 96, endurance: 92, coop: 82 }, traits: ['heavyStrike', 'ewPod', 'aesa'] },
     j10c:  { dims: { stealth: 42, sensor: 78, energy: 74, maneuver: 90, ew: 66, payload: 60, endurance: 66, coop: 60 }, traits: ['canard', 'dsi', 'lightDogfighter'] },
     j36:   { dims: { stealth: 82, sensor: 98, energy: 99, maneuver: 86, ew: 88, payload: 94, endurance: 94, coop: 95 }, traits: ['triEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion'] },
+    j50:   { dims: { stealth: 88, sensor: 95, energy: 98, maneuver: 97, ew: 88, payload: 86, endurance: 90, coop: 92 }, traits: ['tailless', 'supercruise', 'tvc', 'aesa', 'datalink'] },
+    j36b:  { dims: { stealth: 84, sensor: 99, energy: 97, maneuver: 84, ew: 96, payload: 96, endurance: 95, coop: 99 }, traits: ['triEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'datalink', 'commandVariant'] },
     f47:   { dims: { stealth: 95, sensor: 96, energy: 94, maneuver: 88, ew: 98, payload: 80, endurance: 90, coop: 98 }, traits: ['supercruise', 'tailless', 'ewSuite', 'droneMother', 'sensorFusion'] },
+    faxx:  { dims: { stealth: 91, sensor: 96, energy: 94, maneuver: 93, ew: 90, payload: 88, endurance: 92, coop: 94 }, traits: ['supercruise', 'tailless', 'naval', 'sensorFusion', 'datalink'] },
+    td7e:  { dims: { stealth: 94, sensor: 99, energy: 100, maneuver: 94, ew: 96, payload: 94, endurance: 97, coop: 98 }, traits: ['adaptiveEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'aiCopilot', 'directedEnergy', 'quantumDatalink'] },
+    td7w:  { dims: { stealth: 97, sensor: 98, energy: 96, maneuver: 92, ew: 99, payload: 90, endurance: 95, coop: 99 }, traits: ['adaptiveEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'aiCopilot', 'directedEnergy', 'quantumDatalink'] },
     f35:   { dims: { stealth: 92, sensor: 97, energy: 70, maneuver: 68, ew: 88, payload: 76, endurance: 82, coop: 92 }, traits: ['sensorFusion', 'stealthStrike', 'ewSuite', 'datalink'] },
     f22:   { dims: { stealth: 90, sensor: 78, energy: 93, maneuver: 97, ew: 68, payload: 78, endurance: 76, coop: 70 }, traits: ['supercruise', 'tvc', 'stealthAir'] },
     fa18e: { dims: { stealth: 35, sensor: 80, energy: 70, maneuver: 84, ew: 74, payload: 84, endurance: 82, coop: 78 }, traits: ['carrier', 'multirole'] },
-    gj11:  { dims: { stealth: 78, sensor: 68, energy: 58, maneuver: 70, ew: 46, payload: 44, endurance: 56, coop: 90 }, traits: ['tailless', 'stealthUCAV'] },
+    gj11:  { dims: { stealth: 84, sensor: 80, energy: 66, maneuver: 78, ew: 62, payload: 62, endurance: 68, coop: 94 }, traits: ['tailless', 'stealthUCAV', 'sensorFusion'] },
+    fh97a: { dims: { stealth: 84, sensor: 88, energy: 78, maneuver: 86, ew: 78, payload: 72, endurance: 76, coop: 97 }, traits: ['stealthUCAV', 'sensorFusion', 'datalink'] },
     mq28:  { dims: { stealth: 72, sensor: 62, energy: 56, maneuver: 72, ew: 42, payload: 38, endurance: 50, coop: 88 }, traits: ['cheapUCAV'] },
     e7:    { dims: { stealth: 8, sensor: 99, energy: 36, maneuver: 22, ew: 76, payload: 10, endurance: 86, coop: 99 }, traits: ['awacs'] },
     kj500: { dims: { stealth: 8, sensor: 97, energy: 36, maneuver: 22, ew: 72, payload: 10, endurance: 84, coop: 96 }, traits: ['awacs'] }
@@ -227,34 +312,38 @@
     const has = k => t.indexOf(k) >= 0;
     const supercruise = has('supercruise'), tri = has('triEngine'), tvc = has('tvc'), canard = has('canard');
     const fusion = has('sensorFusion'), ewSuite = has('ewSuite'), mother = has('droneMother'), datalink = has('datalink');
+    const adaptive = has('adaptiveEngine'), aiCopilot = has('aiCopilot'), directedEnergy = has('directedEnergy'), quantum = has('quantumDatalink'), commandVar = has('commandVariant');
     const clampf = (v, a, b) => clamp(v, a, b);
-    const sensorLock = clampf(1 + (80 - d.sensor) * 0.004, 0.78, 1.22) * (fusion ? 0.92 : 1);
+    const sensorLock = clampf(1 + (80 - d.sensor) * 0.004, 0.78, 1.22) * (fusion ? 0.92 : 1) * (aiCopilot ? 0.90 : 1) * (quantum ? 0.96 : 1) * (commandVar ? 0.96 : 1);
     const turn = clampf(1 + (d.maneuver - 80) * 0.004, 0.78, 1.22) * (tvc ? 1.05 : 1) * (canard ? 1.03 : 1);
-    const accel = clampf(1 + (d.energy - 80) * 0.0045, 0.78, 1.2);
-    const milMul = clampf(1 + (d.energy - 80) * 0.002, 0.90, 1.08) * (supercruise ? 1.04 : 1);
-    const abSpeed = clampf(1 + (d.energy - 80) * 0.002, 0.92, 1.08) * (tri ? 1.03 : 1);
-    const abBurn = clampf(1 + (80 - d.energy) * 0.005, 0.62, 1.32) * clampf(1 + (80 - d.endurance) * 0.006, 0.72, 1.35) * (supercruise ? 0.90 : 1) * (tri ? 0.92 : 1);
-    const abRecharge = clampf(1 + (d.endurance - 80) * 0.004, 0.8, 1.25);
-    const reload = clampf(1.18 - d.payload / 400, 0.8, 1.2);
+    const accel = clampf(1 + (d.energy - 80) * 0.0045, 0.78, 1.2) * (adaptive ? 1.06 : 1);
+    const milMul = clampf(1 + (d.energy - 80) * 0.002, 0.90, 1.08) * (supercruise ? 1.04 : 1) * (adaptive ? 1.05 : 1);
+    const abSpeed = clampf(1 + (d.energy - 80) * 0.002, 0.92, 1.08) * (tri ? 1.03 : 1) * (adaptive ? 1.04 : 1);
+    const abBurn = clampf(1 + (80 - d.energy) * 0.005, 0.62, 1.32) * clampf(1 + (80 - d.endurance) * 0.006, 0.72, 1.35) * (supercruise ? 0.90 : 1) * (tri ? 0.92 : 1) * (adaptive ? 0.80 : 1);
+    const abRecharge = clampf(1 + (d.endurance - 80) * 0.004, 0.8, 1.25) * (adaptive ? 1.12 : 1);
+    const reload = clampf(1.18 - d.payload / 400, 0.8, 1.2) * (aiCopilot ? 0.88 : 1) * (quantum ? 0.95 : 1);
     const flareRadius = clampf(0.78 + d.ew / 260, 0.85, 1.30) * (ewSuite ? 1.12 : 1);
     const flareCd = clampf(1.16 - d.ew / 300, 0.72, 1.25);
     const stealthAcq = clampf(0.48 + 0.72 * (1 - d.stealth / 100), 0.42, 1.15);
     const ewRange = clampf(1.06 - d.ew * 0.0015, 0.86, 1.06) * (ewSuite ? 0.92 : 1);
     const enemyMissileRange = stealthAcq * ewRange;
-    const enemyMissileTurn = clampf(0.80 + d.ew * 0.0022, 0.82, 1.05) * (ewSuite ? 0.9 : 1);
+    const enemyMissileTurn = clampf(0.80 + d.ew * 0.0022, 0.82, 1.05) * (ewSuite ? 0.9 : 1) * (directedEnergy ? 0.92 : 1);
     const markerRange = 580 * clampf(0.72 + d.sensor / 250, 0.82, 1.22);
     const radarMul = clampf(0.72 + d.sensor / 300, 0.85, 1.15);
-    const wingDmg = clampf(1 + (d.coop - 75) * 0.004, 0.88, 1.15) * (mother ? 1.10 : 1);
-    const wingCd = clampf(1.12 - d.coop / 450, 0.76, 1.05) * (datalink ? 0.95 : 1);
-    const wearMul = clampf(1.12 - d.endurance / 500, 0.82, 1.05);
-    const debuffMul = clampf(1.35 - d.ew / 160, 0.45, 1.15);
-    return { sensorLock, turn, accel, milMul, abSpeed, abBurn, abRecharge, reload, flareRadius, flareCd, stealthAcq, ewRange, enemyMissileRange, enemyMissileTurn, markerRange, radarMul, wingDmg, wingCd, wearMul, debuffMul };
+    const wingDmg = clampf(1 + (d.coop - 75) * 0.004, 0.88, 1.15) * (mother ? 1.10 : 1) * (quantum ? 1.12 : 1) * (commandVar ? 1.10 : 1);
+    const wingCd = clampf(1.12 - d.coop / 450, 0.76, 1.05) * (datalink ? 0.95 : 1) * (quantum ? 0.86 : 1) * (commandVar ? 0.88 : 1);
+    const wearMul = clampf(1.12 - d.endurance / 500, 0.82, 1.05) * (adaptive ? 0.92 : 1);
+    const debuffMul = clampf(1.35 - d.ew / 160, 0.45, 1.15) * (quantum ? 0.90 : 1);
+    // v0.22 — 7th-gen directed-energy point defence (consumed by AirWar.update)
+    const deRadius = directedEnergy ? 95 : 0;
+    const deCd = directedEnergy ? 5.5 : 0;
+    return { sensorLock, turn, accel, milMul, abSpeed, abBurn, abRecharge, reload, flareRadius, flareCd, stealthAcq, ewRange, enemyMissileRange, enemyMissileTurn, markerRange, radarMul, wingDmg, wingCd, wearMul, debuffMul, deRadius, deCd };
   }
   function traitLabels(ac) { return traitsOf(ac).map(k => TRAIT_LABELS[k] ? TRAIT_LABELS[k][0] : k); }
   function traitLabelsEn(ac) { return traitsOf(ac).map(k => TRAIT_LABELS[k] ? TRAIT_LABELS[k][1] : k); }
   BP.AirDims = { META: DIM_META, TRAIT_LABELS, dimsOf, traitsOf, hasTrait, derivedOf, modsOf, traitLabels, traitLabelsEn };
   const AIRCRAFT_LIST = Object.keys(AIRCRAFT).map(k => AIRCRAFT[k]);
-  const PLAYER_IDS = ['j20', 'j35', 'j16', 'j10c', 'j36', 'f47'];
+  const PLAYER_IDS = ['j20', 'j35', 'j16', 'j10c', 'j36', 'j50', 'j36b', 'td7e', 'f47', 'faxx', 'td7w'];
 
   // --------------------------------------------------------------------------
   // Procedural model helpers
@@ -300,6 +389,8 @@
     const cfg = {
       j20: [0x59646b, 0x2b3338, 0x3d484f, 0x7a5a2c], j35: [0x6d7d88, 0x2e3940, 0x4f5f6a, 0x8a6b38], j16: [0x4e5f6c, 0x242e35, 0x34454f, 0x7d6236],
       j10c: [0x87959d, 0x39454c, 0x5e6b73, 0x8f7540], j36: [0x46535c, 0x1d2429, 0x2f3a40, 0x66757c], f47: [0x3e4448, 0x1c2023, 0x2b3135, 0x606a70], f35: [0x4d565c, 0x242b2f, 0x373f44, 0x6f787e],
+      j50: [0x4e5f68, 0x202a30, 0x34444c, 0x5a8a92], j36b: [0x414e57, 0x1a2227, 0x2c373d, 0x75603a], faxx: [0x536069, 0x222a30, 0x3a4650, 0x7d858a],
+      fh97a: [0x3f4a52, 0x1b2227, 0x2c363d, 0x0d1012], td7e: [0x3a4852, 0x141b20, 0x25323b, 0x4fb9c4], td7w: [0x353f46, 0x13181c, 0x222c32, 0x8d989f],
       f22: [0x485258, 0x22292d, 0x333c42, 0x697278], fa18e: [0x64737c, 0x2c363d, 0x46535c, 0x76848c], gj11: [0x40494f, 0x1e2428, 0x2d353a, 0x0d1012],
       mq28: [0x7d8a91, 0x3a444a, 0x5d686e, 0x22292d], e7: [0x7c898f, 0x3b464c, 0x59666d, 0x4f5a60]
     }[id] || [0x59646b, 0x2b3338, 0x3d484f, 0x7a5a2c];
@@ -593,6 +684,92 @@
     for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.34, 0.12, 4.42, 0, sx * 0.2, 0, 0.24, 0.08, 0.6);
     return addGear(body, M, AIRCRAFT.f47, { clearance: 1.12, noseZ: 3.15, mainX: 1.35, mainZ: -0.75 });
   }
+  function buildJ50(M, root, body) {
+    // v0.22 J-50 (Shenyang tailless 6th-gen): lambda wing, twin 2D TVC nozzles,
+    // all-moving wingtip surfaces, side DSI intakes, no vertical tails.
+    const fus = cacheGeo('j50_fus', () => loftGeometry([
+      { z: 5.70, w: 0.035, ht: 0.035, hb: 0.035, y: 0, n: 2 }, { z: 5.05, w: 0.20, ht: 0.14, hb: 0.14, y: 0, n: 2.7 }, { z: 4.05, w: 0.52, ht: 0.24, hb: 0.22, y: 0.01, n: 3.0 },
+      { z: 2.80, w: 0.88, ht: 0.35, hb: 0.31, y: 0.02, n: 3.0 }, { z: 1.25, w: 1.24, ht: 0.40, hb: 0.33, y: 0, n: 2.8 }, { z: -0.60, w: 1.42, ht: 0.34, hb: 0.30, y: 0, n: 2.7 },
+      { z: -2.50, w: 1.18, ht: 0.26, hb: 0.24, y: 0, n: 2.7 }, { z: -4.05, w: 0.70, ht: 0.20, hb: 0.17, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    for (const sx of [-1, 1]) {
+      const chinePts = [[0.40, 4.55], [0.98, 3.0], [1.36, 1.15], [1.14, -0.65], [0.50, 4.55], [0.40, -0.65]];
+      const cm = addMesh(body, cacheGeo('j50_chine', () => planformGeometry(chinePts, 0.11, 0.034)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      // lambda wing with cranked trailing edge
+      const wingG = cacheGeo('j50_wing', () => planformGeometry([[0.94, 2.02], [5.42, -0.92], [5.18, -2.30], [3.10, -2.62], [1.26, -3.10]], 0.145, 0.052));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.022); wm.scale.x = sx;
+      // split elevon seams
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.30, -0.005, -2.40, 0, sx * 0.50, 0, 2.65, 0.024, 0.055);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 1.85, -0.005, -2.86, 0, sx * 0.22, 0, 1.25, 0.022, 0.048);
+      // all-moving wingtip surfaces (small, outward canted)
+      const tipG = cacheGeo('j50_tip', () => finGeometry([[-1.55, 0.0], [-2.75, 0.0], [-3.28, 0.58], [-2.46, 0.58]], 0.065));
+      addMesh(body, tipG, M.wing, sx * 5.18, 0.02, 0, 0, 0, -sx * 0.42);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.36, -0.02, -1.00, 0, 0, 0, 0.085);
+      addDSI(body, M, sx, sx * 0.94, -0.16, 1.16, 0.54, 0.42, -0.55);
+      addNozzle(body, M, sx * 0.56, -0.01, -4.66, 0.37, 0.72, true);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.40, -0.32, -0.55, 0, 0, 0, 0.52, 0.025, 2.7);
+      addMissile(body, M, sx * 2.75, -0.16, -1.22, 2.7, false);
+    }
+    addCanopy(body, M, 0, 0.35, 2.46, 0.43, 0.29, 1.22);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.skin, 0, 0.34, 0.85, 0.06, 0, 0, 0.58, 0.24, 1.55);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.42, 1.42, 0.06, 0, 0, 0.42, 0.18, 0.26);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.40, -2.05, 0, 0, 0, 0.24, 0.035, 2.1);
+    addDecal(body, M, 'east', 3.55, 0.052, -1.52, 1.12); addDecal(body, M, 'east', -3.55, 0.052, -1.52, 1.12);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.58, 0, 0.01, 5.76, 6);
+    for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.25, 0.10, 4.25, 0, sx * 0.18, 0, 0.22, 0.07, 0.52);
+    return addGear(body, M, AIRCRAFT.j50, { clearance: 1.14, noseZ: 3.05, mainX: 1.34, mainZ: -0.68 });
+  }
+  function buildJ36B(M, root, body) {
+    // v0.22 J-36B: twin-seat command variant of the tri-engine J-36 airframe.
+    const gear = buildJ36(M, root, body);
+    // second cockpit / mission-operator station + raised canopy sill
+    addCanopy(body, M, 0, 0.38, 1.42, 0.36, 0.22, 0.86);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.47, 1.42, 0, 0, 0, 0.62, 0.035, 0.96);
+    // conformal EW / datalink spine fairing + antenna blades
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.skin, 0, 0.42, -0.95, 0, 0, 0, 0.48, 0.16, 2.8);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.52, -0.95, 0, 0, 0, 0.20, 0.035, 2.5);
+    for (const sx of [-1, 1]) {
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.34, 0.54, -0.45, 0, 0, 0, 0.06, 0.22, 0.9);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.58, 0.22, 3.55, 0, sx * 0.2, 0, 0.16, 0.06, 0.42);
+    }
+    addCylZ(body, M.dark, 0.035, 0.025, 1.25, 0, 0.62, -1.45, 6);
+    return gear;
+  }
+  function buildFAXX(M, root, body) {
+    // v0.22 F/A-XX (6th-gen carrier multirole concept): tailless lambda,
+    // twin engines, no canards, small outward-canted wingtip fins + arrestor hook.
+    const fus = cacheGeo('faxx_fus', () => loftGeometry([
+      { z: 5.55, w: 0.04, ht: 0.04, hb: 0.04, y: 0, n: 2 }, { z: 4.92, w: 0.26, ht: 0.15, hb: 0.15, y: 0, n: 2.8 }, { z: 3.92, w: 0.62, ht: 0.24, hb: 0.23, y: 0.01, n: 3.0 },
+      { z: 2.55, w: 1.00, ht: 0.35, hb: 0.32, y: 0.02, n: 3.0 }, { z: 1.0, w: 1.38, ht: 0.39, hb: 0.34, y: 0, n: 2.8 }, { z: -1.0, w: 1.52, ht: 0.32, hb: 0.30, y: 0, n: 2.7 },
+      { z: -2.95, w: 1.25, ht: 0.24, hb: 0.22, y: 0, n: 2.7 }, { z: -4.35, w: 0.78, ht: 0.18, hb: 0.16, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    for (const sx of [-1, 1]) {
+      const chinePts = [[0.46, 4.25], [1.02, 2.85], [1.46, 1.0], [1.16, -0.68], [0.53, 4.25], [0.43, -0.68]];
+      const cm = addMesh(body, cacheGeo('faxx_chine', () => planformGeometry(chinePts, 0.10, 0.032)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      const wingG = cacheGeo('faxx_wing', () => planformGeometry([[0.98, 1.92], [5.42, -1.12], [5.16, -2.38], [1.36, -3.14]], 0.145, 0.052));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.02); wm.scale.x = sx;
+      // wing-fold seam + small outward-canted wingtip fin
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.72, -0.005, -1.78, 0, sx * 0.44, 0, 0.04, 0.025, 1.25);
+      const tipG = cacheGeo('faxx_tip', () => finGeometry([[-1.55, 0.0], [-2.62, 0.0], [-2.98, 0.44], [-2.32, 0.44]], 0.06));
+      addMesh(body, tipG, M.wing, sx * 5.14, 0.02, 0, 0, 0, -sx * 0.46);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.35, -0.005, -2.34, 0, sx * 0.50, 0, 2.8, 0.024, 0.055);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.36, -0.02, -1.25, 0, 0, 0, 0.085);
+      addDSI(body, M, sx, sx * 1.0, -0.17, 1.22, 0.54, 0.42, -0.55);
+      addNozzle(body, M, sx * 0.55, -0.04, -4.52, 0.39, 0.72, true);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.38, -0.32, -0.6, 0, 0, 0, 0.5, 0.025, 2.75);
+      addMissile(body, M, sx * 2.95, -0.17, -1.38, 2.5, false);
+    }
+    addCanopy(body, M, 0, 0.34, 2.33, 0.43, 0.27, 1.15);
+    // arrestor hook under tail
+    addCylZ(body, M.strut, 0.024, 0.028, 1.05, 0, -0.40, -4.05, 6);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.39, -2.05, 0, 0, 0, 0.24, 0.035, 2.1);
+    addDecal(body, M, 'west', 3.62, 0.055, -1.58, 1.12); addDecal(body, M, 'west', -3.62, 0.055, -1.58, 1.12);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.55, 0, 0.01, 5.84, 6);
+    for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.32, 0.12, 4.32, 0, sx * 0.2, 0, 0.23, 0.075, 0.58);
+    return addGear(body, M, AIRCRAFT.faxx, { clearance: 1.16, noseZ: 3.1, mainX: 1.32, mainZ: -0.72 });
+  }
   function buildF35(M, root, body) {
     const fus = cacheGeo('f35_fus', () => loftGeometry([
       { z: 5.25, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2 }, { z: 4.75, w: 0.16, ht: 0.13, hb: 0.12, y: 0, n: 2.4 }, { z: 3.85, w: 0.38, ht: 0.27, hb: 0.24, y: 0.02, n: 2.8 },
@@ -765,6 +942,45 @@
     const ex = new THREE.Group(); ex.position.set(0, 0.04, -3.64); body.add(ex); ex.visible = false;
     return { gear: null, exhaustGroup: ex };
   }
+  function buildFH97A(M, root, body) {
+    // v0.22 FH-97A loyal wingman: slender stealth fuselage, cranked delta wing,
+    // DSI intakes, outward-canted twin V-tails, internal bay + EO turret.
+    const fus = cacheGeo('fh97a_fus', () => loftGeometry([
+      { z: 4.35, w: 0.035, ht: 0.04, hb: 0.035, y: 0, n: 2.1 }, { z: 3.75, w: 0.18, ht: 0.16, hb: 0.14, y: 0, n: 2.5 }, { z: 2.7, w: 0.42, ht: 0.29, hb: 0.24, y: 0.01, n: 2.8 },
+      { z: 1.3, w: 0.68, ht: 0.34, hb: 0.28, y: 0.02, n: 2.9 }, { z: -0.5, w: 0.76, ht: 0.30, hb: 0.25, y: 0, n: 2.8 }, { z: -2.2, w: 0.60, ht: 0.24, hb: 0.20, y: 0, n: 2.7 },
+      { z: -3.35, w: 0.34, ht: 0.16, hb: 0.13, y: 0, n: 2.4 }
+    ], 16));
+    addMesh(body, fus, M.skin);
+    // chined forebody
+    for (const sx of [-1, 1]) {
+      const cp = [[0.26, 3.35], [0.58, 2.2], [0.78, 0.8], [0.58, -0.15], [0.32, 3.35], [0.24, -0.15]];
+      const cm = addMesh(body, cacheGeo('fh97a_chine', () => planformGeometry(cp, 0.08, 0.025)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      // cranked delta / lambda wing
+      const wingG = cacheGeo('fh97a_wing', () => planformGeometry([[0.62, 1.62], [3.62, -0.86], [3.40, -1.72], [1.0, -2.22]], 0.115, 0.045));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.018); wm.scale.x = sx;
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 2.25, -0.005, -1.72, 0, sx * 0.48, 0, 1.8, 0.022, 0.05);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 3.56, -0.02, -0.96, 0, 0, 0, 0.075);
+      // outward-canted V-tails
+      const finG = cacheGeo('fh97a_vtail', () => finGeometry([[-1.72, 0.12], [-3.02, 0.12], [-3.42, 0.94], [-2.62, 0.94]], 0.06));
+      addMesh(body, finG, M.wing, sx * 0.56, 0.08, 0, 0, 0, -sx * 0.50);
+      // DSI side intakes
+      addDSI(body, M, sx, sx * 0.56, -0.13, 1.35, 0.40, 0.31, -0.42);
+      // internal bay seam + long-range wing missile rail
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.24, -0.24, -1.15, 0, 0, 0, 0.36, 0.022, 1.95);
+      addMissile(body, M, sx * 1.95, -0.14, -0.78, 2.25, false);
+    }
+    // dorsal spine + flush intake hump, EO turret, pitot
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.skin, 0, 0.26, 0.9, 0.08, 0, 0, 0.46, 0.20, 1.55);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.34, 1.48, 0.08, 0, 0, 0.34, 0.14, 0.26);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, 0.34, 1.53, 0.08, 0, 0, 0.27, 0.10, 0.05);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.glass, 0, -0.16, 2.72, 0, 0, 0, 0.18, 0.13, 0.27);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.24, -1.15, 0, 0, 0, 0.14, 0.03, 2.3);
+    addCylZ(body, M.dark, 0.25, 0.22, 0.52, 0, 0.01, -3.36, 12);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, 0.01, -3.63, 0, 0, 0, 0.34, 0.20, 0.08);
+    addDecal(body, M, 'east', 2.20, 0.052, -1.26, 0.86); addDecal(body, M, 'east', -2.20, 0.052, -1.26, 0.86);
+    addCylZ(body, M.strut, 0.014, 0.024, 0.48, 0, 0.0, 4.45, 6);
+    return { gear: null };
+  }
   function buildMQ28(M, root, body) {
     const fus = cacheGeo('mq28_fus', () => loftGeometry([
       { z: 3.4, w: 0.03, ht: 0.03, hb: 0.03, y: 0, n: 2.2 }, { z: 2.7, w: 0.18, ht: 0.15, hb: 0.13, y: 0, n: 2.6 }, { z: 1.4, w: 0.34, ht: 0.26, hb: 0.22, y: 0, n: 2.6 },
@@ -788,6 +1004,85 @@
     addCylZ(body, M.dark, 0.24, 0.20, 0.5, 0, 0, -3.1, 10);
     addDecal(body, M, 'west', 2.1, 0.105, -0.78, 0.62); addDecal(body, M, 'west', -2.1, 0.105, -0.78, 0.62);
     return { gear: null };
+  }
+  function buildTD7E(M, root, body) {
+    // v0.22 7th-gen East tech demonstrator (concept): tailless blended diamond,
+    // adaptive-cycle twin engines, DE turret + wingtip DE emitter pods.
+    const fus = cacheGeo('td7e_fus', () => loftGeometry([
+      { z: 6.05, w: 0.035, ht: 0.035, hb: 0.035, y: 0, n: 2 }, { z: 5.35, w: 0.22, ht: 0.14, hb: 0.14, y: 0, n: 2.8 }, { z: 4.30, w: 0.56, ht: 0.24, hb: 0.22, y: 0.01, n: 3.0 },
+      { z: 2.95, w: 0.96, ht: 0.35, hb: 0.31, y: 0.02, n: 3.0 }, { z: 1.25, w: 1.38, ht: 0.40, hb: 0.33, y: 0, n: 2.8 }, { z: -0.75, w: 1.58, ht: 0.33, hb: 0.29, y: 0, n: 2.7 },
+      { z: -2.75, w: 1.26, ht: 0.25, hb: 0.22, y: 0, n: 2.7 }, { z: -4.30, w: 0.74, ht: 0.19, hb: 0.16, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    for (const sx of [-1, 1]) {
+      const cp = [[0.42, 4.65], [1.04, 3.0], [1.48, 1.0], [1.12, -0.72], [0.52, 4.65], [0.40, -0.72]];
+      const cm = addMesh(body, cacheGeo('td7e_chine', () => planformGeometry(cp, 0.11, 0.036)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      const wingG = cacheGeo('td7e_wing', () => planformGeometry([[1.02, 2.12], [6.15, -0.72], [5.82, -2.18], [3.40, -2.62], [1.38, -3.22]], 0.155, 0.058));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.018); wm.scale.x = sx;
+      // wingtip DE emitter pods + sensor window
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 5.42, 0.0, -1.34, 0, sx * 0.34, 0, 0.16, 0.13, 1.55);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 10, 8)), M.glass, sx * 5.46, 0.02, -0.62, 0, 0, 0, 0.13, 0.09, 0.28);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.98, -0.02, -0.86, 0, 0, 0, 0.085);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.55, -0.005, -2.42, 0, sx * 0.50, 0, 2.9, 0.024, 0.06);
+      addDSI(body, M, sx, sx * 1.02, -0.16, 1.22, 0.56, 0.43, -0.56);
+      addNozzle(body, M, sx * 0.55, -0.02, -4.74, 0.37, 0.72, true);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.40, -0.32, -0.66, 0, 0, 0, 0.52, 0.026, 2.85);
+      addMissile(body, M, sx * 2.95, -0.17, -1.38, 2.75, false);
+    }
+    addCanopy(body, M, 0, 0.35, 2.50, 0.42, 0.25, 1.18);
+    // raised adaptive intake spine + conformal EW/datalink fairing
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.skin, 0, 0.36, 0.90, 0.10, 0, 0, 0.66, 0.28, 1.65);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.44, 1.60, 0.10, 0, 0, 0.46, 0.20, 0.30);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, 0.44, 1.65, 0.10, 0, 0, 0.38, 0.14, 0.05);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.42, -2.05, 0, 0, 0, 0.26, 0.035, 2.4);
+    // chin-mounted directed-energy turret + EO windows
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.glass, 0, -0.30, 3.20, 0, 0, 0, 0.24, 0.14, 0.34);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 10, 8)), M.accent, 0, -0.38, 2.86, 0, 0, 0, 0.13, 0.10, 0.16);
+    for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.28, 0.10, 4.44, 0, sx * 0.18, 0, 0.22, 0.07, 0.55);
+    addDecal(body, M, 'east', 3.86, 0.056, -1.64, 1.18); addDecal(body, M, 'east', -3.86, 0.056, -1.64, 1.18);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.6, 0, 0.01, 6.08, 6);
+    return addGear(body, M, AIRCRAFT.td7e, { clearance: 1.15, noseZ: 3.2, mainX: 1.42, mainZ: -0.78 });
+  }
+  function buildTD7W(M, root, body) {
+    // v0.22 7th-gen West tech demonstrator (concept): cranked arrow tailless
+    // planform with small forward canards, twin engines, DE turret + sensor spine.
+    const fus = cacheGeo('td7w_fus', () => loftGeometry([
+      { z: 5.90, w: 0.035, ht: 0.035, hb: 0.035, y: 0, n: 2 }, { z: 5.22, w: 0.24, ht: 0.14, hb: 0.14, y: 0, n: 2.8 }, { z: 4.15, w: 0.62, ht: 0.24, hb: 0.22, y: 0.01, n: 3.0 },
+      { z: 2.75, w: 1.0, ht: 0.35, hb: 0.31, y: 0.02, n: 3.0 }, { z: 1.05, w: 1.42, ht: 0.39, hb: 0.33, y: 0, n: 2.8 }, { z: -0.95, w: 1.62, ht: 0.32, hb: 0.29, y: 0, n: 2.7 },
+      { z: -2.95, w: 1.30, ht: 0.24, hb: 0.21, y: 0, n: 2.7 }, { z: -4.42, w: 0.78, ht: 0.18, hb: 0.15, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    for (const sx of [-1, 1]) {
+      const cp = [[0.46, 4.35], [1.02, 2.85], [1.48, 0.95], [1.16, -0.72], [0.54, 4.35], [0.42, -0.72]];
+      const cm = addMesh(body, cacheGeo('td7w_chine', () => planformGeometry(cp, 0.10, 0.032)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      const wingG = cacheGeo('td7w_wing', () => planformGeometry([[1.0, 1.86], [5.82, -1.28], [5.46, -2.52], [3.15, -2.72], [1.36, -3.24]], 0.15, 0.055));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.022); wm.scale.x = sx;
+      // small forward canards (evolved F-47 lineage)
+      const canG = cacheGeo('td7w_canard', () => planformGeometry([[0.62, 3.02], [1.82, 2.72], [1.68, 2.20], [0.66, 2.10]], 0.07, 0.024));
+      const cm2 = addMesh(body, canG, M.wing, 0.04, 0.11, 0, 0, sx * -0.06, sx * 0.04); cm2.scale.x = sx;
+      // wingtip sensor / EW pods + small outward fin
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 5.18, 0.0, -1.72, 0, sx * 0.36, 0, 0.15, 0.12, 1.35);
+      const tipG = cacheGeo('td7w_tip', () => finGeometry([[-2.05, 0.0], [-3.05, 0.0], [-3.42, 0.46], [-2.78, 0.46]], 0.055));
+      addMesh(body, tipG, M.wing, sx * 5.34, 0.02, 0, 0, 0, -sx * 0.42);
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.74, -0.02, -1.36, 0, 0, 0, 0.085);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.45, -0.005, -2.44, 0, sx * 0.50, 0, 2.85, 0.024, 0.06);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, sx * 1.02, -0.18, 1.22, 0, sx * 0.12, 0, 0.42, 0.17, 0.5);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 1.0, -0.22, 0.98, 0, sx * 0.12, 0, 0.5, 0.23, 1.0);
+      addNozzle(body, M, sx * 0.55, -0.03, -4.60, 0.39, 0.72, true);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.38, -0.31, -0.66, 0, 0, 0, 0.5, 0.025, 2.8);
+      addMissile(body, M, sx * 3.0, -0.17, -1.46, 2.55, false);
+    }
+    addCanopy(body, M, 0, 0.34, 2.38, 0.43, 0.26, 1.15);
+    // dorsal sensor / EW fairing
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.skin, 0, 0.38, -0.65, 0, 0, 0, 0.54, 0.21, 2.6);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.49, -0.65, 0, 0, 0, 0.22, 0.035, 2.2);
+    // chin DE turret + EO apertures
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 12, 8)), M.glass, 0, -0.30, 3.10, 0, 0, 0, 0.24, 0.14, 0.34);
+    addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 10, 8)), M.accent, 0, -0.38, 2.76, 0, 0, 0, 0.13, 0.10, 0.16);
+    for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.32, 0.12, 4.32, 0, sx * 0.2, 0, 0.24, 0.08, 0.58);
+    addDecal(body, M, 'west', 3.74, 0.056, -1.66, 1.16); addDecal(body, M, 'west', -3.74, 0.056, -1.66, 1.16);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.55, 0, 0.01, 5.93, 6);
+    return addGear(body, M, AIRCRAFT.td7w, { clearance: 1.15, noseZ: 3.15, mainX: 1.38, mainZ: -0.78 });
   }
   function buildAWACS(M, root, body) {
     // 4-engine AWACS with rotodome (E-7 / KJ-500 silhouette)
@@ -834,7 +1129,7 @@
     return gear;
   }
 
-  const BUILDERS = { j20: buildJ20, j35: buildJ35, j36: buildJ36, f47: buildF47, f35: buildF35, f22: buildF22, fa18e: buildFA18, j16: buildJ16, j10c: buildJ10, gj11: buildGJ11, mq28: buildMQ28, e7: buildAWACS };
+  const BUILDERS = { j20: buildJ20, j35: buildJ35, j36: buildJ36, j36b: buildJ36B, j50: buildJ50, f47: buildF47, faxx: buildFAXX, td7e: buildTD7E, td7w: buildTD7W, f35: buildF35, f22: buildF22, fa18e: buildFA18, j16: buildJ16, j10c: buildJ10, gj11: buildGJ11, fh97a: buildFH97A, mq28: buildMQ28, e7: buildAWACS };
 
   const AircraftModels = {
     AIRCRAFT, LIST: AIRCRAFT_LIST, PLAYER_IDS,
@@ -849,13 +1144,13 @@
       const afterMat = new THREE.MeshBasicMaterial({ color: 0xffb15c, toneMapped: false, transparent: true, opacity: 0.78 });
       const afterMat2 = afterMat.clone(); const exhausts = [];
       if (!A.drone && A.id !== 'e7' && A.id !== 'kj500') {
-        const xo = A.model === 'j36' ? [-0.66, 0.66, 0] : (A.model === 'f35' || A.model === 'j10c') ? [0] : [-0.5, 0.5];
-        const zTail = { j20: -5.85, j35: -5.45, j36: -5.42, f47: -5.02, f35: -5.36, f22: -4.62, fa18e: -5.18, j16: -5.48, j10c: -5.38 }[A.model] || -5.7;
-        const fsc = (A.model === 'f35' || A.model === 'j10c') ? 0.36 : (A.model === 'j36' ? 0.27 : 0.31);
+        const xo = A.model === 'j36' || A.model === 'j36b' ? [-0.66, 0.66, 0] : (A.model === 'j50' || A.model === 'faxx' || A.model === 'td7e' || A.model === 'td7w') ? [-0.55, 0.55] : (A.model === 'f35' || A.model === 'j10c') ? [0] : [-0.5, 0.5];
+        const zTail = { j20: -5.85, j35: -5.45, j36: -5.42, j36b: -5.42, j50: -5.04, f47: -5.02, faxx: -4.90, td7e: -5.12, td7w: -4.98, f35: -5.36, f22: -4.62, fa18e: -5.18, j16: -5.48, j10c: -5.38 }[A.model] || -5.7;
+        const fsc = (A.model === 'f35' || A.model === 'j10c') ? 0.36 : (A.model === 'j36' || A.model === 'j36b' ? 0.27 : 0.31);
         for (let i = 0; i < xo.length; i++) {
           const mm = i === 0 ? afterMat : i === 1 ? afterMat2 : afterMat2.clone();
-          const yy = (A.model === 'j36' && i === 2) ? 0.08 : (A.model === 'f47' ? -0.04 : 0.0);
-          const fl = addMesh(body, cacheGeo('flame', () => new THREE.SphereGeometry(1, 10, 8)), mm, (A.model === 'f47' ? xo[i] * 1.1 : xo[i]), yy, zTail, 0, 0, 0, fsc, fsc, 0.95);
+          const yy = ((A.model === 'j36' || A.model === 'j36b') && i === 2) ? 0.08 : (A.model === 'f47' ? -0.04 : 0.0);
+          const fl = addMesh(body, cacheGeo('flame', () => new THREE.SphereGeometry(1, 10, 8)), mm, xo[i], yy, zTail, 0, 0, 0, fsc, fsc, 0.95);
           exhausts.push({ mesh: fl, mat: mm });
         }
       }

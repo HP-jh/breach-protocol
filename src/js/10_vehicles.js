@@ -707,8 +707,9 @@
         for (const k of ['KeyG', 'KeyH', 'KeyT', 'KeyM', 'KeyZ', 'KeyV', 'KeyB']) jk.delete(k);
       }
       const AD = (BP.AirDims && A) ? BP.AirDims.modsOf(A) : null;
-      const spreadMod = awMode ? ((A.mods && A.mods.spreadMul) || 1) : 1;
-      const turnMod = ((A.mods && A.mods.turnMul) || 1) * (AD ? AD.turn : 1);
+      const tech = (awMode && BP.AirWar && BP.AirWar.techMods) ? BP.AirWar.techMods() : null;
+      const spreadMod = awMode ? ((A.mods && A.mods.spreadMul) || 1) * (tech ? tech.gunSpreadMul : 1) : 1;
+      const turnMod = ((A.mods && A.mods.turnMul) || 1) * (AD ? AD.turn : 1) * (tech ? tech.turnMul : 1);
       const cf = camFwd(p.yaw), cr = camRight(p.yaw);
       const dir = camDir(p.yaw, p.pitch);
       const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
@@ -844,7 +845,7 @@
             v.awLockHold = true;
             if (v.awLockTarget !== lockTgt) { v.awLockTarget = lockTgt; v.awLockT = 0; v._awLockFired = false; }
             const awT = lockTgt._aw || {};
-            let dur = (0.46 + clamp((lockTgt.ac ? (lockTgt.ac.rcs || 0.5) : 0.5) * 0.42, 0, 0.3) + (awT.isAwacs ? 0.15 : 0) + (awT.ace ? 0.16 : 0) + (awT.boss ? 0.2 : 0) + (awT.evadeT > 0 ? 0.28 : 0)) * lockMod * ((lockTgt.ac && lockTgt.ac.mods && lockTgt.ac.mods.lockResistMul) || 1) * (AD ? AD.sensorLock : 1);
+            let dur = (0.46 + clamp((lockTgt.ac ? (lockTgt.ac.rcs || 0.5) : 0.5) * 0.42, 0, 0.3) + (awT.isAwacs ? 0.15 : 0) + (awT.ace ? 0.16 : 0) + (awT.boss ? 0.2 : 0) + (awT.evadeT > 0 ? 0.28 : 0)) * lockMod * ((lockTgt.ac && lockTgt.ac.mods && lockTgt.ac.mods.lockResistMul) || 1) * (AD ? AD.sensorLock : 1) * (tech ? tech.lockMul : 1);
             const deb = (BP.AirWar && BP.AirWar.lockDebuffT) || 0; if (deb > 0) dur *= 2;
             v.awLockDur = dur;
             v.awLockT = v._awLockFired ? dur : Math.min(dur, (v.awLockT || 0) + dt);
@@ -887,7 +888,7 @@
           FX.flash(origin, 18, 0.04, 0xffd08a);
           if (v.shots % 3 === 1) { try { AudioSys.shot('ar', 0, true); } catch (e) { } }
           // fixed recoil & stability model: each burst pitches nose up + slight lateral yaw wander, recovered by gun.recover
-          const rec = GUN.recoil * (G.airWar && BP.AirWar && BP.AirWar.hasFlightStabilityUpgrade && BP.AirWar.hasFlightStabilityUpgrade() ? 0.72 : 1);
+          const rec = GUN.recoil * (tech ? tech.gunRecoilMul : 1);
           v.recoilP = Math.min(0.09, (v.recoilP || 0) + rec);
           v.recoilY = clamp((v.recoilY || 0) + (v.shots % 2 ? 1 : -1) * rec * 0.45, -0.035, 0.035);
           v.stabPenalty = Math.min(1, (v.stabPenalty || 0) + rec * 15);
@@ -900,7 +901,7 @@
       const BVR = A.bvr;
       const fireBvr = (tgt) => {
         if (!BVR || !tgt || v.secAmmo <= 0 || v.secondaryCd > 0 || v.justBoarded > 0) return false;
-        v.secAmmo--; v.secondaryCd = BVR.cd * (AD ? AD.reload : 1); v.hudT = 0;
+        v.secAmmo--; v.secondaryCd = BVR.cd * (AD ? AD.reload : 1) * (tech ? tech.reloadMul : 1); v.hudT = 0;
         const side = v.secAmmo % 2 ? 1 : -1;
         const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
         const speed = BVR.speed;
@@ -916,7 +917,7 @@
       const HVY = A.heavy || null;
       const fireHeavy = (tgt) => {
         if (!HVY || !tgt || v.heavyAmmo <= 0 || (v.heavyCd || 0) > 0 || v.justBoarded > 0) return false;
-        v.heavyAmmo--; v.heavyCd = HVY.cd * (AD ? AD.reload : 1); v.hudT = 0;
+        v.heavyAmmo--; v.heavyCd = HVY.cd * (AD ? AD.reload : 1) * (tech ? tech.heavyReloadMul : 1); v.hudT = 0;
         const side = v.heavyAmmo % 2 ? 1 : -1;
         const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
         const speed = HVY.speed;
@@ -967,7 +968,7 @@
       const WVR = A.wvr;
       const fireWvr = (tgt) => {
         if (!WVR || !tgt || v.wvrAmmo <= 0 || (v.wvrCd || 0) > 0 || v.justBoarded > 0) return false;
-        v.wvrAmmo--; v.wvrCd = WVR.cd * (AD ? AD.reload : 1); v.hudT = 0;
+        v.wvrAmmo--; v.wvrCd = WVR.cd * (AD ? AD.reload : 1) * (tech ? tech.reloadMul : 1); v.hudT = 0;
         const origin = { x: v.pos.x + dir.x * 2.0 + cr.x * 1.25, y: v.pos.y - 0.22 + dir.y * 1.0, z: v.pos.z + dir.z * 2.0 + cr.z * 1.25 };
         const speed = WVR.speed;
         BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: WVR.dmg, radius: WVR.radius, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: WVR.turn, life: 8.5, vehicleMul: 1, weapon: { name: WVR.name, pen: 0.68 } });
