@@ -446,37 +446,88 @@
       dec(0.85, 0.5, 0.08, -38.2, 2.4, -33.3, M.glassCyan);
       dec(1.6, 7.0, 1.6, -16.6, 3.5, -37.8, M.steel); dec(2.2, 0.4, 2.2, -16.6, 7.2, -37.8, M.darkMetal); dec(1.8, 0.8, 0.2, -16.6, 6.4, -36.8, M.glassCyan);
       dec(0.12, 4.8, 0.12, -26.0, 2.4, -37.8, M.steel); dec(0.95, 0.55, 0.05, -25.5, 4.15, -37.8, M.glowCyan);
-      // ---- v0.18 AEGIS-7 RUNWAY 01 (fixed 132m paved strip, x=-26, z -43.5..-176) ----
-      dec(10.6, 0.10, 11.4, -26, 0.03, -39.4, M.darkMetal);                 // apron-to-threshold taxi link
-      dec(9.8, 0.10, 17.0, -26, 0.03, -50.8, M.darkMetal);                  // v0.18b extended taxiway to runway threshold
-      dec(9.8, 0.10, 134.0, -26, 0.045, -110.0, M.darkMetal);               // main runway slab
-      dec(9.8, 0.035, 0.35, -26, 0.11, -43.4, M.glowAmber);                  // threshold bar
-      dec(9.8, 0.035, 0.28, -26, 0.11, -176.8, M.glowAmber);                 // runway end bar
-      for (let i = 0; i < 11; i++) {                                          // centerline dashes
-        const z = -48 - i * 11.6; if (z < -172) break;
-        dec(0.34, 0.025, 4.4, -26, 0.105, z, M.roof);
+      // ---- v0.24 AEGIS-7 REAL-SCALE AIRBASE (reclaimed island, 624m x 48m runway, parallel taxiway, apron, hangars, tower, fuel farm, approach lights)
+      {
+        const cylinder = (r, h, x, y, z, mat, seg) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg || 12), mat); m.position.set(x, y, z); world.scene.add(m); return m; };
+        const parkedJet = (id, x, z, ry) => { try { if (BP.AircraftModels && BP.AircraftModels.make) { const pm = BP.AircraftModels.make(id); if (pm && pm.root) { pm.root.position.set(x, 0.16, z); pm.root.rotation.y = ry; world.scene.add(pm.root); } } } catch (e) { } };
+        // reclaimed island slab + seawall shoulders (top 0.015m, runway slab sits at 0.045..0.095)
+        dec(212, 0.16, 676, 30, -0.065, -374, M.concreteDark);
+        dec(214, 0.34, 4, 30, -0.10, -36, M.darkMetal); dec(214, 0.34, 4, 30, -0.10, -712, M.darkMetal);
+        dec(4, 0.34, 676, -76, -0.10, -374, M.darkMetal); dec(4, 0.34, 676, 136, -0.10, -374, M.darkMetal);
+        // grass / infield panels between strips (dark olive concrete-green patches break up the concrete)
+        dec(18, 0.04, 610, -60, 0.045, -368, M.foliage || M.roof, 0); dec(1.2, 0.05, 610, -51, 0.05, -368, M.hazard);
+        // main runway 624 x 48 m centered x=-26, z=-368
+        dec(48, 0.10, 624, -26, 0.045, -368, M.darkMetal);
+        dec(3.2, 0.075, 624, -51.4, 0.038, -368, M.concreteDark); dec(3.2, 0.075, 624, -0.6, 0.038, -368, M.concreteDark);
+        // parallel taxiway x=9 (24m wide) + 3 connectors to runway/apron
+        dec(24, 0.09, 620, 9, 0.04, -366, M.concreteDark);
+        for (const cz of [-92, -356, -636]) { dec(34, 0.09, 18, 4, 0.041, cz, M.concreteDark); dec(0.34, 0.025, 16, 9, 0.095, cz, M.glowAmber); }
+        dec(0.42, 0.025, 590, 9, 0.092, -366, M.glowAmber);
+        // main apron 100 x 348 m east of taxiway
+        dec(100, 0.09, 348, 72, 0.038, -226, M.concreteDark);
+        for (let i = 0; i < 7; i++) { const pz = -70 - i * 48; dec(13, 0.025, 0.34, 29, 0.088, pz, M.glowAmber); dec(0.34, 0.025, 22, 24 + 0, 0.088, pz - 11, M.glowAmber); }
+        dec(0.34, 0.025, 320, 23, 0.088, -226, M.glowAmber);
+        // runway threshold piano keys (south 01 / north 19)
+        for (let i = 0; i < 8; i++) { const x = -26 - 15.4 + i * 4.4; dec(2.0, 0.03, 4.2, x, 0.103, -64.2, M.roof); dec(2.0, 0.03, 4.2, x, 0.103, -671.8, M.roof); }
+        // centerline dashes
+        for (let z = -84; z >= -654; z -= 24) dec(0.62, 0.026, 11.5, -26, 0.103, z, M.roof);
+        // aiming points + touchdown-zone markings both directions
+        for (const z of [-146, -590]) { dec(3.4, 0.03, 20, -33.6, 0.104, z, M.roof); dec(3.4, 0.03, 20, -18.4, 0.104, z, M.roof); }
+        for (const z of [-108, -184, -222, -514, -552, -628]) { dec(2.0, 0.03, 7.5, -35.5, 0.104, z, M.roof); dec(2.0, 0.03, 7.5, -16.5, 0.104, z, M.roof); }
+        // runway designators "01" / "19" built from blocks
+        for (let i = 0; i < 4; i++) { const z = -92 - i * 1.5; dec(1.1, 0.03, 0.55, -30.2, 0.105, z, M.roof); dec(1.4, 0.03, 0.55, -25.2, 0.105, z, i === 0 ? M.roof : M.roof); dec(0.55, 0.03, 1.9, -30.75, 0.105, z, M.roof); }
+        for (let i = 0; i < 4; i++) { const z = -646 + i * 1.5; dec(1.1, 0.03, 0.55, -30.2, 0.105, z, M.roof); dec(1.4, 0.03, 0.55, -25.2, 0.105, z, M.roof); dec(0.55, 0.03, 1.9, -30.75, 0.105, z, M.roof); }
+        // runway edge lights every 30m (both sides) + threshold bars + PAPI units
+        for (let z = -72; z >= -664; z -= 30) { dec(0.34, 0.22, 0.34, -51.0, 0.18, z, M.glowAmber); dec(0.34, 0.22, 0.34, -1.0, 0.18, z, M.glowCyan); }
+        for (let i = 0; i < 9; i++) { const x = -47 + i * 5.25; dec(0.42, 0.16, 0.42, x, 0.17, -59.6, M.glowCyan); dec(0.42, 0.16, 0.42, x, 0.17, -676.4, M.glowAmber); }
+        for (let i = 0; i < 4; i++) { dec(0.42, 0.26, 0.42, -54.6, 0.22, -80 - i * 2.2, i < 2 ? M.glowAmber : M.glowCyan); dec(0.42, 0.26, 0.42, -54.6, 0.22, -656 + i * 2.2, i < 2 ? M.glowAmber : M.glowCyan); }
+        // north approach lighting system: 12 sequenced bars with centerline strobes (extends 240m over the sea)
+        for (let i = 0; i < 12; i++) {
+          const z = -692 - i * 21;
+          dec(26, 0.10, 1.4, -26, 0.05, z, M.darkMetal);
+          for (let k = -2; k <= 2; k++) dec(0.62, 0.30, 0.62, -26 + k * 5.2, 0.24, z, i % 3 === 0 ? M.glowCyan : M.glowAmber);
+          if (i % 4 === 0) dec(0.9, 0.7, 0.9, -26, 0.42, z - 1.2, M.glowCyan);
+        }
+        // blue taxiway edge lights
+        for (let z = -76; z >= -660; z -= 36) { dec(0.30, 0.18, 0.30, -2.2, 0.16, z, M.glowCyan); dec(0.30, 0.18, 0.30, 20.2, 0.16, z, M.glowCyan); }
+        // 3 large hangars along the east apron edge (illuminated doors face west toward apron)
+        for (const hz of [-94, -154, -214]) {
+          dec(30, 13.5, 44, 102, 6.75, hz, M.darkMetal); dec(32, 0.9, 46, 102, 13.95, hz, M.roof);
+          dec(1.0, 9.6, 30, 86.7, 5.1, hz, M.glassCyan); dec(1.6, 1.0, 33, 86.4, 10.2, hz, M.hazard);
+          dec(6, 1.2, 8, 108, 14.8, hz, M.steel);
+        }
+        // 4 hardened aircraft shelters (stepped concrete arch + amber blast door) on apron row
+        for (const hz of [-270, -312, -354, -396]) {
+          dec(23, 5.2, 19, 48, 2.6, hz, M.concreteDark); dec(19, 2.4, 15, 48, 6.1, hz, M.concreteDark); dec(13, 1.4, 10, 48, 7.8, hz, M.roof);
+          dec(0.5, 4.2, 10, 36.3, 2.2, hz, M.glowAmber); dec(25, 0.5, 21, 48, 0.3, hz, M.darkMetal);
+        }
+        // control tower (16m base + 26m shaft + glass cab + radar mast)
+        dec(17, 9, 15, 111, 4.5, -57, M.darkMetal); dec(5.2, 26, 5.2, 111, 22, -57, M.steel);
+        dec(12, 5.0, 12, 111, 37.5, -57, M.glassCyan); dec(13.6, 0.8, 13.6, 111, 40.4, -57, M.darkMetal);
+        cylinder(0.36, 14, 111, 47.6, -57, M.steel, 6); dec(2.6, 0.55, 0.8, 112.4, 46, -57, M.glowAmber);
+        // operations / terminal building + radar station + fuel farm
+        dec(48, 10, 26, 72, 5, -466, M.darkMetal); dec(50, 0.8, 28, 72, 10.4, -466, M.roof);
+        for (let i = 0; i < 7; i++) dec(4.2, 1.6, 0.25, 53 + i * 6.2, 5.7, -452.8, M.glassCyan);
+        dec(22, 6, 18, 106, 3, -446, M.warehouse); dec(24, 0.6, 20, 106, 6.3, -446, M.roof);
+        cylinder(0.45, 18, 114, 15, -454, M.steel, 6); dec(6.5, 3.2, 0.5, 114, 23.5, -454, M.darkMetal); dec(4.0, 1.8, 0.35, 114, 22.4, -453.6, M.glowCyan);
+        for (const fz of [-286, -314, -342]) { cylinder(8.2, 10.5, 112, 5.3, fz, M.steel, 14); cylinder(0.4, 2.2, 112, 11.6, fz, M.darkMetal, 6); }
+        dec(32, 1.4, 86, 112, 0.72, -314, M.warehouse);
+        // maintenance vehicles + support trucks around apron
+        for (const [vx, vz, vr] of [[34, -128, 0.3], [38, -146, -0.15], [70, -246, 0.2], [86, -60, 1.2], [31, -330, -0.4], [66, -412, 0.6]]) {
+          dec(2.0, 1.15, 4.6, vx, 0.68, vz, M.hazard, vr); dec(2.05, 0.72, 1.5, vx + Math.cos(vr) * 0.6, 1.5, vz - Math.sin(vr) * 0.6, M.glassCyan, vr);
+        }
+        // floodlight masts over apron corners
+        for (const [fx, fz] of [[24, -64], [122, -64], [24, -398], [122, -398]]) { cylinder(0.35, 15, fx, 7.6, fz, M.steel, 6); dec(4.2, 0.9, 1.4, fx, 15.5, fz, M.glowAmber); }
+        // windsock mast + ILS localizer antenna array + apron safety nets
+        dec(0.16, 6.2, 0.16, -54.5, 3.2, -72, M.steel); dec(2.1, 0.6, 0.12, -55.8, 5.9, -72, M.hazard);
+        dec(24, 1.6, 1.4, -26, 1.0, -702, M.steel); for (let i = 0; i < 6; i++) dec(0.28, 2.6, 0.28, -36.5 + i * 4.2, 2.7, -702, M.glowCyan);
+        // parked aircraft on the apron (reuse detailed procedural models; static dressing only)
+        parkedJet('j20', 38, -88, 0.25); parkedJet('j35', 38, -126, 0.85); parkedJet('j16', 64, -190, 0.1); parkedJet('kj500', 64, -238, -0.12);
+        // AEGIS apron sandbags / fuel crate / old base props kept near threshold
+        dec(0.95, 0.45, 0.06, -23.2, 4.7, -45.5, M.hazard);
+        boxCover(-40.5, -45.2, 2.4, 0.6, sandMat, 0.12); boxCover(-11.6, -45.4, 2.4, 0.6, sandMat, -0.1);
+        add({ x: -44.6, z: -42.0, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.steel, cover: true, kind: 'lowcover', name: 'airbase fuel crate' });
       }
-      for (let i = 0; i < 8; i++) {                                           // threshold piano keys
-        const x = -26 - 3.85 + i * 1.1; dec(0.46, 0.025, 2.0, x, 0.105, -46.2 + Math.abs(i - 3.5) * 0.12, M.roof);
-      }
-      for (let i = 0; i < 4; i++) {                                           // runway designator "01" blocks + aiming points
-        dec(0.95, 0.03, 0.32, -27.6, 0.105, -50.2 - i * 0.62, i === 0 || i === 3 ? M.roof : M.darkMetal);
-        dec(0.24, 0.03, 0.62, -26.0, 0.105, -50.2 - i * 0.62, M.roof);
-      }
-      for (let i = 0; i < 9; i++) {                                           // edge lights both sides
-        const z = -47 - i * 15.6;
-        dec(0.16, 0.16, 0.16, -30.95, 0.15, z, M.glowAmber); dec(0.16, 0.16, 0.16, -21.05, 0.15, z, M.glowCyan);
-      }
-      for (let i = 0; i < 4; i++) {                                           // PAPI approach lights at threshold
-        dec(0.32, 0.22, 0.32, -30.4 + i * 0.9, 0.2, -42.6, i < 2 ? M.glowAmber : M.glowCyan);
-      }
-      // hardened shelters + wingman ground stations flanking the taxiway
-      dec(5.2, 2.9, 7.2, -38.2, 1.45, -47.5, M.warehouse); dec(5.6, 0.35, 7.6, -38.2, 3.05, -47.5, M.roof);
-      dec(4.4, 2.3, 6.0, -14.0, 1.15, -49.2, M.steel); dec(4.8, 0.3, 6.4, -14.0, 2.45, -49.2, M.roof);
-      dec(0.12, 4.6, 0.12, -16.6, 2.3, -43.8, M.steel); dec(1.25, 0.24, 0.06, -17.3, 4.5, -43.8, M.glowCyan); // windsock mast
-      dec(0.95, 0.45, 0.06, -16.4, 4.7, -43.8, M.hazard);
-      boxCover(-16.9, -28.8, 2.4, 0.6, sandMat, 0.12); boxCover(-35.2, -28.9, 2.4, 0.6, sandMat, -0.1);
-      add({ x: -18.8, z: -31.6, w: 1.15, d: 1.15, h: 1.05, baseY: 0, mat: M.steel, cover: true, kind: 'lowcover', name: 'airbase fuel crate' });
       // ---- F2 FOB PETREL (east pier, 52.5, 17) ----
       boxCover(50.0, 18.9, 1.9, 0.5, sandMat, 0); add({ x: 55.9, z: 15.2, w: 1.0, d: 1.0, h: 1.0, baseY: 0, mat: M.wood, cover: true, kind: 'lowcover', name: 'pier crate' });
       dec(0.1, 4.2, 0.1, 55.0, 2.1, 18.6, M.steel); dec(0.85, 0.5, 0.05, 55.5, 3.75, 18.6, M.glowCyan); dec(0.7, 0.35, 0.35, 53.7, 0.55, 15.1, M.glowCyan);

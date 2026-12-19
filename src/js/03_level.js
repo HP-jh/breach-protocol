@@ -21,7 +21,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.autoClear = true;
     G.renderer = renderer;
-    const camera = new THREE.PerspectiveCamera(88, window.innerWidth / window.innerHeight, 0.07, 920);
+    const camera = new THREE.PerspectiveCamera(88, window.innerWidth / window.innerHeight, 0.07, 2800);
     camera.rotation.order = 'YXZ';
     G.camera = camera;
     window.addEventListener('resize', onResize);
@@ -773,22 +773,22 @@
     scene.fog = new THREE.FogExp2(0x081317, 0.0042);
 
     // ---- Sky, moon, stars, water ------------------------------------------
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 24, 16), new THREE.ShaderMaterial({
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(2200, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: new THREE.Color(0x030911) }, mid: { value: new THREE.Color(0x0b1f2b) }, horizon: { value: new THREE.Color(0x3a3a35) }, glow: { value: new THREE.Color(0xd2853f) } },
       vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 glow; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=clamp(d.y*1.15+0.06,0.0,1.0); vec3 c=mix(horizon,mid,smoothstep(0.0,0.22,h)); c=mix(c,top,smoothstep(0.16,0.72,h)); float g=pow(max(0.0,dot(normalize(vec3(d.x,0.0,d.z)),normalize(vec3(0.85,0.0,-0.4)))),5.0)*(1.0-h); c+=glow*g*0.32; gl_FragColor=vec4(c,1.0); }'
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 glow; varying vec3 vP; void main(){ vec3 d=normalize(vP - cameraPosition); float h=clamp(d.y*1.15+0.06,0.0,1.0); vec3 c=mix(horizon,mid,smoothstep(0.0,0.22,h)); c=mix(c,top,smoothstep(0.16,0.72,h)); float g=pow(max(0.0,dot(normalize(vec3(d.x,0.0,d.z)),normalize(vec3(0.85,0.0,-0.4)))),5.0)*(1.0-h); c+=glow*g*0.32; gl_FragColor=vec4(c,1.0); }'
     }));
     scene.add(sky);
     const moon = new THREE.Mesh(new THREE.SphereGeometry(11, 20, 14), new THREE.MeshBasicMaterial({ color: 0xc8dce8, fog: false }));
-    moon.position.set(-190, 205, -330); scene.add(moon);
+    moon.position.set(-680, 1350, -1050); scene.add(moon);
     const starGeo = new THREE.BufferGeometry(); const sp = [];
-    for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 1280; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
+    for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 1900; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
     const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })); scene.add(stars);
     // v6 perf: Phong instead of PBR Standard on the full-screen ocean (cheaper on integrated GPUs)
     const seaMat = new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x8ab1bd, specular: 0x3a626e, shininess: 46 });
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1900, 1900), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(5200, 5200), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
     // v0.17: far-horizon theater silhouettes live in an always-on group (never merged / never chunked).
     // The five old decorative islets are now real, landable, chunk-streamed outer islands.
     (function outerTheater() {
@@ -832,7 +832,7 @@
 
     const world = {
       scene, colliders: [], covers: [], coverPoints: [], destructibles: [], zoneDecals: [], nav: null,
-      bounds: { ...WORLD_BOUNDS }, seaTex: TEX.water, mapRects: [],
+      bounds: { ...WORLD_BOUNDS }, seaTex: TEX.water, mapRects: [], sky, stars,
       chunks: new Map(), chunkSize: CHUNK_SIZE, chunkStats: null, outerIslands: OUTER_ISLANDS, discovered: {},
       // v5: open-water obstacles shared by player boat / enemy boats (lighthouse islet + anchored freighter)
       seaObstacles: [{ x: 108, z: 44, r: 8 }, { x: 96, z: -24, r: 16.5 }],

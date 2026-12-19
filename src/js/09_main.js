@@ -272,6 +272,7 @@
     ensureAspect(G.camera);
     if (BP.Theater && BP.Theater.hideAmbient) BP.Theater.hideAmbient();
     G.sceneKind = 'world';
+    if (G.world.sky) { G.world.sky.position.copy(G.camera.position); if (G.world.stars) G.world.stars.position.copy(G.camera.position); }
     G.renderer.render(G.world.scene, G.camera);
   }
   function renderCinematic() {

@@ -1,0 +1,1871 @@
+{
+ "version_0_24_0_boot_clean": {
+  "ok": true,
+  "v": {
+   "v": "0.24.0",
+   "errs": 0
+  }
+ },
+ "aircraft19_player11_research24_4branches_env6_roe4_dimmeta8": {
+  "ok": true,
+  "v": {
+   "ac": 19,
+   "ids": [
+    "j20",
+    "j35",
+    "j16",
+    "j10c",
+    "j36",
+    "j50",
+    "j36b",
+    "td7e",
+    "f47",
+    "faxx",
+    "td7w"
+   ],
+   "res": 24,
+   "br": [
+    {
+     "k": "aircraft",
+     "n": 10
+    },
+    {
+     "k": "weapons",
+     "n": 3
+    },
+    {
+     "k": "avionics",
+     "n": 5
+    },
+    {
+     "k": "support",
+     "n": 6
+    }
+   ]
+  }
+ },
+ "all19_models_build_8dims_traits_complete_no_errors": {
+  "ok": true,
+  "v": {
+   "bad": {},
+   "errs": [],
+   "meshes": {
+    "j20": 90,
+    "j35": 88,
+    "j16": 90,
+    "j10c": 62,
+    "j36": 114,
+    "j50": 88,
+    "j36b": 126,
+    "f47": 79,
+    "faxx": 87,
+    "f35": 82,
+    "f22": 79,
+    "fa18e": 73,
+    "gj11": 11,
+    "fh97a": 43,
+    "mq28": 14,
+    "td7e": 91,
+    "td7w": 87,
+    "e7": 38,
+    "kj500": 38
+   }
+  }
+ },
+ "gen_faction_lineup_east_west_6th_and_7th": {
+  "ok": true,
+  "v": {
+   "e6": [
+    "j36",
+    "j36b",
+    "j50"
+   ],
+   "w6": [
+    "f47",
+    "faxx"
+   ],
+   "e7": [
+    "td7e"
+   ],
+   "w7": [
+    "td7w"
+   ],
+   "e6u": 3,
+   "w6u": 2
+  }
+ },
+ "derived_ratings_v22_expected_values": {
+  "ok": true,
+  "v": {
+   "j50": [
+    {
+     "air": 94,
+     "strike": 90,
+     "aware": 92,
+     "survive": 90,
+     "sustain": 90
+    },
+    {
+     "air": 94,
+     "strike": 90,
+     "aware": 92,
+     "survive": 90,
+     "sustain": 90
+    }
+   ],
+   "j36b": [
+    {
+     "air": 93,
+     "strike": 93,
+     "aware": 98,
+     "survive": 89,
+     "sustain": 96
+    },
+    {
+     "air": 93,
+     "strike": 93,
+     "aware": 98,
+     "survive": 89,
+     "sustain": 96
+    }
+   ],
+   "faxx": [
+    {
+     "air": 93,
+     "strike": 91,
+     "aware": 94,
+     "survive": 91,
+     "sustain": 92
+    },
+    {
+     "air": 93,
+     "strike": 91,
+     "aware": 94,
+     "survive": 91,
+     "sustain": 92
+    }
+   ],
+   "td7e": [
+    {
+     "air": 97,
+     "strike": 96,
+     "aware": 98,
+     "survive": 95,
+     "sustain": 97
+    },
+    {
+     "air": 97,
+     "strike": 96,
+     "aware": 98,
+     "survive": 95,
+     "sustain": 97
+    }
+   ],
+   "td7w": [
+    {
+     "air": 95,
+     "strike": 96,
+     "aware": 99,
+     "survive": 96,
+     "sustain": 95
+    },
+    {
+     "air": 95,
+     "strike": 96,
+     "aware": 99,
+     "survive": 96,
+     "sustain": 95
+    }
+   ],
+   "gj11": [
+    {
+     "air": 71,
+     "strike": 74,
+     "aware": 80,
+     "survive": 74,
+     "sustain": 73
+    },
+    {
+     "air": 71,
+     "strike": 74,
+     "aware": 80,
+     "survive": 74,
+     "sustain": 73
+    }
+   ],
+   "fh97a": [
+    {
+     "air": 82,
+     "strike": 81,
+     "aware": 88,
+     "survive": 81,
+     "sustain": 80
+    },
+    {
+     "air": 82,
+     "strike": 81,
+     "aware": 88,
+     "survive": 81,
+     "sustain": 80
+    }
+   ]
+  }
+ },
+ "balance_east_three_6th_west_two_6th_no_bloc_domination": {
+  "ok": true,
+  "v": {
+   "j50_air_beats_f47": true,
+   "j36b_aware_beats_f47": true,
+   "f47_survive_beats_east6": true,
+   "f47_stealth_beats_3east6": true,
+   "j50_maneuver_beats_f47": true,
+   "j36b_aware_beats_faxx": true,
+   "east7_air_beats_west7": true,
+   "west7_aware_survive_beat_east7": true,
+   "not_single_domination_between_blocs": true,
+   "uav_east_stronger": true,
+   "gj11_buffed": true,
+   "fh97a_ai_only_and_strong": true,
+   "f47_heavy_strike_vs_j50_air": false,
+   "td7e_de": true,
+   "tops": {
+    "air": "td7e",
+    "strike": "f35",
+    "aware": "td7w",
+    "survive": "td7w",
+    "sustain": "td7e"
+   }
+  }
+ },
+ "east_uav_liaoj11_fh97a_buffed_over_mq28_and_de_on_7th": {
+  "ok": true,
+  "v": {
+   "east_uav": true,
+   "gj11": true,
+   "fh97a": true,
+   "de": true
+  }
+ },
+ "7th_gen_are_top_of_their_own_dimensions_but_split_air_vs_awareness": {
+  "ok": true,
+  "v": {
+   "air": "td7e",
+   "strike": "f35",
+   "aware": "td7w",
+   "survive": "td7w",
+   "sustain": "td7e"
+  }
+ },
+ "research_tree_24_unique_branches_and_req_valid": {
+  "ok": true,
+  "v": {
+   "branches": [
+    [
+     "aircraft",
+     10
+    ],
+    [
+     "weapons",
+     3
+    ],
+    [
+     "avionics",
+     5
+    ],
+    [
+     "support",
+     6
+    ]
+   ],
+   "reqBad": []
+  }
+ },
+ "research_prerequisites_block_until_prior_done": {
+  "ok": true,
+  "v": {
+   "gate": {
+    "j50": false,
+    "td7e": false,
+    "td7w": false,
+    "faxx": false,
+    "fh97a": false,
+    "swarm": false,
+    "ew2": false,
+    "rb": false
+   },
+   "msgs": {
+    "j50": "需要先完成前置研发：歼-36「玄鸮」六代机工程资料",
+    "td7e": "需要先完成前置研发：歼-36「玄鸮」六代机工程资料 / 歼-50「玄隼」六代机工程资料",
+    "td7w": "需要先完成前置研发：F-47 六代机技术预览 / F/A-XX「海影」六代舰载机预览",
+    "faxx": "需要先完成前置研发：F-47 六代机技术预览",
+    "fh97a": "需要先完成前置研发：忠诚僚机协同链路",
+    "swarm": "需要先完成前置研发：飞鸿-97A 忠诚僚机",
+    "ew2": "需要先完成前置研发：卫星电子战支援",
+    "rb": "需要先完成前置研发：隐身涂层维护线"
+   },
+   "res2": {
+    "j36": true,
+    "j50": true,
+    "j36b": true,
+    "td7e": true,
+    "wingman": true,
+    "fh97a": true,
+    "wing_swarm": true,
+    "sat_ew": true,
+    "sat_ew2": true,
+    "stealth_maint": true,
+    "repair_bot": true,
+    "f47preview": true,
+    "faxx": true,
+    "td7w": true,
+    "j10c": true,
+    "j16": true,
+    "j35": true,
+    "pl17_rack": true,
+    "bvr_autoload": true,
+    "pilot_g": true,
+    "j20_fcs": true,
+    "aesa_gan": true,
+    "stealth_paint": true,
+    "armor_plate": true
+   }
+  }
+ },
+ "research_allows_sixth_gen_east_variants_and_7th_concepts": {
+  "ok": true,
+  "v": {
+   "unlocked": 24,
+   "ids": [
+    "aesa_gan",
+    "armor_plate",
+    "bvr_autoload",
+    "f47preview",
+    "faxx",
+    "fh97a",
+    "j10c",
+    "j16",
+    "j20_fcs",
+    "j35",
+    "j36",
+    "j36b",
+    "j50",
+    "pilot_g",
+    "pl17_rack",
+    "repair_bot",
+    "sat_ew",
+    "sat_ew2",
+    "stealth_maint",
+    "stealth_paint",
+    "td7e",
+    "td7w",
+    "wing_swarm",
+    "wingman"
+   ]
+  }
+ },
+ "research_effects_techMods_numbers_and_wingman_counts": {
+  "ok": true,
+  "v": {
+   "hpMul": 1.12,
+   "reloadMul": 0.85,
+   "heavyReloadMul": 0.82,
+   "heavyAmmoBonus": 2,
+   "lockMul": 0.88,
+   "markerMul": 1.1,
+   "gunSpreadMul": 0.8,
+   "gunRecoilMul": 0.72,
+   "turnMul": 1.04,
+   "enemyRangeMul": 0.9,
+   "enemyTurnMul": 0.94,
+   "wearMul": 0.68,
+   "repairMul": 0.5625,
+   "ewDur": 16,
+   "ewCd": 28,
+   "wingHpMul": 1.15,
+   "wingmanModel": "fh97a"
+  }
+ },
+ "fresh_baseline_no_research_bonus": {
+  "ok": true,
+  "v": {
+   "hp": 9240,
+   "heavy": 4,
+   "wms": [
+    {
+     "m": "gj11",
+     "hp": 295,
+     "maxHp": 295,
+     "dmg": 1.401,
+     "cd": 0.788,
+     "flares": 3
+    },
+    {
+     "m": "gj11",
+     "hp": 295,
+     "maxHp": 295,
+     "dmg": 1.401,
+     "cd": 0.788,
+     "flares": 3
+    }
+   ]
+  }
+ },
+ "runtime_all_research_hp_ammo_wingmen_fh97a_5_swarm": {
+  "ok": true,
+  "v": {
+   "baseMaxHp": 9240,
+   "allMaxHp": 10349,
+   "heavy": 6,
+   "wms": [
+    {
+     "m": "fh97a",
+     "hp": 408,
+     "maxHp": 408,
+     "dmg": 1.651,
+     "cd": 0.697,
+     "flares": 4
+    }
+   ],
+   "f47w": [
+    {
+     "m": "mq28",
+     "hp": 245,
+     "maxHp": 245,
+     "dmg": 1.075,
+     "cd": 0.977,
+     "flares": 1
+    }
+   ],
+   "f47n": 5
+  }
+ },
+ "runtime_wingman_count_scales_0_2_3_and_east_upgrades_gj11_to_fh97a": {
+  "ok": true,
+  "v": {
+   "base": 0,
+   "wing": [
+    {
+     "m": "gj11",
+     "hp": 295,
+     "maxHp": 295,
+     "dmg": 1.203,
+     "cd": 0.776,
+     "flares": 3
+    },
+    {
+     "m": "gj11",
+     "hp": 295,
+     "maxHp": 295,
+     "dmg": 1.203,
+     "cd": 0.776,
+     "flares": 3
+    }
+   ],
+   "fh": [
+    {
+     "m": "fh97a",
+     "hp": 355,
+     "maxHp": 355,
+     "dmg": 1.417,
+     "cd": 0.686,
+     "flares": 4
+    },
+    {
+     "m": "fh97a",
+     "hp": 355,
+     "maxHp": 355,
+     "dmg": 1.417,
+     "cd": 0.686,
+     "flares": 4
+    }
+   ],
+   "swarm": 3
+  }
+ },
+ "runtime_aesa_gan_speeds_lock_by_about_12pct": {
+  "ok": true,
+  "v": {
+   "base": {
+    "dur": 0.308,
+    "hold": true
+   },
+   "gan": {
+    "dur": 0.271,
+    "hold": true
+   }
+  }
+ },
+ "runtime_sat_ew2_extends_ew_12_38_to_16_28": {
+  "ok": true,
+  "v": {
+   "base": {
+    "t": 11.98,
+    "cd": 37.98
+   },
+   "dual": {
+    "t": 15.98,
+    "cd": 27.98
+   }
+  }
+ },
+ "repair_cost_discounts_stealth_maint_and_repair_bot": {
+  "ok": true,
+  "v": {
+   "base": {
+    "cost": 25,
+    "tm": 1
+   },
+   "stealth": {
+    "cost": 19,
+    "tm": 0.75
+   },
+   "both": {
+    "cost": 15,
+    "tm": 0.5625
+   }
+  }
+ },
+ "seventh_gen_directed_energy_auto_intercepts_missile_with_cooldown": {
+  "ok": true,
+  "v": {
+   "td7e": {
+    "first": {
+     "hom": false,
+     "de": true,
+     "cd": 5.48,
+     "inc": 1
+    },
+    "second": {
+     "hom": true,
+     "de": false,
+     "cd": 5.46
+    },
+    "third": {
+     "hom": true,
+     "de": false,
+     "inc": 2
+    },
+    "deRadius": 95,
+    "deCd": 5.5,
+    "errs": []
+   },
+   "td7w": {
+    "first": {
+     "hom": false,
+     "de": true,
+     "cd": 5.48,
+     "inc": 1
+    },
+    "second": {
+     "hom": true,
+     "de": false,
+     "cd": 5.46
+    },
+    "third": {
+     "hom": true,
+     "de": false,
+     "inc": 2
+    },
+    "deRadius": 95,
+    "deCd": 5.5,
+    "errs": []
+   },
+   "j36": {
+    "first": {
+     "hom": true,
+     "de": false,
+     "cd": 0,
+     "inc": 0
+    },
+    "second": {
+     "hom": true,
+     "de": false,
+     "cd": 0
+    },
+    "third": {
+     "hom": true,
+     "de": false,
+     "inc": 0
+    },
+    "deRadius": 0,
+    "deCd": 0,
+    "errs": []
+   }
+  }
+ },
+ "enemy_ai_keeps_safe_standoff_no_ramming_or_merging": {
+  "ok": true,
+  "v": {
+   "orbit": {
+    "min": 118.8,
+    "avg": 161.3,
+    "max": 201.6,
+    "ms": NaN
+   },
+   "close": {
+    "d0": 55,
+    "d1": 118.2
+   },
+   "multi": {
+    "minPair": 54.6,
+    "minVP": 119.1,
+    "n": 5
+   }
+  }
+ },
+ "spawn_waves_entry_distances_far_enough_for_reaction": {
+  "ok": true,
+  "v": {
+   "camp1": [
+    {
+     "id": "f35",
+     "role": "strike",
+     "d": 712,
+     "dy": 7
+    },
+    {
+     "id": "f35",
+     "role": "strike",
+     "d": 732,
+     "dy": 7
+    }
+   ],
+   "story2": [
+    {
+     "id": "f35",
+     "role": "escort",
+     "d": 631,
+     "dy": -16
+    },
+    {
+     "id": "f35",
+     "role": "escort",
+     "d": 696,
+     "dy": 1
+    },
+    {
+     "id": "mq28",
+     "role": "drone",
+     "d": 778,
+     "dy": 18
+    },
+    {
+     "id": "mq28",
+     "role": "drone",
+     "d": 695,
+     "dy": 44
+    },
+    {
+     "id": "mq28",
+     "role": "drone",
+     "d": 732,
+     "dy": -24
+    }
+   ],
+   "story5": [
+    {
+     "id": "e7",
+     "role": "awacs",
+     "d": 651,
+     "dy": 49
+    },
+    {
+     "id": "f22",
+     "role": "escort",
+     "d": 732,
+     "dy": 5
+    },
+    {
+     "id": "f22",
+     "role": "escort",
+     "d": 794,
+     "dy": 30
+    },
+    {
+     "id": "f35",
+     "role": "escort",
+     "d": 674,
+     "dy": 40
+    },
+    {
+     "id": "f35",
+     "role": "escort",
+     "d": 684,
+     "dy": -15
+    }
+   ]
+  }
+ },
+ "high_threat_packages_add_faxx_at_5_and_td7w_at_7": {
+  "ok": true,
+  "v": {
+   "t6": {
+    "mode": "sweep",
+    "comp": [
+     "f22",
+     "f22",
+     "f35",
+     "f35",
+     "faxx",
+     "mq28"
+    ],
+    "env": 2
+   },
+   "t8": {
+    "mode": "sweep",
+    "comp": [
+     "f22",
+     "f22",
+     "f35",
+     "f35",
+     "faxx",
+     "mq28",
+     "td7w"
+    ],
+    "env": 6
+   },
+   "boss8": {
+    "mode": "boss",
+    "comp": [
+     "td7w",
+     "f22",
+     "f22",
+     "mq28",
+     "mq28"
+    ],
+    "env": 2
+   }
+  }
+ },
+ "campaign_threat8_spawns_td7w_boss_with_2phase_reinforce": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "modes": [
+    "swarm",
+    "ace",
+    "sweep",
+    "sead",
+    "boss"
+   ],
+   "bi": 5,
+   "boss": {
+    "id": "td7w",
+    "gen": 7,
+    "name": null,
+    "hp": 3727
+   },
+   "n": 5,
+   "env": 2,
+   "ph": 1,
+   "n1": 7,
+   "deb": 5.3,
+   "errs": []
+  }
+ },
+ "campaign_plans_3to5_stages_variety_and_env_rotation": {
+  "ok": true,
+  "v": [
+   [
+    0,
+    [
+     "intercept",
+     "escort",
+     "ace"
+    ]
+   ],
+   [
+    1,
+    [
+     "swarm",
+     "awacs",
+     "ace"
+    ]
+   ],
+   [
+    2,
+    [
+     "sweep",
+     "sead",
+     "ace"
+    ]
+   ],
+   [
+    3,
+    [
+     "intercept",
+     "swarm",
+     "boss"
+    ]
+   ],
+   [
+    4,
+    [
+     "swarm",
+     "sweep",
+     "ace"
+    ]
+   ]
+  ]
+ },
+ "campaign_dynamic_phases_spawn_intercept_escort_ace_roles_env": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "plan": [
+    "intercept",
+    "escort",
+    "ace"
+   ],
+   "maxW": 3,
+   "w1": {
+    "modes": "intercept",
+    "roles": [
+     "strike",
+     "strike"
+    ],
+    "acs": [
+     "f35",
+     "f35"
+    ],
+    "env": 1
+   },
+   "w2": {
+    "vip": true,
+    "hunters": 2,
+    "drones": 1,
+    "env": 2
+   },
+   "w3": {
+    "vip": null,
+    "roles": [
+     "ace",
+     "ace"
+    ],
+    "env": 3
+   }
+  }
+ },
+ "campaign_win_updates_theater_and_result_overlay": {
+  "ok": true,
+  "v": {
+   "res": {
+    "win": true,
+    "wavesCleared": 3,
+    "wavesTotal": 3,
+    "rating": "S",
+    "score": 8380,
+    "campaignMode": true,
+    "baseRepairBill": 0
+   },
+   "c": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 63,
+    "prevControl": 50,
+    "controlDelta": 13,
+    "enemyMorale": 48,
+    "streak": 1,
+    "bestStreak": 1,
+    "threat": 1,
+    "wingLevel": 1,
+    "wingXp": 45,
+    "cycleNote": "",
+    "repairBill": 0,
+    "modeTitle": "王牌对决 · 第 3/3 阶段双机拦截"
+   }
+  }
+ },
+ "campaign_continue_next_sortie_persists_and_starts_new_plan": {
+  "ok": true,
+  "v": {
+   "act": true,
+   "active": true,
+   "cm": true,
+   "maxW": 3,
+   "plan": [
+    "swarm",
+    "awacs",
+    "ace"
+   ],
+   "saved": true
+  }
+ },
+ "campaign_loss_counterpush_streak_reset_repair_bill_still_continue": {
+  "ok": true,
+  "v": {
+   "win": false,
+   "reason": "killed",
+   "campaign": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 46,
+    "prevControl": 50,
+    "controlDelta": -4,
+    "enemyMorale": 67,
+    "streak": 0,
+    "bestStreak": 3,
+    "threat": 1,
+    "wingLevel": 1,
+    "wingXp": 8,
+    "cycleNote": "",
+    "repairBill": 7,
+    "modeTitle": "拦截 · 第 1/3 阶段反跑道突防"
+   },
+   "baseRepairBill": 7
+  }
+ },
+ "campaign_100pct_control_rolls_to_higher_threat_cycle_not_end": {
+  "ok": true,
+  "v": {
+   "sortie": 1,
+   "day": 1,
+   "cycle": 2,
+   "control": 45,
+   "prevControl": 97,
+   "controlDelta": -52,
+   "enemyMorale": 65,
+   "streak": 2,
+   "bestStreak": 2,
+   "threat": 2,
+   "wingLevel": 1,
+   "wingXp": 45,
+   "cycleNote": "战区制空权已达 100%——敌方重组防线，进入下一周期，威胁等级继续上升！",
+   "repairBill": 0,
+   "modeTitle": "王牌对决 · 第 3/3 阶段双机拦截"
+  }
+ },
+ "campaign_control_floor_keeps_running_at_12pct": {
+  "ok": true,
+  "v": {
+   "sortie": 1,
+   "day": 1,
+   "cycle": 1,
+   "control": 12,
+   "prevControl": 0,
+   "controlDelta": 12,
+   "enemyMorale": 97,
+   "streak": 0,
+   "bestStreak": 0,
+   "threat": 1,
+   "wingLevel": 1,
+   "wingXp": 8,
+   "cycleNote": "制空权跌至 0%——我方退守 AEGIS-7 最后防线，下一架次将遭到反扑。",
+   "repairBill": 0,
+   "modeTitle": "拦截 · 第 1/3 阶段反跑道突防"
+  }
+ },
+ "story_six_wave_chain_regression_and_restore_theme": {
+  "ok": true,
+  "v": {
+   "mode": "results",
+   "active": false,
+   "win": true,
+   "rating": "S",
+   "kills": 23,
+   "wc": 6,
+   "wt": 6,
+   "cm": false,
+   "overlay": "空战 5.0 结算 // AIR SUPREMACY 5.0 AFTER-ACTION\n制空权达成 · 六阶段全部完成\n\n六波不同任务全部达成——反跑道突防拦截、F-35 蜂群、黄昏护航、雷暴王牌、夜间体系破击与破晓六代机决战。\n\nS\n出击机型\n歼-36「玄鸮」六代战机 J-36 NEXT-GEN AIR DOMINANCE\n击落敌机\n23 架\n完成阶段\n6 / 6\n空战得分\n24340\n滞空时间\n00:24\n基地完整度 / 护航\n100% · 护航目标完好\n机体耐久\n100% → 97% (-3%)\n研发资源\n+948 XP · +251 航空零件\n空战经验池 10947\n航空零件库 10250\n研发/维修入口：行动中心 › 制空权\n再次出击 →\n进入持久战役 · 第 1 架次 →\n制空权机库 / 研发 / 维修\n返回主菜单",
+   "again": true,
+   "campBtn": true,
+   "theme": "night",
+   "errs": []
+  }
+ },
+ "story_wave3_vip_wave5_awacs_wave6_f47_boss_still_preserved": {
+  "ok": true,
+  "v": {
+   "w3": {
+    "vip": true,
+    "hunters": 2,
+    "env": 3
+   },
+   "w5": {
+    "dl": true,
+    "aw": 1,
+    "env": 5
+   },
+   "w5b": {
+    "dl": false,
+    "down": 9.8
+   },
+   "w6": {
+    "boss": true,
+    "gen": 6,
+    "id": "f47",
+    "n": 5,
+    "env": 6,
+    "ph1": 1,
+    "n1": 7,
+    "deb": 6.3
+   }
+  }
+ },
+ "wingman_coop_veterancy_and_fh97a_multipliers": {
+  "ok": true,
+  "v": {
+   "n": 5,
+   "m": "fh97a",
+   "dmg": 1.849,
+   "cd": 0.697,
+   "ad": {
+    "sensorLock": 0.85376,
+    "turn": 1.024,
+    "accel": 1.0855,
+    "milMul": 1.07952,
+    "abSpeed": 1.06914,
+    "abBurn": 0.6863954400000001,
+    "abRecharge": 1.056,
+    "reload": 0.945,
+    "flareRadius": 1.1184615384615384,
+    "flareCd": 0.8666666666666666,
+    "stealthAcq": 0.6096,
+    "ewRange": 0.928,
+    "enemyMissileRange": 0.5657088,
+    "enemyMissileTurn": 0.9936,
+    "markerRange": 644.96,
+    "radarMul": 1.0466666666666666,
+    "wingDmg": 1.1880000000000002,
+    "wingCd": 0.908888888888889,
+    "wearMul": 0.9320000000000002,
+    "debuffMul": 0.8,
+    "deRadius": 0,
+    "deCd": 0
+   },
+   "ucav": 132,
+   "bonus": 1.12,
+   "hp": 408
+  }
+ },
+ "hub_ui_full_roster_19_and_research_24_with_4_branch_headers": {
+  "ok": true,
+  "v": {
+   "jets": 19,
+   "rds": 24,
+   "heads": 4,
+   "dims": 8,
+   "deriv": 5,
+   "traits": 10
+  }
+ },
+ "hub_selected_td7e_shows_7th_gen_de_fh97a_and_research_labels": {
+  "ok": true,
+  "v": {
+   "has7": true,
+   "sample": "BP\n联合作战中心 // JOINT THEATER COMMAND\nAEGIS-7 C2 NODE · PORT AZURE · 联合特遣队\n军需\n260\n情报\n45\n零件\n18\n1\nLV 1 / 30\n0 / 700 XP\n✕\nAEGIS-7 C2\n制空 34%\n制海 29%\n陆控 21%\n战备 46%\nISR 36%\n黄昏 · 海况 3 级 · 能见度 400m\n陆航 // 直-9 武装直升机与主战坦克可在 F1 苍鹭基地完成补给，热诱弹与主动防护系统在线。\n▦\n战区指挥\nC2-01\n◫\n军械库\nARM-02\n◎\n情报室\nINT-03\n◉\n兵营\nBRK-04\n✈\n制空权\nAIR-05\n▣"
+  }
+ },
+ "hub_research_ui_marks_prereq_locked_entries_disabled": {
+  "ok": true,
+  "v": {
+   "total": 24,
+   "gated": 7,
+   "gatedIds": [
+    "F/A-XX「海影」六代舰载机预览",
+    "「苍穹」七代机技术验证计划",
+    "「天罚」七代机技术验证计划",
+    "双星组网电子战",
+    "飞鸿-97A 忠诚僚机",
+    "僚机蜂群编队扩容",
+    "机库抢修机器人"
+   ],
+   "td7eGated": true,
+   "td7eBtnDisabled": true,
+   "j50NotGated": true,
+   "j50Btn": true
+  }
+ },
+ "v23_persistent_awacs_by_faction_east_kj500_west_e7": {
+  "ok": true,
+  "v": {
+   "j20": {
+    "awacs": {
+     "alive": true,
+     "hp": 5200,
+     "max": 5200,
+     "short": "空警-500",
+     "model": "kj500"
+    },
+    "allies": [
+     {
+      "id": "j20",
+      "short": "歼-20",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     },
+     {
+      "id": "j35",
+      "short": "歼-35",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     }
+    ],
+    "wings": [],
+    "wingsAlive": 0,
+    "alliesAlive": 2,
+    "cleared": {
+     "awacs": null,
+     "allies": 0,
+     "wings": 0
+    }
+   },
+   "j36": {
+    "awacs": {
+     "alive": true,
+     "hp": 5200,
+     "max": 5200,
+     "short": "空警-500",
+     "model": "kj500"
+    },
+    "allies": [
+     {
+      "id": "j20",
+      "short": "歼-20",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     },
+     {
+      "id": "j35",
+      "short": "歼-35",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     }
+    ],
+    "wings": [
+     "fh97a",
+     "fh97a",
+     "fh97a",
+     "fh97a",
+     "fh97a"
+    ],
+    "wingsAlive": 5,
+    "alliesAlive": 2,
+    "cleared": {
+     "awacs": null,
+     "allies": 0,
+     "wings": 0
+    }
+   },
+   "f47": {
+    "awacs": {
+     "alive": true,
+     "hp": 5200,
+     "max": 5200,
+     "short": "E-7A",
+     "model": "e7"
+    },
+    "allies": [
+     {
+      "id": "f22",
+      "short": "F-22A",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     },
+     {
+      "id": "f35",
+      "short": "F-35A",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     }
+    ],
+    "wings": [
+     "mq28",
+     "mq28",
+     "mq28",
+     "mq28",
+     "mq28"
+    ],
+    "wingsAlive": 5,
+    "alliesAlive": 2,
+    "cleared": {
+     "awacs": null,
+     "allies": 0,
+     "wings": 0
+    }
+   },
+   "td7w": {
+    "awacs": {
+     "alive": true,
+     "hp": 5200,
+     "max": 5200,
+     "short": "E-7A",
+     "model": "e7"
+    },
+    "allies": [
+     {
+      "id": "f22",
+      "short": "F-22A",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     },
+     {
+      "id": "f35",
+      "short": "F-35A",
+      "alive": true,
+      "hp": 2600,
+      "ammo": 10,
+      "faction": null
+     }
+    ],
+    "wings": [
+     "mq28",
+     "mq28",
+     "mq28",
+     "mq28",
+     "mq28"
+    ],
+    "wingsAlive": 5,
+    "alliesAlive": 2,
+    "cleared": {
+     "awacs": null,
+     "allies": 0,
+     "wings": 0
+    }
+   }
+  }
+ },
+ "v23_two_ship_friendly_escort_flight_by_faction": {
+  "ok": true,
+  "v": {
+   "j20": [
+    "空警-500",
+    [
+     "j20",
+     "j35"
+    ],
+    0
+   ],
+   "j36": [
+    "空警-500",
+    [
+     "j20",
+     "j35"
+    ],
+    5
+   ],
+   "f47": [
+    "E-7A",
+    [
+     "f22",
+     "f35"
+    ],
+    5
+   ],
+   "td7w": [
+    "E-7A",
+    [
+     "f22",
+     "f35"
+    ],
+    5
+   ]
+  }
+ },
+ "v23_awacs_lock_mul_090_designated_078_and_wing_fusion_088": {
+  "ok": true,
+  "v": {
+   "raw": 0.3062,
+   "awOn": 0.2756,
+   "marked": 0.2388,
+   "w5": 0.2425,
+   "base": 0.3062
+  }
+ },
+ "v23_awacs_fire_control_mark_refreshes_and_prioritises_strike": {
+  "ok": true,
+  "v": {
+   "inContacts": true,
+   "alive": true,
+   "name": "F-35A「闪电 II」长机",
+   "mulMark": 0.78,
+   "mulOther": 0.9,
+   "wl": 0.88,
+   "wlS": 1.12,
+   "refreshed": true,
+   "name1": "F-35A「闪电 II」僚机",
+   "wave1": {
+    "inContacts": true,
+    "alive": true,
+    "isStrike": true,
+    "name": "F-35A「闪电 II」反跑道突防机 1"
+   }
+  }
+ },
+ "v23_awacs_extends_missile_warning_95_to_132": {
+  "ok": true,
+  "v": {
+   "on": true,
+   "clearOn": false,
+   "off": false,
+   "clearOff": false
+  }
+ },
+ "v23_swarm_salvo_all_wingmen_fire_on_manual_target_18s_cooldown": {
+  "ok": true,
+  "v": {
+   "ok1": true,
+   "fired": 5,
+   "allOnE": true,
+   "cd1": 18,
+   "ammo1": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "ecd": 4.48,
+   "okBlocked": false,
+   "blockedFired": 0,
+   "cdBlocked": 5,
+   "stats": [
+    0,
+    1
+   ],
+   "cdAfter": 0,
+   "ok2": true,
+   "fired2": 5,
+   "ammo2": [
+    5,
+    5,
+    5,
+    5,
+    5
+   ]
+  }
+ },
+ "v23_key_x_triggers_swarm_salvo_not_ground_command_wheel": {
+  "ok": true,
+  "v": {
+   "jk": true,
+   "mode": "playing",
+   "fired": 5,
+   "cd": 17.9,
+   "wheel": false
+  }
+ },
+ "v23_escort_fighters_engage_take_damage_die_and_rearm": {
+  "ok": true,
+  "v": {
+   "ammoAfter": [
+    8,
+    8
+   ],
+   "tgts": [
+    "F-35A「闪电 II」反跑道突防机 1",
+    "F-35A「闪电 II」反跑道突防机 1"
+   ],
+   "hpA": 2100,
+   "dead": {
+    "alive": false,
+    "hp": 0,
+    "visible": false,
+    "aliveCount": 1
+   },
+   "restored": {
+    "alive": [
+     true,
+     true
+    ],
+    "hp": [
+     2600,
+     2600
+    ],
+    "ammo": [
+     10,
+     10
+    ]
+   }
+  }
+ },
+ "v23_enemy_every_2nd_shot_targets_ally_and_hit_is_dispatched": {
+  "ok": true,
+  "v": {
+   "shot": {
+    "found": true,
+    "shotN": 2,
+    "ammo": 9
+   },
+   "hit": {
+    "hp0": 2600,
+    "hp1": 2109.968,
+    "drop": 490,
+    "alive": true
+   }
+  }
+ },
+ "v24_ils_landing_rolls_turns_180_to_south_rearms_and_auto_rotates_on_W": {
+  "ok": true,
+  "v": {
+   "pre": {
+    "hp": 2634.3,
+    "max": 8781,
+    "ammo": 12,
+    "sec": 0,
+    "flares": 1,
+    "allies": 1,
+    "wings": 2,
+    "wingsTotal": 3
+   },
+   "landed": {
+    "st": "ground",
+    "x": -26,
+    "z": -562.8,
+    "y": 1.36,
+    "yaw": 0,
+    "spd": 0,
+    "hp": 6322,
+    "max": 8781,
+    "ammo": 480,
+    "sec": 6,
+    "wvr": 4,
+    "flares": 8,
+    "ab": 1,
+    "allies": 2,
+    "alliesHp": [
+     2600,
+     2600
+    ],
+    "alliesAmmo": [
+     10,
+     10
+    ],
+    "wings": 3,
+    "landedOnce": true,
+    "log": [
+     {
+      "t": 1,
+      "st": "landing",
+      "z": -364,
+      "spd": 45.2
+     },
+     {
+      "t": 6,
+      "st": "landing",
+      "z": -594,
+      "spd": 46
+     },
+     {
+      "t": 11,
+      "st": "landing",
+      "z": -824,
+      "spd": 46
+     },
+     {
+      "t": 16,
+      "st": "landing",
+      "z": -719.6,
+      "spd": 42
+     },
+     {
+      "t": 21,
+      "st": "rollout",
+      "z": -571.5,
+      "spd": 12
+     },
+     {
+      "t": 24,
+      "st": "ground",
+      "z": -562.8,
+      "spd": 0
+     }
+    ],
+    "t": 24
+   },
+   "tr": [
+    {
+     "t": 1,
+     "st": "ground",
+     "z": -561.2,
+     "spd": 3,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 2,
+     "st": "ground",
+     "z": -556.7,
+     "spd": 6,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 3,
+     "st": "ground",
+     "z": -549.1,
+     "spd": 9,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 4,
+     "st": "ground",
+     "z": -538.6,
+     "spd": 12,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 5,
+     "st": "ground",
+     "z": -525.1,
+     "spd": 15,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 6,
+     "st": "ground",
+     "z": -508.6,
+     "spd": 18,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 7,
+     "st": "ground",
+     "z": -489.1,
+     "spd": 20.9,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 8,
+     "st": "ground",
+     "z": -466.6,
+     "spd": 23.9,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 9,
+     "st": "ground",
+     "z": -441.1,
+     "spd": 26.9,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 10,
+     "st": "ground",
+     "z": -412.6,
+     "spd": 29.9,
+     "py": 1.4,
+     "pitch": -0.0
+    },
+    {
+     "t": 11,
+     "st": "air",
+     "z": -380.5,
+     "spd": 41.5,
+     "py": 7.4,
+     "pitch": 0.1
+    }
+   ],
+   "tookOff": true,
+   "maxPitch": 0.1,
+   "tow": {
+    "x": -26,
+    "z": -58.6,
+    "yaw": -3.14,
+    "st": "ground"
+   }
+  }
+ },
+ "v24_ground_B_key_tows_back_to_threshold": {
+  "ok": true,
+  "v": {
+   "x": -26,
+   "z": -58.6,
+   "yaw": -3.14,
+   "st": "ground"
+  }
+ },
+ "v24_airbase_624x48_runway_taxiway_apron_paved_containment": {
+  "ok": true,
+  "v": {
+   "x": -26,
+   "z0": -58,
+   "z1": -678,
+   "len": 624,
+   "w": 48,
+   "entryZ": -893,
+   "glide": 200,
+   "taxiR": "runway",
+   "taxiT": "taxiway",
+   "taxiA": "apron",
+   "outN": null,
+   "outE": null,
+   "outW": null,
+   "conn": "taxiway",
+   "arena": {
+    "bound": 1150,
+    "alt": 1180
+   }
+  }
+ },
+ "v24_four_camera_views_cockpit_hides_airframe_inside_canopy_and_hud_frame": {
+  "ok": true,
+  "v": {
+   "z0": 0,
+   "cockpit": {
+    "zoom": 1,
+    "rootVisible": false,
+    "hudClass": true,
+    "camDist": 2.39,
+    "air": "air"
+   },
+   "chase": {
+    "zoom": 0,
+    "rootVisible": true,
+    "hudClass": false,
+    "camDist": 13.82
+   },
+   "modes": "[G] 自动武器 OFF\n[H] 自动防御 OFF\n[Z] 僚机 自主交战\n[X] 蜂群齐射 就绪\n[T] 视角 追尾\n[Space] 急转 就绪\n[N] ARM 3\n[M] 战术地图\n黎明 · 能见度良好",
+   "errs": []
+  }
+ },
+ "v24_space_break_turn_trades_speed_for_nose_authority_8s_cooldown_blocks_spam": {
+  "ok": true,
+  "v": {
+   "mid": {
+    "breakT": 1.62,
+    "cd": 7.97,
+    "dir": -1,
+    "yaw1": 0.034,
+    "sp": 90.1
+   },
+   "after": {
+    "breakT": 0.62,
+    "cd": 6.97,
+    "yaw2": 1.294,
+    "sp": 48.5,
+    "dYaw": 1.29,
+    "g": 3.9,
+    "energy": 0.66
+   },
+   "blocked": {
+    "breakT": 0.57,
+    "cd": 6.92
+   },
+   "state": {
+    "arm": 3,
+    "rootVis": true,
+    "cam": 0,
+    "air": "air"
+   },
+   "errs": []
+  }
+ },
+ "v24_energy_management_climb_bleeds_speed_dive_recovers_and_g_load_reported": {
+  "ok": true,
+  "v": {
+   "level": {
+    "sp": 64.4,
+    "g": 1,
+    "en": 0.87
+   },
+   "up": {
+    "sp": 61.1,
+    "g": 1.16,
+    "en": 0.83
+   },
+   "down": {
+    "sp": 66.3,
+    "g": 1,
+    "en": 0.9
+   },
+   "arm": 3
+  }
+ },
+ "v24_sead_wave_spawns_sam_sites_hud_warn_and_tactical_map": {
+  "ok": true,
+  "v": {
+   "mode": "sead",
+   "n": 2,
+   "contacts": 1,
+   "total": 3,
+   "sm": [
+    {
+     "id": "S1",
+     "name": "北岭防空阵地",
+     "alive": true,
+     "hp": 2620,
+     "max": 2620,
+     "x": -380,
+     "z": -560,
+     "cd": 2.4
+    },
+    {
+     "id": "S2",
+     "name": "东湾防空阵地",
+     "alive": true,
+     "hp": 2620,
+     "max": 2620,
+     "x": 500,
+     "z": -480,
+     "cd": 2.4
+    }
+   ],
+   "warn": "正午 · 晴空\n僚机 自主交战 · 5/5 · 手动武器\nAEGIS 基地 100%\n预警机 空警-500 数据链 ONLINE · 锁定 -10%\n友机 2/2 · 中距拦截\n[X] 蜂群齐射 就绪 · 存活僚机锁定 -12%\n敌 SAM 阵地 ×2 · 最近 497m · [N] ARM ×3",
+   "mapTxt": "",
+   "hasMap": true,
+   "arm": 3
+  }
+ },
+ "v24_N_fires_ARM_homes_on_nearest_SAM_destroys_radar_scores_900_ammo_and_cooldown": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "armsN": 1,
+   "cd1": 2,
+   "am1": 2,
+   "ok2": false,
+   "after2": 2,
+   "steps": 40,
+   "killed": 1,
+   "waveKilled": 1,
+   "k0": 0,
+   "scoreDelta": 900,
+   "st": [
+    {
+     "id": "S1",
+     "alive": false,
+     "vis": true,
+     "rot": 0.14
+    },
+    {
+     "id": "S2",
+     "alive": true,
+     "vis": true,
+     "rot": 0
+    }
+   ],
+   "armsLeft": 0,
+   "qsams": [
+    {
+     "alive": false,
+     "hp": 0
+    },
+    {
+     "alive": true,
+     "hp": 2620
+    }
+   ],
+   "qsamsKilled": 1,
+   "errs": []
+  }
+ },
+ "v24_sam_radar_locks_launches_homing_missile_with_EW_suppression_and_cooldown": {
+  "ok": true,
+  "v": {
+   "n": 3,
+   "filtered": 0,
+   "launched": 1,
+   "homing": true,
+   "dmg": NaN,
+   "cd": 9,
+   "lastFireT": 0.68,
+   "hit": {
+    "hp0": 10349,
+    "hp1": 9752,
+    "drop": 597,
+    "alive": true
+   },
+   "warn": true,
+   "errs": []
+  }
+ },
+ "v24_wave_requires_all_sams_destroyed_before_clearing_and_counts_them": {
+  "ok": true,
+  "v": {
+   "ws0": "active",
+   "mid": {
+    "ws": "active",
+    "samsAlive": 2,
+    "killed": 1,
+    "total": 3
+   },
+   "end": {
+    "ws": "clear",
+    "samsAlive": 0,
+    "killed": 3,
+    "total": 3
+   },
+   "errs": []
+  }
+ },
+ "v24_hub_ui_shows_airbase_624m_cockpit_sead_arm_and_version_5": {
+  "ok": true,
+  "v": {
+   "v": "0.24.0",
+   "fac": 6,
+   "has5": true,
+   "has624": true,
+   "has676": true,
+   "hasCockpit": true,
+   "hasSead": true,
+   "hasArm": true,
+   "hasSpace": true,
+   "hasOld": false
+  }
+ },
+ "v24_campaign_plan_includes_sead_phases_without_losing_variety": {
+  "ok": true,
+  "v": [
+   [
+    "intercept",
+    "escort",
+    "ace"
+   ],
+   [
+    "swarm",
+    "awacs",
+    "ace"
+   ],
+   [
+    "sweep",
+    "sead",
+    "ace"
+   ],
+   [
+    "intercept",
+    "swarm",
+    "boss"
+   ],
+   [
+    "swarm",
+    "sweep",
+    "ace"
+   ],
+   [
+    "sweep",
+    "sead",
+    "ace"
+   ]
+  ]
+ },
+ "errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "fails": [],
+ "pass": true
+}
