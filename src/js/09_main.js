@@ -192,8 +192,13 @@
         return;
       }
       if (code === 'KeyX' && !e.repeat) {
-        if (G.mode === 'playing') { e.preventDefault(); BP.openCommandWheel && BP.openCommandWheel(); return; }
-        if (G.mode === 'command') { e.preventDefault(); BP.closeTransient && BP.closeTransient('command'); return; }
+        // v0.23: in pure air-combat a jet uses X for the wingman swarm salvo; ground command wheel stays on X for infantry/vehicles.
+        const pvX = G.player && G.player.vehicleRef;
+        const airJetX = !!(G.airWarActive && pvX && pvX.type === 'jet');
+        if (!airJetX) {
+          if (G.mode === 'playing') { e.preventDefault(); BP.openCommandWheel && BP.openCommandWheel(); return; }
+          if (G.mode === 'command') { e.preventDefault(); BP.closeTransient && BP.closeTransient('command'); return; }
+        }
       }
       if (G.mode === 'playing' && (Input.locked || G.qaBypassLock)) {
         if (code === 'Space' || code.startsWith('Arrow')) e.preventDefault();

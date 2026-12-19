@@ -3133,7 +3133,7 @@
         }
         if (r.homing && r.owner === 'enemy') {
           // v0.19: enemy hunters can lock friendly AWACS (isAwVip); escorts may target player wingmen (isWingman)
-          const tw = (r.target && (r.target.isWingman || r.target.isAwVip) && r.target.alive && !r.target.dead) ? r.target : null;
+          const tw = (r.target && (r.target.isWingman || r.target.isAwVip || r.target.isAirAlly) && r.target.alive && !r.target.dead) ? r.target : null;
           if (tw || (p && !p.dead)) {
             const tx = tw ? tw.pos.x : p.pos.x, ty = tw ? tw.pos.y + (tw.isAwVip ? 0.5 : 0) : p.pos.y + 0.95, tz = tw ? tw.pos.z : p.pos.z;
             let flareBreak = false;
@@ -3182,7 +3182,7 @@
             }
           }
         } else if (r.owner === 'enemy') {
-          const enemyTw = (r.homing && r.target && (r.target.isWingman || r.target.isAwVip) && r.target.alive) ? r.target : null;
+          const enemyTw = (r.homing && r.target && (r.target.isWingman || r.target.isAwVip || r.target.isAirAlly) && r.target.alive) ? r.target : null;
           for (let si = 1; si <= 3 && !hitEnt; si++) {
             const sx = ox + (nx - ox) * si / 3, sy = oy + (ny - oy) * si / 3, sz = oz + (nz - oz) * si / 3;
             // v0.15: tank main gun cannot engage aircraft: no hit if player is airborne in jet/heli
@@ -3193,7 +3193,7 @@
           const av = p.vehicleRef; const ar = av.type === 'jet' ? (r.homing ? 6.6 : 4.2) : 5.0;
           if (Math.hypot(sx - av.pos.x, sy - av.pos.y, sz - av.pos.z) < ar) { hitEnt = p; break; }
         }
-            if (enemyTw) { const ar2 = enemyTw.isAwVip ? 8.0 : (r.homing ? 5.6 : 2.4); if (Math.hypot(sx - enemyTw.pos.x, sy - enemyTw.pos.y, sz - enemyTw.pos.z) < ar2) { hitEnt = enemyTw; break; } }
+            if (enemyTw) { const ar2 = enemyTw.isAwVip ? 8.0 : (enemyTw.isAirAlly ? (r.homing ? 6.4 : 3.4) : (r.homing ? 5.6 : 2.4)); if (Math.hypot(sx - enemyTw.pos.x, sy - enemyTw.pos.y, sz - enemyTw.pos.z) < ar2) { hitEnt = enemyTw; break; } }
             for (const a of G.allies) { if (a.alive && !a.downed && Math.hypot(sx - a.pos.x, sz - a.pos.z) < 0.9 && Math.abs(sy - (a.pos.y + 1.1)) < 1.1) { hitEnt = a; break; } }
           }
         }
@@ -3299,6 +3299,7 @@
         const directAir = p && !p.dead && at.direct === p && veh0 && (veh0.type === 'jet' || veh0.type === 'heli');
         const directW = at.direct && at.direct.isWingman;
         const directVip = at.direct && at.direct.isAwVip;
+        const directAl = at.direct && at.direct.isAirAlly;
         if (directAir) {
           // v0.18: proximity-fused air-to-air missile direct hit on player aircraft
           p.takeDamage(sp.dmg, pos, { zone: 'body' });
@@ -3306,6 +3307,8 @@
           if (BP.AirWar && BP.AirWar.damageWingman) BP.AirWar.damageWingman(at.direct, sp.dmg);
         } else if (directVip) {
           if (BP.AirWar && BP.AirWar.damageVip) BP.AirWar.damageVip(sp.dmg);
+        } else if (directAl) {
+          if (BP.AirWar && BP.AirWar.damageAirAlly) BP.AirWar.damageAirAlly(at.direct, sp.dmg * 0.72);
         } else if (p && !p.dead) {
           const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);

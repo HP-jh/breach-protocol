@@ -1464,6 +1464,16 @@ body.decision-on #decisionCard { right: 22px; }
 .aw-mk.selected > .box { border-width: 3px; box-shadow: 0 0 0 3px rgba(234, 246, 248, .18), 0 0 22px rgba(240, 173, 47, .55); }
 .aw-mk.selected .tag { color: #fff3cf; }
 .aw-mk.wing.evading { color: #ffd45e; }
+/* v0.23 — friendly escort fighters + AWACS-designated target */
+.aw-mk.ally { color: #8fd8ff; }
+.aw-mk.ally .dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; transform: translate(-50%, -50%) rotate(45deg); background: currentColor; box-shadow: 0 0 9px rgba(143, 216, 255, .78); }
+.aw-mk.ally .tag { top: 10px; font-size: 9.5px; opacity: .92; background: rgba(3, 10, 13, .5); }
+.aw-mk.ally .hp { top: 27px; width: 48px; height: 3px; border-color: rgba(143, 216, 255, .35); }
+.aw-mk.ally .hp i { background: linear-gradient(90deg, #3c9ac9, #8fd8ff); }
+.aw-mk.ally.evading { color: #ffd45e; }
+.aw-mk.ally.hot { color: #ffb15c; }
+.aw-mk.guided > .box { border-style: double; border-width: 3px; box-shadow: 0 0 18px rgba(99, 229, 234, .55), inset 0 0 9px rgba(99, 229, 234, .22); }
+.aw-mk.guided .tag em { color: #63e5ea; }
 #awMap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; padding: 9px 10px 7px; background: rgba(4, 12, 17, .94); border: 1px solid rgba(99, 229, 234, .52); border-radius: 4px; box-shadow: 0 20px 70px rgba(0, 0, 0, .72), inset 0 0 40px rgba(99, 229, 234, .05); pointer-events: none; }
 #awMap .aw-map-hd { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; padding: 1px 4px 6px; font-family: "DejaVu Sans Mono", monospace; }
 #awMap .aw-map-hd b { font-size: 12px; letter-spacing: .14em; color: #63e5ea; }
@@ -2066,7 +2076,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const SAVE_KEY = 'breach_protocol_save_v1';
   const SAVE_BACKUP_KEY = 'breach_protocol_save_v1_backup';
   const SAVE_FORMAT = 'breach-protocol-save';
-  const VERSION = '0.22.0';
+  const VERSION = '0.23.0';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -9582,7 +9592,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         if (r.homing && r.owner === 'enemy') {
           // v0.19: enemy hunters can lock friendly AWACS (isAwVip); escorts may target player wingmen (isWingman)
-          const tw = (r.target && (r.target.isWingman || r.target.isAwVip) && r.target.alive && !r.target.dead) ? r.target : null;
+          const tw = (r.target && (r.target.isWingman || r.target.isAwVip || r.target.isAirAlly) && r.target.alive && !r.target.dead) ? r.target : null;
           if (tw || (p && !p.dead)) {
             const tx = tw ? tw.pos.x : p.pos.x, ty = tw ? tw.pos.y + (tw.isAwVip ? 0.5 : 0) : p.pos.y + 0.95, tz = tw ? tw.pos.z : p.pos.z;
             let flareBreak = false;
@@ -9631,7 +9641,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             }
           }
         } else if (r.owner === 'enemy') {
-          const enemyTw = (r.homing && r.target && (r.target.isWingman || r.target.isAwVip) && r.target.alive) ? r.target : null;
+          const enemyTw = (r.homing && r.target && (r.target.isWingman || r.target.isAwVip || r.target.isAirAlly) && r.target.alive) ? r.target : null;
           for (let si = 1; si <= 3 && !hitEnt; si++) {
             const sx = ox + (nx - ox) * si / 3, sy = oy + (ny - oy) * si / 3, sz = oz + (nz - oz) * si / 3;
             // v0.15: tank main gun cannot engage aircraft: no hit if player is airborne in jet/heli
@@ -9642,7 +9652,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const av = p.vehicleRef; const ar = av.type === 'jet' ? (r.homing ? 6.6 : 4.2) : 5.0;
           if (Math.hypot(sx - av.pos.x, sy - av.pos.y, sz - av.pos.z) < ar) { hitEnt = p; break; }
         }
-            if (enemyTw) { const ar2 = enemyTw.isAwVip ? 8.0 : (r.homing ? 5.6 : 2.4); if (Math.hypot(sx - enemyTw.pos.x, sy - enemyTw.pos.y, sz - enemyTw.pos.z) < ar2) { hitEnt = enemyTw; break; } }
+            if (enemyTw) { const ar2 = enemyTw.isAwVip ? 8.0 : (enemyTw.isAirAlly ? (r.homing ? 6.4 : 3.4) : (r.homing ? 5.6 : 2.4)); if (Math.hypot(sx - enemyTw.pos.x, sy - enemyTw.pos.y, sz - enemyTw.pos.z) < ar2) { hitEnt = enemyTw; break; } }
             for (const a of G.allies) { if (a.alive && !a.downed && Math.hypot(sx - a.pos.x, sz - a.pos.z) < 0.9 && Math.abs(sy - (a.pos.y + 1.1)) < 1.1) { hitEnt = a; break; } }
           }
         }
@@ -9748,6 +9758,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const directAir = p && !p.dead && at.direct === p && veh0 && (veh0.type === 'jet' || veh0.type === 'heli');
         const directW = at.direct && at.direct.isWingman;
         const directVip = at.direct && at.direct.isAwVip;
+        const directAl = at.direct && at.direct.isAirAlly;
         if (directAir) {
           // v0.18: proximity-fused air-to-air missile direct hit on player aircraft
           p.takeDamage(sp.dmg, pos, { zone: 'body' });
@@ -9755,6 +9766,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (BP.AirWar && BP.AirWar.damageWingman) BP.AirWar.damageWingman(at.direct, sp.dmg);
         } else if (directVip) {
           if (BP.AirWar && BP.AirWar.damageVip) BP.AirWar.damageVip(sp.dmg);
+        } else if (directAl) {
+          if (BP.AirWar && BP.AirWar.damageAirAlly) BP.AirWar.damageAirAlly(at.direct, sp.dmg * 0.72);
         } else if (p && !p.dead) {
           const veh = p.vehicleRef; const dyv = (veh && (veh.type === 'heli' || veh.type === 'jet')) ? Math.max(0, Math.abs(p.pos.y - pos.y) - 2.2) : 0;
           const d = Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z, dyv);
@@ -13557,8 +13570,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         return;
       }
       if (code === 'KeyX' && !e.repeat) {
-        if (G.mode === 'playing') { e.preventDefault(); BP.openCommandWheel && BP.openCommandWheel(); return; }
-        if (G.mode === 'command') { e.preventDefault(); BP.closeTransient && BP.closeTransient('command'); return; }
+        // v0.23: in pure air-combat a jet uses X for the wingman swarm salvo; ground command wheel stays on X for infantry/vehicles.
+        const pvX = G.player && G.player.vehicleRef;
+        const airJetX = !!(G.airWarActive && pvX && pvX.type === 'jet');
+        if (!airJetX) {
+          if (G.mode === 'playing') { e.preventDefault(); BP.openCommandWheel && BP.openCommandWheel(); return; }
+          if (G.mode === 'command') { e.preventDefault(); BP.closeTransient && BP.closeTransient('command'); return; }
+        }
       }
       if (G.mode === 'playing' && (Input.locked || G.qaBypassLock)) {
         if (code === 'Space' || code.startsWith('Arrow')) e.preventDefault();
@@ -14556,9 +14574,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     updateJetGround(p, v, dt, A) {
       if (!v.airState) v.airState = 'ground';
+      const RW = RUNWAY;
+      // v0.23: ground-crew recovery — B tows the jet back to the AEGIS take-off threshold (facing north) from anywhere on the apron/runway.
+      if (Input.justKeys && Input.justKeys.has('KeyB') && v.justBoarded <= 0) {
+        v.pos.set(RW.x, RW.groundY + A.clearance, RW.zStart - 0.6); v.yaw = RW.yaw; v.speedCur = 0; v.throttle = 0; v.velX = 0; v.velZ = 0; v.velY = 0; v._vrHold = 0;
+        p.yaw = v.yaw - Math.PI; p.pitch = 0;
+        BP.toast && BP.toast('地面牵引 · 已滑回 AEGIS 起飞位（面向跑道北端）· 按 W 重新滑跑', 'info', 2200);
+      }
       const thr = (Input.down('KeyW') ? 1 : 0) - (Input.down('KeyS') ? 1 : 0);
       const boost = !!(Input.down('ShiftLeft') || Input.down('ShiftRight'));
-      v.throttle = clamp((v.throttle || 0) + (thr > 0 ? dt * 0.72 : thr < 0 ? -dt * 1.15 : -dt * 0.12), 0, 1);
+      const thrPrev = v.throttle || 0;
+      v.throttle = clamp(thrPrev + (thr > 0 ? dt * 0.72 : thr < 0 ? -dt * 1.15 : -dt * 0.12), 0, 1);
+      if (thr > 0 && thrPrev < 0.015 && (v.speedCur || 0) < 2.5 && G.runTime - (v._ignT || -99) > 1.8) {
+        v._ignT = G.runTime;
+        BP.toast && BP.toast('发动机重启 · 滑跑加速中 · 达到离地速度自动抬轮（或鼠标上拉提前拉起）', 'info', 1900);
+      }
       const steer = (Input.down('KeyA') ? 1 : 0) - (Input.down('KeyD') ? 1 : 0);
       const sp = v.speedCur || 0;
       const steerRate = (0.42 + Math.min(1, sp / 26) * 0.62) * (sp > 1.2 ? 1 : 0.25);
@@ -14573,7 +14603,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
       let nx = v.pos.x + fx * v.speedCur * dt, nz = v.pos.z + fz * v.speedCur * dt;
       // runway / apron containment — the aircraft can only use the paved strip + AEGIS apron
-      const RW = RUNWAY; const onRunway = Math.abs(nx - RW.x) <= RW.width * 0.5 + 1.2 && nz <= RW.zStart + 2.5 && nz >= RW.zEnd - 6;
+      const onRunway = Math.abs(nx - RW.x) <= RW.width * 0.5 + 1.2 && nz <= RW.zStart + 2.5 && nz >= RW.zEnd - 6;
       const nearApron = (Math.abs(nx + 26) < 6.2 && nz > -60.5 && nz < -34.5);
       if (!onRunway && !nearApron) {
         // steer back rather than driving onto water: clamp to the runway edge
@@ -14595,9 +14625,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const wantYaw = v.yaw - Math.PI;
       p.yaw = angleLerp(p.yaw, wantYaw, 1 - Math.exp(-5.5 * dt));
       p.pitch = clamp(p.pitch, -0.08, 0.55);
-      // rotate at Vr: player pulls nose up (mouse up = positive pitch), or auto assist near the runway end
-      const nearEnd = nz < RW.zEnd + 30 && onRunway;
-      if (onRunway && v.speedCur >= A.takeoff && (p.pitch > 0.09 || nearEnd)) {
+      // rotate at Vr: player pulls nose up (mouse up = positive pitch), auto-rotate at Vr, or near the runway end in either direction
+      const nearEnd = onRunway && (fz >= 0 ? nz > RW.zStart - 30 : nz < RW.zEnd + 30);
+      if (onRunway && v.speedCur >= A.takeoff) v._vrHold = (v._vrHold || 0) + dt; else v._vrHold = 0;
+      if (onRunway && v.speedCur >= A.takeoff && (p.pitch > 0.09 || nearEnd || v._vrHold > 0.22)) {
+        v._vrHold = 0;
         v.airState = 'air'; v.landing = null; v.liftOffT = G.runTime; v.throttle = Math.max(v.throttle, 0.7);
         v.velX = fx * v.speedCur; v.velZ = fz * v.speedCur; v.velY = 3.4 + Math.max(0, p.pitch) * v.speedCur * 0.5;
         p.yaw = v.yaw - Math.PI; p.pitch = Math.max(p.pitch, 0.10);
@@ -14624,18 +14656,34 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const L = v.landing || (v.landing = { phase: 'aisle', t: 0 });
       const RW = RUNWAY, gY = RW.groundY + A.clearance;
       if (v.airState === 'rollout') {
-        // decelerate down the runway after touchdown
-        v.speedCur = Math.max(0, (v.speedCur || 0) - 11.5 * dt);
-        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
-        v.pos.x = damp(v.pos.x, RW.x, 3.0, dt);
-        v.pos.z = clamp(v.pos.z + fz * v.speedCur * dt, RW.zEnd, RW.zStart + 2);
-        v.pos.y = damp(v.pos.y, gY, 10, dt);
-        v.velX = 0; v.velZ = 0; v.velY = 0; v.throttle = 0;
-        p.yaw = angleLerp(p.yaw, v.yaw - Math.PI, 1 - Math.exp(-5 * dt)); p.pitch = damp(p.pitch, 0, 5, dt);
-        if (v.speedCur < 1.4) {
-          v.speedCur = 0; v.airState = 'ground'; v.landing = null; v.throttle = 0; v.pos.x = RW.x; v.pos.z = Math.max(RW.zEnd + 6, v.pos.z); v.pos.y = gY;
-          BP.toast && BP.toast(`已降落 AEGIS 跑道 · ${v.name} 整备中 · W 可再次滑跑起飞 · 滑回停机坪按 F 离机`, 'good', 3200);
-          if (BP.AirWar && BP.AirWar.onLanded) BP.AirWar.onLanded(v, p);
+        if (L.phase === 'turn') {
+          // v0.23 — after stopping at the south threshold, turn 180° on the runway and park at the take-off threshold facing north.
+          // This guarantees a full runway ahead for the next take-off (the v0.22 bug stopped mid-runway and W could never reach Vr).
+          L.t = (L.t || 0) + dt;
+          v.speedCur = 0; v.throttle = 0; v.velX = 0; v.velZ = 0; v.velY = 0;
+          v.pos.x = damp(v.pos.x, RW.x, 6, dt); v.pos.z = damp(v.pos.z, RW.zStart - 0.6, 5, dt); v.pos.y = damp(v.pos.y, gY, 10, dt);
+          v.yaw = angleLerp(v.yaw, RW.yaw, 1 - Math.exp(-2.8 * dt));
+          v.roll = damp(v.roll || 0, 0, 5, dt);
+          p.yaw = angleLerp(p.yaw, v.yaw - Math.PI, 1 - Math.exp(-5 * dt)); p.pitch = damp(p.pitch, 0, 5, dt);
+          if (L.t >= 1.85) {
+            v.pos.set(RW.x, gY, RW.zStart - 0.6); v.yaw = RW.yaw; v.yaw = ((v.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; p.yaw = 0; v.roll = 0;
+            v.airState = 'ground'; v.landing = null; v.throttle = 0; v.speedCur = 0; v._vrHold = 0;
+            BP.toast && BP.toast(`已降落 AEGIS · 滑行调头至起飞位 · 机库整备完成（机体 +42% / 弹药·燃料补满）· 按 W 重启发动机再次起飞`, 'good', 4200);
+            if (BP.AirWar && BP.AirWar.onLanded) BP.AirWar.onLanded(v, p);
+          }
+        } else {
+          // decelerate down the runway to the south threshold (8.0 m/s² so the roll-out ends near zStart and leaves room for the turn)
+          v.speedCur = Math.max(0, (v.speedCur || 0) - 8.0 * dt);
+          const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
+          v.pos.x = damp(v.pos.x, RW.x, 3.0, dt);
+          v.pos.z = clamp(v.pos.z + fz * v.speedCur * dt, RW.zEnd, RW.zStart - 0.6);
+          v.pos.y = damp(v.pos.y, gY, 10, dt);
+          v.velX = 0; v.velZ = 0; v.velY = 0; v.throttle = 0;
+          p.yaw = angleLerp(p.yaw, v.yaw - Math.PI, 1 - Math.exp(-5 * dt)); p.pitch = damp(p.pitch, 0, 5, dt);
+          if (v.speedCur < 1.4) {
+            v.speedCur = 0; v.landing = { phase: 'turn', t: 0 }; v.throttle = 0;
+            BP.toast && BP.toast('AEGIS 地勤引导 · 跑道南端 180° 调头并整备 · 稍候片刻', 'info', 2200);
+          }
         }
       } else {
         // deterministic ILS: join the north entry fix (-318), then fly a stabilized approach south to the threshold
@@ -14703,7 +14751,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (jk.has('KeyZ')) { if (BP.AirWar && BP.AirWar.cycleRoe) BP.AirWar.cycleRoe(); }
         if (jk.has('KeyV')) { if (BP.AirWar && BP.AirWar.cycleTarget) BP.AirWar.cycleTarget(v, 1); }
         if (jk.has('KeyB')) { if (BP.AirWar && BP.AirWar.cycleTarget) BP.AirWar.cycleTarget(v, -1); }
-        for (const k of ['KeyG', 'KeyH', 'KeyT', 'KeyM', 'KeyZ', 'KeyV', 'KeyB']) jk.delete(k);
+        if (jk.has('KeyX')) { if (BP.AirWar && BP.AirWar.wingSwarmStrike) BP.AirWar.wingSwarmStrike(v); }
+        for (const k of ['KeyG', 'KeyH', 'KeyT', 'KeyM', 'KeyZ', 'KeyV', 'KeyB', 'KeyX']) jk.delete(k);
       }
       const AD = (BP.AirDims && A) ? BP.AirDims.modsOf(A) : null;
       const tech = (awMode && BP.AirWar && BP.AirWar.techMods) ? BP.AirWar.techMods() : null;
@@ -14772,7 +14821,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const r of (G.rockets || [])) {
         if (r.alive === false || r.owner !== 'enemy' || !r.homing) continue;
         const dx0 = r.pos.x - v.pos.x, dy0 = r.pos.y - v.pos.y, dz0 = r.pos.z - v.pos.z;
-        if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < 95 * 95) { if (ewShield && (r.lostLock || r._ew)) continue; lockWarn = true; break; }
+        const wrD = (BP.AirWar && BP.AirWar.awacsOnline && BP.AirWar.awacsOnline()) ? 132 : 95;
+        if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < wrD * wrD) { if (ewShield && (r.lostLock || r._ew)) continue; lockWarn = true; break; }
       }
       if (lockWarn && !v._prevLockWarn) { BP.toast && BP.toast('导弹告警！按 C 放干扰弹或大过载机动规避', 'danger', 2200); v.hudT = 0; }
       v._prevLockWarn = lockWarn; v.lockWarn = lockWarn;
@@ -14845,6 +14895,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             if (v.awLockTarget !== lockTgt) { v.awLockTarget = lockTgt; v.awLockT = 0; v._awLockFired = false; }
             const awT = lockTgt._aw || {};
             let dur = (0.46 + clamp((lockTgt.ac ? (lockTgt.ac.rcs || 0.5) : 0.5) * 0.42, 0, 0.3) + (awT.isAwacs ? 0.15 : 0) + (awT.ace ? 0.16 : 0) + (awT.boss ? 0.2 : 0) + (awT.evadeT > 0 ? 0.28 : 0)) * lockMod * ((lockTgt.ac && lockTgt.ac.mods && lockTgt.ac.mods.lockResistMul) || 1) * (AD ? AD.sensorLock : 1) * (tech ? tech.lockMul : 1);
+            // v0.23 — systems-of-systems support: AWACS datalink (x0.90, x0.78 on AWACS-designated target) + alive wingman swarm sensor fusion (-3% each, up to -12%).
+            if (BP.AirWar) { if (BP.AirWar.awacsLockMul) dur *= BP.AirWar.awacsLockMul(lockTgt); if (BP.AirWar.wingLinkLockMul) dur *= BP.AirWar.wingLinkLockMul(); }
             const deb = (BP.AirWar && BP.AirWar.lockDebuffT) || 0; if (deb > 0) dur *= 2;
             v.awLockDur = dur;
             v.awLockT = v._awLockFired ? dur : Math.min(dur, (v.awLockT || 0) + dt);
@@ -15095,9 +15147,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const kmh = Math.round((v.speedCur || 0) * 3.6), alt = Math.max(0, Math.round(v.pos.y));
         const gun = A.gun || { name: '机炮', ammo: 0 }, bvr = A.bvr, wvr = A.wvr;
         const stab = Math.round(clamp(1 - (v.stabPenalty || 0), 0, 1) * 100);
-        const stTxt = st === 'ground' ? `停机坪/跑道 · W 油门滑跑(≥${Math.round(A.takeoff * 3.6)}km/h) 抬头拉起 · A/D 转向` :
-          st === 'landing' ? 'ILS 自动进近降落中 · 再按 F 取消' : st === 'rollout' ? '跑道减速滑行中…' :
-            `W/S 油门 · Shift 加力 · A/D 急转 · 右键锁定 · V/B 目标 · E 超远程弹 · G 自动武器 · H 自动防御 · C 干扰 · Z 僚机ROE · T 视野 · M 战术地图 · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
+        const stTxt = st === 'ground' ? `起飞位/跑道 · W 油门滑跑(≥${Math.round(A.takeoff * 3.6)}km/h 自动抬轮) · A/D 转向 · B 牵引回起飞位` :
+          st === 'landing' ? 'ILS 自动进近降落中 · 再按 F 取消' : st === 'rollout' ? '跑道减速滑行 → 南端调头整备中…' :
+            `W/S 油门 · Shift 加力 · A/D 急转 · 右键锁定 · V/B 目标 · E 超远程弹 · X 蜂群齐射 · G 自动武器 · H 自动防御 · C 干扰 · Z 僚机ROE · T 视野 · M 战术地图 · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
         const abP = Math.round((v.abFuel == null ? 1 : v.abFuel) * 100);
         txt = `<b>${A.name}</b> <span style="color:#9fb2b8;font-size:11px">${A.tag}</span> · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · <b>${kmh}km/h</b> · ${alt}m · 油门 ${Math.round((v.throttle || 0) * 100)}% · 加力 <b style="color:${abP < 25 ? '#ff8a76' : '#63e5ea'}">${abP}%</b><br>` +
           `${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${bvr.name} <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · ${wvr.name} <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + (v.wvrCd || 0).toFixed(1) + 's)' : ''}</b> · ${A.heavy ? `${A.heavy.name} <b style="color:${(v.heavyCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.heavyAmmo}${(v.heavyCd || 0) > 0 ? ' (' + (v.heavyCd || 0).toFixed(1) + 's)' : ''}</b> · ` : ''}<b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b> · <b style="color:${v.autoWeapon ? '#63ff9a' : '#9fb2b8'}">[G] 自动武器 ${v.autoWeapon ? 'ON' : 'OFF'}</b> · <b style="color:${v.autoDef ? '#63ff9a' : '#9fb2b8'}">[H] 自动防御 ${v.autoDef ? 'ON' : 'OFF'}</b> · 视野 ${['标准', '望远', '广角'][v.camZoom || 0]}${v.lockTargetName ? ` · <b style="color:${v.awLockHold ? '#63ff9a' : '#f0ad2f'}">${v.awLockHold ? '锁定 ' + Math.round(clamp((v.awLockT || 0) / (v.awLockDur || 0.6), 0, 1) * 100) + '% ' : '瞄准 '}${v.lockTargetName}</b>` : ''}<br><span style="color:#9fb2b8;font-size:11px">${stTxt} · F ${st === 'air' ? '降落引导' : st === 'landing' ? '取消降落' : '离机'}</span>`;
@@ -19118,7 +19170,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function mTip(m) { return isEn() ? m.enTip : m.tip; }
 
   // --------------------------------------------------------------------------
-  // v0.21 — ENDURING AIR CAMPAIGN (AIR SUPREMACY 4.0)
+  // v0.21 — ENDURING AIR CAMPAIGN (AIR SUPREMACY 4.2)
   // The old 6-wave chain stays as the tutorial/story mission set. The
   // campaign is an endless, persistent theater: each sortie auto-generates
   // 3-5 phases from live theater state, rotates environments, advances the
@@ -19310,10 +19362,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // AEGIS base
       const [bx, by] = P(-26, -46); c.strokeStyle = '#63e5ea'; c.lineWidth = 2.4; c.strokeRect(bx - 10, by - 10, 20, 20); c.fillStyle = 'rgba(99,229,234,.18)'; c.fillRect(bx - 10, by - 10, 20, 20);
       c.fillStyle = '#63e5ea'; c.font = '700 14px "DejaVu Sans Mono",monospace'; c.textAlign = 'center'; c.fillText(`AEGIS-7 ${Math.round(aw.baseHp)}%`, bx, by + 28);
-      // VIP
-      if (aw.vip && aw.vip.alive) {
-        const [vx, vy] = P(aw.vip.pos.x, aw.vip.pos.z); c.fillStyle = '#63e5ea'; c.beginPath(); c.moveTo(vx, vy - 11); c.lineTo(vx + 10, vy + 8); c.lineTo(vx - 10, vy + 8); c.closePath(); c.fill();
-        c.font = '600 13px "DejaVu Sans Mono",monospace'; c.fillText('KJ-500', vx, vy - 15);
+      // friendly AWACS: VIP (escort) and/or persistent support
+      for (const vp of [aw.vip, (aw.awacs && aw.awacs !== aw.vip ? aw.awacs : null)]) {
+        if (!vp || !vp.alive) continue;
+        const [vx, vy] = P(vp.pos.x, vp.pos.z); c.fillStyle = '#63e5ea'; c.beginPath(); c.moveTo(vx, vy - 11); c.lineTo(vx + 10, vy + 8); c.lineTo(vx - 10, vy + 8); c.closePath(); c.fill();
+        c.font = '600 13px "DejaVu Sans Mono",monospace'; c.fillText(`${vp.short || 'KJ-500'}${vp === aw.vip ? ' VIP' : ' AWACS'}`, vx, vy - 15);
       }
       // enemy contacts
       c.textAlign = 'center';
@@ -19326,6 +19379,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else { c.beginPath(); c.arc(ex, ey, a.isDrone ? 3.8 : 5.5, 0, Math.PI * 2); c.fill(); }
         if (a.isStrike && !a.strikeDone) { c.fillStyle = '#ffd45e'; c.fillRect(ex - 2.5, ey - 13, 5, 5); }
         if (v.awManualTarget === e) { c.strokeStyle = '#eaf6f8'; c.lineWidth = 1.6; c.strokeRect(ex - 12, ey - 12, 24, 24); }
+        if (e === aw.awacsMark) { c.strokeStyle = '#63e5ea'; c.lineWidth = 1.6; c.beginPath(); c.arc(ex, ey, 16, 0, Math.PI * 2); c.stroke(); }
         c.fillStyle = 'rgba(234,246,248,.85)'; c.font = '600 12px "DejaVu Sans Mono",monospace';
         const rl = a.role === 'drone' ? 'UAV' : a.boss ? 'BOSS' : a.isAwacs ? 'AWACS' : a.isStrike ? 'STRIKE' : a.isHunter ? 'HUNTER' : a.ace ? 'ACE' : '';
         c.fillText(`${a.short} ${rl} ${Math.round(e.pos.y)}m`, ex, ey - 15);
@@ -19333,14 +19387,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // incoming missiles
       for (const r of (G.rockets || [])) if (r.owner === 'enemy' && r.homing && r.life > 0) { const [rx, ry] = P(r.pos.x, r.pos.z); c.fillStyle = '#ff2f26'; c.beginPath(); c.arc(rx, ry, 3, 0, Math.PI * 2); c.fill(); }
       // wingmen
-      for (const w of (aw.wingmen || [])) if (w.alive) { const [wx, wy] = P(w.pos.x, w.pos.z); c.fillStyle = '#63ff9a'; c.beginPath(); c.moveTo(wx, wy - 8); c.lineTo(wx + 7, wy + 6); c.lineTo(wx - 7, wy + 6); c.closePath(); c.fill(); c.font = '600 12px "DejaVu Sans Mono",monospace'; c.fillText(`W${w.slot + 1}`, wx, wy + 20); }
+      for (const w of (aw.wingmen || [])) if (w.alive && w.root && w.root.visible) { const [wx, wy] = P(w.pos.x, w.pos.z); c.fillStyle = '#63ff9a'; c.beginPath(); c.moveTo(wx, wy - 8); c.lineTo(wx + 7, wy + 6); c.lineTo(wx - 7, wy + 6); c.closePath(); c.fill(); c.font = '600 12px "DejaVu Sans Mono",monospace'; c.fillText(`W${w.slot + 1}`, wx, wy + 20); }
+      // friendly escort fighters
+      for (const a of (aw.airAllies || [])) if (a.alive && a.root && a.root.visible) { const [ax, ay] = P(a.pos.x, a.pos.z); c.fillStyle = '#8fd8ff'; c.save(); c.translate(ax, ay); c.rotate(Math.PI / 4); c.fillRect(-5.5, -5.5, 11, 11); c.restore(); c.font = '600 12px "DejaVu Sans Mono",monospace'; c.fillText(`A${a.slot + 1}`, ax, ay + 20); }
       // player + target line
       const tgt = v.awLockTarget || v.awManualTarget; if (tgt && tgt.alive) { const [tx, ty] = P(tgt.pos.x, tgt.pos.z); c.strokeStyle = 'rgba(240,173,47,.8)'; c.lineWidth = 1.8; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(px0, py0); c.lineTo(tx, ty); c.stroke(); c.setLineDash([]); }
       c.save(); c.translate(px0, py0); c.rotate(Math.atan2(v.velX || 0, -(v.velZ || 0)));
       c.fillStyle = '#eaf6f8'; c.beginPath(); c.moveTo(0, -13); c.lineTo(9, 10); c.lineTo(0, 5); c.lineTo(-9, 10); c.closePath(); c.fill(); c.restore();
       // legend
       c.textAlign = 'left'; c.fillStyle = 'rgba(159,178,184,.8)'; c.font = '600 13px "DejaVu Sans Mono",monospace';
-      c.fillText('■ AEGIS-7  ● 敌机  ▲ 僚机/空警-500  ▲青=空警  ◇=F-47 FOCUS  ✦=STRIKE 红线=来袭导弹', 22, H - 22);
+      c.fillText('■ AEGIS-7  ● 敌机  ▲ 僚机  ◆ 友机  ▲青=预警机  ○青环=AWACS引导  ◇=F-47  ✦=STRIKE  红线=来袭导弹', 22, H - 22);
       const roe = ROE_DEFS[aw.roe || 0]; const m = aw.mission || MISSION_DEFS[aw.wave] || MISSION_DEFS[1];
       if (this.mapInfo) this.mapInfo.textContent = `WAVE ${aw.wave}/${aw.maxWaves || ARENA.maxWaves} · ${mTitle(m)} · ${tt(env.name, env.en)} · ${tt('僚机 ROE', 'WINGMAN ROE')}: ${tt(roe.name, roe.en)} · ${tt('敌机', 'BANDITS')} ${aw.contacts.filter(e => e.alive).length}`;
     },
@@ -19360,7 +19416,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (this.cardT > 0) { this.cardT -= dt; if (this.cardT <= 0) this.card.classList.remove('show'); }
       // v0.20 mode strip: auto-weapon / auto-defence / wingman ROE / FOV / map / environment
       { const roe = ROE_DEFS[aw.roe || 0], env = ENV_DEFS[aw.envWave] || ENV_DEFS[1];
-        const mStr = `<span class="${v.autoWeapon ? 'on' : ''}">[G] ${tt('自动武器', 'AUTO WPN')} ${v.autoWeapon ? 'ON' : 'OFF'}</span><span class="${v.autoDef ? 'on' : ''}">[H] ${tt('自动防御', 'AUTO DEF')} ${v.autoDef ? 'ON' : 'OFF'}</span><span>[Z] ${tt('僚机', 'WING')} ${tt(roe.name, roe.en)}</span><span>[T] ${tt('视野', 'FOV')} ${tt(['标准', '望远', '广角'][v.camZoom || 0], ['NORM', 'ZOOM', 'WIDE'][v.camZoom || 0])}</span><span>[M] ${tt('战术地图', 'MAP')}</span><span class="env">${tt(env.name, env.en)}${env.bvrMul < 1 ? ' · BVR -' + Math.round((1 - env.bvrMul) * 100) + '%' : ''}</span>`;
+        const swRd = (aw.wingStrikeCd || 0) > 0;
+        const mStr = `<span class="${v.autoWeapon ? 'on' : ''}">[G] ${tt('自动武器', 'AUTO WPN')} ${v.autoWeapon ? 'ON' : 'OFF'}</span><span class="${v.autoDef ? 'on' : ''}">[H] ${tt('自动防御', 'AUTO DEF')} ${v.autoDef ? 'ON' : 'OFF'}</span><span>[Z] ${tt('僚机', 'WING')} ${tt(roe.name, roe.en)}</span><span class="${swRd ? '' : 'on'}">[X] ${tt('蜂群齐射', 'SWARM SALVO')} ${swRd ? Math.ceil(aw.wingStrikeCd) + 's' : tt('就绪', 'READY')}</span><span>[T] ${tt('视野', 'FOV')} ${tt(['标准', '望远', '广角'][v.camZoom || 0], ['NORM', 'ZOOM', 'WIDE'][v.camZoom || 0])}</span><span>[M] ${tt('战术地图', 'MAP')}</span><span class="env">${tt(env.name, env.en)}${env.bvrMul < 1 ? ' · BVR -' + Math.round((1 - env.bvrMul) * 100) + '%' : ''}</span>`;
         if (mStr !== this._lastModes) { this._lastModes = mStr; this.modes.innerHTML = mStr; } }
       const cam = G.camera, W = window.innerWidth, H = window.innerHeight;
       const v3 = this._v3, v3b = this._v3b;
@@ -19386,7 +19443,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // ---- enemy markers ----
       const pAD = (BP.AirDims && v.aircraft) ? BP.AirDims.modsOf(v.aircraft) : null;
       const techHud = this.techMods ? this.techMods() : null;
-      const sensorCut = pAD ? pAD.markerRange * ((techHud && techHud.markerMul) || 1) : 9999;
+      const sensorCut = pAD ? pAD.markerRange * ((techHud && techHud.markerMul) || 1) * (aw.wingLinkSensorMul ? aw.wingLinkSensorMul() : 1) * (aw.awacsOnline() ? 1.25 : 1) : 9999;
       let nearestMissile = null, missileCount = 0;
       for (const e of (aw.contacts || [])) {
         if (!e.alive || !e._aw) continue;
@@ -19399,7 +19456,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const pr = project(ex, ey, ez);
         const pct = isLock ? clamp((v.awLockT || 0) / (v.awLockDur || 0.6), 0, 1) : 0;
         const locked = isLock && pct >= 1;
-        const cls = `enemy ${hidden ? 'ghost' : ''} ${locked ? 'locked' : isLock ? 'locking' : ''} ${e._aw.stealth && dist > 260 ? 'stealth' : ''} ${isSel ? 'selected' : ''}`;
+        const isAwMark = e === aw.awacsMark;
+        const cls = `enemy ${hidden ? 'ghost' : ''} ${locked ? 'locked' : isLock ? 'locking' : ''} ${e._aw.stealth && dist > 260 ? 'stealth' : ''} ${isSel ? 'selected' : ''} ${isAwMark ? 'guided' : ''}`;
         if (!pr.on) {
           const op = offPos(ex, ez);
           const dTxt = `${e._aw.short || '?'} ${Math.round(dist)}m`;
@@ -19411,7 +19469,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const lockTxt = isLock ? `<div class="aw-mk-lock">${locked ? (isEn() ? 'LOCKED · FIRE' : '锁定完成 · 发射') : (isEn() ? 'LOCKING ' : '锁定 ') + Math.round(pct * 100) + '%'}</div>` : '';
         const wvrTxt = v.awWvrTarget === e ? `<div class="aw-mk-wvr">Q ${esc(v.aircraft.wvr.name.split(' ')[0])}</div>` : '';
         const ring = isLock ? `<div class="ring" style="--deg:${(pct * 360).toFixed(0)}deg"></div>` : '';
-        html += mk(cls, pr.sx, pr.sy, `${ring}<div class="box"></div><div class="tag">${isSel ? '◎ ' : ''}${roleTag ? `<em>${roleTag}</em> ` : ''}${esc(e._aw.short || '')} · ${Math.round(dist)}m</div><div class="hp"><i style="width:${hpPct.toFixed(0)}%"></i></div>${lockTxt}${wvrTxt}`);
+        html += mk(cls, pr.sx, pr.sy, `${ring}<div class="box"></div><div class="tag">${isSel ? '◎ ' : ''}${isAwMark ? `<em>AWACS 引导</em> ` : ''}${roleTag ? `<em>${roleTag}</em> ` : ''}${esc(e._aw.short || '')} · ${Math.round(dist)}m</div><div class="hp"><i style="width:${hpPct.toFixed(0)}%"></i></div>${lockTxt}${wvrTxt}`);
         // damage numbers (throttled per enemy)
         if (e._awHpLast != null && e.hp < e._awHpLast - 0.5) { e._awPopAcc = (e._awPopAcc || 0) + (e._awHpLast - e.hp); e._awPopAt = G.runTime; }
         e._awHpLast = e.hp;
@@ -19420,24 +19478,35 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (this._popups.length > 18) this._popups.shift();
         }
       }
-      // ---- friendly VIP ----
-      if (aw.vip) {
-        const vp = aw.vip; const pr = project(vp.pos.x, vp.pos.y, vp.pos.z);
-        if (vp.alive) {
+      // ---- friendly AWACS: VIP (escort wave) and/or persistent datalink support ----
+      { const awacsList = [];
+        if (aw.vip && aw.vip.alive) awacsList.push({ vp: aw.vip, vip: true });
+        if (aw.awacs && aw.awacs.alive && aw.awacs !== aw.vip) awacsList.push({ vp: aw.awacs, vip: false });
+        for (const ent of awacsList) {
+          const vp = ent.vp, pr = project(vp.pos.x, vp.pos.y, vp.pos.z); const sNm = vp.short || '空警-500';
           if (pr.on) {
             const hpPct = clamp(vp.hp / vp.maxHp, 0, 1) * 100; const hot = G.runTime - (vp.hitT || -99) < 1.3;
-            html += mk('vip ' + (hot ? 'hot' : ''), pr.sx, pr.sy, `<div class="box"></div><div class="tag"><em>VIP</em> 空警-500 · ${Math.round(hpPct)}%</div><div class="hp vip"><i style="width:${hpPct.toFixed(0)}%"></i></div>`);
+            html += mk('vip ' + (hot ? 'hot' : ''), pr.sx, pr.sy, `<div class="box"></div><div class="tag"><em>${ent.vip ? 'VIP' : 'AWACS'}</em> ${esc(sNm)}${ent.vip ? '' : ' · 数据链'} · ${Math.round(hpPct)}%</div><div class="hp vip"><i style="width:${hpPct.toFixed(0)}%"></i></div>`);
           } else {
             const op = offPos(vp.pos.x, vp.pos.z);
-            html += `<div class="aw-mk off vip" style="left:${op.x.toFixed(1)}px;top:${op.y.toFixed(1)}px"><div class="arrow" style="transform:translate(-50%,-50%) rotate(${op.ang}rad)"></div><div class="offtag">空警-500 · ${Math.round(Math.hypot(vp.pos.x - v.pos.x, vp.pos.z - v.pos.z))}m</div></div>`;
+            html += `<div class="aw-mk off vip" style="left:${op.x.toFixed(1)}px;top:${op.y.toFixed(1)}px"><div class="arrow" style="transform:translate(-50%,-50%) rotate(${op.ang}rad)"></div><div class="offtag">${esc(sNm)} · ${Math.round(Math.hypot(vp.pos.x - v.pos.x, vp.pos.z - v.pos.z))}m</div></div>`;
           }
         }
       }
-      // ---- wingmen ----
+      // ---- wingmen (UCAV swarm) ----
       for (const w of (aw.wingmen || [])) {
         if (!w.alive || !w.root || !w.root.visible) continue;
         const pr = project(w.pos.x, w.pos.y, w.pos.z);
         if (pr.on) html += mk('wing' + (w.evadeT > 0 ? ' evading' : ''), pr.sx, pr.sy, `<div class="dot"></div><div class="tag">僚机 ${w.slot + 1}${w.evadeT > 0 ? ' · 规避' : ''} · 弹${w.ammo == null ? '∞' : w.ammo}</div>`);
+      }
+      // ---- friendly escort fighters (2-ship flight) ----
+      for (const a of (aw.airAllies || [])) {
+        if (!a.alive || !a.root || !a.root.visible) continue;
+        const pr = project(a.pos.x, a.pos.y, a.pos.z);
+        if (!pr.on) continue;
+        const hpA = clamp(a.hp / Math.max(1, a.maxHp), 0, 1) * 100;
+        const hotA = G.runTime - (a.hitT || -99) < 1.3;
+        html += mk('ally' + (a.evadeT > 0 ? ' evading' : '') + (hotA ? ' hot' : ''), pr.sx, pr.sy, `<div class="dot"></div><div class="tag">友机 ${esc(a.short)}${a.evadeT > 0 ? ' · 规避' : ''} · ${Math.round(hpA)}%</div><div class="hp ally"><i style="width:${hpA}%"></i></div>`);
       }
       // ---- incoming missiles ----
       for (const r of (G.rockets || [])) {
@@ -19475,7 +19544,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const S = 380, R = 150, cxr = 190, cyr = 190;
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S); c.save(); c.translate(cxr, cyr);
         const pADr = (BP.AirDims && v.aircraft) ? BP.AirDims.modsOf(v.aircraft) : null;
-        const range = (aw.vipLost ? 300 : 500) * (pADr ? pADr.radarMul : 1);
+        const range = (aw.vipLost ? 300 : 500) * (pADr ? pADr.radarMul : 1) * (aw.awacsOnline() ? 1.22 : 1);
         c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fillStyle = 'rgba(4,14,18,.78)'; c.fill(); c.strokeStyle = 'rgba(99,229,234,.65)'; c.lineWidth = 2.5; c.stroke();
         c.strokeStyle = 'rgba(99,229,234,.16)'; c.lineWidth = 1.5;
         for (const rr of [R / 3, R * 2 / 3]) { c.beginPath(); c.arc(0, 0, rr, 0, Math.PI * 2); c.stroke(); }
@@ -19505,16 +19574,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (awE.boss) { c.beginPath(); c.moveTo(b.px, b.py - 8); c.lineTo(b.px + 8, b.py); c.lineTo(b.px, b.py + 8); c.lineTo(b.px - 8, b.py); c.closePath(); c.fillStyle = 'rgba(255,155,94,.3)'; c.fill(); c.strokeStyle = col; c.stroke(); }
           if (awE.isStrike && !awE.strikeDone) { c.fillStyle = '#ffd45e'; c.fillRect(b.px - 2, b.py - 9, 4, 4); }
         }
-        // vip
-        if (aw.vip && aw.vip.alive) {
-          const dx = aw.vip.pos.x - v.pos.x, dz = aw.vip.pos.z - v.pos.z; const f = dx * pfx + dz * pfz, rt = dx * pfz - dz * pfx;
+        // friendly AWACS (VIP and/or support)
+        for (const vp of [aw.vip, (aw.awacs && aw.awacs !== aw.vip ? aw.awacs : null)]) {
+          if (!vp || !vp.alive) continue;
+          const dx = vp.pos.x - v.pos.x, dz = vp.pos.z - v.pos.z; const f = dx * pfx + dz * pfz, rt = dx * pfz - dz * pfx;
           let px = rt * sc, py = -f * sc; const rr = Math.hypot(px, py); if (rr > R - 6) { px *= (R - 6) / rr; py *= (R - 6) / rr; }
           c.fillStyle = '#63e5ea'; c.beginPath(); c.moveTo(px, py - 8); c.lineTo(px + 7, py + 6); c.lineTo(px - 7, py + 6); c.closePath(); c.fill();
         }
         // AEGIS-7 base marker
         { const dxB = -26 - v.pos.x, dzB = -46 - v.pos.z; const fB = dxB * pfx + dzB * pfz, rtB = dxB * pfz - dzB * pfx; let pxB = rtB * sc, pyB = -fB * sc; const rrB = Math.hypot(pxB, pyB); if (rrB > R - 6) { pxB *= (R - 6) / rrB; pyB *= (R - 6) / rrB; } c.strokeStyle = '#63e5ea'; c.lineWidth = 2.4; c.strokeRect(pxB - 6, pyB - 6, 12, 12); c.fillStyle = 'rgba(99,229,234,.22)'; c.fillRect(pxB - 6, pyB - 6, 12, 12); }
         // wingmen
-        for (const w of (aw.wingmen || [])) if (w.alive) blip(w.pos.x, w.pos.z, '#63ff9a', 3.2, false);
+        for (const w of (aw.wingmen || [])) if (w.alive && w.root && w.root.visible) blip(w.pos.x, w.pos.z, '#63ff9a', 3.2, false);
+        // friendly escort fighters (cyan-blue diamonds)
+        for (const a of (aw.airAllies || [])) if (a.alive && a.root && a.root.visible) {
+          const b = blip(a.pos.x, a.pos.z, '#8fd8ff', 3.8, false);
+          if (b) { c.strokeStyle = '#8fd8ff'; c.lineWidth = 2; c.save(); c.translate(b.px, b.py); c.rotate(Math.PI / 4); c.strokeRect(-4.5, -4.5, 9, 9); c.restore(); }
+        }
         // incoming missiles
         for (const r of (G.rockets || [])) if (r.owner === 'enemy' && r.homing && r.life > 0) {
           if (Math.hypot(r.pos.x - v.pos.x, r.pos.z - v.pos.z) > range * 1.3) continue;
@@ -19523,7 +19598,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // player
         c.fillStyle = '#eaf6f8'; c.beginPath(); c.moveTo(0, -9); c.lineTo(6.5, 7); c.lineTo(0, 3.5); c.lineTo(-6.5, 7); c.closePath(); c.fill();
         c.fillStyle = 'rgba(159,178,184,.85)'; c.font = '700 19px "DejaVu Sans Mono",monospace'; c.textAlign = 'center';
-        c.fillText(`R ${range}m`, 0, R - 12);
+        c.fillText(`R ${Math.round(range)}m`, 0, R - 12);
         c.restore();
       }
 
@@ -19535,7 +19610,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (nearestMissile) wr.push(`<span class="bad">⚠ 导弹来袭 ×${missileCount} · ${Math.round(nearestMissile.d)}m · ${nearestMissile.clock}点钟</span>`);
       if ((!aw.campaignMode && aw.wave === 1) || aw.baseHp < 100 || (aw.mission && aw.mission.mode === 'intercept')) wr.push(`<span class="${aw.baseHp < 100 ? 'bad' : 'ok'}">AEGIS 基地 ${Math.round(aw.baseHp)}%</span>`);
       { let near = 1e9; for (const e of aw.contacts) if (e.alive && e._aw && e._aw.isStrike && !e._aw.strikeDone) { near = Math.min(near, Math.hypot(e.pos.x + 26, e.pos.z + 46)); } if (near < 230) wr.push(`<span class="bad">突防机距跑道 ${Math.round(near)}m</span>`); }
-      if (aw.vip) wr.push(`<span class="${aw.vip.alive ? 'ok' : 'bad'}">友军空警-500 ${aw.vip.alive ? Math.round(aw.vip.hp / aw.vip.maxHp * 100) + '%' : '已损失'}</span>`);
+      if (aw.vip) wr.push(`<span class="${aw.vip.alive ? 'ok' : 'bad'}">VIP ${esc(aw.vip.short || '空警-500')} ${aw.vip.alive ? Math.round(aw.vip.hp / aw.vip.maxHp * 100) + '%' : '已损失'}</span>`);
+      if (aw.awacs) wr.push(`<span class="${aw.awacs.alive ? 'ok' : 'bad'}">${aw.awacs.alive ? `预警机 ${esc(aw.awacs.short)} 数据链 ONLINE · 锁定 -10%` : '预警机离线 · 雷达/锁定支援中断'}</span>`);
+      if (aw.airAllies && aw.airAllies.length) wr.push(`<span class="${aw.aliveAirAllies() ? 'wing' : 'bad'}">友机 ${aw.aliveAirAllies()}/${aw.airAllies.length} · 中距拦截</span>`);
+      if (aw.wingmen && aw.wingmen.length) wr.push(`<span class="${aw.wingStrikeCd > 0 ? '' : 'ok'}">[X] 蜂群齐射 ${aw.wingStrikeCd > 0 ? '冷却 ' + aw.wingStrikeCd.toFixed(1) + 's' : '就绪'} · 存活僚机锁定 -${Math.round((1 - aw.wingLinkLockMul()) * 100)}%</span>`);
       if (aw.datalinkUp) wr.push(`<span class="bad">敌 E-7A 数据链 ONLINE</span>`);
       if (aw.datalinkDownT > 0) wr.push(`<span class="ok">敌数据链瘫痪 ${aw.datalinkDownT.toFixed(1)}s</span>`);
       if (aw.lockDebuffT > 0) wr.push(`<span class="bad">雷达受扰 · 锁定 -50% ${aw.lockDebuffT.toFixed(1)}s</span>`);
@@ -19553,14 +19631,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // --------------------------------------------------------------------------
   const AirWar = {
     active: false, ending: false, time: 0, wave: 0, waveState: 'idle', waveT: 0, waveTotal: 0, waveKilled: 0,
-    kills: 0, score: 0, contacts: [], wingmen: [], ewT: 0, ewCd: 0, landedOnce: false, aircraftId: 'j20',
+    kills: 0, score: 0, contacts: [], wingmen: [], airAllies: [], awacs: null, awacsMark: null, awacsMarkT: 0, wingStrikeCd: 0, ewT: 0, ewCd: 0, landedOnce: false, aircraftId: 'j20',
     damageTaken: 0, _lastToastT: -99, _warnT: -99, _waveStartHp: 0,
     baseHp: 100, vip: null, vipLost: false, datalinkUp: false, datalinkDownT: 0, lockDebuffT: 0, _bossDown: false,
     mission: null, skyGroup: null, _baseDestroyedPending: false, _toneT: -99, _warnToneT: -99, _vipWarnT: -99, _datalinkMsgT: -99,
     roe: 0, envWave: 1, mapOpen: false, _lastWmToastT: -99, _lastWmState: {},
     resetRuntime() {
       this.active = false; this.ending = false; this.time = 0; this.wave = 0; this.waveState = 'idle'; this.waveT = 0; this.waveTotal = 0; this.waveKilled = 0;
-      this.kills = 0; this.score = 0; this.contacts = []; this.wingmen = []; this.ewT = 0; this.ewCd = 0; this.landedOnce = false; this.damageTaken = 0;
+      this.kills = 0; this.score = 0; this.contacts = []; this.wingmen = []; this.airAllies = []; this.awacs = null; this.awacsMark = null; this.awacsMarkT = 0; this.wingStrikeCd = 0; this.ewT = 0; this.ewCd = 0; this.landedOnce = false; this.damageTaken = 0;
       this.baseHp = 100; this.vip = null; this.vipLost = false; this.datalinkUp = false; this.datalinkDownT = 0; this.lockDebuffT = 0; this._bossDown = false;
       this.mission = null; this._baseDestroyedPending = false; this._toneT = -99; this._warnToneT = -99; this._vipWarnT = -99; this._datalinkMsgT = -99;
       this.roe = 0; this.envWave = 1; this.mapOpen = false; this._lastWmToastT = -99; this._lastWmState = {};
@@ -19623,6 +19701,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const base = (A.builtinWingmen || 0) + (this.hasWingmanLink() ? 2 : 0) + (this.isResearched('wing_swarm') ? 1 : 0);
       return Math.min(5, base);
     },
+    // v0.23 — SYSTEM-OF-SYSTEMS SUPPORT: friendly AWACS datalink, 2-ship friendly fighter escort, swarm salvo.
+    awacsOnline() { return !!(this.awacs && this.awacs.alive); },
+    aliveWingmen() { return (this.wingmen || []).filter(w => w.alive).length; },
+    aliveAirAllies() { return (this.airAllies || []).filter(a => a.alive).length; },
+    wingLinkLockMul() { return 1 - 0.03 * Math.min(4, this.aliveWingmen()); },
+    wingLinkSensorMul() { return 1 + 0.03 * Math.min(4, this.aliveWingmen()); },
+    awacsLockMul(tgt) { if (!this.awacsOnline()) return 1; return tgt && tgt === this.awacsMark ? 0.78 : 0.90; },
     // ---- R&D & hangar maintenance ----
     research(itemId) {
       const aw = this.ensureSave(); const item = RESEARCH.find(r => r.id === itemId);
@@ -19731,7 +19816,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       this.active = true; this.ending = false; this.aircraftId = aircraftId; this.waveState = 'ready'; this.waveT = 0; this.wave = 0;
       G.airWarActive = true; G.airWar = true; G.timeScale = 1; G.pausedFrom = null; G.runTime = 0;
       G.playerIsLeader = false;
-      G.result = null; G.mission = null; G.missionDef = this.campaignMode ? { id: 'airwar', num: 'AW', name: '制空权 4.0 · 持久制空战役', en: 'AIR SUPREMACY 4.0 · ENDURING AIR CAMPAIGN', openWorld: false } : { id: 'airwar', num: 'AW', name: '制空权 4.0 · 八维空战', en: 'AIR SUPREMACY 4.0', openWorld: false };
+      G.result = null; G.mission = null; G.missionDef = this.campaignMode ? { id: 'airwar', num: 'AW', name: '制空权 4.2 · 持久制空战役', en: 'AIR SUPREMACY 4.2 · ENDURING AIR CAMPAIGN', openWorld: false } : { id: 'airwar', num: 'AW', name: '制空权 4.2 · 八维空战', en: 'AIR SUPREMACY 4.2', openWorld: false };
       G.deployMission = 'airwar'; G.deployInsertion = 0;
       const V = BP.VehicleSys;
       const jet = V.addVehicle('jet', { x: BP.RUNWAY.x, z: BP.RUNWAY.zStart - 0.6, yaw: BP.RUNWAY.yaw, aircraft: aircraftId });
@@ -19755,7 +19840,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       try { V.enter(p, jet); } catch (e) { console.warn('enter jet failed', e); }
       const wc = this.wingmanCount(aircraftId);
       for (let i = 0; i < wc; i++) this.spawnWingman(i, wc, jet);
-      try { if (BP.Director) { BP.Director.stage = { title: '制空权 4.0 · 跑道滑跑起飞', type: 'airwar', detail: '' }; BP.Director.stageActive = false; BP.Director.prompt = ''; BP.Director.detail = ''; BP.Director.progress = 0; } } catch (e) { }
+      this.spawnSupportAWACS(jet);
+      this.spawnFighterFlight(jet);
+      try { if (BP.Director) { BP.Director.stage = { title: '制空权 4.2 · 跑道滑跑起飞', type: 'airwar', detail: '' }; BP.Director.stageActive = false; BP.Director.prompt = ''; BP.Director.detail = ''; BP.Director.progress = 0; } } catch (e) { }
       G.stats = G.stats || {};
       G.stats.airKills = G.stats.airKills || 0; G.stats._cicIntro = true;
       try { if (BP.startPlaying) BP.startPlaying(); } catch (e) { console.warn('startPlaying', e); }
@@ -19800,7 +19887,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const w of this.wingmen) { if (w.root && w.root.parent) w.root.parent.remove(w.root); }
       this.wingmen = [];
     },
-    clearVip() { if (this.vip) { if (this.vip.root && this.vip.root.parent) this.vip.root.parent.remove(this.vip.root); this.vip = null; } },
+    clearVip() { if (this.vip && this.vip !== this.awacs) { if (this.vip.root && this.vip.root.parent) this.vip.root.parent.remove(this.vip.root); } this.vip = null; },
+    clearAwacs() {
+      if (this.vip && this.vip !== this.awacs && this.vip.root && this.vip.root.parent) this.vip.root.parent.remove(this.vip.root);
+      if (this.awacs && this.awacs.root && this.awacs.root.parent) this.awacs.root.parent.remove(this.awacs.root);
+      this.awacs = null; this.vip = null;
+    },
     clearEnemies() {
       for (const e of (G.enemies || [])) { try { e.dispose && e.dispose(); } catch (er) { } if (e.group && e.group.parent) e.group.parent.remove(e.group); if (e.shadow && e.shadow.parent) e.shadow.parent.remove(e.shadow); }
       if (G.enemies) G.enemies.length = 0;
@@ -19809,23 +19901,200 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const g of (G.projectiles || [])) if (g.mesh && g.mesh.parent) g.mesh.parent.remove(g.mesh);
       if (G.projectiles) G.projectiles.length = 0;
       this.contacts = [];
+      // v0.23 — a new wave invalidates the previous AWACS fire-control track immediately
+      this.awacsMark = null; this.awacsMarkT = 0;
     },
-    spawnVip() {
+    spawnSupportAWACS(jet, fresh) {
+      if (this.awacs && this.awacs.alive && !fresh) return this.awacs;
+      this.clearAwacs();
       try {
-        const m = BP.AircraftModels.make('kj500'); if (!m) return;
+        const isWest = !!(jet && jet.aircraft && jet.aircraft.faction === 'west');
+        const modelId = isWest ? 'e7' : 'kj500';
+        const m = BP.AircraftModels.make(modelId); if (!m) return null;
         m.root.position.set(140, 195, -320); m.root.rotation.order = 'YXZ';
         if (G.world && G.world.scene) G.world.scene.add(m.root);
-        this.vip = { isAwVip: true, alive: true, hp: 5200, maxHp: 5200, pos: m.root.position, root: m.root, yaw: 0, ang: 0.4, hitT: -99, name: '空警-500 预警机' };
-      } catch (e) { }
+        const short = isWest ? 'E-7A' : '空警-500';
+        const aw = { isAwVip: true, alive: true, hp: 5200, maxHp: 5200, pos: m.root.position, root: m.root, yaw: 0, ang: 0.4, hitT: -99, name: `${short} 预警机`, short, modelId, support: true };
+        this.awacs = aw;
+        return aw;
+      } catch (e) { return null; }
+    },
+    spawnVip() {
+      if (this.awacs && this.awacs.alive) { this.vip = this.awacs; this.vipLost = false; return; }
+      const aw = this.spawnSupportAWACS(G.player && G.player.vehicleRef, true);
+      if (aw) { this.vip = aw; this.vipLost = false; }
     },
     updateVip(dt) {
-      const vp = this.vip; if (!vp || !vp.alive) return;
+      const vp = this.vip || this.awacs; if (!vp || !vp.alive) return;
       vp.ang += dt * 0.095; const cx = 140, cz = -320, rx = 160, rz = 120;
       const nx = cx + Math.cos(vp.ang) * rx, nz = cz + Math.sin(vp.ang) * rz;
       const dx = -Math.sin(vp.ang) * rx, dz = Math.cos(vp.ang) * rz;
       vp.yaw = angleLerp(vp.yaw || 0, Math.atan2(dx, dz), 1 - Math.exp(-2.2 * dt));
       vp.pos.set(nx, 195 + Math.sin(G.runTime * 0.3) * 4, nz);
       if (vp.root) { vp.root.position.copy(vp.pos); vp.root.rotation.set(0, vp.yaw, -0.2); }
+    },
+    updateSupportAWACS(dt) {
+      this.awacsMarkT = Math.max(0, (this.awacsMarkT || 0) - dt);
+      if (!this.awacsOnline()) { this.awacsMark = null; return; }
+      const cur = this.awacsMark;
+      if (!cur || !cur.alive || this.awacsMarkT <= 0) {
+        let best = null, bs = 1e9; const p = G.player; const v = p && p.vehicleRef;
+        const px = v ? v.pos.x : 0, pz = v ? v.pos.z : 0;
+        for (const e of this.contacts) {
+          if (!e.alive || !e._aw) continue;
+          const ae = e._aw; let sc = Math.hypot(e.pos.x - px, e.pos.z - pz);
+          if (ae.isAwacs) sc *= 0.45;
+          if (ae.isStrike && !ae.strikeDone) sc *= 0.40;
+          if (ae.isHunter && this.vip && this.vip.alive) sc *= 0.50;
+          if (ae.boss) sc *= 0.62;
+          if (ae.role === 'drone') sc *= 1.15;
+          if (sc < bs) { bs = sc; best = e; }
+        }
+        const changed = best !== cur; this.awacsMark = best; this.awacsMarkT = 11;
+        if (best && changed && this.waveState === 'active' && G.runTime - (this._awacsMsgT || -99) > 6.5) {
+          this._awacsMsgT = G.runTime;
+          BP.toast && BP.toast(`预警机 ${this.awacs.short} 数据链引导：高价值目标 ${best.displayName} · 火控级航迹已下发（对该目标锁定 -22%）`, 'info', 2500);
+          try { AudioSys.ui && AudioSys.ui(); } catch (er) { }
+        }
+      }
+    },
+    spawnFighterFlight(jet) {
+      const isWest = !!(jet && jet.aircraft && jet.aircraft.faction === 'west');
+      const ids = isWest ? ['f22', 'f35'] : ['j20', 'j35'];
+      const names = isWest ? ['F-22A', 'F-35A'] : ['歼-20', '歼-35'];
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i]; if (!BP.AIRCRAFT[id]) continue;
+        let m; try { m = BP.AircraftModels.make(id); } catch (e) { continue; }
+        const scene = G.world && G.world.scene; if (!scene) continue;
+        const side = i ? 1 : -1;
+        const fx = Math.sin(jet.yaw), fz = Math.cos(jet.yaw), rx = Math.cos(jet.yaw), rz = -Math.sin(jet.yaw);
+        m.root.position.set(jet.pos.x + fx * (-24) + rx * side * 34, jet.pos.y + 4.2, jet.pos.z + fz * (-24) + rz * side * 34);
+        scene.add(m.root);
+        const a = { isAirAlly: true, id: 'ally' + i, root: m.root, pos: m.root.position, yaw: jet.yaw, alive: true, hp: 2600, maxHp: 2600, cd: 2.4 + i * 1.7, side, slot: i, tgt: null, ammo: 10, ammoMax: 10, flares: 6, flareCd: 0, evadeT: 0, evadeDir: side, _vx: 0, _vy: 0, _vz: 0, modelId: id, short: names[i], name: `友军 ${names[i]} 护航机`, hitT: -99, _lastShot: -99, state: 'escort' };
+        this.airAllies.push(a);
+      }
+    },
+    clearAirAllies() { for (const a of (this.airAllies || [])) { if (a.root && a.root.parent) a.root.parent.remove(a.root); } this.airAllies = []; },
+    damageAirAlly(a, dmg) {
+      if (!a || !a.alive) return;
+      a.hp -= dmg; a.hitT = G.runTime;
+      if (a.hp <= 0) {
+        a.hp = 0; a.alive = false; if (a.root) a.root.visible = false;
+        try { FX.explosion({ x: a.pos.x, y: a.pos.y, z: a.pos.z }, 18); } catch (e) { }
+        BP.toast && BP.toast(`${a.name} 被击落！友军护航编队减员`, 'danger', 3000);
+        BP.radio && BP.radio('AEGIS-7 CIC', `${a.name} 信号消失，剩余友机继续掩护。`, 2600);
+      } else if (G.runTime - (a.lastWarnT || -99) > 4) {
+        a.lastWarnT = G.runTime;
+        BP.toast && BP.toast(`⚠ ${a.name} 遭导弹锁定 · 机体 ${Math.round(a.hp / a.maxHp * 100)}%`, 'warn', 1800);
+      }
+    },
+    updateFighterFlight(dt, jet) {
+      if (!this.airAllies || !this.airAllies.length) return;
+      const roe = ROE_DEFS[this.roe || 0].key;
+      const px = jet ? jet.pos.x : 0, py = jet ? jet.pos.y : 80, pz = jet ? jet.pos.z : 0;
+      const fx = Math.sin(jet ? jet.yaw : 0), fz = Math.cos(jet ? jet.yaw : 0), rx = Math.cos(jet ? jet.yaw : 0), rz = -Math.sin(jet ? jet.yaw : 0);
+      const onGround = !!(jet && (jet.airState === 'ground' || jet.airState === 'rollout' || jet.airState === 'landing'));
+      const focusTgt = (jet && ((jet.awLockTarget && jet.awLockTarget.alive && jet.awLockTarget) || (jet.awManualTarget && jet.awManualTarget.alive && jet.awManualTarget))) || null;
+      const parkedAl = !!(jet && jet.airState === 'ground');
+      for (const a of this.airAllies) {
+        if (!a.alive) { if (a.root && a.root.visible) a.root.visible = false; continue; }
+        a.cd -= dt; a.flareCd = Math.max(0, a.flareCd - dt); a.evadeT = Math.max(0, a.evadeT - dt);
+        // v0.23 — escorts also hold in the hangar while the lead jet is parked on the apron.
+        if (parkedAl) { if (a.root && a.root.visible) a.root.visible = false; if (a.ammo < (a.ammoMax || 10) && a.cd <= 0) { a.ammo = a.ammoMax || 10; a.cd = 2.4; } continue; }
+        if (a.root) a.root.visible = true;
+        if (a.flareCd <= 0) {
+          let inb = null;
+          for (const r of (G.rockets || [])) if (r.owner === 'enemy' && r.homing && r.target === a && r.life > 0) { const dd = Math.hypot(r.pos.x - a.pos.x, r.pos.y - a.pos.y, r.pos.z - a.pos.z); if (dd < 150 && (!inb || dd < inb.d)) inb = { d: dd, r }; }
+          if (inb) {
+            a.flareCd = 5.2; a.flares = Math.max(0, (a.flares || 0) - 1); a.evadeT = 1.2; a.evadeDir = Math.random() < 0.5 ? -1 : 1;
+            let broken = 0;
+            for (const r of (G.rockets || [])) if (r.owner === 'enemy' && r.homing && r.target === a && Math.hypot(r.pos.x - a.pos.x, r.pos.y - a.pos.y, r.pos.z - a.pos.z) < 130) { r.homing = false; r.lostLock = true; broken++; }
+            try { FX.flash({ x: a.pos.x, y: a.pos.y, z: a.pos.z }, 80, 0.18, 0xffd27a); } catch (e) { }
+            if (broken && G.runTime - (this._allyToastT || -99) > 5) { this._allyToastT = G.runTime; BP.toast && BP.toast(`${a.name} 释放干扰弹摆脱来袭导弹`, 'good', 1900); }
+          }
+        }
+        let target = null;
+        if (!onGround && this.contacts.length) {
+          let best = null, bs = 1e9;
+          for (const e of this.contacts) {
+            if (!e.alive || !e._aw) continue;
+            const d = Math.hypot(e.pos.x - a.pos.x, e.pos.y - a.pos.y, e.pos.z - a.pos.z);
+            if (d > 460 || d < 20) continue;
+            const ae = e._aw;
+            if (roe === 'focus' && e !== focusTgt) continue;
+            let sc = d;
+            if (e === focusTgt) sc *= 0.35;
+            if (e === this.awacsMark) sc *= 0.62;
+            if (e === a.tgt) sc *= 0.88;
+            if (ae.isStrike && !ae.strikeDone) sc *= 0.50;
+            if (ae.isHunter && this.vip && this.vip.alive) sc *= 0.55;
+            if (ae.isAwacs) sc *= 0.65;
+            if (ae.boss) sc *= 0.80;
+            if (e.hp / Math.max(1, e.maxHp) < 0.35) sc *= 0.72;
+            if (sc < bs) { bs = sc; best = e; }
+          }
+          target = best;
+          if (target && a.ammo > 0 && a.cd <= 0 && a.evadeT <= 0) {
+            a.ammo--; a.cd = rand(5.2, 6.8) * (roe === 'escort' ? 1.18 : 1);
+            const m = { x: a.pos.x, y: a.pos.y - 0.1, z: a.pos.z };
+            const d = Math.hypot(target.pos.x - m.x, target.pos.y - m.y, target.pos.z - m.z) || 1; const spd = 106, lead = d / spd * 0.5;
+            let mx = target.pos.x + (target._vx || 0) * lead - m.x, my = target.pos.y + 0.2 - m.y, mz = target.pos.z + (target._vz || 0) * lead - m.z; const ml = Math.hypot(mx, my, mz) || 1;
+            BP.Director.fireRocket(m, { x: mx / ml * spd, y: my / ml * spd, z: mz / ml * spd }, { kind: 'allyJet', owner: 'player', dmg: 128, radius: 4.6, pen: 0.6, gravity: 0.1, speed: spd, homing: true, target, turnRate: 3.0, life: 8.2, vehicleMul: 1, extraDmg: 48, weapon: { name: `${a.short} 友机 · 中距空空导弹`, pen: 0.6, antiAir: true } });
+            try { FX.flash(m, 46, 0.07, 0x9fdcff); } catch (e) { }
+            a._lastShot = G.runTime;
+          }
+        }
+        if ((!target || onGround) && a.ammo < a.ammoMax && a.cd <= 0) { a.ammo++; a.cd = 2.4; }
+        a.tgt = target;
+        const sl = a.side * 36, sf = -26;
+        let tx, ty, tz;
+        if (onGround) { tx = px + rx * sl * 0.8 + fx * (-34); tz = pz + rz * sl * 0.8 + fz * (-34); ty = 14 + a.slot * 3; }
+        else if (a.evadeT > 0) { tx = px + rx * (sl + a.evadeDir * 70) + fx * (-38); tz = pz + rz * (sl + a.evadeDir * 70) + fz * (-38); ty = py + 6 + a.slot * 4 + Math.sin(G.runTime * 5 + a.slot) * 10; }
+        else if ((roe === 'auto' || roe === 'hunt') && target) {
+          const push = roe === 'hunt' ? 40 : 20; const fwd = Math.atan2(target.pos.x - px, target.pos.z - pz); const tfx = Math.sin(fwd), tfz = Math.cos(fwd), trx = Math.cos(fwd), trz = -Math.sin(fwd);
+          tx = px + tfx * push + trx * sl; tz = pz + tfz * push + trz * sl; ty = py + 4.5 + clamp((target.pos.y - py) * 0.2, -10, 12);
+        } else { tx = px + rx * sl + fx * sf; tz = pz + rz * sl + fz * sf; ty = py + 4.2; }
+        const ox = a.pos.x, oz = a.pos.z;
+        a.pos.x = damp(a.pos.x, tx, 1.55, dt); a.pos.z = damp(a.pos.z, tz, 1.55, dt); a.pos.y = damp(a.pos.y, ty, 1.55, dt);
+        a._vx = (a.pos.x - ox) / Math.max(dt, 0.008); a._vz = (a.pos.z - oz) / Math.max(dt, 0.008);
+        const vx = tx - a.pos.x, vz = tz - a.pos.z; let wantYaw = (Math.abs(vx) + Math.abs(vz) > 1.5) ? Math.atan2(vx, vz) : (jet ? jet.yaw : 0);
+        if (target && !onGround && roe !== 'escort' && a.evadeT <= 0) { const tdx = target.pos.x - a.pos.x, tdz = target.pos.z - a.pos.z; if (Math.hypot(tdx, tdz) < 360) wantYaw = Math.atan2(tdx, tdz); }
+        a.yaw = angleLerp(a.yaw, wantYaw, 1 - Math.exp(-3.6 * dt));
+        if (a.root) { a.root.position.copy(a.pos); a.root.rotation.order = 'YXZ'; a.root.rotation.set(0, a.yaw, clamp(normAngle(wantYaw - a.yaw) * 1.4, -0.5, 0.5)); }
+      }
+    },
+    wingSwarmStrike(v) {
+      if (!this.active || !v) return false;
+      if ((this.wingStrikeCd || 0) > 0) { BP.toast && BP.toast(`蜂群协同指令冷却中 ${this.wingStrikeCd.toFixed(1)}s`, 'warn', 1300); return false; }
+      const alive = (this.wingmen || []).filter(w => w.alive);
+      if (!alive.length) { BP.toast && BP.toast('当前没有可用无人僚机 · 研发「忠诚僚机协同链路」并保持僚机存活', 'warn', 1800); return false; }
+      let tgt = null;
+      if (v.awLockTarget && v.awLockTarget.alive) tgt = v.awLockTarget;
+      else if (v.awManualTarget && v.awManualTarget.alive) tgt = v.awManualTarget;
+      else if (this.awacsMark && this.awacsMark.alive) tgt = this.awacsMark;
+      if (!tgt) { let bd = 1e9; for (const e of this.contacts) if (e.alive && e._aw) { const dd = Math.hypot(e.pos.x - v.pos.x, e.pos.y - v.pos.y, e.pos.z - v.pos.z); if (dd < 560 && dd < bd) { bd = dd; tgt = e; } } }
+      if (!tgt) { BP.toast && BP.toast('蜂群齐射未找到目标 · 先用 V/B 选定或靠近敌机', 'warn', 1600); return false; }
+      let fired = 0;
+      for (const w of alive) {
+        if ((w.ammo || 0) <= 0) continue;
+        w.ammo--; w.cd = Math.max(w.cd || 0, 2.2);
+        const m = { x: w.pos.x, y: w.pos.y - 0.1, z: w.pos.z };
+        const d = Math.hypot(tgt.pos.x - w.pos.x, tgt.pos.y - w.pos.y, tgt.pos.z - w.pos.z) || 1;
+        const spd = (w.mslSpd || 98) + 12, lead = d / spd * 0.55;
+        let mx = tgt.pos.x + (tgt._vx || 0) * lead - m.x, my = tgt.pos.y + 0.25 - m.y, mz = tgt.pos.z + (tgt._vz || 0) * lead - m.z; const ml = Math.hypot(mx, my, mz) || 1;
+        BP.Director.fireRocket(m, { x: mx / ml * spd, y: my / ml * spd, z: mz / ml * spd }, { kind: 'wingman', owner: 'player', dmg: 240 * (w._dmgMul || 1), radius: 5.2, pen: 0.64, gravity: 0.08, speed: spd, homing: true, target: tgt, turnRate: 3.4, life: 8.5, vehicleMul: 1, extraDmg: 90 * (w._dmgMul || 1), weapon: { name: `${w.short || '僚机'} 蜂群协同齐射`, pen: 0.64, antiAir: true } });
+        try { FX.flash(m, 50, 0.07, 0xffe08a); } catch (er) { }
+        fired++;
+      }
+      if (!fired) { BP.toast && BP.toast('蜂群齐射无法执行 · 僚机弹药耗尽，脱离交战可自动补弹', 'warn', 2000); return false; }
+      this.wingStrikeCd = 18;
+      if (tgt._aw) { tgt._aw.missileCd = Math.max(tgt._aw.missileCd || 0, 2.8); tgt._aw.gunCd = Math.max(tgt._aw.gunCd || 0, 3.0); }
+      tgt._awSwarmT = G.runTime + 5;
+      try { FX.flash({ x: v.pos.x, y: v.pos.y, z: v.pos.z }, 120, 0.2, 0xffd45e); } catch (er) { }
+      BP.toast && BP.toast(`[X] 蜂群协同齐射 · ${fired} 架僚机集火 ${tgt.displayName} · 电子压制 3s · 冷却 18s`, 'good', 2800);
+      BP.radio && BP.radio('WINGMAN DATALINK', `${fired} 架忠诚僚机收到协同齐射指令，数据链校准完毕，导弹离架！`, 2600);
+      if (G.stats) G.stats.swarmStrikes = (G.stats.swarmStrikes || 0) + 1;
+      return true;
     },
     damageWingman(w, dmg) {
       if (!w || !w.alive) return;
@@ -19843,11 +20112,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         vp.hp = 0; vp.alive = false; if (vp.root) vp.root.visible = false;
         try { FX.explosion({ x: vp.pos.x, y: vp.pos.y, z: vp.pos.z }, 26); } catch (e) { }
         this.vipLost = true; this.score = Math.max(0, this.score - 1000);
-        BP.toast && BP.toast('空警-500 被击落！护航失败 · 空情雷达范围下降 · 得分 -1000', 'danger', 3800);
-        BP.radio && BP.radio('AEGIS-7 CIC', '空警-500 信号消失……我方空情支援中断，雷达探测范围缩减至 300m。继续完成任务！', 3800);
+        const vShort = vp.short || '空警-500';
+        BP.toast && BP.toast(`${vShort} 被击落！护航失败 · 空情雷达与数据链支援中断 · 得分 -1000`, 'danger', 3800);
+        BP.radio && BP.radio('AEGIS-7 CIC', `${vShort} 信号消失……我方空情支援中断，雷达探测范围缩减至 300m，目标锁定变慢。继续完成任务！`, 3800);
       } else if (G.runTime - (vp.lastWarnT || -99) > 3.2) {
         vp.lastWarnT = G.runTime;
-        BP.toast && BP.toast(`⚠ 空警-500 遭导弹攻击！机体 ${Math.round(vp.hp / vp.maxHp * 100)}%`, 'danger', 2200);
+        BP.toast && BP.toast(`⚠ ${vp.short || '空警-500'} 遭导弹攻击！机体 ${Math.round(vp.hp / vp.maxHp * 100)}%`, 'danger', 2200);
       }
     },
     spawnWave(n) {
@@ -19883,7 +20153,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (e) this.waveTotal++;
       }
       if (m.mode === 'escort' && !this.vip) this.spawnVip();
-      try { const D = BP.Director; if (D) { D.stage = { title: `制空权 4.0 · 第 ${n}/${this.maxWaves} 波 · ${mTitle(m)}`, type: 'airwar' }; D.stageActive = false; D.progress = 0; D.prompt = ''; D.detail = ''; } } catch (er) { }
+      try { const D = BP.Director; if (D) { D.stage = { title: `制空权 4.2 · 第 ${n}/${this.maxWaves} 波 · ${mTitle(m)}`, type: 'airwar' }; D.stageActive = false; D.progress = 0; D.prompt = ''; D.detail = ''; } } catch (er) { }
       AirHud.cardFor(n, m, this.maxWaves);
       BP.toast && BP.toast(`第 ${n}/${this.maxWaves} 波 · ${mTitle(m)} · ${this.currentEnv().name}`, 'danger', 3200);
       BP.radio && BP.radio('AEGIS-7 CIC', `${this.currentEnv().name}。${mBrief(m)}`, 5200);
@@ -20085,7 +20355,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           let mx = vp.pos.x - m.x, my = vp.pos.y - m.y, mz = vp.pos.z - m.z; const ml = Math.hypot(mx, my, mz) || 1; const mspd = 66;
           BP.Director.fireRocket(m, { x: mx / ml * mspd, y: my / ml * mspd, z: mz / ml * mspd }, { kind: 'jet', owner: 'enemy', dmg: 560 * (0.82 + 0.05 * this.wave), radius: 4.4, pen: 0.5, gravity: 0.15, speed: mspd, homing: true, target: vp, turnRate: 0.86 * (jammed ? 0.3 : 1), life: 13, fuse: 13, vehicleMul: 1, weapon: { name: AC.short + ' 反预警机导弹', pen: 0.5, antiAir: true } });
           try { FX.flash(m, 50, 0.08, 0xffa25c); } catch (er) { }
-          if (G.runTime - this._vipWarnT > 4.2) { this._vipWarnT = G.runTime; BP.toast && BP.toast(`⚠ ${e.displayName} 向空警-500 发射导弹！优先击落猎手！`, 'danger', 2400); }
+          if (G.runTime - this._vipWarnT > 4.2) { this._vipWarnT = G.runTime; BP.toast && BP.toast(`⚠ ${e.displayName} 向 ${this.vip.short || '空警-500'} 发射导弹！优先击落猎手！`, 'danger', 2400); }
         }
         return;
       }
@@ -20115,21 +20385,35 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
       }
-      // --- enemy missile vs player ---
+      // --- enemy missile vs player / friendly escort fighters ---
       aw.missileAmmo = aw.missileAmmo == null ? 14 : aw.missileAmmo;
       const mRange = (dl ? 385 : 345) * (pAD ? pAD.enemyMissileRange : 1) * (this.techMods().enemyRangeMul || 1);
       if (dist < mRange && aw.missileCd <= 0 && e.reaction <= 0 && aw.missileAmmo > 0) {
         aw.missileCd = rand(5.4, 8.2) * (AC.id === 'mq28' ? 1.55 : 1) * (jammed ? 2.6 : 1) * (dl ? 0.8 : 1) * (bossRage ? 0.85 : 1) * (aw.ace ? 1.12 : 1);
         aw.missileAmmo--;
+        // v0.23 — friendly escort fighters are real participants: every 2nd (escort/ace/boss) or 3rd shot targets a nearby alive ally fighter.
+        let tgtEnt = hasJet ? v : null, tgtName = '你', txp = px, typ = py, tzp = pz, tvx = hasJet ? (v.velX || v._vx || 0) : 0, tvy = hasJet ? (v.velY || v._vy || 0) : 0, tvz = hasJet ? (v.velZ || v._vz || 0) : 0;
+        if (hasJet && this.airAllies && this.airAllies.length) {
+          let bestA = null, bdA = 1e9;
+          for (const a of this.airAllies) if (a.alive) { const ad = Math.hypot(a.pos.x - e.pos.x, a.pos.y - e.pos.y, a.pos.z - e.pos.z); if (ad < bdA) { bdA = ad; bestA = a; } }
+          const every = (aw.role === 'escort' || aw.role === 'ace' || aw.ace || aw.boss) ? 2 : 3;
+          const shotN = (aw._shotN = (aw._shotN || 0) + 1);
+          if (bestA && bdA < mRange + 35 && shotN % every === 0) { tgtEnt = bestA; tgtName = bestA.name; txp = bestA.pos.x; typ = bestA.pos.y; tzp = bestA.pos.z; tvx = bestA._vx || 0; tvy = 0; tvz = bestA._vz || 0; }
+        }
         const m = { x: e.pos.x + Math.sin(e.yaw) * 6 + Math.cos(e.yaw) * 2.1, y: e.pos.y - 0.2, z: e.pos.z + Math.cos(e.yaw) * 6 - Math.sin(e.yaw) * 2.1 };
-        const lead = dist / 68 * 0.42;
-        let pxp = px + (v.velX || v._vx || 0) * lead, pyp = py + (v.velY || v._vy || 0) * lead, pzp = pz + (v.velZ || v._vz || 0) * lead;
+        const tdist = Math.hypot(txp - e.pos.x, typ - e.pos.y, tzp - e.pos.z) || dist;
+        const mspd = AC.gen >= 7 ? 84 : AC.id === 'f47' ? 78 : 66;
+        const lead = tdist / mspd * 0.42;
+        let pxp = txp + tvx * lead, pyp = typ + tvy * lead, pzp = tzp + tvz * lead;
         if (jammed) { pxp += rand(-18, 18); pyp += rand(-8, 8); pzp += rand(-18, 18); } else if (!dl) { pxp += rand(-4, 4); pzp += rand(-4, 4); }
         let mx = pxp - m.x, my = pyp - m.y, mz = pzp - m.z; const ml = Math.hypot(mx, my, mz) || 1; mx /= ml; my /= ml; mz /= ml;
-        const mspd = AC.gen >= 7 ? 84 : AC.id === 'f47' ? 78 : 66;
-        BP.Director.fireRocket(m, { x: mx * mspd, y: my * mspd, z: mz * mspd }, { kind: 'jet', owner: 'enemy', dmg: (AC.gen >= 7 ? 1120 : AC.id === 'f47' ? 1100 : AC.id === 'mq28' ? 450 : 820) * (0.78 + 0.05 * this.wave), radius: 4.0, pen: 0.5, gravity: 0.2, speed: mspd, homing: true, target: hasJet ? v : null, turnRate: (AC.gen >= 7 ? 1.02 : AC.id === 'f47' ? 0.98 : AC.id === 'f22' ? 0.86 : 0.72) * (dl ? 1.14 : 1) * (bossRage ? 1.07 : 1) * (jammed ? 0.28 : 1) * (pAD ? pAD.enemyMissileTurn : 1) * (this.techMods().enemyTurnMul || 1), life: 14, fuse: 14, vehicleMul: 1, weapon: { name: AC.short + ' 空空导弹', pen: 0.5, antiAir: true } });
+        BP.Director.fireRocket(m, { x: mx * mspd, y: my * mspd, z: mz * mspd }, { kind: 'jet', owner: 'enemy', dmg: (AC.gen >= 7 ? 1120 : AC.id === 'f47' ? 1100 : AC.id === 'mq28' ? 450 : 820) * (0.78 + 0.05 * this.wave), radius: 4.0, pen: 0.5, gravity: 0.2, speed: mspd, homing: true, target: tgtEnt, turnRate: (AC.gen >= 7 ? 1.02 : AC.id === 'f47' ? 0.98 : AC.id === 'f22' ? 0.86 : 0.72) * (dl ? 1.14 : 1) * (bossRage ? 1.07 : 1) * (jammed ? 0.28 : 1) * (pAD ? pAD.enemyMissileTurn : 1) * (this.techMods().enemyTurnMul || 1), life: 14, fuse: 14, vehicleMul: 1, weapon: { name: AC.short + ' 空空导弹', pen: 0.5, antiAir: true } });
         try { FX.flash(m, 55, 0.08, 0xffa25c); const sp = AudioSys.spatial(e.pos); AudioSys.enemyShot && AudioSys.enemyShot('jet', sp.pan, sp.dist); } catch (er) { }
-        if (G.runTime - this._warnT > 3.4) { this._warnT = G.runTime; BP.toast && BP.toast(`${e.displayName} 发射空空导弹！按 C 放干扰弹并大过载规避${jammed ? '（卫星电子战已削弱其制导）' : dl ? '（敌数据链引导 · 更精准）' : ''}`, 'danger', 2300); }
+        if (G.runTime - this._warnT > 3.4) {
+          this._warnT = G.runTime;
+          if (tgtEnt !== v) BP.toast && BP.toast(`⚠ ${e.displayName} 向 ${tgtName} 发射导弹！按 X 蜂群齐射或 C 干扰弹协助拦截`, 'warn', 2200);
+          else BP.toast && BP.toast(`${e.displayName} 发射空空导弹！按 C 放干扰弹并大过载规避${jammed ? '（卫星电子战已削弱其制导）' : dl ? '（敌数据链引导 · 更精准）' : ''}`, 'danger', 2300);
+        }
       }
       // --- enemy cannon (effective envelope extended to 210m so the 118m stand-off does not disable guns) ---
       if (dist < 210 && aw.gunCd <= 0 && e.reaction <= 0 && !jammed) {
@@ -20155,8 +20439,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       v.flares = A.flares; v.flareCd = 0; v.recoilP = 0; v.recoilY = 0; v.stabPenalty = 0; v.abFuel = 1;
       v.heavyAmmo = A.heavy ? A.heavy.count + this.techMods().heavyAmmoBonus : 0; v.heavyCd = 0;
       this.landedOnce = true;
-      BP.toast && BP.toast(`AEGIS 机库快速整备完成 · 机体 +42% · 弹药/干扰弹/超远程弹/加力燃料已补满 · 按 W 可再次起飞`, 'good', 3600);
+      BP.toast && BP.toast(`AEGIS 机库整备完成 · 机体 +42% · 弹药/干扰弹/超远程弹/加力燃料已补满`, 'good', 3000);
       if (this.wingmen.length) for (const w of this.wingmen) { w.alive = true; w.hp = w.maxHp; w.ammo = w.ammoMax || 6; w.flares = 4; w.evadeT = 0; w.pos.set(v.pos.x + w.side * 14, v.pos.y + 4, v.pos.z - 8); if (w.root) w.root.visible = true; }
+      // v0.23 — ground crew also resets the friendly fighter flight and tops up the support AWACS if it survived.
+      if (this.airAllies.length) for (const a of this.airAllies) { a.alive = true; a.hp = a.maxHp; a.ammo = a.ammoMax || 10; a.flares = 6; a.evadeT = 0; a.cd = 2.4 + a.slot * 1.5; a.pos.set(v.pos.x + a.side * 34, v.pos.y + 4.2, v.pos.z - 26); if (a.root) a.root.visible = true; }
+      if (this.awacs && this.awacs.alive) this.awacs.hp = this.awacs.maxHp;
+      this.wingStrikeCd = 0;
       this.ewCd = Math.max(0, this.ewCd - 8);
     },
     updateWingmen(dt, jet) {
@@ -20165,13 +20453,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const px = jet ? jet.pos.x : (G.player ? G.player.pos.x : 0), py = jet ? jet.pos.y : 60, pz = jet ? jet.pos.z : -30;
       const fx = Math.sin(jet ? jet.yaw : 0), fz = Math.cos(jet ? jet.yaw : 0), rx = Math.cos(jet ? jet.yaw : 0), rz = -Math.sin(jet ? jet.yaw : 0);
       const onGround = !!(jet && (jet.airState === 'ground' || jet.airState === 'rollout'));
+      const parked = !!(jet && jet.airState === 'ground');
       const focusTgt = (jet && ((jet.awLockTarget && jet.awLockTarget.alive && jet.awLockTarget) || (jet.awManualTarget && jet.awManualTarget.alive && jet.awManualTarget))) || null;
       const rangeW = 430;
       for (const w of this.wingmen) {
         if (!w.alive) { if (w.root && w.root.visible) w.root.visible = false; continue; }
-        w.root.visible = true;
         w.cd = (w.cd || 0) - dt; w.flareCd = Math.max(0, (w.flareCd || 0) - dt); w.evadeT = Math.max(0, (w.evadeT || 0) - dt);
         if (w.flares == null) w.flares = 4; if (w.ammo == null) { w.ammo = 6; w.ammoMax = 6; }
+        // v0.23 — while the player jet is parked/rearming at AEGIS, the UCAV swarm waits in the hangar bay (no clutter around the camera).
+        if (parked) { if (w.root && w.root.visible) w.root.visible = false; if (w.ammo < (w.ammoMax || 6) && w.cd <= 0) { w.ammo = w.ammoMax || 6; w.cd = 0; } continue; }
+        w.root.visible = true;
         // --- autonomous threat reaction: inbound missile targeting THIS wingman → evade + flare ---
         if (w.evadeT <= 0) for (const r of (G.rockets || [])) {
           if (r.owner === 'enemy' && r.homing && r.target === w && r.life > 0) {
@@ -20198,6 +20489,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             if (roeKey === 'escort') { if (!(dP < 175 || e === focusTgt || (ae.evadeT > 0 && dP < 260)) || d > 320) continue; }
             let sc = d;
             if (e === focusTgt) sc *= 0.30;
+            if (e === this.awacsMark) sc *= 0.72;
             if (roeKey === 'auto') {
               if (ae.isStrike && !ae.strikeDone) sc *= Math.hypot(e.pos.x + 26, e.pos.z + 46) < 210 ? 0.22 : 0.42;
               if (ae.isHunter && this.vip && this.vip.alive) sc *= 0.42;
@@ -20260,13 +20552,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const envC = this.currentEnv(), roeC = ROE_DEFS[this.roe || 0];
       const cpC = this.campaignMode ? this.campaignState() : null;
       const campTxt = cpC ? ` · 持久战役 第 ${cpC.day} 作战日 / 制空权 ${cpC.control}% / 威胁 ${campaignThreatOf(cpC)}` : '';
-      let extra = `<span style="color:#f0ad2f">制空权 4.0${campTxt}</span> · ${wTxt} · ${tt(envC.name, envC.en)}${envC.bvrMul < 1 ? ' (BVR -' + Math.round((1 - envC.bvrMul) * 100) + '%)' : ''} · 僚机 <b style="color:#63ff9a">${tt(roeC.name, roeC.en)}</b> [Z] · 自动武器 <b style="color:${v.autoWeapon ? '#63ff9a' : '#9fb2b8'}">${v.autoWeapon ? 'ON' : 'OFF'}</b>[G] · 自动防御 <b style="color:${v.autoDef ? '#63ff9a' : '#9fb2b8'}">${v.autoDef ? 'ON' : 'OFF'}</b>[H] · 加力燃料 <b style="color:${(v.abFuel ?? 1) < 0.25 ? '#ff8a76' : '#63e5ea'}">${Math.round((v.abFuel ?? 1) * 100)}%</b>`;
+      let extra = `<span style="color:#f0ad2f">制空权 4.2${campTxt}</span> · ${wTxt} · ${tt(envC.name, envC.en)}${envC.bvrMul < 1 ? ' (BVR -' + Math.round((1 - envC.bvrMul) * 100) + '%)' : ''} · 僚机 <b style="color:#63ff9a">${tt(roeC.name, roeC.en)}</b> [Z] · 自动武器 <b style="color:${v.autoWeapon ? '#63ff9a' : '#9fb2b8'}">${v.autoWeapon ? 'ON' : 'OFF'}</b>[G] · 自动防御 <b style="color:${v.autoDef ? '#63ff9a' : '#9fb2b8'}">${v.autoDef ? 'ON' : 'OFF'}</b>[H] · 加力燃料 <b style="color:${(v.abFuel ?? 1) < 0.25 ? '#ff8a76' : '#63e5ea'}">${Math.round((v.abFuel ?? 1) * 100)}%</b>`;
       if ((!this.campaignMode && this.wave === 1) || this.baseHp < 100 || (this.mission && this.mission.mode === 'intercept')) extra += ` · 基地完整度 <b style="color:${this.baseHp < 100 ? '#ff8a76' : '#63ff9a'}">${Math.round(this.baseHp)}%</b>`;
-      if (this.vip) extra += ` · 空警-500 <b style="color:${this.vip.alive ? '#63e5ea' : '#ff8a76'}">${this.vip.alive ? Math.round(this.vip.hp / this.vip.maxHp * 100) + '%' : '已损失'}</b>`;
+      if (this.vip) extra += ` · VIP ${esc(this.vip.short || '空警-500')} <b style="color:${this.vip.alive ? '#63e5ea' : '#ff8a76'}">${this.vip.alive ? Math.round(this.vip.hp / this.vip.maxHp * 100) + '%' : '已损失'}</b>`;
       if (this.datalinkUp) extra += ' · <b style="color:#ff8a76">敌数据链 ONLINE</b>';
       if (this.datalinkDownT > 0) extra += ` · <b style="color:#63ff9a">敌数据链瘫痪 ${this.datalinkDownT.toFixed(1)}s</b>`;
       if (this.hasSatEW()) extra += ` · 卫星电子战 [R] <b style="color:${this.ewT > 0 ? '#63ff9a' : this.ewCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${this.ewT > 0 ? '压制中 ' + this.ewT.toFixed(1) + 's' : this.ewCd > 0 ? '冷却 ' + this.ewCd.toFixed(1) + 's' : '就绪'}</b>`;
-      return `<span style="font-size:11px">${extra}</span>`;
+      let sup = '';
+      if (this.awacs) sup += `预警机 ${esc(this.awacs.short)} <b style="color:${this.awacs.alive ? '#63e5ea' : '#ff8a76'}">${this.awacs.alive ? '数据链 ON · 锁定×' + this.awacsLockMul(null).toFixed(2) + ' / 引导×0.78' : '离线 · 雷达/锁定支援中断'}</b>`;
+      if (this.airAllies && this.airAllies.length) sup += ` · 友机 <b style="color:${this.aliveAirAllies() ? '#8fd8ff' : '#ff8a76'}">${this.aliveAirAllies()}/${this.airAllies.length}</b> 中距拦截`;
+      if (this.wingmen && this.wingmen.length) sup += ` · 蜂群锁定 <b style="color:#63ff9a">×${this.wingLinkLockMul().toFixed(2)}</b> · [X]齐射 <b style="color:${this.wingStrikeCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${this.wingStrikeCd > 0 ? '冷却 ' + this.wingStrikeCd.toFixed(1) + 's' : '就绪'}</b>`;
+      return `<span style="font-size:11px">${extra}</span>${sup ? '<br><span style="font-size:11px">' + sup + '</span>' : ''}`;
     },
     update(dt) {
       if (!this.active || this.ending) return;
@@ -20275,6 +20571,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (v && v.type === 'jet' && v.awManualTarget && !v.awManualTarget.alive) v.awManualTarget = null;
       this.time += dt;
       this.ewCd = Math.max(0, this.ewCd - dt); this.ewT = Math.max(0, this.ewT - dt);
+      this.wingStrikeCd = Math.max(0, (this.wingStrikeCd || 0) - dt);
       this.lockDebuffT = Math.max(0, this.lockDebuffT - dt); this.datalinkDownT = Math.max(0, this.datalinkDownT - dt);
       // satellite EW (R)
       if (this.hasSatEW() && BP.Input && BP.Input.justKeys && BP.Input.justKeys.has('KeyR') && v && v.type === 'jet') {
@@ -20316,7 +20613,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
       this.updateVip(dt);
+      this.updateSupportAWACS(dt);
       this.updateWingmen(dt, jet);
+      this.updateFighterFlight(dt, jet);
       // contacts: phase triggers, kills, AWACS
       let aliveCount = 0, aliveAwacs = false, bossAlive = false;
       for (const e of this.contacts) {
@@ -20404,11 +20703,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       try {
         const D = BP.Director; const m = this.mission || MISSION_DEFS[this.wave] || MISSION_DEFS[1];
         if (D) {
-          if (this.waveState === 'ready') { D.stage.title = '制空权 4.0 · 跑道滑跑起飞'; D.detail = `W 加满油门，达到 ${Math.round((jet ? jet.aircraft.takeoff : 30) * 3.6)} km/h 后抬头离地；起飞后进入第 1 波「${mTitle(m)}」`; D.prompt = 'AEGIS-7 跑道 · 滑跑中'; D.progress = clamp((jet ? (jet.speedCur || 0) / (jet.aircraft.takeoff || 30) : 0), 0, 1); }
+          if (this.waveState === 'ready') { D.stage.title = '制空权 4.2 · 跑道滑跑起飞'; D.detail = `W 加满油门，达到 ${Math.round((jet ? jet.aircraft.takeoff : 30) * 3.6)} km/h 自动抬轮离地（附近在空：预警机 ${this.awacs ? this.awacs.short : '—'} + 2 架友军护航机）；起飞后进入第 1 波「${mTitle(m)}」`; D.prompt = 'AEGIS-7 跑道 · 滑跑中'; D.progress = clamp((jet ? (jet.speedCur || 0) / (jet.aircraft.takeoff || 30) : 0), 0, 1); }
           else if (this.waveState === 'active') {
-            D.stage.title = `制空权 4.0 · 第 ${this.wave}/${this.maxWaves} 波 · ${mTitle(m)}`; D.detail = `${mBrief(m)}`; D.prompt = jet && jet.airState === 'ground' ? '整备完成 · 按 W 再次起飞' : (jet && jet.lockWarn ? '⚠ 导弹告警 · C 放干扰弹 + 大过载规避' : (this.vip && this.vip.alive ? '保护空警-500 · 优先击落 HUNTER' : '右键锁定 · E 超远程弹 · Q 近距弹 · 左键机炮 · G 自动武器 · V/B 切目标 · Z 僚机 ROE')); D.progress = this.waveTotal ? clamp(this.waveKilled / this.waveTotal, 0, 1) : 0;
+            D.stage.title = `制空权 4.2 · 第 ${this.wave}/${this.maxWaves} 波 · ${mTitle(m)}`; D.detail = `${mBrief(m)}`; D.prompt = jet && jet.airState === 'ground' ? '整备完成 · 按 W 重启发动机再次起飞 · B 牵引回起飞位' : (jet && jet.lockWarn ? '⚠ 导弹告警 · C 放干扰弹 + 大过载规避' : (this.vip && this.vip.alive ? `保护 ${this.vip.short || '空警-500'} · 优先击落 HUNTER` : '右键锁定 · E 超远程弹 · X 蜂群齐射 · Q 近距弹 · 左键机炮 · V/B 切目标 · Z 僚机 ROE')); D.progress = this.waveTotal ? clamp(this.waveKilled / this.waveTotal, 0, 1) : 0;
           } else if (this.waveState === 'clear') { D.stage.title = `第 ${this.wave} 波「${mTitle(m)}」完成`; D.detail = '空域暂时净空，下一波正在接近…按 F 可进入自动降落整备'; D.prompt = '保持警戒'; D.progress = 1; }
-          else if (this.waveState === 'winwait') { D.stage.title = this.campaignMode ? `制空权 4.0 · 本架次 ${this.maxWaves} 阶段完成` : '制空权 4.0 · 全部 6 阶段完成'; D.detail = this.campaignMode ? '本架次所有阶段完成，正在结算战区态势与战报…' : '六波不同任务全部达成，正在汇总战报…'; D.prompt = ''; D.progress = 1; }
+          else if (this.waveState === 'winwait') { D.stage.title = this.campaignMode ? `制空权 4.2 · 本架次 ${this.maxWaves} 阶段完成` : '制空权 4.2 · 全部 6 阶段完成'; D.detail = this.campaignMode ? '本架次所有阶段完成，正在结算战区态势与战报…' : '六波不同任务全部达成，正在汇总战报…'; D.prompt = ''; D.progress = 1; }
         }
       } catch (er) { }
       AirHud.render(dt, this);
@@ -20468,7 +20767,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       try { BP.saveNow && BP.saveNow(); } catch (e) { }
       this.active = false; this.ending = false;
       G.airWarActive = false; G.airWar = false;
-      this.clearWingmen(); this.clearEnemies(); this.clearVip();
+      this.clearWingmen(); this.clearAirAllies(); this.clearEnemies(); this.clearVip(); this.clearAwacs();
       try { AirHud.hide(); } catch (e) { }
       this.restoreEnvironment();
       try { if (p && p.vehicleRef && BP.VehicleSys) BP.VehicleSys.forceExit(p, true); } catch (e) { }
@@ -20494,7 +20793,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (BP.showAirWarResult) BP.showAirWarResult(result); else this.renderResult(result);
       return result;
     },
-    abort() { if (this.active) { this.active = false; this.ending = false; G.airWarActive = false; G.airWar = false; this.clearWingmen(); this.clearEnemies(); this.clearVip(); try { AirHud.hide(); } catch (e) { } this.restoreEnvironment(); if (this.skyGroup) this.skyGroup.visible = false; } },
+    abort() { if (this.active) { this.active = false; this.ending = false; G.airWarActive = false; G.airWar = false; this.clearWingmen(); this.clearAirAllies(); this.clearEnemies(); this.clearVip(); this.clearAwacs(); try { AirHud.hide(); } catch (e) { } this.restoreEnvironment(); if (this.skyGroup) this.skyGroup.visible = false; } },
     // QA helpers
     qaStart(id) { return this.start(id || 'j20'); },
     qaSkipTakeoff() {
@@ -20506,7 +20805,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     qaState() {
       return { active: this.active, wave: this.wave, waveState: this.waveState, waveKilled: this.waveKilled, waveTotal: this.waveTotal, kills: this.kills, score: this.score, baseHp: this.baseHp,
         vip: this.vip ? { alive: this.vip.alive, hp: Math.round(this.vip.hp), max: this.vip.maxHp } : null, vipLost: this.vipLost, datalinkUp: this.datalinkUp, datalinkDownT: this.datalinkDownT, lockDebuffT: this.lockDebuffT,
-        contactsAlive: this.contacts.filter(e => e.alive).length, wingmen: this.wingmen.length, wingmenAlive: this.wingmen.filter(w => w.alive).length, ewT: this.ewT, ewCd: this.ewCd, time: this.time,
+        contactsAlive: this.contacts.filter(e => e.alive).length, wingmen: this.wingmen.length, wingmenAlive: this.wingmen.filter(w => w.alive).length,
+        awacs: this.awacs ? { alive: this.awacs.alive, hp: Math.round(this.awacs.hp), max: this.awacs.maxHp, short: this.awacs.short, model: this.awacs.modelId } : null,
+        awacsMark: this.awacsMark && this.awacsMark.alive ? this.awacsMark.displayName : null, awacsOnline: this.awacsOnline(),
+        airAllies: (this.airAllies || []).map(a => ({ short: a.short, alive: a.alive, hp: Math.round(a.hp), max: a.maxHp, ammo: a.ammo, tgt: a.tgt ? a.tgt.displayName : null })),
+        wingStrikeCd: +(this.wingStrikeCd || 0).toFixed(2), wingLinkLockMul: +this.wingLinkLockMul().toFixed(3), awacsLockMul: +this.awacsLockMul(null).toFixed(3),
+        ewT: this.ewT, ewCd: this.ewCd, time: this.time,
         roe: ROE_DEFS[this.roe || 0].key, envWave: this.envWave, envTheme: this.currentEnv().theme, bvrMul: this.weatherBvrMul(), mapOpen: !!this.mapOpen,
         wingAmmo: this.wingmen.map(w => w.ammo), wingFlares: this.wingmen.map(w => w.flares), wingTargets: this.wingmen.map(w => w.tgt ? w.tgt.displayName : null),
         jet: G.player && G.player.vehicleRef && G.player.vehicleRef.type === 'jet' ? { airState: G.player.vehicleRef.airState, spd: G.player.vehicleRef.speedCur, pos: G.player.vehicleRef.pos.toArray(), hp: G.player.vehicleRef.hp, ammo: G.player.vehicleRef.ammo, bvr: G.player.vehicleRef.secAmmo, wvr: G.player.vehicleRef.wvrAmmo, heavy: G.player.vehicleRef.heavyAmmo, abFuel: G.player.vehicleRef.abFuel, autoWeapon: !!G.player.vehicleRef.autoWeapon, autoDef: !!G.player.vehicleRef.autoDef, camZoom: G.player.vehicleRef.camZoom || 0, manual: G.player.vehicleRef.awManualTarget ? G.player.vehicleRef.awManualTarget.displayName : null } : null };
@@ -20527,7 +20831,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       ];
       const html = `<div class="aw-result" style="max-width:760px;margin:0 auto;font-family:inherit;color:#eaf6f8">
         <style>${AW_CSS}</style>
-        <div class="aw-res-head"><div><div class="aw-kicker">${c ? tt('制空权 4.0 持久战役结算 // AIR SUPREMACY 4.0 CAMPAIGN REPORT', 'AIR SUPREMACY 4.0 // ENDURING CAMPAIGN REPORT') : tt('空战 4.0 结算 // AIR SUPREMACY 4.0 AFTER-ACTION', 'AIR SUPREMACY 4.0 // AFTER-ACTION REPORT')}</div>
+        <div class="aw-res-head"><div><div class="aw-kicker">${c ? tt('制空权 4.2 持久战役结算 // AIR SUPREMACY 4.2 CAMPAIGN REPORT', 'AIR SUPREMACY 4.2 // ENDURING CAMPAIGN REPORT') : tt('空战 4.2 结算 // AIR SUPREMACY 4.2 AFTER-ACTION', 'AIR SUPREMACY 4.2 // AFTER-ACTION REPORT')}</div>
           <h2 style="color:${col}">${c ? (ok ? tt('架次完成 · 战区态势推进', 'SORTIE COMPLETE · THEATER SHIFTED') : (r.reason === 'abort' ? tt('架次中止 · 已返航', 'SORTIE ABORTED') : r.reason === 'base_destroyed' ? tt('架次失败 · AEGIS-7 跑道被毁', 'SORTIE FAILED · RUNWAY LOST') : tt('架次失利 · 战机未能返航', 'SORTIE LOST'))) : (ok ? tt('制空权达成 · 六阶段全部完成', 'AIR SUPERIORITY ACHIEVED') : (r.reason === 'abort' ? tt('任务中止 · 已返航', 'SORTIE ABORTED') : r.reason === 'base_destroyed' ? tt('任务失败 · AEGIS-7 跑道被毁', 'SORTIE FAILED · RUNWAY LOST') : tt('出击失利 · 战机未能返航', 'SORTIE LOST')))}</h2>
           <p>${c ? `${tt('第', 'Day')} ${c.day} ${tt('作战日 · 累计第', '·')} ${c.sortie} ${tt('架次', 'sorties')}：${c.modeTitle}。${tt('制空权', 'Air control')} ${c.prevControl}% → <b>${c.control}%</b>（${c.controlDelta >= 0 ? '+' : ''}${c.controlDelta}）· ${tt('敌士气', 'enemy morale')} ${c.enemyMorale}% · ${tt('威胁等级', 'threat')} ${c.threat} · ${tt('僚机老练度', 'wing veterancy')} Lv.${c.wingLevel}。${c.cycleNote || tt('持久战役继续：下一架次将按当前战区态势自动生成 3–5 个阶段。', 'The campaign continues: the next sortie is generated from live theater state.')}` : (ok ? tt('六波不同任务全部达成——反跑道突防拦截、F-35 蜂群、黄昏护航、雷暴王牌、夜间体系破击与破晓六代机决战。', 'All six objective-driven waves cleared: anti-runway raid, F-35 swarm, dusk escort, storm ace duel, night system break and daybreak 6th-gen showdown.') : (r.reason === 'abort' ? tt('已安全返航，部分战果计入档案。', 'Returned safely. Partial results saved.') : r.reason === 'base_destroyed' ? tt('突防机成功投弹摧毁了 AEGIS-7 跑道。下次优先拦截 STRIKE 目标。', 'Strikers destroyed the AEGIS-7 runway. Intercept STRIKE contacts first next time.') : tt('战机损毁。机库可维修并重新整备后再战。', 'Airframe lost. Repair and rearm in the hangar, then fly again.')))}</p></div>
           <div class="aw-grade g-${r.rating}">${r.rating}</div></div>
@@ -20799,7 +21103,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const logs = log.length ? `<div class="aw-camp-log">${log.map(x => `<div><b>${tt('第', 'D')} ${x.day} ${tt('作战日', '')} / ${x.sortie} ${tt('架次', '')}</b> · ${x.win ? '✔' : '✘'} ${esc(x.title)} · ${tt('评级', 'RATING')} ${x.rating} · ${tt('制空权', 'CONTROL')} ${x.delta >= 0 ? '+' : ''}${x.delta}% · ${x.score}</div>`).join('')}</div>` : '';
     return `<div class="aw-campaign">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start">
-        <div><div class="aw-kicker">THEATER PERSISTENCE 4.0 // NO FIXED END</div><b style="font-size:15px;color:#ffd45e">${tt('持久制空战役 · 战区态势持续演化', 'ENDURING AIR CAMPAIGN · LIVE THEATER')}</b></div>
+        <div><div class="aw-kicker">THEATER PERSISTENCE 4.2 // NO FIXED END</div><b style="font-size:15px;color:#ffd45e">${tt('持久制空战役 · 战区态势持续演化', 'ENDURING AIR CAMPAIGN · LIVE THEATER')}</b></div>
         <span class="aw-tag sel">${tt('第', 'DAY')} ${c.day} ${tt('作战日', '')} · ${tt('周期', 'CYCLE')} ${c.cycle} · ${tt('威胁', 'THREAT')} ${pv.threat}</span>
       </div>
       <div class="aw-campaign-top">
@@ -20822,8 +21126,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const aw = AirWar.ensureSave() || { xp: 0, parts: 0, kills: 0, sorties: 0, wins: 0, bestWave: 0, score: 0, selected: 'j20', researched: {}, hull: {} };
     const sec = (title, en, body) => `<div class="aw-panel"><h3>${title}<em>${en}</em></h3>${body}</div>`;
     return `<style>${AW_CSS}</style><div class="aw-wrap">
-      <div class="aw-head"><div><div class="aw-kicker">AIR SUPREMACY 4.1 // 19 AIRFRAMES · 6TH/7TH GEN · 24-NODE R&D</div><h2>${tt('制空权 · 空战作战中心', 'AIR SUPREMACY COMMAND')}<span>AIRWING · AEGIS-7 AIRBASE</span></h2>
-        <p>${tt('空战 4.1：全机队 19 款机型。东方三款六代——歼-36「玄鸮」、歼-50「玄隼」（无尾兰姆达翼 + 矢量制空）、歼-36B 双座指挥型；西方两款六代——F-47「幽灵」与 F/A-XX「海影」；双方还各有一款七代技术验证机 TD-7E「苍穹」/ TD-7W「天罚」（概念设定，非现实服役型号）。每架战机拆成八维性能——隐身 / 雷达感知 / 能量超巡 / 机动 / 电子战 / 挂载火力 / 续航 / 体系协同，并真实接入飞行、锁定、敌我开火距离、干扰弹与僚机；制空 / 突防 / 感知 / 生存 / 持续五项派生评级形成各自专长而非单边压制。24 项四分支研发（机型 / 武器动力 / 航电电子战 / 僚机后勤）逐项真实生效，解锁 FH-97A 高端无人僚机、5 机蜂群与七代机定向能自动反导；敌机与僚机保持安全间距不再撞机；高威胁战役会投入 F/A-XX 与七代 TD-7W。', 'AIR SUPREMACY 4.1 — 19 airframes in total. Three Eastern 6th-gen types (J-36, tailless lambda-wing J-50, twin-seat command J-36B) face two Western 6th-gen types (F-47 and F/A-XX); both blocs also field a 7th-gen technology demonstrator (TD-7E / TD-7W — conceptual game balance, not real service aircraft). Eight performance dimensions drive flight, lock time, detection/fire range, flares and wingmen; five derived ratings give each type a specialty instead of one-sided dominance. A 24-node, four-branch R&D tree delivers real effects — FH-97A high-end UCAV wingmen, five-drone swarms and 7th-gen directed-energy missile defence. Enemy and friendly aircraft keep safe separation bubbles and no longer ram you; high-threat campaigns deploy F/A-XX and TD-7W.')}</p></div>
+      <div class="aw-head"><div><div class="aw-kicker">AIR SUPREMACY 4.2 // 19 AIRFRAMES · AWACS DATALINK · 2-SHIP ESCORT · SWARM SALVO</div><h2>${tt('制空权 · 空战作战中心', 'AIR SUPREMACY COMMAND')}<span>AIRWING · AEGIS-7 AIRBASE</span></h2>
+        <p>${tt('空战 4.2：你不再是一架孤机——出击即编入体系。友军预警机（东方座机为空警-500，西方座机为 E-7A）常驻空域提供数据链：雷达探测 +22%、全目标锁定 -10%、每 11 秒标记一个高价值目标（对其锁定 -22% 并优先被僚机/友机集火）、来袭导弹告警距离 95→132m。两架友军护航战机（歼-20/歼-35 或 F-22A/F-35A）伴随编队自主中距拦截，会被敌机锁定、放干扰弹甚至击落，落地整备时恢复。忠诚僚机蜂群按存活数量提供分布式传感器融合（每架锁定 -3%，最多 -12%，雷达标记范围 +3%/架）；按 X 发动「蜂群协同齐射」，所有存活僚机立即饱和攻击锁定/预警机标记目标并电子压制 3 秒（冷却 18 秒）。降落 AEGIS 后会自动滑跑到跑道南端调头回起飞位并补满整备，按 W 即可重启发动机再次起飞；任何地面位置也可按 B 由地勤牵引回起飞位。', 'AIR SUPREMACY 4.2 — you no longer fly alone. A friendly AWACS (KJ-500 for Eastern airframes, E-7A for Western ones) orbits as persistent datalink support: +22% radar range, -10% lock time on all targets, a high-value target designated every 11s (-22% lock time and prioritised by wingmen/escorts) and missile warning extended from 95m to 132m. Two friendly escort fighters (J-20/J-35 or F-22A/F-35A) fly with you, fire BVR intercepts, can be locked, flare and be shot down by enemies, and are restored when you rearm on the ground. Surviving UCAV wingmen add distributed sensor fusion (-3% lock time each, up to -12%, +3% marker range each); press X for a swarm salvo — every live wingman fires on your locked or AWACS-designated target and applies 3s of electronic suppression (18s cooldown). After landing at AEGIS the jet automatically rolls to the south threshold, turns around at the take-off point and rearms; press W to restart the engine and take off again. Press B on the ground to have ground crew tow you back to the threshold at any time.')}</p></div>
         <div class="aw-res-chips"><div class="aw-chip xp">${tt('空战经验 XP', 'AIRWING XP')}<b>${aw.xp || 0}</b></div><div class="aw-chip">${tt('航空零件', 'AIRFRAME PARTS')}<b>${aw.parts || 0}</b></div><div class="aw-chip">${tt('出击/胜利', 'SORTIES / WINS')}<b>${aw.sorties || 0} / ${aw.wins || 0}</b></div><div class="aw-chip">${tt('击落', 'KILLS')}<b>${aw.kills || 0}</b></div></div>
       </div>
       <div class="aw-layout">
@@ -20832,8 +21136,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           ${sec(tt('当前座机 · 八维性能档案', 'SELECTED AIRFRAME · 8-DIMENSION PROFILE'), 'FLIGHT, SENSOR & WEAPON PARAMS', selectedHTML(aw))}
         </div>
         <div>
-          ${sec(tt('持久制空战役 · 战区态势', 'ENDURING AIR CAMPAIGN'), 'THEATER 4.0 · NO FIXED END', campaignHTML(aw))}
-          ${sec(tt('六阶段教学任务链 · 空战 4.0', 'SIX-STAGE STORY TASKING'), 'MISSION SET', missionsHTML())}
+          ${sec(tt('持久制空战役 · 战区态势', 'ENDURING AIR CAMPAIGN'), 'THEATER 4.2 · NO FIXED END', campaignHTML(aw))}
+          ${sec(tt('六阶段教学任务链 · 空战 4.2', 'SIX-STAGE STORY TASKING'), 'MISSION SET', missionsHTML())}
           ${sec(tt('研发与维修体系', 'RESEARCH, REPAIR & DEVELOPMENT'), 'R&D / MRO', researchHTML(aw))}
           ${sec(tt('固定机场 · 机库 · 塔台', 'FIXED AIRBASE INFRASTRUCTURE'), 'AEGIS-7 AIRBASE', airbaseHTML())}
           ${sec(tt('作战档案', 'AIRWING RECORDS'), 'SQUADRON LOG', `<table class="aw-tbl"><tr><td>${tt('最高波次', 'BEST WAVE')}</td><td><b>${aw.bestWave || 0} / ${ARENA.maxWaves}</b></td></tr><tr><td>${tt('最高得分', 'BEST SCORE')}</td><td><b>${aw.score || 0}</b></td></tr><tr><td>${tt('卫星电子战使用', 'SAT-EW EMPLOYMENTS')}</td><td><b>${aw.ewUses || 0}</b></td></tr><tr><td>${tt('键位', 'CONTROLS')}</td><td><b>W/S</b> ${tt('油门', 'thr')} · <b>Shift</b> ${tt('加力', 'AB')} · <b>A/D</b> ${tt('急转', 'break-turn')} · <b>LMB</b> ${tt('机炮', 'gun')} · <b>RMB</b> ${tt('按住锁定 BVR', 'hold to lock BVR')} · <b>Q</b> WVR · <b>E</b> ${tt('超远程弹', 'heavy')} · <b>V/B</b> ${tt('切目标', 'cycle target')} · <b>G</b> ${tt('自动武器', 'auto weapons')} · <b>H</b> ${tt('自动防御', 'auto defence')} · <b>C</b> ${tt('干扰弹', 'flares')} · <b>Z</b> ${tt('僚机 ROE', 'wingman ROE')} · <b>T</b> ${tt('视野', 'FOV')} · <b>M</b> ${tt('战术地图', 'tactical map')} · <b>R</b> EW · <b>F</b> ${tt('ILS 降落', 'ILS')}</td></tr></table>`)}

@@ -1,8 +1,10 @@
-# BREACH PROTOCOL / 破阵协议 — v0.22.0
+# BREACH PROTOCOL / 破阵协议 — v0.23.0
 
 单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。** **v0.16.0「可扩充编制与连排指挥」：小队编制 10 / 14 / 18 人（A/B/C/D 四个火力组）、班组独立指令、5 种作战计划、5 种协同战术、完整指挥链与扩编指挥点。** **v0.17.0「开放战区流式加载与指挥 3.1」：战区扩至 600 × 540 m（5 座可登陆外岛：北望岛 / 东门礁 / 风暴礁 / 南沙洲 / 西礁岛），96 m 区块按需流式构建与卸载；全队指令扩充到 12 条（新增烟雾掩护 / 掘壕固守 / 斩首指令 / 设伏待击），班组指令扩充到 8 种（新增收拢 / 前哨侦察）。**
 
-> 当前版本：**v0.22.0「制空权 4.1 · 六代双雄、七代验证机与 24 项研发树 / AIR SUPREMACY 4.1」—— 东方三款六代对西方两款六代，双方各有一款七代技术验证机。**
+> 当前版本：**v0.23.0「制空权 4.2 · 体系化支援：预警机数据链 / 双机护航 / 蜂群齐射 / 降落整备再起飞 / AIR SUPREMACY 4.2」—— 你不再是一架孤机，而是一套真实运转的空中体系。**
+> **v0.23.0 新增：** ① **修复 ILS 降落后无法再次起飞的真实 bug**：旧版降落减速 11.5 m/s² 会停在中段 `z≈-93.2`，距南端仅约 35 m，而歼-20 加速到抬轮速度 Vr 31 m/s 约需 81 m，按住 W 只会冲到跑道尽头被刹停、`airState` 永远停在 `ground`。现改为 8.0 m/s² 滑跑至南端后自动 180° 调头回起飞位（`x=-26, z≈-58.6, yaw=π`），补满整备并提示按 W 重启发动机；按住 W 达到 Vr 并保持 0.22 s 即自动抬轮离地，无需手动拉杆；地面任意位置按 **B** 可由地勤牵引回起飞位；降落时在机库停放的僚机/护航机不再挤在镜头前。② **预警机不只是摆设**：出击即编入常驻支援预警机（东方座机为空警-500，西方座机为 E-7A，5200 HP），提供数据链——雷达探测距离 +22%、全目标锁定 ×0.90、每 11 秒按威胁评分标记高价值目标（预警机 / 反跑道突防机 / 猎手 / BOSS 加权，对其锁定 ×0.78 并被僚机与友机优先集火）、来袭导弹告警距离 95→132 m；3D 标记、雷达、战术地图同步显示预警机与青色引导环。③ **友军双机护航编队**：按座机阵营加入 2 架真实参战的友军战机（东：歼-20 + 歼-35；西：F-22A + F-35A；各 2600 HP、10 发中距弹、6 枚干扰弹），自主选敌发射中距拦截弹、来袭时释放干扰弹与规避；敌机每第 2 发（护航/王牌/BOSS）或第 3 发导弹会瞄准友机，命中真实掉血并可被击落；落回 AEGIS 整备时恢复满状态与满弹药。④ **无人机蜂群被动协同 + 主动指令**：每架存活僚机提供分布式传感器融合（锁定 −3%，最多 4 架 −12%；雷达标记距离 +3%/架最多 +12%）；空战喷气机按 **X** 不再打开地面指挥轮盘，而是发动「蜂群协同齐射」——所有有弹僚机立即向锁定 / 手动 / 预警机引导目标齐射强化弹（240×僚机伤害系数 + 90 额外伤害），并对目标实施 3 秒火控压制（机炮 3 s + 导弹冷却 ≥2.8 s），冷却 18 秒；HUD 模式条、顶部告警条、左侧指令栏、目标标记与结算状态全量接入。⑤ 版本文案统一为 **制空权 4.2 / AIR SUPREMACY 4.2**，新增文案走 `tt(zh,en)`，原五语 2,510 条词典未改动；`VERSION=0.23.0`。⑥ **QA**：`qa/v23_airwar_qa.py` **48/48 通过**（含降落→滑跑→调头整备→W 自动抬轮再起飞全流程、B 键牵引、预警机锁定倍率 0.90/0.78、友机被锁与命中掉血、X 齐射 5 发/冷却 18 s/键位路由、换波标记刷新、导弹告警 95→132 m 扩展等），`qa/v23_ground_campaign_qa.py` 地面回归 **23/23 通过**；全程 `__BP.errors=[]`。
+> **v0.22.0（历史）：** **制空权 4.1 · 六代双雄、七代验证机与 24 项研发树 / AIR SUPREMACY 4.1」—— 东方三款六代对西方两款六代，双方各有一款七代技术验证机。**
 > **v0.22.0 新增：** ① **机队扩至 19 机型**：东方新增 **歼-50「玄隼」**（无尾兰姆达翼 + 双发二维矢量 + 全动翼尖，制空 94）与 **歼-36B「玄鸮」双座指挥型**（机背保形电子战/数据链脊，态势感知 98 / 体系协同 99），连同歼-36 形成三款东方六代机；西方新增 **F/A-XX「海影」** 舰载六代（感知融合/航电均衡），与 F-47 形成两款西方六代；中美六代不再单边压制——歼-50 制空 94 高于 F-47 的 91 / F/A-XX 的 93，歼-36B 感知 98 高于 F-47 的 97，而 F-47 生存 94 / 隐身 95 仍高于三款东方六代。② **七代机（概念/技术验证机，双方可对抗）**：东方 **TD-7E「苍穹」**（制空 97 / 突防 96 / 感知 98 / 生存 95 / 持续 97）、西方 **TD-7W「天罚」**（制空 95 / 突防 96 / 感知 99 / 生存 96 / 持续 95）；均具自适应变循环、AI 副驾驶、量子数据链与 **机载定向能自动反导**（自动烧毁 95 m 内来袭导弹，冷却 5.5 s）；游戏中明确标注「现实尚无服役七代机，参数为游戏平衡概念设定」。③ **中国无人僚机补强**：攻击-11 全面上调（机体 250、装甲 0.18、RCS 0.026、改进中距弹 112 伤害 ×3 / 175 m、干扰弹 3），新增 **飞鸿-97A「玄蜂」** 高端无人僚机（制空 82 / 感知 88，全面强于 GJ-11 与 MQ-28）；研发后东方僚机由 GJ-11 换装 FH-97A，蜂群研发可带满 **5 架**。④ **研发树 9 → 24 项 / 4 分支**（制空机型 / 武器与动力 / 航电与电子战 / 僚机与后勤），带前置依赖并逐项真实生效：重弹 +2、装填/锁定/散布/后坐/转向/敌方开火距离/卫星电子战 16s·28s/机体 +12%/磨损与维修折扣/僚机 +1 与耐久 +15% 等；机库 UI 按分支渲染并显示前置未完成状态。⑤ **反撞机安全间距 AI**：敌机想定盘旋距离提升至 190 m（MQ-28 152 / ACE 184 / BOSS 176），玩家距敌 <132 m 立即脱离；硬分离气泡玩家 118 m（突防机 88）、友军预警机 74 m、僚机 66 m、其他敌机 55 m；敌机机炮射程扩至 210 m，敌机出生距离 ≥390 m（BOSS 430 m），不再贴身/穿模/撞机。⑥ **高威胁战役投入新机**：威胁 ≥5 的扫荡编入 F/A-XX；威胁 ≥7 的扫荡编入 TD-7W，且 BOSS 位替换为 **ACE · TD-7W「天罚」七代技术验证机**（沿用 66% / 32% 两阶段增援与干扰）；普通六阶段教学与低威胁战役仍为 F-47 BOSS。⑦ 修复机库 `selectedHTML` 中 `tech` 作用域错误导致的渲染崩溃；修复后机库 19 机型 / 24 研发项 / 4 分支头全部正常显示。
 > **v0.21.0（历史）：** **制空权 4.0 · 八维性能与持久制空战役 / AIR SUPREMACY 4.0」—— 不再几轮打完，也不再只是「武器数量不同」。**
 > **v0.21.0 新增：** ① **八维机体性能体系**：13 机型逐一建模「隐身 / 雷达感知 / 能量超巡 / 机动 / 电子战 / 挂载火力 / 续航 / 体系协同」八维，并真实接入飞行与战斗——机动/转向、极速/加力、加速、加力油耗/回充、BVR/WVR/重型弹装填、锁定速度、雷达/标记探测距离、敌方发现与开火距离、敌方导弹转向与干扰持续、干扰弹半径/冷却、僚机伤害/射速与老练度；② **五项派生评级**「制空 / 突防打击 / 态势感知 / 生存 / 持续」+ 特性标签 + 机库「实装修正」数值条：歼-36 制空 93 / 感知 95、F-35 突防 96、F-47 感知 97，F-22 盘旋修正最高、歼-16 持续/挂载最稳、歼-10C 轻量灵活，彻底告别只差导弹数量；③ **持久制空战役（无尽战役循环）**：战区维护「作战日 / 累计架次 / 周期 / 制空权 / 敌士气 / 连胜 / 威胁等级 / 僚机老练度 / 历史日志」，每架次按战区态势自动生成 **3–5 个动态阶段**（反跑道拦截 / 隐身蜂群 / 空优扫荡 / 护航空警-500 / 体系破击 / 王牌对决 / 六代机猎杀），环境按阶段连续轮转；胜利推高制空权、压低敌士气并锻炼僚机，失败触发反扑与跑道抢修扣费；**制空权到 100% 不会结束**，而是进入更高威胁周期；④ 修复 F-47 66% 血量阶段相位未置位（干扰永久化 / 一阶段强化失效）与干扰弹半径被旧逻辑绕过的问题；⑤ 六阶段教学任务链仍可单独游玩，旧存档 `airwing.campaign` 自动补默认值。
@@ -68,6 +70,8 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - **Living squad** — 10 members with their own personality, backstory, combat voice lines and role passives; a three-level command chain with live FRAGO directives from OVERSEER. In v0.15 every operator has a grade (S/A/B/C) and a five-field dossier.
 - **v0.15 realistic battlefield** — persistent capture sectors; enemy armoured columns, attack helicopters and assault boats launch from their real bases; a friendly AI APC crew patrols the port; reworked realistic tank and J-20 / stealth-jet models; small arms ricochet off aircraft while tanks never shoot at the sky; QW-2 MANPADS and QBS-06 underwater rifle; triple weapon slots; soldiers swim, dive and manage oxygen; a wider 860×860 m airspace with offshore platforms and outer islands.
 - **v0.16 scalable squad & company-level command** — switch squad size in deployment between 10 (A/B fireteams), 14 (A/B/C, +1 CP cap) and 18 (A/B/C/D battlegroup, +2 CP cap); every fireteam can receive its own order (advance / hold / flank / suppress / focus / retreat) for 1 CP; five operation plans (Standard, Lightning Assault, Converging Attack, Elastic Defense, Infiltrate & Decapitate); two new combos (Swarm Strike with 5 loitering munitions, Frontline Medevac); dynamic chain-of-command panel; 18-man roster on the tactical map; reserve slots 10–17 with their own callsigns, roles and team leaders.
+
+- **v0.23 systems-of-systems support, swarm salvo and landing fix** — flying alone is over. Every sortie now includes a persistent friendly AWACS (KJ-500 for Eastern airframes, E-7A for Western ones, 5,200 HP) that grants +22% radar range, ×0.90 lock time on all targets, a fire-control mark refreshed every 11 s on the highest-value threat (×0.78 lock time, prioritised by wingmen and escorts) and extends missile warning from 95 m to 132 m. Two friendly escort fighters (J-20/J-35 or F-22A/F-35A, 2,600 HP, 10 BVR missiles, 6 flares) fly with you, score their own targets, fire intercepts, pop flares, can be locked and shot down by enemies (every 2nd/3rd enemy shot is allocated to them), and are restored when you rearm. Surviving UCAV wingmen add distributed sensor fusion (-3% lock time each, up to -12%; +3% marker range each) and **X** now fires a swarm salvo — every live wingman launches an enhanced missile at your locked/manual/AWACS-designated target and suppresses its fire control for 3 s (18 s cooldown). The ILS landing bug is fixed: after touchdown the jet now decelerates at 8.0 m/s², rolls to the south threshold, turns 180° back to the take-off point, refuels/rearms, and holding **W** reaches Vr and auto-rotates after 0.22 s; pressing **B** on the ground tows the jet back to the threshold from anywhere. Parked wingmen and escorts wait in the hangar instead of crowding the camera. Air QA 48/48 and ground regression 23/23 pass.
 
 - **v0.22 6th/7th-gen fleet, 24-node R&D and safe-separation AI** — 19 airframes. The East fields three 6th-gen types (J-36, tailless lambda-wing J-50, twin-seat command J-36B) against two Western 6th-gen types (F-47, F/A-XX); each bloc also gets a conceptual 7th-gen technology demonstrator (TD-7E / TD-7W, explicitly labelled as game-balance concepts, not real service aircraft) with adaptive engines, AI co-pilots, quantum datalink and automatic directed-energy missile defence (95 m / 5.5 s). GJ-11 is buffed and joined by the FH-97A high-end UCAV (replaces GJ-11 wingmen once researched, up to five wingmen). The R&D tree grows from 9 to 24 nodes in four branches (airframes, weapons & propulsion, avionics & EW, wingmen & logistics) with prerequisites and real effects on HP, ammo, reload, lock time, gun recoil/spread, turn rate, enemy fire range, satellite-EW duration, wear/repair costs and wingman count/durability. Enemy AI now keeps a 190 m desired stand-off with hard separation bubbles (118 m around the player) and breaks away inside 132 m so aircraft no longer ram or merge; enemy guns reach 210 m and spawns start ≥390 m away. High-threat campaigns add F/A-XX at threat ≥5 and TD-7W at threat ≥7 (including a TD-7W boss with the 66%/32% phase logic). Hub crash on `tech` scope fixed.
 
@@ -424,7 +428,9 @@ src/js/14_personas.js    v0.11 10 人个性档案/语音/条令/协同战术/FRA
 src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/五类事件卡）
 src/js/16_battlefield.js v0.15 动态战场扇区 / 基地出击（巡逻·装甲纵队·武直·快艇）/ 友军 AI 装甲车组
 src/js/17_aircraft.js    v0.18–v0.22 19 机型参数/建模/八维性能与派生评级（BP.AirDims，含歼-50、歼-36B、F/A-XX、TD-7E、TD-7W、FH-97A）
-src/js/18_airwar.js      v0.18–v0.22 制空权 4.1：八维 HUD/24 项四分支研发/6 阶段剧情/持久制空战役/定向能反导/安全间距 AI
+src/js/18_airwar.js      v0.18–v0.23 制空权 4.2：八维 HUD/24 项研发/6 阶段剧情/持久战役/定向能反导/安全间距 AI/预警机数据链/友军双机护航/蜂群齐射
+qa/v23_airwar_qa.py      v0.23 空战专项 QA（48 项：降落再起飞、AWACS、友机、蜂群齐射与 v22 全量回归）
+qa/v23_ground_campaign_qa.py  v0.23 地面战役 / 指挥 / 分块回归（23 项）
 src/styles.css / src/body.html / src/index.template.html
 src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
 src/i18n/en.json         v0.17.0 英文词典（2,510 条）
@@ -446,7 +452,8 @@ node tools/build.mjs
 
 ## 版本历史
 
-- **v0.22.0**（当前）：制空权 4.1 · 六代双雄、七代验证机与 24 项研发树 —— 机队 13→19（东：歼-50 / 歼-36B；西：F/A-XX；七代概念：TD-7E / TD-7W；无人僚机：FH-97A，GJ-11 补强）；中西方六代非对称不压制；七代机定向能自动反导 95 m / 5.5 s；FH-97A 换装与 5 机蜂群；24 项 / 4 分支研发前置与真实生效；敌机 190 m 想定间距 + 118 m 分离气泡 + 132 m 破转 + 210 m 机炮 + ≥390 m 出生；威胁 ≥5 编入 F/A-XX、≥7 编入 TD-7W 与 TD-7W BOSS 两阶段；修复机库 `tech` 作用域崩溃；空战专项 QA **37/37** + 地面回归 **20/20** 通过。
+- **v0.23.0**（当前）：制空权 4.2 · 体系化支援与降落修复 —— 修复 ILS 降落后停在中段跑道无法再次起飞的真实 bug（现滑跑至南端调头回起飞位、整备、按 W 重启发动机并自动抬轮，B 键地面牵引）；常驻友军预警机空警-500 / E-7A 数据链（雷达 +22%、锁定 ×0.90、每 11 s 标记高价值目标 ×0.78、告警半径 95→132 m）；2 架友军护航战机（歼-20/歼-35 或 F-22A/F-35A）自主参战、可被敌机锁定击落并在整备恢复；蜂群传感器融合（锁定 −3%/架最多 −12%）与 X 键蜂群齐射（5 机饱和发射 + 3 s 火控压制、18 s 冷却）；降落停放时僚机/友机入库隐藏；空战 QA **48/48** + 地面回归 **23/23** 通过。
+- **v0.22.0**：制空权 4.1 · 六代双雄、七代验证机与 24 项研发树 —— 机队 13→19（东：歼-50 / 歼-36B；西：F/A-XX；七代概念：TD-7E / TD-7W；无人僚机：FH-97A，GJ-11 补强）；中西方六代非对称不压制；七代机定向能自动反导 95 m / 5.5 s；FH-97A 换装与 5 机蜂群；24 项 / 4 分支研发前置与真实生效；敌机 190 m 想定间距 + 118 m 分离气泡 + 132 m 破转 + 210 m 机炮 + ≥390 m 出生；威胁 ≥5 编入 F/A-XX、≥7 编入 TD-7W 与 TD-7W BOSS 两阶段；修复机库 `tech` 作用域崩溃；空战专项 QA **37/37** + 地面回归 **20/20** 通过。
 - **v0.21.0**：制空权 4.0 · 八维性能与持久制空战役 —— 13 机型八维数据（stealth/sensor/energy/maneuver/ew/payload/endurance/coop）真实接入飞行/锁定/敌方开火/导弹/干扰弹/装填/僚机；五项派生评级（制空/突防/感知/生存/持续）与特性标签、机库实装修正面板；持久制空战役（作战日/架次/周期/制空权/敌士气/威胁/僚机老练度/日志，每架次自动 3–5 阶段、环境轮转、100% 转生更高威胁周期、失败反扑与跑道抢修扣费）；修复 F-47 阶段相位与干扰弹半径判定；空战专项 QA 23/23 + 地面战役回归 23/23 通过。
 - **v0.20.0**：制空权 3.0 · 非对称空战 —— 13 机型 doctrine/mods（歼-20 空优、F-35 反跑道 63%、歼-16 重打击、歼-36 六代三发 + PL-17 ×4、F-47 + AIM-174B）、僚机 ROE 4 模式与威胁评分自主选敌/规避/干扰弹、敌方 MQ-28 主动护航长机、六阶段黎明/正午/黄昏/雷暴/深夜/破晓环境（雷暴 BVR -12%）、V/B 切目标、E 超远程弹、G 自动武器、H 自动防御、T 视野、M 战术地图；空战 QA 27/27 + 战役回归 20/20 通过。
 - **v0.19.0**：制空权 2.0 —— 六阶段目标任务（要地防空拦截 / 无人机蜂群 / 空警-500 护航 / 双机王牌 / E-7A 数据链破击 / F-47 两阶段 BOSS）、按住右键渐进 BVR 锁定、加力燃料、机炮前置准星、A/D 急转修正、敌机掩体 / 规避 / 咬尾急转 / 放干扰行为、敌方导弹可打 VIP 与僚机；新增 3D 目标框 / 锁定环 / 屏外箭头 / 500 m 航向雷达 / 顶部 RWR 告警条 / 阶段任务卡 / 伤害数字；QA 20/20 空战 + 20/20 战役回归通过。
@@ -804,3 +811,68 @@ node tools/build.mjs
 - 新增文案走 `tt(zh,en)`，fr/de/ja 下回落英文/中文；原有五语 2,510 条词典未改动。部分旧机型 `doctrine` 字段仍为中文（v0.21 遗留），英文界面会显示中英混排。
 - 验证环境为无头 Chromium（SwiftShader），不宣称核显真机帧率；BOSS 测试时的近地巨型地形面为相机贴近山体的环境遮挡，非新增模型缺陷（截图已将 BOSS 移至开阔空域）。
 
+---
+
+## v0.23.0 — 制空权 4.2 · 体系化支援：预警机数据链 / 双机护航 / 蜂群齐射 / 降落整备再起飞（AIR SUPREMACY 4.2）
+
+> 单文件 `BREACH_PROTOCOL.html`（3,374,360 bytes，sha256 `e802413c1334b7cb0a0575a5b428cdb3e2eb384961e7d8a38a20185dee68a738`，19 个模块，五语词典各 2,510 条；`VERSION = 0.23.0`）。
+
+### 1. 修复：战斗机 ILS 降落后无法再次起飞
+
+- **根因**：旧版 `updateJetLanding` 在触地后以 11.5 m/s² 减速，停在中段 `z≈-93.2`，距跑道南端仅约 35 m；而歼-20 滑跑从 0 到抬轮速度 Vr 31 m/s 约需 81 m。玩家按住 W 只会滑到跑道尽头被刹停，`airState` 始终为 `ground`，无法再次升空。
+- **修复**：滑跑减速度改为 8.0 m/s²，并限制在跑道南端前 `RW.zStart - 0.6 ≈ -58.6` 停稳；停稳后进入 1.85 s 的 `turn` 相位自动 180° 调头，回置 `x=-26, z=-58.6, yaw=π`（面向跑道北端）并调用 `AirWar.onLanded` 完成机库整备；同时恢复机体 +42%、机炮 / 中距 / 近距 / 干扰弹 / 加力燃料，并恢复存活与阵亡的僚机、友军护航机（满血满弹）。
+- **再次起飞**：地面按住 W 时发动机自动重启并提示；滑跑速度达到 Vr 并保持 0.22 s 后自动抬轮（`_vrHold`），无需手动拉杆；`nearEnd` 改为按航向双向判断，避免南向北起飞被误判。
+- **地面牵引**：在跑道 / 停机坪任意位置按 **B**，由地勤 1 帧内牵引回起飞位（`x=-26, z=-58.6, yaw=π`），速度与油门清零。
+- **视觉整理**：`airState === 'ground'` 停放期间，僚机与友军护航机收入机库（`root.visible=false`），不再遮挡跑道镜头；地面起飞后自动出现并恢复编队。HUD 地面状态行更新为「W 油门滑跑(≥xx km/h 自动抬轮) · A/D 转向 · B 牵引回起飞位」。
+
+### 2. 预警机支援（常驻，不再只是任务目标）
+
+- 每次 `AirWar.start` / `startCampaign` 生成常驻友军预警机：东方座机为 **空警-500**（`kj500`），西方座机为 **E-7A**（`e7`），HP 5200，在 `(140,195,-320)` 附近椭圆盘旋；`AirWar.awacs` 独立于旧版 `vip` 目标（护航关 `vip` 复用同一架，不再重复生成）。
+- **数据链效果**（全部真实接入运行时）：
+  - 雷达探测与标记范围 **+22%**（`awacsOnline()` 乘 1.22），雷达读数取整显示（修复旧版长浮点 `638.46666...`）。
+  - 所有目标 BVR 锁定时间 **×0.90**（`awacsLockMul`）。
+  - 每 11 秒按威胁评分选择 `awacsMark`：预警机 ×0.45、未投弹反跑道突防机 ×0.40、护航关猎手 ×0.50、BOSS ×0.62、无人机 ×1.15；被标记目标锁定 **×0.78**，并作为僚机与友机评分里的高优先级目标（×0.62 / ×0.72）。
+  - 来袭导弹告警距离 **95 → 132 m**（预警机离线恢复 95 m）。
+  - 换波时 `clearEnemies()` 立即清空旧 `awacsMark`，新一波 0.1 s 内重新建立火控级航迹，不再残留上一波目标。
+- **HUD / 地图**：顶部告警条新增「预警机 空警-500/E-7A 数据链 ONLINE · 锁定 -10%」与高价值目标提示；底部 HUD 第 5 行独立显示支援状态；目标框增加青色双重边框 + 「AWACS 引导」；战术地图 / 雷达 / 3D 标记同步显示友军预警机（青三角）、友军护航机（蓝色菱形 A1/A2）与 AWACS 引导目标（青色环）。
+- 导弹告警 toast 区分目标：敌机攻击友机时提示「按 X 蜂群齐射或 C 干扰弹协助拦截」。
+
+### 3. 友军双机护航编队（真实参战）
+
+- 按座机阵营生成 2 架 `isAirAlly` 友机（东：歼-20 + 歼-35；西：F-22A + F-35A），使用既有 3D 模型，HP 2600、10 发中距弹、6 枚干扰弹，`AirWar.airAllies` 管理与 `clearAirAllies()` 清理。
+- **自主拦截**：`updateFighterFlight(dt, jet)` 按 ROE（自主 / 护航 / 集火 / 猎杀）与焦点、AWACS 标记、突防机 / 猎手 / BOSS 加权评分选敌；进入 460 m 且有弹药即发射 `allyJet` 导弹（128 + 额外 48 伤害、106 m/s、3.0 转向、8.2 s 寿命），落地 / 离地时在机库补充弹药。
+- **可被攻击、可被击落**：敌机导弹分配逻辑——每第 2 发（`escort/ace/boss` 或王牌）或第 3 发（其他）瞄准最近存活友机；`Director.updateRockets` 追踪、命中检测与 `explodeRocket` 均支持 `isAirAlly`，命中走 `AirWar.damageAirAlly(at.direct, dmg × 0.72)`；友机掉血 toast 与无线电告警；归零后隐藏模型、爆炸、提示「被击落，编队减员」；`onLanded` 重新补满并复飞。
+- 友机来袭时自主释放干扰弹（130 m 内 100% 摆脱）并规避，冷却 5.2 s。
+
+### 4. 无人机蜂群：被动协同 + X 键主动齐射
+
+- **被动协同**：`wingLinkLockMul()` 按存活僚机数提供锁定 −3%/架（最多 4 架，−12%）；`wingLinkSensorMul()` 提供雷达标记 +3%/架（最多 +12%）；两者与预警机 1.22/0.90/0.78 乘数一并接入 `updateJet` 锁定时长、雷达范围与 HUD。
+- **主动指令 [X]**：
+  - `09_main.js` 中空战喷气机按下 X 不再劫持打开地面指挥轮盘，事件进入 `Input.justKeys` 并由 `updateJet` 的 `awMode` 分支调用 `AirWar.wingSwarmStrike(v)`；地面模式仍保留 X 轮盘。
+  - 目标优先级：当前锁定目标 → 手动目标 `awManualTarget` → 预警机标记目标 → 560 m 内最近敌机。
+  - 所有存活且有弹僚机各消耗 1 发，立即发射 `wingman` 强化弹（240 × 僚机伤害系数 + 90 额外、速度 +12、转向 3.4）；齐射后 18 s 冷却；目标被 3 秒火控压制（`gunCd ≥ 3.0`，`missileCd ≥ 2.8`）。
+  - 反馈：toast「[X] 蜂群协同齐射 · N 架僚机集火 … · 电子压制 3s · 冷却 18s」、数据链无线电、`G.stats.swarmStrikes++`、左侧指令栏显示剩余冷却、顶部告警条显示「存活僚机锁定 -12%」、底部 HUD 显示「[X]齐射 冷却/就绪」。
+  - 无可用僚机、无弹药、无目标或冷却中均给出明确提示并拒绝执行。
+
+### 5. 构建、QA 与截图
+
+- **构建**：`node tools/build.mjs` → `BREACH_PROTOCOL.html`（3,374,360 bytes，sha256 `e802413c1334b7cb0a0575a5b428cdb3e2eb384961e7d8a38a20185dee68a738`，19 模块，`VERSION=0.23.0`，en/fr/de/ja 词典各 2,510 条）。
+- **空战专项 QA 48/48 通过**（`qa/v23_airwar_qa.py` → `qa/v23_qa_result.json`）：v0.22 全量 37 项回归 + 11 项 v0.23 新增——按阵营常驻预警机（空警-500 / E-7A，5200 HP）、双机护航编队（j20/j35 与 f22/f35，5 架 FH-97A / MQ-28）、AWACS 锁定 ×0.90 / 引导 ×0.78 / 5 机蜂群 ×0.88、换波标记立即失效并重新选择突防机、132 m 告警扩展（110 m 处开/关预警机对比）、5 机齐射 5 发 / 目标电子压制 / 18 s 冷却 / 二次拒绝 / 冷却结束再齐射、X 键事件路由（不打开轮盘、成功齐射 5 发）、友机自主发射与耗弹、友机掉血 / 击落 / 整备恢复、敌机第 2 发目标分配至友机且命中真实掉血、ILS 降落→南端调头→整备→按 W 无手动拉杆自动抬轮起飞（0.3→0.72 血量、弹药 / 干扰弹 / 加力 / 僚机 / 友机全满）、B 键地面牵引回起飞位；全程 `__BP.errors == []`。
+- **地面回归 23/23 通过**（`qa/v23_ground_campaign_qa.py` → `qa/v23_ground_qa_result.json`）：12 条全队指令、8 种班组指令、轮盘布局、战术台大地图、5 座外岛与分块流式加载、性能预算与零报错全部保持。
+- **补充检查**：用 `/tmp/probe_landing.py` 独立复现并验证修复后降落停在南端 `x=-26, z=-58.6, yaw=-3.14`、按 W 5.3 s 内自动抬轮离地；用无头探针核对了预警机 / 友机 / 蜂群全部新字段与事件。
+
+**v0.23 截图（云端无头 Chromium 实拍，1440×1180）**
+
+![v0.23 制空权 4.2 空战作战中心：说明、19 机型与持久战役 4.2](screenshots/v23_zh_air_hub.png)
+![v0.23 体系化空战：常驻空警-500 数据链、2 架友军护航机、5 架僚机与 AWACS 引导目标](screenshots/v23_zh_air_support_combat.png)
+![v0.23 X 键蜂群协同齐射：5 架僚机集火、电子压制 3s、冷却 18s 与数据链无线电](screenshots/v23_zh_swarm_salvo.png)
+![v0.23 战术地图：空警-500 AWACS、A1/A2 友机、W1–W5 僚机、AWACS 引导环与 F-47 BOSS](screenshots/v23_zh_awacs_tactical_map.png)
+![v0.23 ILS 降落后自动滑跑调头回起飞位并完成机库整备，按 W 或 B 牵引提示](screenshots/v23_zh_landing_turnaround.png)
+![v0.23 英文机库：AIR SUPREMACY 4.2 说明与体系支援](screenshots/v23_en_air_hub.png)
+
+**已知限制（v0.23）**
+
+- 友军护航机复用现有歼-20 / 歼-35 / F-22A / F-35A 程序化模型，没有独立涂装编号；预警机为既有空警-500 / E-7A 模型。
+- 预警机 / 友机 / 蜂群新增 HUD 文案为 `tt(zh,en)`，fr/de/ja 下回落中文或英文；原 2,510 条五语词典保持不变。
+- 僚机齐射的「电子压制 3 秒」实现为敌机机炮冷却 ≥3.0 s 与导弹冷却 ≥2.8 s，不改变敌机转向或雷达参数；不宣称真机帧率，验证环境为无头 Chromium（SwiftShader）。
+- 降落整备恢复的机体为 +42%（上限 `maxHp`），不提供无限耐久；地面按 B 牵引不消耗资源但会清零速度 / 油门。

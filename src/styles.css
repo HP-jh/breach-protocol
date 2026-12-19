@@ -1456,6 +1456,16 @@ body.decision-on #decisionCard { right: 22px; }
 .aw-mk.selected > .box { border-width: 3px; box-shadow: 0 0 0 3px rgba(234, 246, 248, .18), 0 0 22px rgba(240, 173, 47, .55); }
 .aw-mk.selected .tag { color: #fff3cf; }
 .aw-mk.wing.evading { color: #ffd45e; }
+/* v0.23 — friendly escort fighters + AWACS-designated target */
+.aw-mk.ally { color: #8fd8ff; }
+.aw-mk.ally .dot { position: absolute; left: 0; top: 0; width: 10px; height: 10px; transform: translate(-50%, -50%) rotate(45deg); background: currentColor; box-shadow: 0 0 9px rgba(143, 216, 255, .78); }
+.aw-mk.ally .tag { top: 10px; font-size: 9.5px; opacity: .92; background: rgba(3, 10, 13, .5); }
+.aw-mk.ally .hp { top: 27px; width: 48px; height: 3px; border-color: rgba(143, 216, 255, .35); }
+.aw-mk.ally .hp i { background: linear-gradient(90deg, #3c9ac9, #8fd8ff); }
+.aw-mk.ally.evading { color: #ffd45e; }
+.aw-mk.ally.hot { color: #ffb15c; }
+.aw-mk.guided > .box { border-style: double; border-width: 3px; box-shadow: 0 0 18px rgba(99, 229, 234, .55), inset 0 0 9px rgba(99, 229, 234, .22); }
+.aw-mk.guided .tag em { color: #63e5ea; }
 #awMap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; padding: 9px 10px 7px; background: rgba(4, 12, 17, .94); border: 1px solid rgba(99, 229, 234, .52); border-radius: 4px; box-shadow: 0 20px 70px rgba(0, 0, 0, .72), inset 0 0 40px rgba(99, 229, 234, .05); pointer-events: none; }
 #awMap .aw-map-hd { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; padding: 1px 4px 6px; font-family: "DejaVu Sans Mono", monospace; }
 #awMap .aw-map-hd b { font-size: 12px; letter-spacing: .14em; color: #63e5ea; }
