@@ -1393,7 +1393,7 @@ body.decision-on #decisionCard { right: 22px; }
 /* ===== v0.19 AIR SUPREMACY 2.0 — tactical air HUD: markers, radar, RWR, mission card ===== */
 #awHud { position: absolute; inset: 0; z-index: 12; pointer-events: none; display: none; overflow: hidden; font-family: "Barlow Condensed", "Noto Sans SC", "DejaVu Sans", sans-serif; }
 #awHud * { box-sizing: border-box; }
-#awWarn { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; max-width: 74vw; }
+#awWarn { position: absolute; left: 50%; top: 108px; transform: translateX(-50%); display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; max-width: 62vw; }
 #awWarn span { display: inline-block; padding: 4px 9px; font: 700 11.5px/1.25 "DejaVu Sans Mono", monospace; letter-spacing: .04em; background: rgba(4, 12, 16, .82); border: 1px solid rgba(140, 180, 190, .3); color: #cfe2e6; text-shadow: 0 1px 2px #000; border-radius: 2px; white-space: nowrap; }
 #awWarn span.bad { color: #ffd6cc; border-color: rgba(255, 106, 82, .65); background: rgba(46, 12, 8, .82); box-shadow: 0 0 12px rgba(255, 80, 50, .25); }
 #awWarn span.warn { color: #ffe2a8; border-color: rgba(240, 173, 47, .55); }
@@ -1444,4 +1444,21 @@ body.decision-on #decisionCard { right: 22px; }
 #awCard .t { font-size: 23px; font-weight: 800; letter-spacing: .04em; color: #eaf6f8; line-height: 1.2; margin-bottom: 5px; }
 #awCard .d { font-size: 13px; line-height: 1.55; color: #c6dade; }
 #awCard .tip { margin-top: 7px; padding-top: 6px; border-top: 1px dashed rgba(140, 180, 190, .22); font-size: 11.5px; line-height: 1.45; color: #ffd98a; }
-@media (max-width: 980px) { #awRadar { width: 158px; height: 158px; right: 14px; bottom: 14px; } #awCard { top: 20%; width: 82vw; } #awWarn { top: 72px; } }
+@media (max-width: 980px) { #awRadar { width: 158px; height: 158px; right: 14px; bottom: 14px; } #awCard { top: 20%; width: 82vw; } #awWarn { top: 98px; max-width: 70vw; } }
+
+/* ===== v0.20 — air-combat asymmetric HUD: mode strip, tactical map, selected target ===== */
+#awModes { position: absolute; left: 24px; top: 274px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font: 700 10.5px/1.25 "DejaVu Sans Mono", monospace; letter-spacing: .03em; }
+#awModes span { color: #a9bcc2; background: rgba(4, 14, 18, .72); border: 1px solid rgba(140, 180, 190, .22); padding: 2px 7px; border-radius: 2px; text-shadow: 0 1px 2px #000; }
+#awModes span.on { color: #63ff9a; border-color: rgba(99, 255, 154, .55); background: rgba(8, 30, 20, .82); box-shadow: 0 0 8px rgba(99, 255, 154, .2); }
+#awModes span.env { color: #ffd98a; border-color: rgba(240, 173, 47, .38); }
+#awWarn span.env { color: #ffe2a8; border-color: rgba(240, 173, 47, .45); }
+#awWarn span.wing { color: #c8ffe0; border-color: rgba(99, 255, 154, .38); }
+.aw-mk.selected > .box { border-width: 3px; box-shadow: 0 0 0 3px rgba(234, 246, 248, .18), 0 0 22px rgba(240, 173, 47, .55); }
+.aw-mk.selected .tag { color: #fff3cf; }
+.aw-mk.wing.evading { color: #ffd45e; }
+#awMap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; padding: 9px 10px 7px; background: rgba(4, 12, 17, .94); border: 1px solid rgba(99, 229, 234, .52); border-radius: 4px; box-shadow: 0 20px 70px rgba(0, 0, 0, .72), inset 0 0 40px rgba(99, 229, 234, .05); pointer-events: none; }
+#awMap .aw-map-hd { display: flex; justify-content: space-between; gap: 18px; align-items: baseline; padding: 1px 4px 6px; font-family: "DejaVu Sans Mono", monospace; }
+#awMap .aw-map-hd b { font-size: 12px; letter-spacing: .14em; color: #63e5ea; }
+#awMap .aw-map-hd span { font-size: 10.5px; color: #c6dade; letter-spacing: .02em; }
+#awMapCv { display: block; width: min(84vw, 940px); height: auto; border: 1px solid rgba(140, 180, 190, .2); border-radius: 2px; }
+@media (max-width: 980px) { #awModes { left: 12px; top: 236px; } #awModes span { font-size: 9px; } }

@@ -16,17 +16,22 @@
       id: 'j20', model: 'j20', faction: 'east', gen: 5, name: '歼-20「威龙」', short: 'J-20', en: 'J-20 MIGHTY DRAGON', role: '重型隐身制空战机', tag: '5TH GEN · 重型制空',
       desc: '鸭翼 + 边条翼 + 升力体机身，DSI 无附面层隔道进气道，双发加力，内置弹舱。超音速截击与超视距空战核心。',
       enemy: false, unlock: null, clearance: 1.26,
+      doctrine: { name: '空优制空 · 鸭翼格斗', en: 'AIR SUPERIORITY', pro: '鸭翼 + 升力体布局：盘旋 +10%、机炮散布 -14%、AESA 锁定速度 +15%，带 2 枚 PL-17 超远程弹', con: '对跑道/地面打击弱（毁伤 -25%）；无机载僚机（需研发协同链路）' },
+      mods: { turnMul: 1.10, lockMul: 0.85, spreadMul: 0.86, baseMul: 0.75 },
       hp: 560, armor: 0.30, rcs: 0.05, stability: 0.86,
       cruise: 42, mil: 52, ab: 66, minSpeed: 30, takeoff: 31, accel: 0.95, brake: 0.62, climb: 0.95, turn: 2.75, roll: 5.2, pitchLimit: 0.92,
       gun: { name: '30mm 转管机炮', dmg: 26, cd: 0.06, speed: 235, spread: 0.0036, ammo: 480, recoil: 0.0014, recover: 4.2 },
       bvr: { name: 'PL-15 中距空空导弹', dmg: 280, speed: 142, turn: 2.35, count: 6, range: 360, lock: 0.12, cd: 1.7, radius: 5.6 },
       wvr: { name: 'PL-10 近距格斗弹', dmg: 195, speed: 104, turn: 4.4, count: 4, range: 135, lock: 0.02, cd: 1.05, radius: 4.8 },
+      heavy: { name: 'PL-17 超远程空空导弹', dmg: 360, speed: 165, turn: 2.1, count: 2, range: 470, lock: 0.10, cd: 3.0, radius: 6.4 },
       flares: 8, missilesVisible: 4
     },
     j35: {
       id: 'j35', model: 'j35', faction: 'east', gen: 5, name: '歼-35「蓝鲨」', short: 'J-35', en: 'J-35 BLUE SHARK', role: '中型隐身多用途战机', tag: '5TH GEN · 舰载多用途',
       desc: '单座双发中型隐身战机，DSI 进气道、梯形主翼、全动平尾与外倾双垂尾，可折叠机翼与尾钩。珠海航展公开亮相的空军型改型。',
       enemy: false, unlock: { xp: 80, parts: 40, label: '歼-35 设计资料' }, clearance: 1.18,
+      doctrine: { name: '隐身多用途 · 均衡', en: 'STEALTH MULTIROLE', pro: 'RCS 0.04 + 稳定性 90%，PL-10E ×6 近距火力足，锁定速度 +5%', con: '中距弹仅 4 枚，无超远程弹，爆发火力有限' },
+      mods: { lockMul: 0.95, spreadMul: 0.95 },
       hp: 520, armor: 0.28, rcs: 0.04, stability: 0.90,
       cruise: 40, mil: 50, ab: 64, minSpeed: 28, takeoff: 29, accel: 1.02, brake: 0.68, climb: 1.02, turn: 2.95, roll: 5.6, pitchLimit: 0.94,
       gun: { name: '25mm 机炮', dmg: 23, cd: 0.055, speed: 225, spread: 0.0032, ammo: 500, recoil: 0.0011, recover: 4.6 },
@@ -38,17 +43,22 @@
       id: 'j16', model: 'j16', faction: 'east', gen: 4.5, name: '歼-16「潜龙」', short: 'J-16', en: 'J-16 GADFLY', role: '双座重型多用途战机', tag: '4.5 GEN · 重型打击',
       desc: '双座双发重型多用途平台，大航程、大载弹量，翼下重型挂架可执行制空与对海突击。',
       enemy: false, unlock: { xp: 50, parts: 30, label: '歼-16 飞行手册' }, clearance: 1.22,
+      doctrine: { name: '重型打击 · 载弹平台', en: 'HEAVY STRIKE', pro: '反跑道/对地毁伤 +30%，机体 600 最耐打，中距弹 ×6 + PL-17 ×2', con: 'RCS 0.9、盘旋 -8%，易被远距锁定（敌锁定时间 -15%）' },
+      mods: { turnMul: 0.92, baseMul: 1.30, lockResistMul: 0.85, spreadMul: 1.05 },
       hp: 600, armor: 0.34, rcs: 0.9, stability: 0.82,
       cruise: 41, mil: 50, ab: 62, minSpeed: 29, takeoff: 32, accel: 0.86, brake: 0.58, climb: 0.88, turn: 2.45, roll: 4.6, pitchLimit: 0.9,
       gun: { name: '30mm 机炮', dmg: 28, cd: 0.065, speed: 225, spread: 0.0042, ammo: 420, recoil: 0.0017, recover: 3.7 },
       bvr: { name: 'PL-15 中距弹', dmg: 270, speed: 140, turn: 2.2, count: 6, range: 350, lock: 0.12, cd: 1.9, radius: 5.6 },
       wvr: { name: 'PL-10 格斗弹', dmg: 185, speed: 102, turn: 4.1, count: 4, range: 125, lock: 0.02, cd: 1.15, radius: 4.8 },
+      heavy: { name: 'PL-17 超远程空空导弹', dmg: 360, speed: 165, turn: 2.1, count: 2, range: 470, lock: 0.10, cd: 3.0, radius: 6.4 },
       flares: 8, missilesVisible: 6
     },
     j10c: {
       id: 'j10c', model: 'j10c', faction: 'east', gen: 4.5, name: '歼-10C「猛龙」', short: 'J-10C', en: 'J-10C VIGOROUS DRAGON', role: '轻型单发多用途战机', tag: '4.5 GEN · 轻量化',
       desc: '鸭式布局 + 三角翼 + 单发，DSI 进气道，轻巧灵活，瞬时盘旋与滚转响应突出。',
       enemy: false, unlock: { xp: 30, parts: 20, label: '歼-10C 飞控参数' }, clearance: 1.12,
+      doctrine: { name: '轻型格斗 · 高机动', en: 'LIGHTWEIGHT DOGFIGHTER', pro: '盘旋 3.25 + 滚转 6.2 + 特性加成：瞬时指向最佳，机炮散布 -6%', con: '单发推力小、耐久 470、挂载少（中距 ×4），无超远程弹' },
+      mods: { turnMul: 1.06, spreadMul: 0.94 },
       hp: 470, armor: 0.24, rcs: 0.4, stability: 0.94,
       cruise: 40, mil: 50, ab: 65, minSpeed: 27, takeoff: 28, accel: 1.06, brake: 0.7, climb: 1.05, turn: 3.25, roll: 6.2, pitchLimit: 0.96,
       gun: { name: '23mm 机炮', dmg: 21, cd: 0.05, speed: 220, spread: 0.0030, ammo: 500, recoil: 0.0009, recover: 4.8 },
@@ -56,21 +66,40 @@
       wvr: { name: 'PL-10 格斗弹', dmg: 185, speed: 102, turn: 4.5, count: 4, range: 130, lock: 0.015, cd: 1.0, radius: 4.8 },
       flares: 6, missilesVisible: 2
     },
+    j36: {
+      id: 'j36', model: 'j36', faction: 'east', gen: 6, name: '歼-36「玄鸮」六代战机', short: 'J-36', en: 'J-36 NEXT-GEN AIR DOMINANCE', role: '第六代重型制空平台 · 三发超巡', tag: '6TH GEN · 三发无尾',
+      desc: '无尾菱形翼身融合布局、三台发动机（背部进气道 + 两侧 DSI）、双轮纵列主起落架与大型内置弹舱。三发超音速巡航、PL-17 超远程弹 ×4 与 2 架攻击-11 僚机——东方阵营的六代制空答案。',
+      enemy: false, unlock: { xp: 180, parts: 90, label: '歼-36 六代机工程资料' }, clearance: 1.15,
+      doctrine: { name: '六代制空 · 三发超巡/重火力', en: '6TH-GEN AIR DOMINANCE', pro: '三发超巡 + 4 枚 PL-17，锁定速度 +20%，盘旋 +4%，内置 2 架 GJ-11 僚机，RCS 0.008', con: '近距格斗弹仍为 4 枚；对跑道打击一般（毁伤 -10%），产能有限' },
+      mods: { turnMul: 1.04, lockMul: 0.80, lockResistMul: 0.90, baseMul: 0.90 },
+      hp: 660, armor: 0.33, rcs: 0.008, stability: 0.93,
+      cruise: 47, mil: 58, ab: 74, minSpeed: 28, takeoff: 30, accel: 1.15, brake: 0.66, climb: 1.10, turn: 3.08, roll: 5.9, pitchLimit: 0.96,
+      gun: { name: '30mm 转管机炮', dmg: 27, cd: 0.055, speed: 242, spread: 0.0026, ammo: 540, recoil: 0.0010, recover: 5.0 },
+      bvr: { name: 'PL-15 改进型中距弹', dmg: 300, speed: 150, turn: 2.6, count: 6, range: 400, lock: 0.11, cd: 1.55, radius: 5.8 },
+      wvr: { name: 'PL-10 格斗弹', dmg: 200, speed: 106, turn: 4.7, count: 4, range: 140, lock: 0.01, cd: 0.95, radius: 4.9 },
+      heavy: { name: 'PL-17 超远程空空导弹', dmg: 360, speed: 165, turn: 2.1, count: 4, range: 470, lock: 0.12, cd: 3.0, radius: 6.4 },
+      flares: 10, missilesVisible: 4, builtinWingmen: 2
+    },
     f47: {
       id: 'f47', model: 'f47', faction: 'west', gen: 6, name: 'F-47「幽灵」六代战机', short: 'F-47', en: 'F-47 NEXT-GEN AIR DOMINANCE', role: '第六代有人-无人协同制空平台', tag: '6TH GEN · NGAD 预览',
       desc: '无尾宽体升力布局 + 前置鸭翼 + 融合机身，第六代数字孪生预览平台。具备忠诚僚机协同、宽频隐身与电子战套件；敌方空优中队列装。',
       enemy: false, preview: true, unlock: { xp: 200, parts: 100, label: '六代机技术预览共享' }, clearance: 1.12,
+      doctrine: { name: '六代制空 · 电子战/无人协同', en: '6TH-GEN AIR DOMINANCE', pro: 'RCS 0.012 + JATM 400m + AIM-174B ×2，内置 2 架 MQ-28 僚机，干扰弹 10，敌锁定时间 +10%', con: '对跑道打击一般（毁伤 -15%），较依赖电子战与僚机配合' },
+      mods: { lockMul: 0.85, lockResistMul: 1.10, baseMul: 0.85 },
       hp: 640, armor: 0.33, rcs: 0.012, stability: 0.92,
       cruise: 45, mil: 56, ab: 72, minSpeed: 29, takeoff: 30, accel: 1.12, brake: 0.66, climb: 1.08, turn: 3.1, roll: 5.8, pitchLimit: 0.96,
       gun: { name: '27mm 智能机炮', dmg: 26, cd: 0.055, speed: 240, spread: 0.0026, ammo: 520, recoil: 0.0010, recover: 5.0 },
       bvr: { name: 'JATM 远程空空导弹', dmg: 300, speed: 150, turn: 2.6, count: 6, range: 400, lock: 0.12, cd: 1.6, radius: 5.8 },
       wvr: { name: 'AIM-9X 格斗弹', dmg: 200, speed: 106, turn: 4.7, count: 4, range: 140, lock: 0.01, cd: 0.95, radius: 4.9 },
+      heavy: { name: 'AIM-174B 超远程空空导弹', dmg: 350, speed: 162, turn: 2.15, count: 2, range: 455, lock: 0.11, cd: 3.0, radius: 6.2 },
       flares: 10, missilesVisible: 4, builtinWingmen: 2
     },
     f35: {
-      id: 'f35', model: 'f35', faction: 'west', gen: 5, name: 'F-35A「闪电 II」', short: 'F-35A', en: 'F-35A LIGHTNING II', role: '隐身多用途战机', tag: '5TH GEN · 西方阵营',
-      desc: '单发隐身多用途战机，DSI 进气道与融合航电，传感器融合能力强。',
+      id: 'f35', model: 'f35', faction: 'west', gen: 5, name: 'F-35A「闪电 II」', short: 'F-35A', en: 'F-35A LIGHTNING II', role: '隐身打击战斗机 · 反跑道专精', tag: '5TH GEN · 战略打击',
+      desc: '单发隐身多用途战机，DSI 进气道与融合航电，可挂载联合防区外反跑道布撒弹。空战格斗平庸，但一架漏网就足以重创 AEGIS-7 跑道。',
       enemy: true, unlock: null, clearance: 1.15,
+      doctrine: { name: '隐身打击 · 反跑道专精', en: 'STEALTH STRIKE', pro: '反跑道布撒弹：对 AEGIS 跑道毁伤 +25%（单机 63%），RCS 0.06 可隐蔽突防，可指挥 MQ-28 蜂群', con: '空战格斗弱：盘旋 -10%、近距弹仅 2 枚、机炮备弹 400、干扰弹 6' },
+      mods: { turnMul: 0.90, baseMul: 1.25, lockResistMul: 1.05, spreadMul: 1.08 },
       hp: 480, armor: 0.26, rcs: 0.06, stability: 0.88,
       cruise: 40, mil: 49, ab: 62, minSpeed: 28, takeoff: 29, accel: 0.94, brake: 0.64, climb: 0.92, turn: 2.7, roll: 5.1, pitchLimit: 0.91,
       gun: { name: '25mm 机炮', dmg: 23, cd: 0.065, speed: 220, spread: 0.0038, ammo: 400, recoil: 0.0012, recover: 4.2 },
@@ -82,6 +111,8 @@
       id: 'f22', model: 'f22', faction: 'west', gen: 5, name: 'F-22A「猛禽」', short: 'F-22A', en: 'F-22A RAPTOR', role: '重型隐身制空战机', tag: '5TH GEN · 西方阵营',
       desc: '双发矢量推力、菱形机翼、外倾双垂尾与二元矩形喷口，超音速巡航与过失速机动兼备。',
       enemy: true, unlock: null, clearance: 1.18,
+      doctrine: { name: '空优格斗 · 矢量机动', en: 'AIR SUPERIORITY', pro: '盘旋 +6%，超音速巡航与过失速机动兼备，中距弹 ×6', con: '近距弹仅 2 枚，航电较老、无超远程弹' },
+      mods: { turnMul: 1.06 },
       hp: 540, armor: 0.28, rcs: 0.04, stability: 0.89,
       cruise: 43, mil: 53, ab: 68, minSpeed: 29, takeoff: 30, accel: 1.04, brake: 0.64, climb: 1.0, turn: 3.0, roll: 5.6, pitchLimit: 0.94,
       gun: { name: '20mm M61 机炮', dmg: 25, cd: 0.06, speed: 230, spread: 0.0032, ammo: 480, recoil: 0.0012, recover: 4.4 },
@@ -93,6 +124,8 @@
       id: 'fa18e', model: 'fa18e', faction: 'west', gen: 4.5, name: 'F/A-18E「超级大黄蜂」', short: 'F/A-18E', en: 'F/A-18E SUPER HORNET', role: '舰载多用途战机', tag: '4.5 GEN · 西方阵营',
       desc: '舰载双发多用途战机，大边条翼与双外倾垂尾，格斗与对海打击均衡。',
       enemy: true, unlock: null, clearance: 1.20,
+      doctrine: { name: '舰载多用途 · 均衡', en: 'CARRIER MULTIROLE', pro: '盘旋 +4%，对跑道打击标准（100%），载弹均衡', con: 'RCS 1.1 最大、无隐身，容易被早期锁定' },
+      mods: { turnMul: 1.04, baseMul: 1.0 },
       hp: 500, armor: 0.30, rcs: 1.1, stability: 0.9,
       cruise: 38, mil: 47, ab: 59, minSpeed: 27, takeoff: 29, accel: 0.9, brake: 0.66, climb: 0.86, turn: 2.9, roll: 5.4, pitchLimit: 0.93,
       gun: { name: '20mm M61 机炮', dmg: 22, cd: 0.055, speed: 225, spread: 0.0036, ammo: 480, recoil: 0.0010, recover: 4.5 },
@@ -130,7 +163,7 @@
     }
   };
   const AIRCRAFT_LIST = Object.keys(AIRCRAFT).map(k => AIRCRAFT[k]);
-  const PLAYER_IDS = ['j20', 'j35', 'j16', 'j10c', 'f47'];
+  const PLAYER_IDS = ['j20', 'j35', 'j16', 'j10c', 'j36', 'f47'];
 
   // --------------------------------------------------------------------------
   // Procedural model helpers
@@ -175,7 +208,7 @@
     if (matCache.has(id)) return matCache.get(id);
     const cfg = {
       j20: [0x59646b, 0x2b3338, 0x3d484f, 0x7a5a2c], j35: [0x6d7d88, 0x2e3940, 0x4f5f6a, 0x8a6b38], j16: [0x4e5f6c, 0x242e35, 0x34454f, 0x7d6236],
-      j10c: [0x87959d, 0x39454c, 0x5e6b73, 0x8f7540], f47: [0x3e4448, 0x1c2023, 0x2b3135, 0x606a70], f35: [0x4d565c, 0x242b2f, 0x373f44, 0x6f787e],
+      j10c: [0x87959d, 0x39454c, 0x5e6b73, 0x8f7540], j36: [0x46535c, 0x1d2429, 0x2f3a40, 0x66757c], f47: [0x3e4448, 0x1c2023, 0x2b3135, 0x606a70], f35: [0x4d565c, 0x242b2f, 0x373f44, 0x6f787e],
       f22: [0x485258, 0x22292d, 0x333c42, 0x697278], fa18e: [0x64737c, 0x2c363d, 0x46535c, 0x76848c], gj11: [0x40494f, 0x1e2428, 0x2d353a, 0x0d1012],
       mq28: [0x7d8a91, 0x3a444a, 0x5d686e, 0x22292d], e7: [0x7c898f, 0x3b464c, 0x59666d, 0x4f5a60]
     }[id] || [0x59646b, 0x2b3338, 0x3d484f, 0x7a5a2c];
@@ -385,6 +418,52 @@
     addCylZ(body, M.strut, 0.025, 0.03, 1.1, 0, -0.42, -4.2, 6);
     addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.41, -2.1, 0, 0, 0, 0.24, 0.035, 2.1);
     return addGear(body, M, AIRCRAFT.j35, { clearance: 1.18, noseZ: 3.0, mainX: 1.05, mainZ: -0.55 });
+  }
+  function buildJ36(M, root, body) {
+    // J-36 (Chengdu 6th-gen demonstrator): tailless blended diamond wing, three engines
+    // (dorsal intake + two side DSI), wide flat fuselage, no vertical tails, twin-wheel nose gear.
+    const fus = cacheGeo('j36_fus', () => loftGeometry([
+      { z: 5.95, w: 0.035, ht: 0.035, hb: 0.035, y: 0, n: 2 }, { z: 5.25, w: 0.22, ht: 0.14, hb: 0.14, y: 0, n: 2.7 }, { z: 4.25, w: 0.54, ht: 0.24, hb: 0.22, y: 0.01, n: 3.0 },
+      { z: 2.95, w: 0.92, ht: 0.35, hb: 0.31, y: 0.02, n: 3.0 }, { z: 1.35, w: 1.30, ht: 0.40, hb: 0.33, y: 0, n: 2.8 }, { z: -0.7, w: 1.50, ht: 0.34, hb: 0.30, y: 0, n: 2.7 },
+      { z: -2.7, w: 1.28, ht: 0.26, hb: 0.24, y: 0, n: 2.7 }, { z: -4.30, w: 0.80, ht: 0.20, hb: 0.17, y: 0, n: 2.5 }
+    ], 18));
+    addMesh(body, fus, M.skin);
+    // wide chined forebody blending into the diamond wing
+    for (const sx of [-1, 1]) {
+      const chinePts = [[0.42, 4.55], [0.98, 3.0], [1.36, 1.15], [1.14, -0.65], [0.52, 4.55], [0.42, -0.65]];
+      const cm = addMesh(body, cacheGeo('j36_chine', () => planformGeometry(chinePts, 0.115, 0.035)), M.wing, 0, -0.01, 0); cm.scale.x = sx;
+      // broad blended diamond wing (single-piece cropped delta)
+      const wingG = cacheGeo('j36_wing', () => planformGeometry([[0.92, 2.05], [5.98, -0.92], [5.62, -2.42], [1.28, -3.30]], 0.155, 0.058));
+      const wm = addMesh(body, wingG, M.wing, 0, -0.01, 0, 0, 0, -0.02); wm.scale.x = sx;
+      // split elevon / rudder seams on the aft trailing edge
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 3.45, -0.005, -2.34, 0, sx * 0.52, 0, 3.0, 0.025, 0.06);
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 1.95, -0.005, -2.95, 0, sx * 0.22, 0, 1.3, 0.022, 0.05);
+      // wingtip navigation light
+      addMesh(body, cacheGeo('sph', () => new THREE.SphereGeometry(1, 8, 6)), sx < 0 ? M.red : M.green, sx * 5.90, -0.02, -1.02, 0, 0, 0, 0.085);
+      // side DSI intakes under the chine
+      addDSI(body, M, sx, sx * 0.98, -0.16, 1.25, 0.55, 0.42, -0.55);
+      // flank 2D serrated nozzles
+      addNozzle(body, M, sx * 0.66, -0.02, -4.86, 0.38, 0.74, true);
+      // internal weapons bay seams
+      addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, sx * 0.42, -0.33, -0.55, 0, 0, 0, 0.55, 0.025, 2.8);
+      // conformal long-range missile rail (PL-17 pair per side)
+      addMissile(body, M, sx * 2.95, -0.16, -1.28, 2.8, false);
+      addMissile(body, M, sx * 2.95, -0.36, -1.28, 2.55, false);
+    }
+    // dorsal intake: raised spine hump + intake mouth at the leading edge
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.skin, 0, 0.35, 1.0, 0.10, 0, 0, 0.66, 0.30, 1.55);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.dark, 0, 0.43, 1.68, 0.10, 0, 0, 0.48, 0.22, 0.34);
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.inner, 0, 0.43, 1.72, 0.10, 0, 0, 0.40, 0.16, 0.06);
+    addCanopy(body, M, 0, 0.35, 2.48, 0.42, 0.25, 1.16);
+    // center engine nozzle (third engine) set slightly higher under the aft deck
+    addNozzle(body, M, 0, 0.08, -4.98, 0.34, 0.68, true);
+    // dorsal spine accent + insignia
+    addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.accent, 0, 0.40, -2.2, 0, 0, 0, 0.28, 0.035, 2.2);
+    addDecal(body, M, 'east', 3.68, 0.052, -1.55, 1.15); addDecal(body, M, 'east', -3.68, 0.052, -1.55, 1.15);
+    addCylZ(body, M.strut, 0.018, 0.03, 0.6, 0, 0.01, 5.98, 6);
+    // electro-optical apertures
+    for (const sx of [-1, 1]) addMesh(body, cacheGeo('box', () => new THREE.BoxGeometry(1, 1, 1)), M.glass, sx * 0.26, 0.10, 4.36, 0, sx * 0.18, 0, 0.22, 0.07, 0.55);
+    return addGear(body, M, AIRCRAFT.j36, { clearance: 1.18, noseZ: 3.1, mainX: 1.38, mainZ: -0.7 });
   }
   function buildF47(M, root, body) {
     // NGAD / F-47: tailless broad blended lambda planform + forward canards, no vertical tails.
@@ -664,7 +743,7 @@
     return gear;
   }
 
-  const BUILDERS = { j20: buildJ20, j35: buildJ35, f47: buildF47, f35: buildF35, f22: buildF22, fa18e: buildFA18, j16: buildJ16, j10c: buildJ10, gj11: buildGJ11, mq28: buildMQ28, e7: buildAWACS };
+  const BUILDERS = { j20: buildJ20, j35: buildJ35, j36: buildJ36, f47: buildF47, f35: buildF35, f22: buildF22, fa18e: buildFA18, j16: buildJ16, j10c: buildJ10, gj11: buildGJ11, mq28: buildMQ28, e7: buildAWACS };
 
   const AircraftModels = {
     AIRCRAFT, LIST: AIRCRAFT_LIST, PLAYER_IDS,
@@ -679,11 +758,13 @@
       const afterMat = new THREE.MeshBasicMaterial({ color: 0xffb15c, toneMapped: false, transparent: true, opacity: 0.78 });
       const afterMat2 = afterMat.clone(); const exhausts = [];
       if (!A.drone && A.id !== 'e7' && A.id !== 'kj500') {
-        const xo = (A.model === 'f35' || A.model === 'j10c') ? [0] : [-0.5, 0.5];
-        const zTail = { j20: -5.85, j35: -5.45, f47: -5.02, f35: -5.36, f22: -4.62, fa18e: -5.18, j16: -5.48, j10c: -5.38 }[A.model] || -5.7;
+        const xo = A.model === 'j36' ? [-0.66, 0.66, 0] : (A.model === 'f35' || A.model === 'j10c') ? [0] : [-0.5, 0.5];
+        const zTail = { j20: -5.85, j35: -5.45, j36: -5.42, f47: -5.02, f35: -5.36, f22: -4.62, fa18e: -5.18, j16: -5.48, j10c: -5.38 }[A.model] || -5.7;
+        const fsc = (A.model === 'f35' || A.model === 'j10c') ? 0.36 : (A.model === 'j36' ? 0.27 : 0.31);
         for (let i = 0; i < xo.length; i++) {
-          const mm = i === 0 ? afterMat : afterMat2;
-          const fl = addMesh(body, cacheGeo('flame', () => new THREE.SphereGeometry(1, 10, 8)), mm, (A.model === 'f47' ? xo[i] * 1.1 : xo[i]), A.model === 'f47' ? -0.04 : 0.0, zTail, 0, 0, 0, A.model === 'f35' || A.model === 'j10c' ? 0.36 : 0.31, A.model === 'f35' || A.model === 'j10c' ? 0.36 : 0.31, 0.95);
+          const mm = i === 0 ? afterMat : i === 1 ? afterMat2 : afterMat2.clone();
+          const yy = (A.model === 'j36' && i === 2) ? 0.08 : (A.model === 'f47' ? -0.04 : 0.0);
+          const fl = addMesh(body, cacheGeo('flame', () => new THREE.SphereGeometry(1, 10, 8)), mm, (A.model === 'f47' ? xo[i] * 1.1 : xo[i]), yy, zTail, 0, 0, 0, fsc, fsc, 0.95);
           exhausts.push({ mesh: fl, mat: mm });
         }
       }

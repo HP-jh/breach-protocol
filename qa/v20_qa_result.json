@@ -1,0 +1,448 @@
+{
+ "version_0_20_0": {
+  "ok": true,
+  "v": "0.20.0"
+ },
+ "boot_no_errors": {
+  "ok": true
+ },
+ "aircraft_13_player_6_research_9": {
+  "ok": true,
+  "v": {
+   "ac": 13,
+   "res": 9,
+   "ids": [
+    "j20",
+    "j35",
+    "j16",
+    "j10c",
+    "j36",
+    "f47"
+   ]
+  }
+ },
+ "env6_roe4": {
+  "ok": true,
+  "v": {
+   "env": 6,
+   "roe": [
+    "auto",
+    "escort",
+    "focus",
+    "hunt"
+   ]
+  }
+ },
+ "j36_spec_and_model_three_exhausts": {
+  "ok": true,
+  "v": [
+   6,
+   "PL-17 超远程空空导弹",
+   4,
+   0.8,
+   2,
+   true,
+   {
+    "ex": 3,
+    "meshes": 114,
+    "body": true,
+    "err": null
+   }
+  ]
+ },
+ "asymmetric_doctrine_mods": {
+  "ok": true,
+  "v": {
+   "f35": [
+    "隐身打击战斗机 · 反跑道专精",
+    1.25,
+    "隐身打击 · 反跑道专精"
+   ],
+   "j20": [
+    1.1,
+    0.86,
+    0.75,
+    2
+   ],
+   "f47": [
+    "AIM-174B 超远程空空导弹",
+    1.1
+   ]
+  }
+ },
+ "hub_v20_j36_doctrine_env_research_map": {
+  "ok": true,
+  "v": {
+   "ms": 6,
+   "rd": 9,
+   "start": 1
+  }
+ },
+ "research_j36_wingman_satEW": {
+  "ok": true,
+  "v": {
+   "j36": true,
+   "flags": [
+    true,
+    true,
+    true
+   ],
+   "wc": 4,
+   "sel": "j36",
+   "xp": 230,
+   "parts": 215
+  }
+ },
+ "start_j36_dawn_4wingmen_heavy4": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "env": 1,
+   "theme": "dawn",
+   "bvr": 1,
+   "wm": 4,
+   "models": [
+    "gj11",
+    "gj11",
+    "gj11",
+    "gj11"
+   ],
+   "heavy": 4,
+   "ac": "j36",
+   "auto": false,
+   "flares": 10
+  }
+ },
+ "west_f47_spawns_mq28_wingmen": {
+  "ok": true,
+  "v": {
+   "r": true,
+   "ok": true,
+   "models": [
+    "mq28",
+    "mq28",
+    "mq28",
+    "mq28"
+   ],
+   "n": 4,
+   "west": "west",
+   "heavy": 2
+  }
+ },
+ "six_wave_environments_and_turbulence": {
+  "ok": true,
+  "v": [
+   [
+    1,
+    "dawn",
+    "dawn",
+    1,
+    0.25,
+    "dawn"
+   ],
+   [
+    2,
+    "day",
+    "day",
+    1,
+    0,
+    "day"
+   ],
+   [
+    3,
+    "dusk",
+    "dusk",
+    0.95,
+    0,
+    "dusk"
+   ],
+   [
+    4,
+    "storm",
+    "storm",
+    0.88,
+    1,
+    "storm"
+   ],
+   [
+    5,
+    "night",
+    "night",
+    1,
+    0,
+    "night"
+   ],
+   [
+    6,
+    "daybreak",
+    "daybreak",
+    1,
+    0.25,
+    "daybreak"
+   ]
+  ]
+ },
+ "storm_cuts_bvr_range_vs_clear_day": {
+  "ok": true,
+  "v": {
+   "w2": {
+    "hold": true,
+    "dur": 0.41,
+    "pct": 0.49,
+    "bvrMul": 1,
+    "range": 400
+   },
+   "w4": {
+    "hold": false,
+    "dur": 0.8,
+    "pct": 0,
+    "bvrMul": 0.88,
+    "range": 400
+   }
+  }
+ },
+ "progressive_lock_release_then_fire": {
+  "ok": true,
+  "v": {
+   "n0": 6,
+   "mid": {
+    "n": 6,
+    "pct": 0.44,
+    "hold": true,
+    "dur": 0.41,
+    "hud": "block",
+    "mk": 5,
+    "radar": true
+   },
+   "rel": {
+    "pct": 0,
+    "hold": false
+   },
+   "done": {
+    "n": 5,
+    "cd": 1.33
+   }
+  }
+ },
+ "auto_weapon_G_auto_select_heavy_bvr_fire": {
+  "ok": true,
+  "v": {
+   "auto": true,
+   "heavy0": 4,
+   "bvr0": 6,
+   "first": 3,
+   "bvr1": 5,
+   "heavy1": 4,
+   "modes": "[G] 自动武器 ON[H] 自动防御 OFF[Z] 僚机 自主交战[T] 视野 标准[M] 战术地图正午 · 晴空",
+   "kills": 5,
+   "autoOff": false
+  }
+ },
+ "heavy_PL17_E_manual_and_auto_long_range": {
+  "ok": true,
+  "v": {
+   "a": {
+    "h": 3,
+    "cd": 2.99,
+    "toast": "PL-17 超远程空空导弹 发射 → MQ-28「幽灵蝙蝠」僚机 · 超远程弹"
+   },
+   "b": {
+    "h2": 3,
+    "cd2": 2.19
+   }
+  }
+ },
+ "auto_weapon_WVR_short_range": {
+  "ok": true,
+  "v": {
+   "wvr": 3,
+   "bvr": 6,
+   "toast": "PL-10 格斗弹 发射 → F-35A「闪电 II」长机 · 红外近距锁定"
+  }
+ },
+ "auto_def_H_flare_on_missile_warning": {
+  "ok": true,
+  "v": {
+   "auto": true,
+   "f0": 10,
+   "f1": 9,
+   "cd": 3.7,
+   "hom": false,
+   "toast": "自动防御 · J-36 干扰弹发射 · 剩余 ×9 · 已诱骗 1 枚导弹"
+  }
+ },
+ "toggles_T_fov_M_map_Z_roe_VB_cycle_target": {
+  "ok": true,
+  "v": {
+   "zoom": 1,
+   "dfov": -21.2,
+   "map": true,
+   "mapDisp": "block",
+   "mapInfo": "WAVE 2/6 · 正午蜂群 · 隐身打击编队 · 正午 · 晴空 · 僚机 ROE: 自主交战 · 敌机 5",
+   "mapTxt": "战术地图 // TACTICAL MAP\nWAVE 2/6 · 正午蜂群 · 隐身打击编队 · 正午 · 晴空 · 僚机 ROE: 自主交战 · 敌机 5",
+   "cv": true,
+   "roe1": "escort",
+   "roe2": "focus",
+   "m1": "F-35A「闪电 II」长机",
+   "m2": "MQ-28「幽灵蝙蝠」僚机",
+   "n": 5
+  }
+ },
+ "abort_restores_night_and_hides_hud": {
+  "ok": true,
+  "v": {
+   "theme": "night",
+   "active": false,
+   "mapDisp": "none"
+  }
+ },
+ "wingmen_autonomy_roe_ammo_evade": {
+  "ok": true,
+  "v": {
+   "n": 4,
+   "models": [
+    "gj11",
+    "gj11",
+    "gj11",
+    "gj11"
+   ],
+   "roe": "auto",
+   "ammo": [
+    5,
+    6,
+    6,
+    6
+   ],
+   "tg": [
+    "F-35A「闪电 II」长机",
+    "F-35A「闪电 II」长机",
+    "F-35A「闪电 II」长机",
+    "F-35A「闪电 II」长机"
+   ],
+   "escTg": 0,
+   "focTg0": 0,
+   "focTg1": 4,
+   "huntTg": 4,
+   "wfl": [
+    4,
+    3
+   ],
+   "rhom": false
+  }
+ },
+ "enemy_mq28_drone_autonomous_screen_boss": {
+  "ok": true,
+  "v": {
+   "roles": [
+    "boss",
+    "escort",
+    "escort",
+    "drone",
+    "drone"
+   ],
+   "drones": 2,
+   "screens": [
+    "ACE · F-47「幽灵」六代机",
+    "ACE · F-47「幽灵」六代机"
+   ],
+   "boss": true
+  }
+ },
+ "wave1_f35_strike_damage_63_and_base_destroy_fail": {
+  "ok": true,
+  "v": {
+   "roles": [
+    "strike",
+    "strike"
+   ],
+   "acs": [
+    "f35",
+    "f35"
+   ],
+   "hp1": 37,
+   "toast1": "⚠ F-35A「闪电 II」反跑道突防机 1 投放反跑道布撒弹！AEGIS-7 跑道 -63% → 37%（F-35 反跑道专精 ×1.25）",
+   "hp2": 0,
+   "active": false,
+   "win": false,
+   "reason": "base_destroyed",
+   "mode": "results"
+  }
+ },
+ "wave3_vip_escort_dusk_bvr95_loss_blocks_S": {
+  "ok": true,
+  "v": {
+   "vip": true,
+   "hp0": 5200,
+   "hunters": 2,
+   "drones": 2,
+   "mk": 1,
+   "bvrMul": 0.95,
+   "alive": false,
+   "lost": true,
+   "rating": "A",
+   "win": true,
+   "vipLostRes": true
+  }
+ },
+ "wave5_awacs_datalink_collapse": {
+  "ok": true,
+  "v": {
+   "dl": true,
+   "e7": true,
+   "roles": [
+    "awacs",
+    "escort",
+    "escort",
+    "escort",
+    "escort"
+   ],
+   "dl2": false,
+   "downT": 9.8,
+   "toast": "敌数据链瘫痪 10 秒！剩余敌机导弹装填变慢、制导精度下降"
+  }
+ },
+ "wave6_f47_boss_two_phases_reinforcements": {
+  "ok": true,
+  "v": {
+   "boss": true,
+   "n0": 5,
+   "hp0": 3387,
+   "phase": 0,
+   "gen": 6,
+   "n1": 7,
+   "phase1": 1,
+   "deb": 7.9,
+   "phase2": 2,
+   "n2": 7,
+   "warn": "破晓决战 · 晨光僚机 自主交战 · 4/4 · 手动武器雷达受扰 · 锁定 -50% 7.7s",
+   "bossDown": true,
+   "alive": 0,
+   "wl": "winwait",
+   "kills": 1
+  }
+ },
+ "six_waves_win_S_result_and_env_restored": {
+  "ok": true,
+  "v": {
+   "mode": "results",
+   "active": false,
+   "win": true,
+   "rating": "S",
+   "kills": 23,
+   "xp": 948,
+   "parts": 251,
+   "baseHp": 100,
+   "vipLost": false,
+   "aircraft": "歼-36「玄鸮」六代战机",
+   "overlay": "空战 3.0 结算 // AIR SUPREMACY 3.0 AFTER-ACTION\n制空权达成 · 六阶段全部完成\n\n六波不同任务全部达成——反跑道突防拦截、F-35 蜂群、黄昏护航、雷暴王牌、夜间体系破击与破晓六代机决战。\n\nS\n出击",
+   "theme": "night",
+   "errs": []
+  }
+ },
+ "errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "fails": [],
+ "pass": true
+}

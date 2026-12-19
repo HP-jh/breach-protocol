@@ -860,7 +860,11 @@
     const THEMES = {
       night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0042, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
       storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0078, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
-      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0040, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
+      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0040, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false },
+      // v0.20 — air-combat daylight / dawn / daybreak presets (same light rig, zero extra GPU cost)
+      dawn: { bg: 0x263748, fog: 0x4d5663, fogD: 0.0012, top: 0x1e3654, mid: 0x5d6f86, horizon: 0xf0b48a, glow: 0xffc27a, hemiSky: 0xc7c4c8, hemiGround: 0x3a3c40, hemiI: 2.3, sunC: 0xffd3a3, sunI: 2.9, rimC: 0xff9d6b, rimI: 1.1, sea: 0x8296a6, lampI: 0.6, moonC: 0xffe0bd, starOp: 0.18, lightning: false },
+      day: { bg: 0x79b7dd, fog: 0xa7cfe3, fogD: 0.00085, top: 0x2b6cb0, mid: 0x74b1d6, horizon: 0xdcebf0, glow: 0xffffff, hemiSky: 0xd6ecfa, hemiGround: 0x5f6d70, hemiI: 2.7, sunC: 0xfff4dd, sunI: 3.5, rimC: 0xb5d9ee, rimI: 0.75, sea: 0x6ea5c4, lampI: 0.18, moonC: 0xfffbef, starOp: 0.0, lightning: false },
+      daybreak: { bg: 0x2a2a40, fog: 0x6a5c6e, fogD: 0.0011, top: 0x2a2f5e, mid: 0x9c6f86, horizon: 0xffc27a, glow: 0xffd98a, hemiSky: 0xd9c5c8, hemiGround: 0x423d40, hemiI: 2.4, sunC: 0xffd7a1, sunI: 3.2, rimC: 0xff9e77, rimI: 1.3, sea: 0x8a8ea6, lampI: 0.45, moonC: 0xfff0cf, starOp: 0.08, lightning: false }
     };
     world.env = { skyMat: sky.material, hemi, sun, rim, moon, stars, seaMat, lampA, lampB, baseLampA: 95, baseLampB: 105 };
     world.theme = 'night'; world._flashT = 0; world._nextFlash = 6;
