@@ -178,51 +178,81 @@
     gj11: {
       id: 'gj11', model: 'gj11', faction: 'east', gen: 5, drone: true, name: '攻击-11「利剑」僚机', short: 'GJ-11', en: 'GJ-11 SHARP SWORD', role: '飞翼隐身无人作战飞机', tag: 'UCAV · 隐身忠诚僚机',
       desc: '飞翼布局隐身无人作战飞机，内置弹舱与低可探测进气道，可与有人战机编队执行侦察、诱饵与协同突击。v0.22 补强：换装改进型小型空空弹与多源融合光电，不再只是廉价诱饵。',
-      enemy: false, aiOnly: true, clearance: 1.0, hp: 250, armor: 0.18, rcs: 0.026, stability: 1.0,
-      cruise: 41, mil: 50, ab: 57, minSpeed: 25, takeoff: 26, accel: 0.98, brake: 0.72, climb: 0.84, turn: 2.75, roll: 4.8, pitchLimit: 0.88,
-      gun: null, bvr: { name: '改进型小型空空弹', dmg: 112, speed: 110, turn: 2.4, count: 3, range: 175, lock: 0.13, cd: 5.2, radius: 4.2 }, wvr: null, flares: 3, missilesVisible: 0
+      enemy: false, aiOnly: true, clearance: 1.0, hp: 380, armor: 0.20, rcs: 0.022, stability: 1.0,
+      cruise: 42, mil: 52, ab: 60, minSpeed: 25, takeoff: 26, accel: 1.02, brake: 0.72, climb: 0.90, turn: 2.80, roll: 4.9, pitchLimit: 0.9,
+      gun: null, bvr: { name: '改进型小型空空弹 · 强化', dmg: 150, speed: 118, turn: 2.75, count: 4, range: 215, lock: 0.11, cd: 4.2, radius: 4.6 }, wvr: null, flares: 4, missilesVisible: 0
     },
     fh97a: {
       id: 'fh97a', model: 'fh97a', faction: 'east', gen: 5, drone: true, name: '飞鸿-97A「玄蜂」忠诚僚机', short: 'FH-97A', en: 'FH-97A LOYAL WINGMAN', role: '隐身高速无人僚机', tag: 'UCAV · 高端忠诚僚机',
       desc: '珠海航展公开展示的飞鸿-97A 隐身无人僚机：菱形隐身机身、DSI 进气道、后掠兰姆达翼与外倾 V 尾，具备内埋弹舱与协同数据链。相比飞翼布局的攻击-11，它速度更快、机动更灵活，是歼-20 / 歼-36 / 歼-50 的“带刀护卫”；研发「飞鸿-97A 忠诚僚机」后东方阵营僚机将换装此型。',
-      enemy: false, aiOnly: true, clearance: 1.0, hp: 300, armor: 0.18, rcs: 0.025, stability: 1.0,
-      cruise: 42, mil: 52, ab: 60, minSpeed: 25, takeoff: 26, accel: 1.0, brake: 0.72, climb: 0.88, turn: 2.85, roll: 5.0, pitchLimit: 0.9,
-      gun: null, bvr: { name: 'PL-15E 协同空空弹', dmg: 132, speed: 116, turn: 2.75, count: 3, range: 195, lock: 0.12, cd: 4.6, radius: 4.4 }, wvr: null, flares: 4, missilesVisible: 0
+      enemy: false, aiOnly: true, clearance: 1.0, hp: 450, armor: 0.20, rcs: 0.021, stability: 1.0,
+      cruise: 44, mil: 54, ab: 63, minSpeed: 25, takeoff: 26, accel: 1.05, brake: 0.72, climb: 0.92, turn: 2.95, roll: 5.1, pitchLimit: 0.92,
+      gun: null, bvr: { name: 'PL-15E 协同空空弹 · 强化', dmg: 180, speed: 124, turn: 2.95, count: 5, range: 245, lock: 0.10, cd: 3.7, radius: 4.8 }, wvr: null, flares: 5, missilesVisible: 0
     },
     mq28: {
       id: 'mq28', model: 'mq28', faction: 'west', gen: 5, drone: true, name: 'MQ-28「幽灵蝙蝠」僚机', short: 'MQ-28', en: 'MQ-28 GHOST BAT', role: '协同作战无人机', tag: 'UCAV · 忠诚僚机',
       desc: '西方阵营低成本可消耗协同作战无人机，鸭翼/V 尾布局，充当诱饵与传感器前哨。',
-      enemy: true, aiOnly: true, clearance: 1.0, hp: 180, armor: 0.12, rcs: 0.08, stability: 1.0,
-      cruise: 38, mil: 46, ab: 50, minSpeed: 24, takeoff: 24, accel: 0.9, brake: 0.7, climb: 0.75, turn: 2.3, roll: 4.2, pitchLimit: 0.8,
-      gun: null, bvr: { name: '小型空空弹', dmg: 85, speed: 100, turn: 2.0, count: 2, range: 150, lock: 0.16, cd: 6.5, radius: 4.0 }, wvr: null, flares: 1, missilesVisible: 0
+      enemy: true, aiOnly: true, clearance: 1.0, hp: 290, armor: 0.16, rcs: 0.06, stability: 1.0,
+      cruise: 40, mil: 48, ab: 54, minSpeed: 24, takeoff: 24, accel: 0.95, brake: 0.72, climb: 0.82, turn: 2.50, roll: 4.4, pitchLimit: 0.84,
+      gun: null, bvr: { name: '小型空空弹 · 强化', dmg: 120, speed: 112, turn: 2.50, count: 4, range: 190, lock: 0.12, cd: 4.8, radius: 4.5 }, wvr: null, flares: 3, missilesVisible: 0
     },
     td7e: {
-      id: 'td7e', model: 'td7e', faction: 'east', gen: 7, name: '「苍穹」七代机技术验证机', short: 'TD-7E', en: 'TD-7E CELESTIAL DEMONSTRATOR', role: '第七代制空技术验证机（概念）', tag: '7TH GEN · 技术验证/概念预览',
-      desc: '现实世界尚无服役的第七代战斗机。本机为游戏内「七代机技术验证平台」概念设计：无尾翼身融合 + 自适应变循环双发、机载定向能反导转塔、AI 副驾驶与量子数据链，用来展示比六代机更进一步的制空概念；参数为游戏平衡设定，不代表任何真实型号。',
+      id: 'td7e', model: 'td7e', faction: 'east', gen: 7, name: '「苍穹」七代机技术验证机', short: 'TD-7E', en: 'TD-7E CELESTIAL DEMONSTRATOR', role: '第七代制空技术验证机', tag: '7TH GEN · 定向能激光/量子协同',
+      desc: '游戏内东方阵营第七代制空验证平台（概念设定，非现役型号）：无尾翼身融合 + 自适应变循环双发。v0.25 实装完整七代作战包：机鼻高能激光炮（按住 L 持续灼烧战机/来袭导弹）、240m/2.8s 定向能反导、AI 副驾驶自动干扰、量子数据链（3 架 FH-97Q 僚机 + 空警-3000 预警机 + 双脉冲抗干扰导弹 + A 射 B 导）。',
       enemy: false, preview: true, unlock: { xp: 320, parts: 160, label: '七代机技术验证计划（东）' }, clearance: 1.15,
-      doctrine: { name: '七代验证 · 定向能反导/AI 副驾驶', en: '7TH-GEN TECH DEMONSTRATOR', pro: '制空 97 与能量 100 顶级；机载定向能反导约每 5 秒自动烧毁 95m 内来袭导弹；自适应变循环省油、AI 副驾驶加快锁定与装填、量子数据链强化僚机，内置 2 架僚机', con: '仅技术验证机（概念设定，非现役型号）；隐身 94 略逊西方验证机（97），研发成本极高' },
-      mods: { turnMul: 1.08, lockMul: 0.76, lockResistMul: 0.86, baseMul: 0.95 },
-      hp: 690, armor: 0.35, rcs: 0.006, stability: 0.96,
+      doctrine: { name: '七代制空 · 高能激光/量子蜂群/AI 副驾驶', en: '7TH-GEN LASER & QUANTUM PACKAGE', pro: '制空 99 / 能量 100；[L] 苍穹激光炮 520m·145dps（烧导弹 ×2.6，过热后冷却）；定向能反导 240m/2.8s；AI 副驾驶自动干扰；量子数据链：3 架 FH-97Q + 空警-3000 七代预警（BVR 射程 +15%、锁定 -34%）、双脉冲抗干扰导弹（PL-16A/PL-21 首轮干扰 55%/65% 免疫）', con: '激光连射会过热（2.2s 锁死）；隐身 94 略逊 TD-7W（97）；仅技术验证机，研发与维护成本极高' },
+      mods: { turnMul: 1.08, lockMul: 0.75, lockResistMul: 0.86, baseMul: 0.95 },
+      hp: 720, armor: 0.36, rcs: 0.006, stability: 0.96,
       cruise: 48, mil: 60, ab: 78, minSpeed: 27, takeoff: 30, accel: 1.22, brake: 0.68, climb: 1.18, turn: 3.26, roll: 6.4, pitchLimit: 0.98,
       gun: { name: '30mm 转管机炮', dmg: 28, cd: 0.05, speed: 250, spread: 0.0022, ammo: 560, recoil: 0.0008, recover: 5.4 },
-      bvr: { name: 'PL-16 七代协同中距弹', dmg: 320, speed: 156, turn: 2.75, count: 6, range: 430, lock: 0.09, cd: 1.45, radius: 5.9 },
-      wvr: { name: 'PL-10 改进型格斗弹', dmg: 212, speed: 110, turn: 5.0, count: 6, range: 150, lock: 0.008, cd: 0.85, radius: 5.0 },
-      heavy: { name: 'PL-17 超远程空空导弹', dmg: 385, speed: 170, turn: 2.2, count: 4, range: 510, lock: 0.10, cd: 2.8, radius: 6.5 },
-      flares: 12, missilesVisible: 4, builtinWingmen: 2
+      bvr: { name: 'PL-16A 双脉冲高超声速中距弹', dmg: 355, speed: 166, turn: 2.95, count: 8, range: 500, lock: 0.08, cd: 1.25, radius: 6.0, dualPulse: true, flareResist: 0.55 },
+      wvr: { name: 'PL-10C 智能格斗弹', dmg: 245, speed: 120, turn: 5.4, count: 6, range: 170, lock: 0.006, cd: 0.72, radius: 5.2, flareResist: 0.45 },
+      heavy: { name: 'PL-21 高超音速超远程弹', dmg: 460, speed: 188, turn: 2.45, count: 4, range: 620, lock: 0.09, cd: 2.4, radius: 6.8, dualPulse: true, flareResist: 0.65 },
+      dew: { name: '苍穹高能激光炮', short: 'DEW-L', range: 520, dps: 145, heatRate: 18, coolRate: 16, lockout: 2.2, cone: 0.90, missileMul: 2.6 },
+      flares: 14, missilesVisible: 4, builtinWingmen: 3
     },
     td7w: {
-      id: 'td7w', model: 'td7w', faction: 'west', gen: 7, name: '「天罚」七代机技术验证机', short: 'TD-7W', en: 'TD-7W NEMESIS DEMONSTRATOR', role: '第七代制空技术验证机（概念）', tag: '7TH GEN · 技术验证/概念预览',
-      desc: '现实世界尚无服役的第七代战斗机。本机为游戏内西方阵营的「七代机技术验证平台」概念设计：无尾折箭翼身融合 + 自适应变循环双发、机载定向能反导、AI 副驾驶与量子数据链。与东方验证机形成“东方拼能量与机动、西方拼隐身与电子战”的对称抗衡；参数为游戏平衡设定，不代表任何真实型号。',
+      id: 'td7w', model: 'td7w', faction: 'west', gen: 7, name: '「天罚」七代机技术验证机', short: 'TD-7W', en: 'TD-7W NEMESIS DEMONSTRATOR', role: '第七代制空技术验证机', tag: '7TH GEN · 定向能激光/量子协同',
+      desc: '游戏内西方阵营第七代制空验证平台（概念设定，非现役型号）：无尾折箭翼身融合 + 自适应变循环双发。v0.25 实装完整七代作战包：天罚高能激光炮（L）、240m/2.8s 定向能反导、AI 副驾驶自动干扰、量子数据链（3 架 MQ-28X 僚机 + E-7X 七代预警机 + 双脉冲抗干扰导弹 + A 射 B 导）。',
       enemy: false, preview: true, unlock: { xp: 340, parts: 170, label: '七代机技术验证计划（西）' }, clearance: 1.15,
-      doctrine: { name: '七代验证 · 宽频隐身/电子战', en: '7TH-GEN TECH DEMONSTRATOR', pro: '隐身 97 / 感知 99 与电子战 99 顶级；机载定向能反导约每 5 秒烧毁 95m 内来袭导弹；AI 副驾驶、自适应变循环与量子数据链，内置 2 架 MQ-28', con: '仅技术验证机（概念设定，非现役型号）；机动 92 与能量 96 略逊东方验证机（94 / 100），盘旋格斗不占优' },
+      doctrine: { name: '七代验证 · 宽频隐身/高能激光/量子蜂群', en: '7TH-GEN STEALTH & LASER PACKAGE', pro: '隐身 97 / 电子战 99；[L] 天罚激光炮 500m·158dps（烧导弹 ×2.8）；定向能反导 240m/2.8s；AI 副驾驶自动干扰；量子数据链：3 架 MQ-28X + E-7X 七代预警（BVR 射程 +15%、锁定 -34%）、JATM-2/AIM-260X 双脉冲抗干扰弹（首轮干扰 55%/65% 免疫）', con: '激光过热 2.3s 冷却；机动 92 与能量 96 略逊 TD-7E（94/100）；仅技术验证机，研发与维护成本极高' },
       mods: { turnMul: 1.04, lockMul: 0.78, lockResistMul: 1.12, baseMul: 0.90 },
-      hp: 680, armor: 0.34, rcs: 0.005, stability: 0.95,
+      hp: 710, armor: 0.35, rcs: 0.005, stability: 0.95,
       cruise: 47, mil: 59, ab: 76, minSpeed: 28, takeoff: 30, accel: 1.16, brake: 0.66, climb: 1.10, turn: 3.16, roll: 6.0, pitchLimit: 0.96,
       gun: { name: '27mm 智能机炮', dmg: 27, cd: 0.052, speed: 246, spread: 0.0024, ammo: 540, recoil: 0.0009, recover: 5.2 },
-      bvr: { name: 'JATM-ER 远程空空导弹', dmg: 315, speed: 154, turn: 2.7, count: 6, range: 425, lock: 0.10, cd: 1.5, radius: 5.8 },
-      wvr: { name: 'AIM-9X Block III 格斗弹', dmg: 210, speed: 108, turn: 4.9, count: 4, range: 146, lock: 0.009, cd: 0.88, radius: 5.0 },
-      heavy: { name: 'AIM-174B 超远程空空导弹', dmg: 380, speed: 168, turn: 2.2, count: 4, range: 500, lock: 0.10, cd: 2.85, radius: 6.4 },
-      flares: 12, missilesVisible: 4, builtinWingmen: 2
+      bvr: { name: 'JATM-2 双脉冲高超声速弹', dmg: 350, speed: 164, turn: 2.90, count: 8, range: 495, lock: 0.085, cd: 1.28, radius: 5.9, dualPulse: true, flareResist: 0.55 },
+      wvr: { name: 'AIM-9X Block IV 智能格斗弹', dmg: 242, speed: 120, turn: 5.30, count: 6, range: 168, lock: 0.007, cd: 0.74, radius: 5.2, flareResist: 0.45 },
+      heavy: { name: 'AIM-260X 高超音速远程弹', dmg: 455, speed: 186, turn: 2.40, count: 4, range: 610, lock: 0.09, cd: 2.45, radius: 6.7, dualPulse: true, flareResist: 0.65 },
+      dew: { name: '天罚高能激光炮', short: 'DEW-L', range: 500, dps: 158, heatRate: 20, coolRate: 15, lockout: 2.3, cone: 0.90, missileMul: 2.8 },
+      flares: 14, missilesVisible: 4, builtinWingmen: 3
+    },
+    fh97q: {
+      id: 'fh97q', model: 'fh97a', faction: 'east', gen: 7, drone: true, name: '飞鸿-97A「量子玄蜂」七代僚机', short: 'FH-97Q', en: 'FH-97A QUANTUM SWARM', role: '第七代量子协同无人僚机', tag: '7TH GEN UCAV · 量子协同',
+      desc: '在飞鸿-97A 平台上换装量子数据链终端、双脉冲小型弹与强化光电的七代僚机（游戏内设定）。随七代机出击自动列装，3 架编队由量子数据链共享火控级航迹，可在 285m 外自主接敌；首轮干扰弹对其协同弹 50% 无效。',
+      enemy: false, aiOnly: true, clearance: 1.0, hp: 560, armor: 0.22, rcs: 0.016, stability: 1.0,
+      cruise: 46, mil: 57, ab: 66, minSpeed: 25, takeoff: 26, accel: 1.10, brake: 0.74, climb: 0.96, turn: 3.10, roll: 5.3, pitchLimit: 0.94,
+      gun: null, bvr: { name: 'PL-21 量子协同空空弹', dmg: 225, speed: 138, turn: 3.0, count: 5, range: 285, lock: 0.09, cd: 3.1, radius: 4.8, dualPulse: true, flareResist: 0.5 }, wvr: null, flares: 6, missilesVisible: 0
+    },
+    mq28q: {
+      id: 'mq28q', model: 'mq28', faction: 'west', gen: 7, drone: true, name: 'MQ-28X「量子幽灵」七代僚机', short: 'MQ-28X', en: 'MQ-28X QUANTUM GHOST', role: '第七代量子协同无人僚机', tag: '7TH GEN UCAV · 量子协同',
+      desc: 'MQ-28 的七代改进型（游戏内设定）：量子数据链终端、双脉冲小型弹与全向光电。随 TD-7W 自动列装 3 架，275m 外自主接敌，首轮干扰弹对协同弹 50% 无效。',
+      enemy: true, aiOnly: true, clearance: 1.0, hp: 500, armor: 0.19, rcs: 0.045, stability: 1.0,
+      cruise: 43, mil: 53, ab: 60, minSpeed: 24, takeoff: 24, accel: 1.02, brake: 0.74, climb: 0.88, turn: 2.98, roll: 4.8, pitchLimit: 0.9,
+      gun: null, bvr: { name: 'AIM-260X 量子协同弹', dmg: 220, speed: 134, turn: 2.95, count: 5, range: 275, lock: 0.09, cd: 3.3, radius: 4.7, dualPulse: true, flareResist: 0.5 }, wvr: null, flares: 5, missilesVisible: 0
+    },
+    kj3000: {
+      id: 'kj3000', model: 'e7', faction: 'east', gen: 7, name: '空警-3000「天穹」七代预警机', short: 'KJ-3000', en: 'KJ-3000 SKYDOME AEW&C', role: '第七代量子预警指挥机', tag: '7TH GEN · 量子预警指挥',
+      desc: '游戏内七代空基预警指挥节点（概念设定）：共形量子有源相控阵 + 多源融合。七代机出击时自动替换空警-500：雷达与标记范围 +45%、对标记目标锁定 -34%、BVR 射程 +15%，并作为 A 射 B 导中继提升七代导弹抗干扰能力。',
+      enemy: false, aiOnly: true, clearance: 1.7, hp: 7800, armor: 0.20, rcs: 3.2, stability: 1.0,
+      cruise: 25, mil: 28, ab: 30, minSpeed: 20, takeoff: 25, accel: 0.42, brake: 0.5, climb: 0.36, turn: 0.92, roll: 1.2, pitchLimit: 0.4,
+      gun: null, bvr: null, wvr: null, flares: 4, missilesVisible: 0
+    },
+    e7x: {
+      id: 'e7x', model: 'e7', faction: 'west', gen: 7, name: 'E-7X「天穹」七代预警机', short: 'E-7X', en: 'E-7X SKYDOME AWACS', role: '第七代量子预警指挥机', tag: '7TH GEN · 量子预警指挥',
+      desc: '游戏内西方阵营七代预警指挥节点（概念设定）。与东方空警-3000 对位：七代机出击时自动接替 E-7A，提供更强的量子数据链、BVR 延长与 A 射 B 导中继。',
+      enemy: true, aiOnly: true, clearance: 1.7, hp: 7800, armor: 0.20, rcs: 3.2, stability: 1.0,
+      cruise: 25, mil: 28, ab: 30, minSpeed: 20, takeoff: 25, accel: 0.42, brake: 0.5, climb: 0.36, turn: 0.92, roll: 1.2, pitchLimit: 0.4,
+      gun: null, bvr: null, wvr: null, flares: 4, missilesVisible: 0
     },
     e7: {
       id: 'e7', model: 'e7', faction: 'west', gen: 4.5, name: 'E-7A「楔尾」预警机', short: 'E-7A', en: 'E-7A WEDGETAIL AWACS', role: '空中预警指挥机', tag: 'AWACS · 高价值目标',
@@ -264,7 +294,7 @@
     stealthUCAV: ['隐身无人僚机', 'STEALTH UCAV'], cheapUCAV: ['低成本消耗型', 'ATTRITABLE UCAV'], carrier: ['舰载起降', 'CARRIER'],
     multirole: ['多用途', 'MULTIROLE'], awacs: ['空中预警节点', 'AWACS NODE'],
     commandVariant: ['双座指挥平台', 'TWO-SEAT COMMAND'], adaptiveEngine: ['自适应变循环发动机', 'ADAPTIVE-CYCLE ENGINE'],
-    aiCopilot: ['AI 副驾驶', 'AI COPILOT'], directedEnergy: ['机载定向能反导', 'DIRECTED-ENERGY PD'], quantumDatalink: ['量子数据链', 'QUANTUM DATALINK']
+    aiCopilot: ['AI 副驾驶', 'AI COPILOT'], directedEnergy: ['机载定向能反导', 'DIRECTED-ENERGY PD'], quantumDatalink: ['量子数据链', 'QUANTUM DATALINK'], highEnergyLaser: ['机载高能激光炮', 'HIGH-ENERGY LASER']
   };
   // dims order: stealth, sensor, energy, maneuver, ew, payload, endurance, coop
   const DIM_DATA = {
@@ -277,16 +307,20 @@
     j36b:  { dims: { stealth: 84, sensor: 99, energy: 97, maneuver: 84, ew: 96, payload: 96, endurance: 95, coop: 99 }, traits: ['triEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'datalink', 'commandVariant'] },
     f47:   { dims: { stealth: 95, sensor: 96, energy: 94, maneuver: 88, ew: 98, payload: 80, endurance: 90, coop: 98 }, traits: ['supercruise', 'tailless', 'ewSuite', 'droneMother', 'sensorFusion'] },
     faxx:  { dims: { stealth: 91, sensor: 96, energy: 94, maneuver: 93, ew: 90, payload: 88, endurance: 92, coop: 94 }, traits: ['supercruise', 'tailless', 'naval', 'sensorFusion', 'datalink'] },
-    td7e:  { dims: { stealth: 94, sensor: 99, energy: 100, maneuver: 94, ew: 96, payload: 94, endurance: 97, coop: 98 }, traits: ['adaptiveEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'aiCopilot', 'directedEnergy', 'quantumDatalink'] },
-    td7w:  { dims: { stealth: 97, sensor: 98, energy: 96, maneuver: 92, ew: 99, payload: 90, endurance: 95, coop: 99 }, traits: ['adaptiveEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'aiCopilot', 'directedEnergy', 'quantumDatalink'] },
+    td7e:  { dims: { stealth: 94, sensor: 99, energy: 100, maneuver: 94, ew: 96, payload: 97, endurance: 99, coop: 99 }, traits: ['adaptiveEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'aiCopilot', 'directedEnergy', 'highEnergyLaser', 'quantumDatalink'] },
+    td7w:  { dims: { stealth: 97, sensor: 98, energy: 96, maneuver: 92, ew: 99, payload: 93, endurance: 97, coop: 100 }, traits: ['adaptiveEngine', 'supercruise', 'tailless', 'aesa', 'droneMother', 'sensorFusion', 'ewSuite', 'aiCopilot', 'directedEnergy', 'highEnergyLaser', 'quantumDatalink'] },
     f35:   { dims: { stealth: 92, sensor: 97, energy: 70, maneuver: 68, ew: 88, payload: 76, endurance: 82, coop: 92 }, traits: ['sensorFusion', 'stealthStrike', 'ewSuite', 'datalink'] },
     f22:   { dims: { stealth: 90, sensor: 78, energy: 93, maneuver: 97, ew: 68, payload: 78, endurance: 76, coop: 70 }, traits: ['supercruise', 'tvc', 'stealthAir'] },
     fa18e: { dims: { stealth: 35, sensor: 80, energy: 70, maneuver: 84, ew: 74, payload: 84, endurance: 82, coop: 78 }, traits: ['carrier', 'multirole'] },
-    gj11:  { dims: { stealth: 84, sensor: 80, energy: 66, maneuver: 78, ew: 62, payload: 62, endurance: 68, coop: 94 }, traits: ['tailless', 'stealthUCAV', 'sensorFusion'] },
-    fh97a: { dims: { stealth: 84, sensor: 88, energy: 78, maneuver: 86, ew: 78, payload: 72, endurance: 76, coop: 97 }, traits: ['stealthUCAV', 'sensorFusion', 'datalink'] },
-    mq28:  { dims: { stealth: 72, sensor: 62, energy: 56, maneuver: 72, ew: 42, payload: 38, endurance: 50, coop: 88 }, traits: ['cheapUCAV'] },
+    gj11:  { dims: { stealth: 86, sensor: 84, energy: 76, maneuver: 84, ew: 70, payload: 74, endurance: 78, coop: 97 }, traits: ['tailless', 'stealthUCAV', 'sensorFusion'] },
+    fh97a: { dims: { stealth: 88, sensor: 92, energy: 84, maneuver: 90, ew: 84, payload: 82, endurance: 82, coop: 99 }, traits: ['stealthUCAV', 'sensorFusion', 'datalink'] },
+    mq28:  { dims: { stealth: 80, sensor: 84, energy: 74, maneuver: 84, ew: 70, payload: 80, endurance: 76, coop: 94 }, traits: ['cheapUCAV', 'sensorFusion', 'datalink'] },
+    fh97q: { dims: { stealth: 92, sensor: 98, energy: 90, maneuver: 94, ew: 90, payload: 88, endurance: 90, coop: 100 }, traits: ['stealthUCAV', 'sensorFusion', 'datalink', 'quantumDatalink'] },
+    mq28q: { dims: { stealth: 86, sensor: 96, energy: 88, maneuver: 92, ew: 84, payload: 86, endurance: 84, coop: 99 }, traits: ['cheapUCAV', 'sensorFusion', 'datalink', 'quantumDatalink'] },
     e7:    { dims: { stealth: 8, sensor: 99, energy: 36, maneuver: 22, ew: 76, payload: 10, endurance: 86, coop: 99 }, traits: ['awacs'] },
-    kj500: { dims: { stealth: 8, sensor: 97, energy: 36, maneuver: 22, ew: 72, payload: 10, endurance: 84, coop: 96 }, traits: ['awacs'] }
+    kj500: { dims: { stealth: 8, sensor: 97, energy: 36, maneuver: 22, ew: 72, payload: 10, endurance: 84, coop: 96 }, traits: ['awacs'] },
+    kj3000: { dims: { stealth: 10, sensor: 100, energy: 42, maneuver: 22, ew: 96, payload: 10, endurance: 92, coop: 100 }, traits: ['awacs', 'quantumDatalink', 'sensorFusion', 'ewSuite'] },
+    e7x:   { dims: { stealth: 10, sensor: 100, energy: 42, maneuver: 22, ew: 96, payload: 10, endurance: 92, coop: 100 }, traits: ['awacs', 'quantumDatalink', 'sensorFusion', 'ewSuite'] }
   };
   for (const id of Object.keys(DIM_DATA)) { if (AIRCRAFT[id]) { AIRCRAFT[id].dims = DIM_DATA[id].dims; AIRCRAFT[id].traits = DIM_DATA[id].traits; } }
 
@@ -330,13 +364,13 @@
     const enemyMissileTurn = clampf(0.80 + d.ew * 0.0022, 0.82, 1.05) * (ewSuite ? 0.9 : 1) * (directedEnergy ? 0.92 : 1);
     const markerRange = 580 * clampf(0.72 + d.sensor / 250, 0.82, 1.22);
     const radarMul = clampf(0.72 + d.sensor / 300, 0.85, 1.15);
-    const wingDmg = clampf(1 + (d.coop - 75) * 0.004, 0.88, 1.15) * (mother ? 1.10 : 1) * (quantum ? 1.12 : 1) * (commandVar ? 1.10 : 1);
-    const wingCd = clampf(1.12 - d.coop / 450, 0.76, 1.05) * (datalink ? 0.95 : 1) * (quantum ? 0.86 : 1) * (commandVar ? 0.88 : 1);
+    const wingDmg = clampf(1 + (d.coop - 75) * 0.004, 0.88, 1.15) * (mother ? 1.10 : 1) * (quantum ? 1.22 : 1) * (commandVar ? 1.10 : 1);
+    const wingCd = clampf(1.12 - d.coop / 450, 0.76, 1.05) * (datalink ? 0.95 : 1) * (quantum ? 0.78 : 1) * (commandVar ? 0.88 : 1);
     const wearMul = clampf(1.12 - d.endurance / 500, 0.82, 1.05) * (adaptive ? 0.92 : 1);
     const debuffMul = clampf(1.35 - d.ew / 160, 0.45, 1.15) * (quantum ? 0.90 : 1);
     // v0.22 — 7th-gen directed-energy point defence (consumed by AirWar.update)
-    const deRadius = directedEnergy ? 95 : 0;
-    const deCd = directedEnergy ? 5.5 : 0;
+    const deRadius = directedEnergy ? 240 : 0;
+    const deCd = directedEnergy ? 2.8 : 0;
     return { sensorLock, turn, accel, milMul, abSpeed, abBurn, abRecharge, reload, flareRadius, flareCd, stealthAcq, ewRange, enemyMissileRange, enemyMissileTurn, markerRange, radarMul, wingDmg, wingCd, wearMul, debuffMul, deRadius, deCd };
   }
   function traitLabels(ac) { return traitsOf(ac).map(k => TRAIT_LABELS[k] ? TRAIT_LABELS[k][0] : k); }
@@ -1084,7 +1118,7 @@
     addCylZ(body, M.strut, 0.018, 0.03, 0.55, 0, 0.01, 5.93, 6);
     return addGear(body, M, AIRCRAFT.td7w, { clearance: 1.15, noseZ: 3.15, mainX: 1.38, mainZ: -0.78 });
   }
-  function buildAWACS(M, root, body) {
+  function buildAWACS(M, root, body, aid) {
     // 4-engine AWACS with rotodome (E-7 / KJ-500 silhouette)
     const fus = cacheGeo('awacs_fus', () => loftGeometry([
       { z: 7.8, w: 0.08, ht: 0.08, hb: 0.08, y: 0.3, n: 2.2 }, { z: 6.9, w: 0.58, ht: 0.50, hb: 0.48, y: 0.35, n: 2.5 }, { z: 5.4, w: 0.95, ht: 0.82, hb: 0.76, y: 0.35, n: 2.6 },
@@ -1125,7 +1159,7 @@
       addMesh(gear, cacheGeo('strut', () => new THREE.CylinderGeometry(0.045, 0.045, 1, 6)), M.strut, x, -len * 0.5, z, 0, 0, 0, 2.2, len, 2.2);
       addMesh(gear, cacheGeo('wheelBig', () => { const g = new THREE.CylinderGeometry(0.32, 0.32, 0.3, 14); g.rotateZ(Math.PI / 2); return g; }), M.tire, x - 0.2, -len, z); addMesh(gear, cacheGeo('wheelBig', () => { const g = new THREE.CylinderGeometry(0.32, 0.32, 0.3, 14); g.rotateZ(Math.PI / 2); return g; }), M.tire, x + 0.2, -len, z);
     }
-    addDecal(body, M, AIRCRAFT.e7.faction === 'east' ? 'east' : 'west', 4.2, 0.99, 0.45, 1.35); addDecal(body, M, AIRCRAFT.e7.faction === 'east' ? 'east' : 'west', -4.2, 0.99, 0.45, 1.35);
+    const _side = (AIRCRAFT[aid] && AIRCRAFT[aid].faction) || 'west'; addDecal(body, M, _side, 4.2, 0.99, 0.45, 1.35); addDecal(body, M, _side, -4.2, 0.99, 0.45, 1.35);
     return gear;
   }
 
@@ -1139,11 +1173,11 @@
       const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
       const builder = BUILDERS[A.model] || buildJ20;
       let ret;
-      try { ret = builder(M, root, body) || {}; } catch (e) { console.error('aircraft build failed', id, e); ret = {}; }
+      try { ret = builder(M, root, body, id) || {}; } catch (e) { console.error('aircraft build failed', id, e); ret = {}; }
       // afterburner flames (anchored at tail; existing updateJet animates exhausts)
       const afterMat = new THREE.MeshBasicMaterial({ color: 0xffb15c, toneMapped: false, transparent: true, opacity: 0.78 });
       const afterMat2 = afterMat.clone(); const exhausts = [];
-      if (!A.drone && A.id !== 'e7' && A.id !== 'kj500') {
+      if (!A.drone && A.model !== 'e7') {
         const xo = A.model === 'j36' || A.model === 'j36b' ? [-0.66, 0.66, 0] : (A.model === 'j50' || A.model === 'faxx' || A.model === 'td7e' || A.model === 'td7w') ? [-0.55, 0.55] : (A.model === 'f35' || A.model === 'j10c') ? [0] : [-0.5, 0.5];
         const zTail = { j20: -5.85, j35: -5.45, j36: -5.42, j36b: -5.42, j50: -5.04, f47: -5.02, faxx: -4.90, td7e: -5.12, td7w: -4.98, f35: -5.36, f22: -4.62, fa18e: -5.18, j16: -5.48, j10c: -5.38 }[A.model] || -5.7;
         const fsc = (A.model === 'f35' || A.model === 'j10c') ? 0.36 : (A.model === 'j36' || A.model === 'j36b' ? 0.27 : 0.31);

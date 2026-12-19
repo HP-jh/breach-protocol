@@ -1012,7 +1012,11 @@
           for (const r of (G.rockets || [])) {
             if (r.owner !== 'player' || !r.homing) continue;
             if (r.target !== this) continue;
-            if (Math.hypot(r.pos.x - this.pos.x, r.pos.y - this.pos.y, r.pos.z - this.pos.z) < 120) { r.homing = false; r.lostLock = true; broken++; }
+            if (Math.hypot(r.pos.x - this.pos.x, r.pos.y - this.pos.y, r.pos.z - this.pos.z) < 120) {
+              const fr = (r.spec && r.spec.flareResist) || 0;
+              if (fr > 0 && !r._eccmUsed && Math.random() < fr) { r._eccmUsed = true; continue; }
+              r.homing = false; r.lostLock = true; broken++;
+            }
           }
           FX.flash(this.pos, 150, 0.24, 0xfff0b0);
           FX.shockwave(this.pos, 0.8, 5.6, 0.34, 0xfff2c0);
@@ -3115,8 +3119,14 @@
         if (r.homing && r.owner === 'player') {
           const t = r.target;
           if (!t || !t.alive || t.dead) { r.homing = false; r.lostLock = true; }
-          else if ((t.flareT || 0) > 0) { r.homing = false; r.lostLock = true; }
-          else {
+          else if ((t.flareT || 0) > 0) {
+            const fr = sp.flareResist || 0;
+            if (fr > 0 && !r._eccmUsed && Math.random() < fr) { r._eccmUsed = true; }
+            else { r.homing = false; r.lostLock = true; }
+          }
+          if (r.homing) {
+            const dl0p = Math.hypot(t.pos.x - r.pos.x, t.pos.y - r.pos.y, t.pos.z - r.pos.z) || 1;
+            if (sp.dualPulse && !r._pulse2 && dl0p < 230) { r._pulse2 = true; r.vel.multiplyScalar(1.22); try { FX.flash({ x: r.pos.x, y: r.pos.y, z: r.pos.z }, 34, 0.09, 0x8fe8ff); } catch (er) { } }
             const cur = r.vel.length() || sp.speed || 70;
             // v0.9: lead pursuit — predict target motion from its heading/speed so PL-15/PL-10 can intercept orbiting fighters
             const dl0 = Math.hypot(t.pos.x - r.pos.x, t.pos.y - r.pos.y, t.pos.z - r.pos.z) || 1;

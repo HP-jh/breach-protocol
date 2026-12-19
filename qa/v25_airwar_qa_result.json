@@ -1,0 +1,1308 @@
+{
+ "v25_version_0_25_0_boot_clean_23_aircraft": {
+  "ok": true,
+  "v": {
+   "v": "0.25.0",
+   "errs": 0,
+   "ac": 23,
+   "ids": [
+    "j20",
+    "j35",
+    "j16",
+    "j10c",
+    "j36",
+    "j50",
+    "j36b",
+    "td7e",
+    "f47",
+    "faxx",
+    "td7w"
+   ],
+   "res": 24,
+   "br": [
+    {
+     "k": "aircraft",
+     "n": 10
+    },
+    {
+     "k": "weapons",
+     "n": 3
+    },
+    {
+     "k": "avionics",
+     "n": 5
+    },
+    {
+     "k": "support",
+     "n": 6
+    }
+   ],
+   "env": 6,
+   "roe": [
+    "auto",
+    "escort",
+    "focus",
+    "hunt"
+   ],
+   "meta": [
+    "stealth",
+    "sensor",
+    "energy",
+    "maneuver",
+    "ew",
+    "payload",
+    "endurance",
+    "coop"
+   ],
+   "newIds": [
+    "fh97q",
+    "mq28q",
+    "kj3000",
+    "e7x"
+   ]
+  }
+ },
+ "v25_all23_models_build_8dims_traits_derived_complete_no_errors": {
+  "ok": true,
+  "v": {
+   "bad": {},
+   "errs": [],
+   "n": 23
+  }
+ },
+ "v25_gen7_aircraft_data_dew_quantum_missiles_buffs": {
+  "ok": true,
+  "v": {
+   "td7e": {
+    "hp": 720,
+    "flares": 14,
+    "bw": 3,
+    "gen": 7,
+    "dew": {
+     "range": 520,
+     "dps": 145,
+     "heat": 18,
+     "cool": 16,
+     "lock": 2.2,
+     "cone": 0.9,
+     "mm": 2.6
+    },
+    "bvr": {
+     "name": "PL-16A 双脉冲高超声速中距弹",
+     "dmg": 355,
+     "speed": 166,
+     "turn": 2.95,
+     "count": 8,
+     "range": 500,
+     "dual": true,
+     "fr": 0.55
+    },
+    "heavy": {
+     "name": "PL-21 高超音速超远程弹",
+     "dmg": 460,
+     "speed": 188,
+     "turn": 2.45,
+     "count": 4,
+     "range": 620,
+     "dual": true,
+     "fr": 0.65
+    },
+    "wvr": {
+     "name": "PL-10C 智能格斗弹",
+     "fr": 0.45,
+     "dmg": 245
+    },
+    "deR": 240,
+    "deCd": 2.8,
+    "wingDmg": 1.471,
+    "wingCd": 0.702,
+    "q": true
+   },
+   "td7w": {
+    "hp": 710,
+    "flares": 14,
+    "bw": 3,
+    "gen": 7,
+    "dew": {
+     "range": 500,
+     "dps": 158,
+     "heat": 20,
+     "cool": 15,
+     "lock": 2.3,
+     "cone": 0.9,
+     "mm": 2.8
+    },
+    "bvr": {
+     "name": "JATM-2 双脉冲高超声速弹",
+     "dmg": 350,
+     "speed": 164,
+     "turn": 2.9,
+     "count": 8,
+     "range": 495,
+     "dual": true,
+     "fr": 0.55
+    },
+    "heavy": {
+     "name": "AIM-260X 高超音速远程弹",
+     "dmg": 455,
+     "speed": 186,
+     "turn": 2.4,
+     "count": 4,
+     "range": 610,
+     "dual": true,
+     "fr": 0.65
+    },
+    "wvr": {
+     "name": "AIM-9X Block IV 智能格斗弹",
+     "fr": 0.45,
+     "dmg": 242
+    },
+    "deR": 240,
+    "deCd": 2.8,
+    "wingDmg": 1.476,
+    "wingCd": 0.7,
+    "q": true
+   },
+   "fh97q": {
+    "hp": 560,
+    "flares": 6,
+    "bw": 0,
+    "gen": 7,
+    "dew": null,
+    "bvr": {
+     "name": "PL-21 量子协同空空弹",
+     "dmg": 225,
+     "speed": 138,
+     "turn": 3,
+     "count": 5,
+     "range": 285,
+     "dual": true,
+     "fr": 0.5
+    },
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.342,
+    "wingCd": 0.665,
+    "q": true
+   },
+   "mq28q": {
+    "hp": 500,
+    "flares": 5,
+    "bw": 0,
+    "gen": 7,
+    "dew": null,
+    "bvr": {
+     "name": "AIM-260X 量子协同弹",
+     "dmg": 220,
+     "speed": 134,
+     "turn": 2.95,
+     "count": 5,
+     "range": 275,
+     "dual": true,
+     "fr": 0.5
+    },
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.337,
+    "wingCd": 0.667,
+    "q": true
+   },
+   "kj3000": {
+    "hp": 7800,
+    "flares": 4,
+    "bw": 0,
+    "gen": 7,
+    "dew": null,
+    "bvr": null,
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.342,
+    "wingCd": 0.7,
+    "q": true
+   },
+   "e7x": {
+    "hp": 7800,
+    "flares": 4,
+    "bw": 0,
+    "gen": 7,
+    "dew": null,
+    "bvr": null,
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.342,
+    "wingCd": 0.7,
+    "q": true
+   },
+   "gj11": {
+    "hp": 380,
+    "flares": 4,
+    "bw": 0,
+    "gen": 5,
+    "dew": null,
+    "bvr": {
+     "name": "改进型小型空空弹 · 强化",
+     "dmg": 150,
+     "speed": 118,
+     "turn": 2.75,
+     "count": 4,
+     "range": 215,
+     "dual": false,
+     "fr": 0
+    },
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.088,
+    "wingCd": 0.904,
+    "q": false
+   },
+   "fh97a": {
+    "hp": 450,
+    "flares": 5,
+    "bw": 0,
+    "gen": 5,
+    "dew": null,
+    "bvr": {
+     "name": "PL-15E 协同空空弹 · 强化",
+     "dmg": 180,
+     "speed": 124,
+     "turn": 2.95,
+     "count": 5,
+     "range": 245,
+     "dual": false,
+     "fr": 0
+    },
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.096,
+    "wingCd": 0.855,
+    "q": false
+   },
+   "mq28": {
+    "hp": 290,
+    "flares": 3,
+    "bw": 0,
+    "gen": 5,
+    "dew": null,
+    "bvr": {
+     "name": "小型空空弹 · 强化",
+     "dmg": 120,
+     "speed": 112,
+     "turn": 2.5,
+     "count": 4,
+     "range": 190,
+     "dual": false,
+     "fr": 0
+    },
+    "heavy": null,
+    "wvr": null,
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.076,
+    "wingCd": 0.866,
+    "q": false
+   },
+   "j36": {
+    "hp": 660,
+    "flares": 10,
+    "bw": 2,
+    "gen": 6,
+    "dew": null,
+    "bvr": {
+     "name": "PL-15 改进型中距弹",
+     "dmg": 300,
+     "speed": 150,
+     "turn": 2.6,
+     "count": 6,
+     "range": 400,
+     "dual": false,
+     "fr": 0
+    },
+    "heavy": {
+     "name": "PL-17 超远程空空导弹",
+     "dmg": 360,
+     "speed": 165,
+     "turn": 2.1,
+     "count": 4,
+     "range": 470,
+     "dual": false,
+     "fr": 0
+    },
+    "wvr": {
+     "name": "PL-10 格斗弹",
+     "fr": 0,
+     "dmg": 200
+    },
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.188,
+    "wingCd": 0.909,
+    "q": false
+   },
+   "j20": {
+    "hp": 560,
+    "flares": 8,
+    "bw": 0,
+    "gen": 5,
+    "dew": null,
+    "bvr": {
+     "name": "PL-15 中距空空导弹",
+     "dmg": 280,
+     "speed": 142,
+     "turn": 2.35,
+     "count": 6,
+     "range": 360,
+     "dual": false,
+     "fr": 0
+    },
+    "heavy": {
+     "name": "PL-17 超远程空空导弹",
+     "dmg": 360,
+     "speed": 165,
+     "turn": 2.1,
+     "count": 2,
+     "range": 470,
+     "dual": false,
+     "fr": 0
+    },
+    "wvr": {
+     "name": "PL-10 近距格斗弹",
+     "fr": 0,
+     "dmg": 195
+    },
+    "deR": 0,
+    "deCd": 0,
+    "wingDmg": 1.02,
+    "wingCd": 0.895,
+    "q": false
+   },
+   "labelLaser": [
+    "机载高能激光炮",
+    "HIGH-ENERGY LASER"
+   ]
+  }
+ },
+ "v25_directed_energy_240m_2_8s_and_quantum_datalink_mods_td7e_td7w": {
+  "ok": true,
+  "v": {
+   "td7e": {
+    "deR": 240,
+    "deCd": 2.8,
+    "wingDmg": 1.471,
+    "wingCd": 0.702,
+    "turn": 1.056
+   },
+   "td7w": {
+    "deR": 240,
+    "deCd": 2.8,
+    "wingDmg": 1.476,
+    "wingCd": 0.7,
+    "turn": 1.048
+   }
+  }
+ },
+ "v25_td7e_auto_fields_3_fh97q_quantum_9_missiles_and_KJ3000_AWACS": {
+  "ok": true,
+  "v": {
+   "n": 3,
+   "models": [
+    "fh97q",
+    "fh97q",
+    "fh97q"
+   ],
+   "q": [
+    true,
+    true,
+    true
+   ],
+   "ammo": [
+    9,
+    9,
+    9
+   ],
+   "ammoMax": [
+    9,
+    9,
+    9
+   ],
+   "hp": [
+    662,
+    662,
+    662
+   ],
+   "dmgMul": [
+    3.484,
+    3.484,
+    3.484
+   ],
+   "awacs": {
+    "short": "KJ-3000",
+    "model": "kj3000",
+    "gen7": true,
+    "hp": 7800,
+    "max": 7800
+   },
+   "st": {
+    "active": true,
+    "wave": 1,
+    "waveState": "active",
+    "waveKilled": 0,
+    "waveTotal": 2,
+    "kills": 0,
+    "score": 0,
+    "baseHp": 100,
+    "vip": null,
+    "vipLost": false,
+    "datalinkUp": false,
+    "datalinkDownT": 0,
+    "lockDebuffT": 0,
+    "contactsAlive": 2,
+    "wingmen": 3,
+    "wingmenAlive": 3,
+    "awacs": {
+     "alive": true,
+     "hp": 7800,
+     "max": 7800,
+     "short": "KJ-3000",
+     "model": "kj3000"
+    },
+    "awacsMark": "F-35A「闪电 II」反跑道突防机 1",
+    "awacsOnline": true,
+    "awacsGen7": true,
+    "awacsBvrRangeMul": 1.15,
+    "awacsLockWarnRadius": 190,
+    "awacsSensorMul": 1.45,
+    "airAllies": [
+     {
+      "short": "歼-20",
+      "alive": true,
+      "hp": 2600,
+      "max": 2600,
+      "ammo": 10,
+      "tgt": null
+     },
+     {
+      "short": "歼-35",
+      "alive": true,
+      "hp": 2600,
+      "max": 2600,
+      "ammo": 10,
+      "tgt": null
+     }
+    ],
+    "wingStrikeCd": 0,
+    "wingLinkLockMul": 0.91,
+    "awacsLockMul": 0.82,
+    "ewT": 0,
+    "ewCd": 0,
+    "time": 0.42000000000000004,
+    "roe": "auto",
+    "envWave": 1,
+    "envTheme": "dawn",
+    "bvrMul": 1,
+    "mapOpen": false,
+    "sams": [],
+    "samsAlive": 0,
+    "samsKilled": 0,
+    "arms": 0,
+    "wingAmmo": [
+     9,
+     9,
+     9
+    ],
+    "wingFlares": [
+     6,
+     6,
+     6
+    ],
+    "wingTargets": [
+     null,
+     null,
+     null
+    ],
+    "jet": {
+     "airState": "air",
+     "spd": 48,
+     "pos": [
+      -26,
+      140,
+      -200.15999999999994
+     ],
+     "hp": 10080,
+     "ammo": 560,
+     "bvr": 8,
+     "wvr": 6,
+     "heavy": 4,
+     "abFuel": 1,
+     "autoWeapon": false,
+     "autoDef": false,
+     "camZoom": 0,
+     "manual": null,
+     "armAmmo": 3,
+     "armCd": 0,
+     "breakT": 0,
+     "breakCd": 0,
+     "gLoad": 1,
+     "energy": 0.62,
+     "laserHeat": 0,
+     "laserLockout": 0,
+     "laserOn": false,
+     "aiFlareCd": 0,
+     "rootVisible": true
+    },
+    "wingModels": [
+     "fh97q",
+     "fh97q",
+     "fh97q"
+    ],
+    "wingQuantum": [
+     true,
+     true,
+     true
+    ],
+    "wingAmmoMax": [
+     9,
+     9,
+     9
+    ]
+   },
+   "errs": []
+  }
+ },
+ "v25_td7w_auto_fields_3_mq28q_quantum_and_E7X_AWACS": {
+  "ok": true,
+  "v": {
+   "n": 3,
+   "models": [
+    "mq28q",
+    "mq28q",
+    "mq28q"
+   ],
+   "q": [
+    true,
+    true,
+    true
+   ],
+   "ammo": [
+    9,
+    9,
+    9
+   ],
+   "ammoMax": [
+    9,
+    9,
+    9
+   ],
+   "hp": [
+    591,
+    591,
+    591
+   ],
+   "dmgMul": [
+    3.419,
+    3.419,
+    3.419
+   ],
+   "awacs": {
+    "short": "E-7X",
+    "model": "e7x",
+    "gen7": true,
+    "hp": 7800,
+    "max": 7800
+   },
+   "st": {
+    "active": true,
+    "wave": 1,
+    "waveState": "active",
+    "waveKilled": 0,
+    "waveTotal": 2,
+    "kills": 0,
+    "score": 0,
+    "baseHp": 100,
+    "vip": null,
+    "vipLost": false,
+    "datalinkUp": false,
+    "datalinkDownT": 0,
+    "lockDebuffT": 0,
+    "contactsAlive": 2,
+    "wingmen": 3,
+    "wingmenAlive": 3,
+    "awacs": {
+     "alive": true,
+     "hp": 7800,
+     "max": 7800,
+     "short": "E-7X",
+     "model": "e7x"
+    },
+    "awacsMark": "F-35A「闪电 II」反跑道突防机 1",
+    "awacsOnline": true,
+    "awacsGen7": true,
+    "awacsBvrRangeMul": 1.15,
+    "awacsLockWarnRadius": 190,
+    "awacsSensorMul": 1.45,
+    "airAllies": [
+     {
+      "short": "F-22A",
+      "alive": true,
+      "hp": 2600,
+      "max": 2600,
+      "ammo": 10,
+      "tgt": null
+     },
+     {
+      "short": "F-35A",
+      "alive": true,
+      "hp": 2600,
+      "max": 2600,
+      "ammo": 10,
+      "tgt": null
+     }
+    ],
+    "wingStrikeCd": 0,
+    "wingLinkLockMul": 0.91,
+    "awacsLockMul": 0.82,
+    "ewT": 0,
+    "ewCd": 0,
+    "time": 0.42000000000000004,
+    "roe": "auto",
+    "envWave": 1,
+    "envTheme": "dawn",
+    "bvrMul": 1,
+    "mapOpen": false,
+    "sams": [],
+    "samsAlive": 0,
+    "samsKilled": 0,
+    "arms": 0,
+    "wingAmmo": [
+     9,
+     9,
+     9
+    ],
+    "wingFlares": [
+     5,
+     5,
+     5
+    ],
+    "wingTargets": [
+     null,
+     null,
+     null
+    ],
+    "jet": {
+     "airState": "air",
+     "spd": 47,
+     "pos": [
+      -26,
+      140,
+      -199.73999999999995
+     ],
+     "hp": 9940,
+     "ammo": 540,
+     "bvr": 8,
+     "wvr": 6,
+     "heavy": 4,
+     "abFuel": 1,
+     "autoWeapon": false,
+     "autoDef": false,
+     "camZoom": 0,
+     "manual": null,
+     "armAmmo": 3,
+     "armCd": 0,
+     "breakT": 0,
+     "breakCd": 0,
+     "gLoad": 1,
+     "energy": 0.62,
+     "laserHeat": 0,
+     "laserLockout": 0,
+     "laserOn": false,
+     "aiFlareCd": 0,
+     "rootVisible": true
+    },
+    "wingModels": [
+     "mq28q",
+     "mq28q",
+     "mq28q"
+    ],
+    "wingQuantum": [
+     true,
+     true,
+     true
+    ],
+    "wingAmmoMax": [
+     9,
+     9,
+     9
+    ]
+   },
+   "errs": []
+  }
+ },
+ "v25_baseline_j20_keeps_3_fh97a_without_quantum_and_KJ500": {
+  "ok": true,
+  "v": {
+   "n": 3,
+   "models": [
+    "fh97a",
+    "fh97a",
+    "fh97a"
+   ],
+   "q": [
+    false,
+    false,
+    false
+   ],
+   "ammo": [
+    6,
+    6,
+    6
+   ],
+   "ammoMax": [
+    6,
+    6,
+    6
+   ],
+   "hp": [
+    612,
+    612,
+    612
+   ],
+   "dmgMul": [
+    1.933,
+    1.933,
+    1.933
+   ],
+   "awacs": {
+    "short": "空警-500",
+    "model": "kj500",
+    "gen7": false,
+    "hp": 5200,
+    "max": 5200
+   },
+   "st": {
+    "active": true,
+    "wave": 1,
+    "waveState": "active",
+    "waveKilled": 0,
+    "waveTotal": 2,
+    "kills": 0,
+    "score": 0,
+    "baseHp": 100,
+    "vip": null,
+    "vipLost": false,
+    "datalinkUp": false,
+    "datalinkDownT": 0,
+    "lockDebuffT": 0,
+    "contactsAlive": 2,
+    "wingmen": 3,
+    "wingmenAlive": 3,
+    "awacs": {
+     "alive": true,
+     "hp": 5200,
+     "max": 5200,
+     "short": "空警-500",
+     "model": "kj500"
+    },
+    "awacsMark": "F-35A「闪电 II」反跑道突防机 1",
+    "awacsOnline": true,
+    "awacsGen7": false,
+    "awacsBvrRangeMul": 1,
+    "awacsLockWarnRadius": 132,
+    "awacsSensorMul": 1.22,
+    "airAllies": [
+     {
+      "short": "歼-20",
+      "alive": true,
+      "hp": 2600,
+      "max": 2600,
+      "ammo": 10,
+      "tgt": null
+     },
+     {
+      "short": "歼-35",
+      "alive": true,
+      "hp": 2600,
+      "max": 2600,
+      "ammo": 10,
+      "tgt": null
+     }
+    ],
+    "wingStrikeCd": 0,
+    "wingLinkLockMul": 0.91,
+    "awacsLockMul": 0.9,
+    "ewT": 0,
+    "ewCd": 0,
+    "time": 0.42000000000000004,
+    "roe": "auto",
+    "envWave": 1,
+    "envTheme": "dawn",
+    "bvrMul": 1,
+    "mapOpen": false,
+    "sams": [],
+    "samsAlive": 0,
+    "samsKilled": 0,
+    "arms": 0,
+    "wingAmmo": [
+     6,
+     6,
+     6
+    ],
+    "wingFlares": [
+     5,
+     5,
+     5
+    ],
+    "wingTargets": [
+     null,
+     null,
+     null
+    ],
+    "jet": {
+     "airState": "air",
+     "spd": 42,
+     "pos": [
+      -26,
+      140,
+      -197.64000000000007
+     ],
+     "hp": 8781,
+     "ammo": 480,
+     "bvr": 6,
+     "wvr": 4,
+     "heavy": 4,
+     "abFuel": 1,
+     "autoWeapon": false,
+     "autoDef": false,
+     "camZoom": 0,
+     "manual": null,
+     "armAmmo": 3,
+     "armCd": 0,
+     "breakT": 0,
+     "breakCd": 0,
+     "gLoad": 1,
+     "energy": 0.64,
+     "laserHeat": 0,
+     "laserLockout": 0,
+     "laserOn": false,
+     "aiFlareCd": 0,
+     "rootVisible": true
+    },
+    "wingModels": [
+     "fh97a",
+     "fh97a",
+     "fh97a"
+    ],
+    "wingQuantum": [
+     false,
+     false,
+     false
+    ],
+    "wingAmmoMax": [
+     6,
+     6,
+     6
+    ]
+   },
+   "errs": []
+  }
+ },
+ "v25_awacs7_helpers_mark_lock_0_66_other_0_82_15s_full_wing_link": {
+  "ok": true,
+  "v": {
+   "gen7": true,
+   "mark": true,
+   "mulMark": 0.66,
+   "mulOther": 0.82,
+   "wl": 0.88,
+   "sensor": 1.45,
+   "marker": 1.45,
+   "rng": 1.15,
+   "warn": 190,
+   "markT": 14.9,
+   "errs": []
+  }
+ },
+ "v25_awacs7_bvr_range_gate_target_at_555m_locks_only_with_7th_awacs": {
+  "ok": true,
+  "v": {
+   "off": {
+    "hold": false,
+    "t": 0,
+    "pct": 0,
+    "tgt": null,
+    "name": null
+   },
+   "on": {
+    "hold": true,
+    "t": 0.143,
+    "pct": 1,
+    "tgt": "F-35A「闪电 II」反跑道突防机 1",
+    "name": "F-35A「闪电 II」反跑道突防机 1"
+   },
+   "dist": 555
+  }
+ },
+ "v25_td7e_BVR_and_heavy_missile_specs_dual_pulse_flare_resist_A_shoot_B_guide": {
+  "ok": true,
+  "v": {
+   "b": {
+    "dual": true,
+    "fr": 0.73,
+    "turn": 3.3925,
+    "life": 12.2,
+    "guided": true,
+    "name": "PL-16A 双脉冲高超声速中距弹",
+    "dmg": 355
+   },
+   "h": {
+    "dual": true,
+    "fr": 0.8300000000000001,
+    "turn": 2.8175,
+    "life": 15.2,
+    "guided": true,
+    "name": "PL-21 高超音速超远程弹",
+    "dmg": 460
+   },
+   "errs": []
+  }
+ },
+ "v25_laser_hold_L_burns_forward_aircraft_145dps_heat_and_stats": {
+  "ok": true,
+  "v": {
+   "hp0": 6000,
+   "hp1": 5888,
+   "dealt": 112,
+   "laserHeat": 14.4,
+   "laserOn": true,
+   "statsD": 0.8,
+   "dmgD": 112,
+   "errs": []
+  }
+ },
+ "v25_laser_overheat_locks_out_cools_and_can_fire_again": {
+  "ok": true,
+  "v": {
+   "hot": {
+    "heat": 89.3,
+    "lock": 1.53,
+    "on": false,
+    "steps": 126,
+    "peak": 99.7,
+    "lockSeen": 2.18
+   },
+   "cooled": {
+    "heat": 6.1,
+    "lock": 0
+   },
+   "again": {
+    "heat": 13.3,
+    "on": true
+   }
+  }
+ },
+ "v25_laser_active_burn_breaks_incoming_missile": {
+  "ok": true,
+  "v": {
+   "hom": false,
+   "lost": true,
+   "de": true,
+   "laserT": 0.43,
+   "heat": 6.3,
+   "on": false,
+   "missD": 134,
+   "errs": []
+  }
+ },
+ "v25_ai_copilot_auto_flare_on_missile_warning_only_on_7th_gen": {
+  "ok": true,
+  "v": {
+   "e": {
+    "flares": 9,
+    "aiCd": 7.47,
+    "autoDef": false,
+    "hom": false,
+    "lost": true,
+    "errs": []
+   },
+   "w": {
+    "flares": 9,
+    "aiCd": 7.47,
+    "autoDef": false,
+    "hom": false,
+    "lost": true,
+    "errs": []
+   },
+   "legacy": {
+    "flares": 10,
+    "aiCd": 0,
+    "autoDef": false,
+    "hom": true,
+    "lost": false,
+    "errs": []
+   }
+  }
+ },
+ "v25_passive_de_intercepts_230m_with_2_8s_cooldown_and_blocks_second_shot": {
+  "ok": true,
+  "v": {
+   "e230": {
+    "first": {
+     "hom": false,
+     "de": true,
+     "cd": 2.78,
+     "inc": 1
+    },
+    "second": {
+     "hom": true,
+     "de": false
+    },
+    "errs": []
+   },
+   "e300": {
+    "first": {
+     "hom": true,
+     "de": false,
+     "cd": 0,
+     "inc": 0
+    },
+    "second": {
+     "hom": true,
+     "de": false
+    },
+    "errs": []
+   },
+   "j36": {
+    "first": {
+     "hom": true,
+     "de": false,
+     "cd": 0,
+     "inc": 0
+    },
+    "second": {
+     "hom": true,
+     "de": false
+    },
+    "errs": []
+   }
+  }
+ },
+ "v25_runtime_dual_pulse_22pct_boost_under_230m_and_flare_resist_blocks_first_flare_then_breaks_second": {
+  "ok": true,
+  "v": {
+   "a": {
+    "hom": true,
+    "used": true,
+    "pulse": true,
+    "spd": 73.2
+   },
+   "b": {
+    "hom": false,
+    "lost": true,
+    "used": true
+   },
+   "c": {
+    "hom": false,
+    "lost": true,
+    "pulse": false,
+    "spd": 60
+   },
+   "errs": []
+  }
+ },
+ "v25_quantum_swarm_salvo_5_wingmen_quantum_missiles_14s_cd": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "fired": 5,
+   "models": [
+    "fh97q",
+    "fh97q",
+    "fh97q",
+    "fh97q",
+    "fh97q"
+   ],
+   "ammo": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "cd": 14,
+   "dual": true,
+   "fr": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "dmg": [
+    1132,
+    1132,
+    1132,
+    1132,
+    1132
+   ],
+   "turns": [
+    3.9,
+    3.9,
+    3.9,
+    3.9,
+    3.9
+   ],
+   "spd": [
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "errs": []
+  }
+ },
+ "v25_landing_rearm_resets_laser_heat_ai_copilot_and_quantum_wingmen_9_ammo_6_flares": {
+  "ok": true,
+  "v": {
+   "heat": 0,
+   "lock": 0,
+   "on": false,
+   "ai": 0,
+   "sec": 8,
+   "wvr": 6,
+   "flares": 14,
+   "wAmmo": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "wFlares": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "errs": []
+  }
+ },
+ "v25_threat8_td7w_7th_gen_boss_spawns_with_2_phase_reinforcements": {
+  "ok": true,
+  "v": {
+   "ok": true,
+   "bi": 5,
+   "boss": {
+    "id": "td7w",
+    "gen": 7,
+    "name": null,
+    "hp": 3891,
+    "maxHp": 3891
+   },
+   "awacs": {
+    "short": "KJ-3000",
+    "gen7": true
+   },
+   "n": 5,
+   "errs": [],
+   "ph": 1,
+   "n1": 7,
+   "deb": 5.4
+  }
+ },
+ "v25_campaign_win_td7e_updates_theater_and_overlay": {
+  "ok": true,
+  "v": {
+   "res": {
+    "win": true,
+    "wavesCleared": 3,
+    "wavesTotal": 3,
+    "rating": "S",
+    "score": 8490
+   },
+   "c": {
+    "sortie": 1,
+    "day": 1,
+    "cycle": 1,
+    "control": 63,
+    "prevControl": 50,
+    "controlDelta": 13,
+    "enemyMorale": 48,
+    "streak": 1,
+    "bestStreak": 1,
+    "threat": 1,
+    "wingLevel": 1,
+    "wingXp": 45,
+    "cycleNote": "",
+    "repairBill": 0,
+    "modeTitle": "王牌对决 · 第 3/3 阶段双机拦截"
+   }
+  }
+ },
+ "v25_hub_ui_6_0_23_aircraft_7th_gen_badges_laser_dew_ai_copilot_selected_panel": {
+  "ok": true,
+  "v": {
+   "v": "0.25.0",
+   "jets": 23,
+   "gen7": 11,
+   "has6": true,
+   "old5": false,
+   "hasLaser": true,
+   "has240": true,
+   "hasQ": true,
+   "hasKJ": true,
+   "hasAI": true,
+   "hasL": true,
+   "selHasLaser": true,
+   "selHas240": true,
+   "selHasGun": true,
+   "errs": []
+  }
+ },
+ "v25_errors_zero": {
+  "ok": true,
+  "v": []
+ },
+ "v25_i18n_en_fr_de_ja_boot_clean": {
+  "ok": true,
+  "v": {
+   "en": {
+    "v": "0.25.0",
+    "errs": 0,
+    "lang": "en",
+    "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command"
+   },
+   "fr": {
+    "v": "0.25.0",
+    "errs": 0,
+    "lang": "fr",
+    "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command"
+   },
+   "de": {
+    "v": "0.25.0",
+    "errs": 0,
+    "lang": "de",
+    "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command"
+   },
+   "ja": {
+    "v": "0.25.0",
+    "errs": 0,
+    "lang": "ja",
+    "title": "BREACH PROTOCOL / BREACH PROTOCOL — Joint Theater Battle Simulation & Tactical Command"
+   }
+  }
+ },
+ "fails": [],
+ "pass": true
+}

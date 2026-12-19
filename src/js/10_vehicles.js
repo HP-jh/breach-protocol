@@ -25,6 +25,30 @@
   const camRight = yaw => ({ x: Math.cos(yaw), z: -Math.sin(yaw) });
   const camDir = (yaw, pitch) => { const cp = Math.cos(pitch); return { x: -Math.sin(yaw) * cp, y: Math.sin(pitch), z: -Math.cos(yaw) * cp }; };
 
+  // v0.25 — 7th-gen high-energy laser beam (single reusable additive cylinder in the world scene).
+  let _laserBeam = null;
+  function hideLaserBeam() { if (_laserBeam) _laserBeam.visible = false; }
+  function ensureLaserBeam() {
+    if (_laserBeam) return _laserBeam;
+    const scene = G.world && G.world.scene; if (!scene) return null;
+    const geo = new THREE.CylinderGeometry(0.10, 0.17, 1, 6);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x7ffcff, transparent: true, opacity: 0.86, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const mesh = new THREE.Mesh(geo, mat); mesh.visible = false; mesh.frustumCulled = false; scene.add(mesh); _laserBeam = mesh; return mesh;
+  }
+  function drawLaserBeam(active, ax, ay, az, bx, by, bz, colHex) {
+    if (!active) { hideLaserBeam(); return; }
+    const bm = ensureLaserBeam(); if (!bm) return;
+    const ax0 = ax, ay0 = ay, az0 = az; const dx = bx - ax, dy = by - ay, dz = bz - az; const len = Math.hypot(dx, dy, dz);
+    if (len < 0.01) { bm.visible = false; return; }
+    bm.visible = true; bm.position.set((ax + bx) * 0.5, (ay + by) * 0.5, (az + bz) * 0.5);
+    bm.scale.set(1, len, 1);
+    const from = new THREE.Vector3(0, 1, 0), to = new THREE.Vector3(dx / len, dy / len, dz / len);
+    bm.quaternion.setFromUnitVectors(from, to);
+    bm.material.color.setHex(colHex || 0x7ffcff);
+    bm.material.opacity = 0.62 + Math.sin((G.runTime || 0) * 46) * 0.16;
+  }
+  BP.hideJetLaser = hideLaserBeam;
+
   const STYLE_TANK = { cloth: 0x35525a, armor: 0x18262b, accent: 0x55dfe6, visor: 0x7df3ff, gunAccent: 0x55dfe6 };
   const STYLE_HELI = { cloth: 0x2c4a55, armor: 0x142229, accent: 0x5fe6ea, visor: 0x8ff7ff, gunAccent: 0x5fe6ea };
   const STYLE_BOAT = { cloth: 0x2c4a52, armor: 0x14242a, accent: 0x5fe6ea, visor: 0x8ff7ff, gunAccent: 0x5fe6ea };
@@ -150,6 +174,7 @@
         fireCd: 0, secondaryCd: 0, wvrCd: 0, reloadT: 0, ammo: type === 'heli' ? 350 : type === 'jet' ? AC.gun.ammo : type === 'boat' ? 520 : 0, shots: 0,
         secAmmo: type === 'jet' ? AC.bvr.count : 0, wvrAmmo: type === 'jet' ? AC.wvr.count : 0, heavyAmmo: type === 'jet' && AC.heavy ? AC.heavy.count : 0, heavyCd: 0, autoWeapon: false, autoDef: false, camZoom: 0, camView: 0, awManualTarget: null, _heavyFor: null, exhausts: m.exhausts || [],
         armAmmo: type === 'jet' ? 3 : 0, armCd: 0, breakT: 0, breakCd: 0, breakDir: 1, energy: 1, gLoad: 1,
+        laserHeat: 0, laserLockout: 0, laserOn: false, _aiFlareCd: 0,
         recoil: 0, justBoarded: 0, hudT: 0, seed: rand(0, 6.28), lastHitAt: -99, seaBlockT: -99,
         flares: type === 'jet' ? AC.flares : 3, flareCd: 0, flareT: 0, lockWarn: false, abFuel: type === 'jet' ? 1 : 0, awLockT: 0, awLockHold: false, awLockTarget: null,
         // v0.18 realistic airfield lifecycle + fixed table
@@ -261,6 +286,7 @@
     forceExit(p, silent) {
       if (!p || !p.vehicleRef) return;
       const v = p.vehicleRef;
+      if (v.type === 'jet') hideLaserBeam();
       v.occupied = false; v.speedCur = 0; v.velX = v.velZ = v.velY = 0; v.justBoarded = 0.3;
       p.vehicleRef = null;
       if (p.viewRoot) p.viewRoot.visible = true;
@@ -745,14 +771,17 @@
       // v0.18: table-driven flight model. Ground roll -> rotate -> air -> ILS -> rollout.
       const A = v.aircraft || (BP.AIRCRAFT ? BP.AIRCRAFT.j20 : null);
       if (!A) return;
+      const DEW = A.dew || null;
       const st0 = v.airState || 'ground';
-      if (st0 === 'ground') { this.updateJetGround(p, v, dt, A); return; }
-      if (st0 === 'landing' || st0 === 'rollout') { this.updateJetLanding(p, v, dt, A); return; }
+      if (st0 === 'ground') { hideLaserBeam(); v.laserOn = false; this.updateJetGround(p, v, dt, A); return; }
+      if (st0 === 'landing' || st0 === 'rollout') { hideLaserBeam(); v.laserOn = false; this.updateJetLanding(p, v, dt, A); return; }
       p.pitch = clamp(p.pitch, -A.pitchLimit, A.pitchLimit);
       const awMode = !!(G.airWar && BP.AirWar && BP.AirWar.active);
       // v0.24 defensive break cooldown + active turn; A/D roll/yaw assist as before
       v.breakCd = Math.max(0, (v.breakCd || 0) - dt);
       v.armCd = Math.max(0, (v.armCd || 0) - dt);
+      v.laserLockout = Math.max(0, (v.laserLockout || 0) - dt);
+      v._aiFlareCd = Math.max(0, (v._aiFlareCd || 0) - dt);
       if (v.breakT > 0) {
         v.breakT = Math.max(0, v.breakT - dt);
         if (awMode) p.yaw -= (v.breakDir || 1) * 1.26 * dt;
@@ -857,12 +886,12 @@
       for (const r of (G.rockets || [])) {
         if (r.alive === false || r.owner !== 'enemy' || !r.homing) continue;
         const dx0 = r.pos.x - v.pos.x, dy0 = r.pos.y - v.pos.y, dz0 = r.pos.z - v.pos.z;
-        const wrD = (BP.AirWar && BP.AirWar.awacsOnline && BP.AirWar.awacsOnline()) ? 132 : 95;
+        const wrD = (BP.AirWar && BP.AirWar.awacsLockWarnRadius) ? BP.AirWar.awacsLockWarnRadius() : ((BP.AirWar && BP.AirWar.awacsOnline && BP.AirWar.awacsOnline()) ? 132 : 95);
         if (dx0 * dx0 + dy0 * dy0 + dz0 * dz0 < wrD * wrD) { if (ewShield && (r.lostLock || r._ew)) continue; lockWarn = true; break; }
       }
       if (lockWarn && !v._prevLockWarn) { BP.toast && BP.toast('导弹告警！按 C 放干扰弹或大过载机动规避', 'danger', 2200); v.hudT = 0; }
       v._prevLockWarn = lockWarn; v.lockWarn = lockWarn;
-      const popFlares = (auto) => {
+      const popFlares = (auto, ai) => {
         if (v.flares > 0 && v.flareCd <= 0) {
           v.flares--; v.flareCd = 3.8 * (AD ? AD.flareCd : 1); v.flareT = 2.5; v.hudT = 0;
           if (G.stats) G.stats.heliFlares = (G.stats.heliFlares || 0) + 1;
@@ -878,7 +907,7 @@
             FX.sparkBurst({ x: v.pos.x, y: v.pos.y - 0.4, z: v.pos.z }, { x: 0, y: 1, z: 0 }, 26, 0xffd27a, 13, 0.085, 2.6, 0.95, 0.8);
             AudioSys.enemyShot && AudioSys.enemyShot('ucav', 0, 2);
           } catch (e) { }
-          BP.toast && BP.toast(`${auto ? '自动防御 · ' : ''}${A.short} ${A.faction === 'east' ? '干扰弹' : '箔条/热焰弹'}发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2200);
+          BP.toast && BP.toast(`${ai ? 'AI 副驾驶 · ' : auto ? '自动防御 · ' : ''}${A.short} ${A.faction === 'east' ? '干扰弹' : '箔条/热焰弹'}发射 · 剩余 ×${v.flares}${broken ? ' · 已诱骗 ' + broken + ' 枚导弹' : ''}`, 'good', 2200);
           return true;
         } else if (!auto) {
           if (v.flareCd > 0) BP.toast && BP.toast(`干扰弹装填中 ${v.flareCd.toFixed(1)}s`, 'warn', 1100);
@@ -889,6 +918,7 @@
       if (Input.justKeys && Input.justKeys.has('KeyC') && v.justBoarded <= 0) popFlares(false);
       if (awMode && v._breakFlareReq) { v._breakFlareReq = false; if (lockWarn) popFlares(true); }
       if (awMode && v.autoDef && lockWarn && v.justBoarded <= 0 && v.flareCd <= 0 && v.flares > 0) popFlares(true);
+      if (awMode && lockWarn && (v._aiFlareCd || 0) <= 0 && v.justBoarded <= 0 && v.flareCd <= 0 && v.flares > 0 && BP.AirDims && BP.AirDims.hasTrait(A, 'aiCopilot')) { if (popFlares(true, true)) v._aiFlareCd = 7.5; }
       // --- air target acquisition ---
       const pickAir = (maxDist, minDot) => {
         let best = null, bs = 1e9;
@@ -913,7 +943,7 @@
         const BVRc = A.bvr;
         const lockMod = (A.mods && A.mods.lockMul) || 1;
         const wetMul = (BP.AirWar && BP.AirWar.weatherBvrMul) ? BP.AirWar.weatherBvrMul() : 1;
-        const bvrRangeEff = BVRc.range * wetMul;
+        const bvrRangeEff = BVRc.range * wetMul * ((BP.AirWar && BP.AirWar.awacsBvrRangeMul) ? BP.AirWar.awacsBvrRangeMul() : 1);
         const manualHold = !!(Input.adsDown || Input.adsPressed);
         const manualTgt = (v.awManualTarget && v.awManualTarget.alive) ? v.awManualTarget : null;
         let lockTgt = null;
@@ -993,11 +1023,12 @@
         const side = v.secAmmo % 2 ? 1 : -1;
         const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
         const speed = BVR.speed;
-        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: BVR.dmg, radius: BVR.radius, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: BVR.turn, life: 11, vehicleMul: 1, weapon: { name: BVR.name, pen: 0.72, antiAir: true } });
+        const g7 = !!(BP.AirWar && BP.AirWar.isAwacs7 && BP.AirWar.isAwacs7());
+        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: BVR.dmg, radius: BVR.radius, pen: 0.72, gravity: 0, speed, homing: true, target: tgt, turnRate: BVR.turn * (g7 ? 1.15 : 1), life: 11 + (g7 ? 1.2 : 0), vehicleMul: 1, dualPulse: !!BVR.dualPulse, flareResist: Math.min(0.9, (BVR.flareResist || 0) + (g7 ? 0.18 : 0)), awGuided: g7, weapon: { name: BVR.name, pen: 0.72, antiAir: true } });
         FX.flash(origin, 70, 0.09, 0xffb15c); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 6, 0xffd08a, 6, 0.05, 5, 0.35);
         try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
         p.shake = Math.min(1, p.shake + 0.20);
-        BP.toast && BP.toast(`${BVR.name} 发射 → ${tgt.displayName} · 锁定完成`, 'good', 2000);
+        BP.toast && BP.toast(`${BVR.name} 发射 → ${tgt.displayName}${BVR.dualPulse ? ' · 双脉冲' : ''}${(BVR.flareResist || 0) > 0 ? ' · 抗干扰 ' + Math.round((BVR.flareResist || 0) * 100) + '%' : ''}${g7 ? ' · A射B导' : ''}`, 'good', 2000);
         if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
         return true;
       };
@@ -1009,24 +1040,26 @@
         const side = v.heavyAmmo % 2 ? 1 : -1;
         const origin = { x: v.pos.x + dir.x * 2.4 + cr.x * side * 2.15, y: v.pos.y - 0.16 + dir.y * 1.2, z: v.pos.z + dir.z * 2.4 + cr.z * side * 2.15 };
         const speed = HVY.speed;
-        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: HVY.dmg, radius: HVY.radius, pen: 0.76, gravity: 0, speed, homing: true, target: tgt, turnRate: HVY.turn, life: 14, vehicleMul: 1, weapon: { name: HVY.name, pen: 0.76, antiAir: true } });
+        const g7 = !!(BP.AirWar && BP.AirWar.isAwacs7 && BP.AirWar.isAwacs7());
+        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl15', owner: 'player', dmg: HVY.dmg, radius: HVY.radius, pen: 0.76, gravity: 0, speed, homing: true, target: tgt, turnRate: HVY.turn * (g7 ? 1.15 : 1), life: 14 + (g7 ? 1.2 : 0), vehicleMul: 1, dualPulse: !!HVY.dualPulse, flareResist: Math.min(0.9, (HVY.flareResist || 0) + (g7 ? 0.18 : 0)), awGuided: g7, weapon: { name: HVY.name, pen: 0.76, antiAir: true } });
         FX.flash(origin, 86, 0.1, 0xffc27a); FX.sparkBurst(origin, { x: -dir.x, y: -dir.y, z: -dir.z }, 8, 0xffd08a, 7, 0.05, 6, 0.4);
         try { AudioSys.enemyShot('ucav', 0, 5); } catch (e) { }
         p.shake = Math.min(1, p.shake + 0.28);
-        BP.toast && BP.toast(`${HVY.name} 发射 → ${tgt.displayName} · 超远程弹`, 'good', 2200);
+        BP.toast && BP.toast(`${HVY.name} 发射 → ${tgt.displayName}${HVY.dualPulse ? ' · 双脉冲' : ''}${(HVY.flareResist || 0) > 0 ? ' · 抗干扰 ' + Math.round((HVY.flareResist || 0) * 100) + '%' : ''}${g7 ? ' · A射B导' : ''}`, 'good', 2200);
         if (G.stats) G.stats.playerJetMissiles = (G.stats.playerJetMissiles || 0) + 1;
         return true;
       };
       if (awMode && HVY) {
+        const heavyRangeEff = HVY.range * ((BP.AirWar && BP.AirWar.awacsBvrRangeMul) ? BP.AirWar.awacsBvrRangeMul() : 1);
         if (Input.justKeys && Input.justKeys.has('KeyE') && v.justBoarded <= 0) {
           Input.justKeys.delete('KeyE');
           if (v.heavyAmmo <= 0) { BP.toast && BP.toast(`${HVY.name} 已打光 · 按 F 返航整备`, 'warn', 1800); }
           else if ((v.heavyCd || 0) > 0) { BP.toast && BP.toast(`${HVY.name} 再装填 ${v.heavyCd.toFixed(1)}s`, 'warn', 1200); }
           else {
             let ht = null; const mt = (v.awManualTarget && v.awManualTarget.alive) ? v.awManualTarget : null;
-            if (mt && Math.hypot(mt.pos.x - v.pos.x, mt.pos.y - v.pos.y, mt.pos.z - v.pos.z) <= HVY.range) ht = mt;
-            if (!ht) ht = pickAir(HVY.range, 0.18);
-            if (!ht) { BP.toast && BP.toast(`${HVY.name} 未锁定 · V/B 选目标，射程 ${HVY.range}m`, 'info', 1600); }
+            if (mt && Math.hypot(mt.pos.x - v.pos.x, mt.pos.y - v.pos.y, mt.pos.z - v.pos.z) <= heavyRangeEff) ht = mt;
+            if (!ht) ht = pickAir(heavyRangeEff, 0.18);
+            if (!ht) { BP.toast && BP.toast(`${HVY.name} 未锁定 · V/B 选目标，射程 ${Math.round(heavyRangeEff)}m`, 'info', 1600); }
             else fireHeavy(ht);
           }
         }
@@ -1034,7 +1067,7 @@
           const at = (v.awLockTarget && v.awLockTarget.alive) ? v.awLockTarget : ((v.awManualTarget && v.awManualTarget.alive) ? v.awManualTarget : null);
           if (at && v._heavyFor !== at) {
             const hd = Math.hypot(at.pos.x - v.pos.x, at.pos.y - v.pos.y, at.pos.z - v.pos.z);
-            if (hd >= 280 && hd <= HVY.range * 0.95) { if (fireHeavy(at)) v._heavyFor = at; }
+            if (hd >= 280 && hd <= heavyRangeEff * 0.95) { if (fireHeavy(at)) v._heavyFor = at; }
           }
         }
       }
@@ -1059,7 +1092,8 @@
         v.wvrAmmo--; v.wvrCd = WVR.cd * (AD ? AD.reload : 1) * (tech ? tech.reloadMul : 1); v.hudT = 0;
         const origin = { x: v.pos.x + dir.x * 2.0 + cr.x * 1.25, y: v.pos.y - 0.22 + dir.y * 1.0, z: v.pos.z + dir.z * 2.0 + cr.z * 1.25 };
         const speed = WVR.speed;
-        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: WVR.dmg, radius: WVR.radius, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: WVR.turn, life: 8.5, vehicleMul: 1, weapon: { name: WVR.name, pen: 0.68 } });
+        const g7 = !!(BP.AirWar && BP.AirWar.isAwacs7 && BP.AirWar.isAwacs7());
+        BP.Director.fireRocket(origin, { x: dir.x * speed, y: dir.y * speed, z: dir.z * speed }, { kind: 'pl10', owner: 'player', dmg: WVR.dmg, radius: WVR.radius, pen: 0.68, gravity: 0, speed, homing: true, target: tgt, turnRate: WVR.turn * (g7 ? 1.12 : 1), life: 8.5 + (g7 ? 0.8 : 0), vehicleMul: 1, dualPulse: !!WVR.dualPulse, flareResist: Math.min(0.9, (WVR.flareResist || 0) + (g7 ? 0.18 : 0)), awGuided: g7, weapon: { name: WVR.name, pen: 0.68, antiAir: true } });
         FX.flash(origin, 58, 0.08, 0xffb15c);
         try { AudioSys.enemyShot('ucav', 0, 4); } catch (e) { }
         p.shake = Math.min(1, p.shake + 0.15);
@@ -1084,6 +1118,59 @@
         if (!wt) { wt = pickAir(WVR.range * 0.92, WVR.lock + 0.04); if (wt) wd = Math.hypot(wt.pos.x - v.pos.x, wt.pos.y - v.pos.y, wt.pos.z - v.pos.z); }
         if (wt && wd <= WVR.range * 0.9 && (v.secAmmo <= 0 || wd < 95 || (v.awLockT || 0) < (v.awLockDur || 1) * 0.45)) fireWvr(wt);
       }
+      // --- v0.25 7th-gen high-energy laser (hold L): offensive beam / anti-missile burn / heat management ---
+      v.laserOn = false;
+      if (DEW && awMode) {
+        const wantL = Input.down('KeyL') && v.justBoarded <= 0 && (v.laserLockout || 0) <= 0 && (v.laserHeat || 0) < 99.5 && !p.dead;
+        if (wantL) {
+          v.laserHeat = clamp((v.laserHeat || 0) + DEW.heatRate * dt, 0, 100);
+          let tgtE = null, tgtM = null, minM = 1e9;
+          for (const r of (G.rockets || [])) {
+            if (r.alive === false || r.owner !== 'enemy' || !r.homing || r.life <= 0) continue;
+            const dx = r.pos.x - v.pos.x, dy = r.pos.y - v.pos.y, dz = r.pos.z - v.pos.z; const dl = Math.hypot(dx, dy, dz);
+            if (dl > DEW.range || dl < 1) continue;
+            const dot = (dx * dir.x + dy * dir.y + dz * dir.z) / dl;
+            if (dot >= 0.80 && dl < 260 && dl < minM) { minM = dl; tgtM = r; }
+          }
+          if (!tgtM && awMode) {
+            const mt = (v.awManualTarget && v.awManualTarget.alive) ? v.awManualTarget : null;
+            const lt = (v.awLockTarget && v.awLockTarget.alive) ? v.awLockTarget : ((v.awWvrTarget && v.awWvrTarget.alive) ? v.awWvrTarget : null);
+            for (const cand of [mt, lt]) {
+              if (!cand) continue;
+              const dx = cand.pos.x - v.pos.x, dy = cand.pos.y - v.pos.y, dz = cand.pos.z - v.pos.z; const dl = Math.hypot(dx, dy, dz);
+              if (dl > 4 && dl <= DEW.range && (dx * dir.x + dy * dir.y + dz * dir.z) / dl >= (DEW.cone || 0.90) - 0.10) { tgtE = cand; break; }
+            }
+            if (!tgtE) tgtE = pickAir(DEW.range, DEW.cone || 0.90);
+          }
+          let hx = 0, hy = 0, hz = 0, hasHit = false;
+          if (tgtM) {
+            hx = tgtM.pos.x; hy = tgtM.pos.y; hz = tgtM.pos.z; hasHit = true;
+            tgtM._laserT = (tgtM._laserT || 0) + dt * (DEW.missileMul || 2.2);
+            if (tgtM._laserT >= 0.42) { tgtM.homing = false; tgtM.lostLock = true; tgtM._de = true; }
+            if (G.runTime - (v._laserFxT || -99) > 0.07) { v._laserFxT = G.runTime; try { FX.flash({ x: hx, y: hy, z: hz }, 58, 0.07, 0x8ffcff); } catch (er) { } }
+          } else if (tgtE) {
+            hx = tgtE.pos.x; hy = tgtE.pos.y; hz = tgtE.pos.z; hasHit = true;
+            const res = tgtE.takeDamage(DEW.dps * dt, 'chest', { weapon: { name: DEW.name, pen: 0.86, antiAir: true }, sourceType: 'player', source: p, dir: { x: dir.x, y: dir.y, z: dir.z } });
+            if (res && res.dealt > 0) {
+              v._laserDmgAcc = (v._laserDmgAcc || 0) + res.dealt;
+              if (G.player && G.player.stats) G.player.stats.damage = (G.player.stats.damage || 0) + res.dealt;
+              if (G.runTime - (v._laserNumT || -99) > 0.30) { v._laserNumT = G.runTime; try { FX.damageNumber && FX.damageNumber({ x: hx, y: hy + 1, z: hz }, v._laserDmgAcc, false, !!res.killed); } catch (er) { } v._laserDmgAcc = 0; }
+            }
+            if (G.runTime - (v._laserFxT || -99) > 0.07) { v._laserFxT = G.runTime; try { FX.sparkBurst({ x: hx, y: hy, z: hz }, { x: -dir.x, y: 0.3, z: -dir.z }, 4, 0x9ffcff, 3.4, 0.04, 7, 0.26); } catch (er) { } }
+          }
+          if (hasHit) {
+            v.laserOn = true;
+            const ox = v.pos.x + dir.x * 3.8, oy = v.pos.y + 0.25 + dir.y * 3.8, oz = v.pos.z + dir.z * 3.8;
+            drawLaserBeam(true, ox, oy, oz, hx, hy, hz, 0x7ffcff);
+            if (G.stats) G.stats.playerLaserT = (G.stats.playerLaserT || 0) + dt;
+          } else hideLaserBeam();
+          if (v.laserHeat >= 100) { v.laserHeat = 100; v.laserLockout = DEW.lockout || 2.2; hideLaserBeam(); v.laserOn = false; BP.toast && BP.toast(`${DEW.name} 过热 · 强制冷却 ${v.laserLockout.toFixed(1)}s`, 'warn', 1600); }
+        } else {
+          if ((v.laserLockout || 0) > 0 || v.laserHeat > 0) v.laserHeat = Math.max(0, (v.laserHeat || 0) - DEW.coolRate * dt);
+          hideLaserBeam();
+        }
+      } else { hideLaserBeam(); if (DEW) v.laserHeat = Math.max(0, (v.laserHeat || 0) - DEW.coolRate * dt); }
+
       // --- chase / cockpit camera (bank-shifted, smoothed; T cycles chase / cockpit / zoom / wide) ---
       const cam = G.camera;
       const viewMode = v.camZoom || 0, cockpit = viewMode === 1;
@@ -1198,10 +1285,10 @@
         const gNow = (v.gLoad || 1), enPct = Math.round(clamp(v.energy == null ? 1 : v.energy, 0, 1.2) * 100);
         const stTxt = st === 'ground' ? `跑道/滑行道/停机坪 · W 油门滑跑(≥${Math.round(A.takeoff * 3.6)}km/h 自动抬轮) · A/D 转向 · B 牵引回南端起飞位` :
           st === 'landing' ? 'ILS 自动进近降落中 · 再按 F 取消' : st === 'rollout' ? '跑道减速滑行 → 跑道内 180° 掉头并整备…' :
-            `W/S 油门 · Shift 加力 · A/D 急转 · Space 战术急转(${(v.breakCd || 0) > 0 ? (v.breakCd || 0).toFixed(1) + 's' : '就绪'}) · 右键锁定 · V/B 目标 · E 超远程弹 · N 反辐射弹 ×${v.armAmmo == null ? 3 : v.armAmmo} · X 蜂群齐射 · G 自动武器 · H 自动防御 · C 干扰 · Z 僚机ROE · T 视角 ${['追尾', '座舱', '望远', '广角'][v.camZoom || 0]} · M 战术地图 · 过载 ${gNow.toFixed(1)}G · 能量 ${enPct}% · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
+            `W/S 油门 · Shift 加力 · A/D 急转 · Space 战术急转(${(v.breakCd || 0) > 0 ? (v.breakCd || 0).toFixed(1) + 's' : '就绪'}) · 右键锁定 · V/B 目标 · E 超远程弹 · N 反辐射弹 ×${v.armAmmo == null ? 3 : v.armAmmo} · X 蜂群齐射 · G 自动武器 · H 自动防御 · C 干扰 · Z 僚机ROE · T 视角 ${['追尾', '座舱', '望远', '广角'][v.camZoom || 0]} · M 战术地图${A.dew ? ` · [L] ${A.dew.name}` : ''} · 过载 ${gNow.toFixed(1)}G · 能量 ${enPct}% · 机炮后坐 ${((v.recoilP || 0) * 57.3).toFixed(1)}° · 稳定 ${stab}%`;
         const abP = Math.round((v.abFuel == null ? 1 : v.abFuel) * 100);
         txt = `<b>${A.name}</b> <span style="color:#9fb2b8;font-size:11px">${A.tag}</span> · 机体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · <b>${kmh}km/h</b> · ${alt}m · <b style="color:${gNow > 7 ? '#ff8a76' : '#63e5ea'}">${gNow.toFixed(1)}G</b> · 能量 <b>${enPct}%</b> · 油门 ${Math.round((v.throttle || 0) * 100)}% · 加力 <b style="color:${abP < 25 ? '#ff8a76' : '#63e5ea'}">${abP}%</b><br>` +
-          `${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${bvr.name} <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · ${wvr.name} <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + (v.wvrCd || 0).toFixed(1) + 's)' : ''}</b> · ${A.heavy ? `${A.heavy.name} <b style="color:${(v.heavyCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.heavyAmmo}${(v.heavyCd || 0) > 0 ? ' (' + (v.heavyCd || 0).toFixed(1) + 's)' : ''}</b> · ` : ''}<b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b> · <b style="color:${(v.armCd || 0) > 0 ? '#9fb2b8' : '#ffb45a'}">[N] 反辐射弹 ×${v.armAmmo == null ? 3 : v.armAmmo}${(v.armCd || 0) > 0 ? ' (' + (v.armCd || 0).toFixed(1) + 's)' : ''}</b> · <b style="color:${v.autoWeapon ? '#63ff9a' : '#9fb2b8'}">[G] 自动武器 ${v.autoWeapon ? 'ON' : 'OFF'}</b> · <b style="color:${v.autoDef ? '#63ff9a' : '#9fb2b8'}">[H] 自动防御 ${v.autoDef ? 'ON' : 'OFF'}</b> · 视角 ${['追尾标准', '座舱', '追尾望远', '追尾广角'][v.camZoom || 0]}${v.lockTargetName ? ` · <b style="color:${v.awLockHold ? '#63ff9a' : '#f0ad2f'}">${v.awLockHold ? '锁定 ' + Math.round(clamp((v.awLockT || 0) / (v.awLockDur || 0.6), 0, 1) * 100) + '% ' : '瞄准 '}${v.lockTargetName}</b>` : ''}<br><span style="color:#9fb2b8;font-size:11px">${stTxt} · F ${st === 'air' ? '降落引导' : st === 'landing' ? '取消降落' : '离机'}</span>`;
+          `${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${A.dew ? `<b style="color:${(v.laserLockout || 0) > 0 || (v.laserHeat || 0) >= 95 ? '#ff6a52' : '#7ffcff'}">[L] ${A.dew.name} ${(v.laserLockout || 0) > 0 ? '过热 ' + (v.laserLockout || 0).toFixed(1) + 's' : '热量 ' + Math.round(v.laserHeat || 0) + '%'}${v.laserOn ? ' · 灼烧中' : ''}</b> · ` : ''}${gun.name} <b style="color:#63e5ea">${v.reloadT > 0 ? '装填中' : v.ammo + '/' + gun.ammo}</b> · ${bvr.name} <b style="color:${v.secondaryCd > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.secAmmo}${v.secondaryCd > 0 ? ' (' + v.secondaryCd.toFixed(1) + 's)' : ''}</b> · ${wvr.name} <b style="color:${(v.wvrCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.wvrAmmo}${(v.wvrCd || 0) > 0 ? ' (' + (v.wvrCd || 0).toFixed(1) + 's)' : ''}</b> · ${A.heavy ? `${A.heavy.name} <b style="color:${(v.heavyCd || 0) > 0 ? '#9fb2b8' : '#f0ad2f'}">${v.heavyAmmo}${(v.heavyCd || 0) > 0 ? ' (' + (v.heavyCd || 0).toFixed(1) + 's)' : ''}</b> · ` : ''}<b style="color:${v.lockWarn ? '#ff6a52' : (v.flares > 0 ? '#f0ad2f' : '#9fb2b8')}">${v.lockWarn ? '⚠ 导弹告警 · ' : ''}干扰弹 ×${v.flares}</b> · <b style="color:${(v.armCd || 0) > 0 ? '#9fb2b8' : '#ffb45a'}">[N] 反辐射弹 ×${v.armAmmo == null ? 3 : v.armAmmo}${(v.armCd || 0) > 0 ? ' (' + (v.armCd || 0).toFixed(1) + 's)' : ''}</b> · <b style="color:${v.autoWeapon ? '#63ff9a' : '#9fb2b8'}">[G] 自动武器 ${v.autoWeapon ? 'ON' : 'OFF'}</b> · <b style="color:${v.autoDef ? '#63ff9a' : '#9fb2b8'}">[H] 自动防御 ${v.autoDef ? 'ON' : 'OFF'}</b> · 视角 ${['追尾标准', '座舱', '追尾望远', '追尾广角'][v.camZoom || 0]}${v.lockTargetName ? ` · <b style="color:${v.awLockHold ? '#63ff9a' : '#f0ad2f'}">${v.awLockHold ? '锁定 ' + Math.round(clamp((v.awLockT || 0) / (v.awLockDur || 0.6), 0, 1) * 100) + '% ' : '瞄准 '}${v.lockTargetName}</b>` : ''}<br><span style="color:#9fb2b8;font-size:11px">${stTxt} · F ${st === 'air' ? '降落引导' : st === 'landing' ? '取消降落' : '离机'}</span>`;
         if (G.airWar && BP.AirWar && BP.AirWar.active && BP.AirWar.hudExtra) { try { txt += '<br>' + BP.AirWar.hudExtra(v, p); } catch (e) { } }
       }
       else if (v.type === 'tank') txt = `M1「铁砧」主战坦克 · 车体 <b style="color:#63e5ea">${hp}/${v.maxHp}</b> · ${v.fireCd > 0 ? `125mm 主炮装填 ${v.fireCd.toFixed(1)}s` : '<b style="color:#f0ad2f">125mm 主炮就绪</b>'} &nbsp;·&nbsp; W/S 行驶 · A/D 转向 · 左键 主炮 · 右键 瞄准 · F 下车`;
