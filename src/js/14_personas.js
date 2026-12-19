@@ -252,7 +252,16 @@
     { id: 'flank', name: '包抄', short: '包抄', desc: '该组绕向威胁侧翼，与正面火力形成夹击。' },
     { id: 'suppress', name: '压制', short: '压制', desc: '该组占领掩体持续压制，不主动跃进。' },
     { id: 'focus', name: '集火', short: '集火', desc: '该组优先集火准星目标（伤害 +25%）。' },
-    { id: 'retreat', name: '撤退', short: '撤退', desc: '该组脱离接触，向你靠拢重新整队。' }
+    { id: 'retreat', name: '撤退', short: '撤退', desc: '该组脱离接触，向你靠拢重新整队。' },
+    { id: 'regroup', name: '收拢', short: '收拢', desc: '该组脱离接敌，向队长身边 6 米内收拢成环形警戒。' },
+    { id: 'scout', name: '前哨侦察', short: '前哨', desc: '该组前出 8–14 米展开搜索，标记 20 米内敌情并提前预警。' }
+  ];
+  // v0.17 全队战术指令（消耗指挥点 + 独立冷却）
+  const TACTICAL_ORDERS = [
+    { id: 'smoke', name: '烟雾掩护', short: '烟幕', cost: 2, cd: 18, key: '9', desc: '向队伍前方 17 米投掷三枚烟幕弹，形成 13 秒烟幕走廊，掩护推进或撤退。' },
+    { id: 'fortify', name: '掘壕固守', short: '掘壕', cost: 1, cd: 24, key: '0', desc: '全队立即转入固守：护甲 +20，12 秒内受到伤害 -25%，适合顶住反扑。' },
+    { id: 'decap', name: '斩首指令', short: '斩首', cost: 2, cd: 22, key: '-', desc: '自动识别 85 米内最高价值目标（指挥官 / 重武器手 / 精英 / 载具），全队集火 9 秒且伤害 +25%。' },
+    { id: 'ambush', name: '设伏待击', short: '设伏', cost: 2, cd: 26, key: '=', desc: '全队隐蔽停止射击 12 秒；敌军进入 19 米内立即触发伏击，全队首轮齐射伤害 +50% 并压制周围敌军。' }
   ];
 
   // --------------------------------------------------------------------------
@@ -562,7 +571,7 @@
   BP.DOCTRINE_DEFS = DOCTRINE_DEFS;
   BP.COMBOS = COMBOS;
   BP.PLANS = PLANS;
-  BP.TEAM_ORDERS = TEAM_ORDERS;
+  BP.TEAM_ORDERS = TEAM_ORDERS; BP.TACTICAL_ORDERS = TACTICAL_ORDERS;
   BP.DIRECTIVES = DIRECTIVES;
   BP.defaultDoctrine = defaultDoctrine;
   BP.ensureDoctrine = ensureDoctrine;

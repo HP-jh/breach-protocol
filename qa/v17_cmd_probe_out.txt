@@ -1,0 +1,318 @@
+{
+ "cmd": {
+  "cp0": 7,
+  "smoke_before": 0,
+  "smoke_ok": true,
+  "smoke_after": {
+   "n": 3,
+   "cp": 5,
+   "cd": 18
+  },
+  "smoke_again": {
+   "ok": false,
+   "cp": 5
+  },
+  "fortify": {
+   "ok": true,
+   "fortifyT": 12,
+   "cmd": "hold",
+   "cmdNow": "hold",
+   "before": {
+    "arm": 60,
+    "hp": 145
+   },
+   "after": {
+    "arm": 80,
+    "hp": 145
+   },
+   "hpLoss": 7.5
+  },
+  "decap": {
+   "ok": true,
+   "target": "头目「蝮蛇」",
+   "cp": 5,
+   "decapT": 9,
+   "focus": "头目「蝮蛇」",
+   "cmd": "focus",
+   "enemyHp": 470
+  },
+  "ambush": {
+   "ok": true,
+   "st0": {
+    "armed": true,
+    "triggered": false,
+    "wait": 9,
+    "cmd": "hold",
+    "cp": 5
+   },
+   "st1": {
+    "triggered": true,
+    "t": 11.75,
+    "cmd": "focus",
+    "wait": 0,
+    "ambT": 9,
+    "focus": "步枪兵"
+   },
+   "enemy": "步枪兵"
+  },
+  "teams": {
+   "okR": true,
+   "afterR": [
+    "regroup",
+    "regroup",
+    "regroup",
+    "regroup"
+   ],
+   "okS": true,
+   "afterS": [
+    "scout",
+    "scout",
+    "scout",
+    "scout"
+   ],
+   "teamOrders": {
+    "0": "scout"
+   },
+   "defs": [
+    "advance",
+    "hold",
+    "flank",
+    "suppress",
+    "focus",
+    "retreat",
+    "regroup",
+    "scout"
+   ],
+   "roles": null
+  },
+  "ui": {
+   "count": 12,
+   "labels": [
+    "advance:推进 CP 1",
+    "hold:固守 CP 1",
+    "focus:集火 CP 1",
+    "suppress:压制 CP 1",
+    "retreat:撤退 CP 1",
+    "drone:无人机打击 CP 1",
+    "flank:包抄 CP 1",
+    "recon:侦察 CP 1",
+    "smoke:烟雾掩护 CP 2",
+    "fortify:掘壕固守 CP 1",
+    "decap:斩首指令 CP 2",
+    "ambush:设伏待击 CP 2"
+   ],
+   "overlaps": [],
+   "rects": [
+    {
+     "id": "advance",
+     "x": 480,
+     "y": 189,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "hold",
+     "x": 356,
+     "y": 212,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "focus",
+     "x": 694,
+     "y": 275,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "suppress",
+     "x": 480,
+     "y": 533,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "retreat",
+     "x": 266,
+     "y": 275,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "drone",
+     "x": 266,
+     "y": 447,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "flank",
+     "x": 356,
+     "y": 509,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "recon",
+     "x": 694,
+     "y": 447,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "smoke",
+     "x": 604,
+     "y": 212,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "fortify",
+     "x": 232,
+     "y": 361,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "decap",
+     "x": 728,
+     "y": 361,
+     "w": 122,
+     "h": 50
+    },
+    {
+     "id": "ambush",
+     "x": 604,
+     "y": 509,
+     "w": 122,
+     "h": 50
+    }
+   ],
+   "teamBtns": 16,
+   "note": null,
+   "shell": {
+    "x": 0,
+    "y": 0,
+    "width": 1366,
+    "height": 820,
+    "top": 0,
+    "right": 1366,
+    "bottom": 820,
+    "left": 0
+   },
+   "wheel": {
+    "x": 222.79998779296875,
+    "y": 183.39999389648438,
+    "width": 636.4000244140625,
+    "height": 404.1999816894531,
+    "top": 183.39999389648438,
+    "right": 859.2000122070312,
+    "bottom": 587.5999755859375,
+    "left": 222.79998779296875
+   }
+  },
+  "errs": []
+ },
+ "outer": {
+  "northwatch": {
+   "tp": {
+    "x": 227.25,
+    "y": 3.43,
+    "z": 128.25
+   },
+   "onLand": true,
+   "landOn": true,
+   "h": 3.4,
+   "insideHarborLand": true,
+   "waterLand": false,
+   "chunks": {
+    "loaded": 8,
+    "total": 19,
+    "outerLoaded": 6,
+    "outerTotal": 14,
+    "built": 5,
+    "lastBuildMs": 0.7
+   }
+  },
+  "eastgate": {
+   "tp": {
+    "x": 302.25,
+    "y": 2.43,
+    "z": 18.75
+   },
+   "onLand": true,
+   "landOn": true,
+   "h": 2.4,
+   "insideHarborLand": true,
+   "waterLand": false,
+   "chunks": {
+    "loaded": 8,
+    "total": 19,
+    "outerLoaded": 7,
+    "outerTotal": 14,
+    "built": 2,
+    "lastBuildMs": 0.1
+   }
+  },
+  "tempest": {
+   "tp": {
+    "x": 111.75,
+    "y": 3.03,
+    "z": 231.75
+   },
+   "onLand": true,
+   "landOn": true,
+   "h": 3,
+   "insideHarborLand": true,
+   "waterLand": false,
+   "chunks": {
+    "loaded": 5,
+    "total": 19,
+    "outerLoaded": 5,
+    "outerTotal": 14,
+    "built": 2,
+    "lastBuildMs": 1.4
+   }
+  },
+  "southsand": {
+   "tp": {
+    "x": -146.25,
+    "y": 2.53,
+    "z": -149.25
+   },
+   "onLand": true,
+   "landOn": true,
+   "h": 2.5,
+   "insideHarborLand": true,
+   "waterLand": false,
+   "chunks": {
+    "loaded": 2,
+    "total": 19,
+    "outerLoaded": 1,
+    "outerTotal": 14,
+    "built": 1,
+    "lastBuildMs": 0.3
+   }
+  },
+  "westreef": {
+   "tp": {
+    "x": -152.25,
+    "y": 3.23,
+    "z": 162.75
+   },
+   "onLand": true,
+   "landOn": true,
+   "h": 3.2,
+   "insideHarborLand": true,
+   "waterLand": false,
+   "chunks": {
+    "loaded": 5,
+    "total": 19,
+    "outerLoaded": 4,
+    "outerTotal": 14,
+    "built": 4,
+    "lastBuildMs": 0
+   }
+  }
+ }
+}

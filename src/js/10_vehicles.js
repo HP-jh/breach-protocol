@@ -342,9 +342,9 @@
         this.forceExit(p, true);
         if (!p.dead) {
           p.shake = Math.min(1, p.shake + 0.7);
-          if (v.type === 'jet') { const b = (BP.Bases && (BP.Bases.nearestFriendly(v.pos.x, v.pos.z, 'air') || BP.Bases.nearestFriendly(v.pos.x, v.pos.z))) || { x: -26, z: -33.5 }; const nf = BP.navNearestFree ? BP.navNearestFree(clamp(b.x + 2, -45, 45), clamp(b.z + 2, -39, 39), 4) : b; p.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : 0.03) + 0.02, nf.z); }
+          if (v.type === 'jet') { const b = (BP.Bases && (BP.Bases.nearestFriendly(v.pos.x, v.pos.z, 'air') || BP.Bases.nearestFriendly(v.pos.x, v.pos.z))) || { x: -26, z: -33.5 }; const WB = G.world.bounds; const nf = BP.navNearestFree ? BP.navNearestFree(clamp(b.x + 2, WB.minX + 2, WB.maxX - 2), clamp(b.z + 2, WB.minZ + 2, WB.maxZ - 2), 6) : b; p.pos.set(nf.x, (BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : 0.03) + 0.02, nf.z); }
           else if (v.type === 'boat' || (v.type === 'heli' && (Math.abs(v.pos.x) >= 47 || Math.abs(v.pos.z) >= 40))) p.pos.set(59.5, 0.04, 17);
-          else if (v.type === 'heli') { const nf = BP.navNearestFree(clamp(v.pos.x, -45, 45), clamp(v.pos.z, -39, 39), 4); p.pos.set(nf.x, BP.floorAt(nf.x, nf.z, 0.3), nf.z); }
+          else if (v.type === 'heli') { const nf = BP.navNearestFree(v.pos.x, v.pos.z, 8); p.pos.set(nf.x, BP.spawnFloorAt ? BP.spawnFloorAt(nf.x, nf.z) : BP.floorAt(nf.x, nf.z, 0.3), nf.z); }
           else { const sp = this.findExitSpot(v, p); p.pos.set(sp.x, sp.y, sp.z); }
           p.vel.set(0, 0, 0); p.onGround = true;
           p.hp = Math.max(9, p.hp - 22);
@@ -491,7 +491,8 @@
       else if (!hitAt(nx, v.pos.z, ny)) { v.pos.x = nx; v.velZ *= -0.15; if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast('旋翼擦碰障碍！拉起或绕开', 'warn', 1400); } }
       else if (!hitAt(v.pos.x, nz, ny)) { v.pos.z = nz; v.velX *= -0.15; }
       else { v.velX *= -0.1; v.velZ *= -0.1; if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast('高度过低，撞上障碍！', 'warn', 1400); } }
-      v.pos.x = clamp(v.pos.x, -190, 190); v.pos.z = clamp(v.pos.z, -190, 190); v.pos.y = ny;
+      { const WB = G.world.bounds; v.pos.x = clamp(v.pos.x, WB.minX + 2, WB.maxX - 2); v.pos.z = clamp(v.pos.z, WB.minZ + 2, WB.maxZ - 2); }
+      v.pos.y = ny;
       // model follows camera heading with bank
       const H = p.yaw + Math.PI;
       v.yaw = angleLerp(v.yaw, H, 1 - Math.exp(-5 * dt));
@@ -579,7 +580,7 @@
       let nx = v.pos.x + v.velX * dt, ny = v.pos.y + v.velY * dt, nz = v.pos.z + v.velZ * dt;
       // terrain floor: harbor platform / pier / jungle island + mandatory pull-up margin
       const land = BP.onLand ? BP.onLand(nx, nz) : false;
-      const groundY = land ? (BP.spawnFloorAt ? BP.spawnFloorAt(clamp(nx, -48, 147), clamp(nz, -40, 98)) : 0.2) : -0.58;
+      const groundY = land ? (BP.spawnFloorAt ? BP.spawnFloorAt(nx, nz) : 0.2) : -0.58;
       const minAlt = Math.max(6.0, groundY + 4.4);
       if (ny < minAlt) {
         ny = minAlt; if (v.velY < 0) v.velY = 0; p.pitch = Math.max(p.pitch, 0.04);
@@ -587,12 +588,12 @@
       }
       if (ny > 165) { ny = 165; if (v.velY > 0) v.velY = 0; }
       // low-altitude obstacle collision (only when below rooftop/obstacle height and inside the harbor area)
-      if (ny < 21 && nx > -60 && nx < 170 && nz > -55 && nz < 115 && BP.collidesAt && BP.collidesAt(nx, nz, ny, 1.9, 3.0, 0.45)) {
+      { const WBJ = G.world.bounds; if (ny < 21 && nx > WBJ.minX - 40 && nx < WBJ.maxX + 40 && nz > WBJ.minZ - 40 && nz < WBJ.maxZ + 40 && BP.collidesAt && BP.collidesAt(nx, nz, ny, 1.9, 3.0, 0.45)) {
         if (!BP.collidesAt(nx, v.pos.z, ny, 1.9, 3.0, 0.45)) { nz = v.pos.z; v.velZ *= -0.22; }
         else if (!BP.collidesAt(v.pos.x, nz, ny, 1.9, 3.0, 0.45)) { nx = v.pos.x; v.velX *= -0.22; }
         else { ny = Math.max(ny, 22.0); v.velY = Math.max(v.velY, 3); }
-        if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast('歼-20接近障碍 · 拉高规避！', 'warn', 1300); }
-      }
+        if (G.runTime - (v._hitToast || -99) > 3) { v._hitToast = G.runTime; BP.toast && BP.toast(v.type === 'heli' ? '航空器接近障碍 · 拉高规避！' : '歼-20接近障碍 · 拉高规避！', 'warn', 1300); }
+      } }
       v.pos.set(clamp(nx, -430, 430), ny, clamp(nz, -430, 430)); // v0.15: expanded 860×860 m air combat box over open sea
       // attitude follows camera heading/pitch with bank from turn rate
       const dyaw = normAngle(p.yaw - (v._prevCamYaw != null ? v._prevCamYaw : p.yaw)); v._prevCamYaw = p.yaw;
@@ -726,13 +727,12 @@
       const tvx = cf.x * (iz > 0 ? 16 : iz < 0 ? -6 : 0) + cr.x * ix * 7.5;
       const tvz = cf.z * (iz > 0 ? 16 : iz < 0 ? -6 : 0) + cr.z * ix * 7.5;
       v.velX = damp(v.velX, tvx, 2.0, dt); v.velZ = damp(v.velZ, tvz, 2.0, dt);
-      const OUTER_SEA_ISLES = [[230, 120, 44], [300, -60, 36], [-210, 160, 50], [-250, -110, 34], [120, 310, 42], [-110, -280, 38], [360, 230, 26], [-330, 40, 28]];
+      const OUTER_SEA_ISLES = (BP.OUTER_ISLANDS || []).map(o => [o.x, o.z, Math.max(o.rx, o.rz)]);
       const seaOK = (x, z) => {
         if (x < 54.6 && Math.abs(z) < 47.5) return false; // inner harbour platform + quay buffer
-        if (x > 418 || x < -418 || Math.abs(z) > 418) return false; // v0.15: 836×836 m open-sea theater
-        if (BP.onLand && BP.onLand(x, z)) return false; // v6: jungle island shoreline blocks boats
-        for (const [ox, oz, or] of OUTER_SEA_ISLES) if (Math.hypot(x - ox, z - oz) < or * 0.8 + 3) return false;
-        if (Math.hypot(x - 170, z + 150) < 24 || Math.hypot(x + 160, z - 240) < 24) return false; // offshore platforms
+        if (x > 430 || x < -390 || z < -390 || z > 420) return false; // v0.17: wide open-sea theater around the 600×540 m map
+        if (BP.onLand && BP.onLand(x, z)) return false; // jungle island + outer island shorelines block boats
+        if (Math.hypot(x - 470, z + 200) < 24 || Math.hypot(x + 400, z - 340) < 24) return false; // horizon platforms
         for (const o of (G.world.seaObstacles || [])) if (Math.hypot(x - o.x, z - o.z) < o.r + 2.7) return false;
         return true;
       };
@@ -741,7 +741,7 @@
       else if (seaOK(nx, v.pos.z)) { v.pos.x = nx; v.velZ *= -0.2; }
       else if (seaOK(v.pos.x, nz)) { v.pos.z = nz; v.velX *= -0.2; }
       else { v.velX *= -0.25; v.velZ *= -0.25; }
-      v.pos.x = clamp(v.pos.x, 55, 418); v.pos.z = clamp(v.pos.z, -418, 418);
+      v.pos.x = clamp(v.pos.x, -390, 430); v.pos.z = clamp(v.pos.z, -390, 420);
       if (G.runTime - (v._seaToast || -99) > 3.5 && (Math.abs(nx - v.pos.x) > 0.05 || Math.abs(nz - v.pos.z) > 0.05)) { v._seaToast = G.runTime; BP.toast && BP.toast('前方浅滩/障碍，注意规避', 'info', 1200); }
       const spd = Math.hypot(v.velX, v.velZ);
       const H = p.yaw + Math.PI;

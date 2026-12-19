@@ -9,8 +9,8 @@
   const $$ = BP.$$;
   const AS = window.AudioSys;
 
-  // v5: expanded theater — harbor + east pier + outer roadstead / lighthouse (204m x 160m) at 5 px per metre
-  const MAP_X0 = -52, MAP_Z0 = -56, MAP_X1 = 152, MAP_Z1 = 104, MAP_SCALE = 5;
+  // v0.17: open theater art — 620×560 m canvas at 2.4 px/m (harbor + jungle + 5 outer islands)
+  const MAP_X0 = -250, MAP_Z0 = -250, MAP_X1 = 370, MAP_Z1 = 310, MAP_SCALE = 2.4;
   const MAP_W = (MAP_X1 - MAP_X0) * MAP_SCALE, MAP_H = (MAP_Z1 - MAP_Z0) * MAP_SCALE, MAP_PAD = 4;
   const W2M = (x, z) => [(x - MAP_X0) * MAP_SCALE, (z - MAP_Z0) * MAP_SCALE];
   const state = {
@@ -59,8 +59,8 @@
     x.strokeStyle = 'rgba(150, 200, 210, .22)'; x.lineWidth = 2; x.strokeRect(ax, az, aw, ah);
     // ground grid (across the whole theater, subtle in the sea area)
     x.strokeStyle = 'rgba(130, 170, 180, .07)'; x.lineWidth = 1;
-    for (let gx = -49; gx <= 147; gx += 7) { const mx = W2M(gx, 0)[0]; x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, MAP_H); x.stroke(); }
-    for (let gz = -49; gz <= 98; gz += 7) { const my = W2M(0, gz)[1]; x.beginPath(); x.moveTo(0, my); x.lineTo(MAP_W, my); x.stroke(); }
+    { const BB = G.world.bounds; for (let gx = Math.ceil(BB.minX / 7) * 7; gx <= BB.maxX; gx += 7) { const mx = W2M(gx, 0)[0]; x.beginPath(); x.moveTo(mx, 0); x.lineTo(mx, MAP_H); x.stroke(); } }
+    for (let gz = -245; gz <= 300; gz += 7) { const my = W2M(0, gz)[1]; x.beginPath(); x.moveTo(0, my); x.lineTo(MAP_W, my); x.stroke(); }
     // v6: jungle island terrain (sand rim, grass plateau, trail, canopy dots, IED markers)
     const ISL = (G.world && G.world.island) || (typeof BP.ISLAND !== 'undefined' ? BP.ISLAND : null);
     if (ISL) {
@@ -96,8 +96,44 @@
       if (typeof BP.Jungle !== 'undefined' && BP.Jungle.ieds) for (const ied of BP.Jungle.ieds) { if (ied.removed) continue; const [mx, my] = W2M(ied.x, ied.z); x.fillStyle = '#f0ad2f'; x.beginPath(); x.arc(mx, my, 2.6, 0, Math.PI * 2); x.fill(); }
       x.restore();
     }
+    // v0.17: five landable outer islands (coast shelf → wet sand → grass dome → outpost marks)
+    for (const oi of (G.world.outerIslands || [])) {
+      const drawOi = (mult, fill, stroke, lw) => {
+        x.beginPath();
+        oi.shapePts.forEach((pt, i) => { const px2 = oi.x + (pt.x - oi.x) * mult, pz2 = oi.z + (pt.z - oi.z) * mult; const [mx, my] = W2M(px2, pz2); if (i === 0) x.moveTo(mx, my); else x.lineTo(mx, my); });
+        x.closePath(); x.fillStyle = fill; x.fill(); if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1.5; x.stroke(); }
+      };
+      drawOi(1.16, 'rgba(42, 104, 110, .34)', null);
+      drawOi(1.055, 'rgba(122, 116, 88, .58)', null);
+      drawOi(1.0, 'rgba(152, 137, 95, .92)', 'rgba(206, 185, 122, .70)', 2);
+      drawOi(0.82, '#1c3826', 'rgba(130, 190, 140, .32)', 1.2);
+      drawOi(0.50, 'rgba(48, 86, 55, .55)', null);
+      // hill contour + outpost marker + shoreline landing
+      const [cx2, cy2] = W2M(oi.x, oi.z);
+      x.save(); x.strokeStyle = 'rgba(160, 200, 150, .25)'; x.lineWidth = 1; x.setLineDash([4, 4]);
+      x.beginPath(); x.ellipse(cx2, cy2, 15.5 * MAP_SCALE * 0.62, 15.5 * MAP_SCALE * 0.42, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+      x.fillStyle = 'rgba(240, 173, 47, .28)'; x.strokeStyle = 'rgba(240, 173, 47, .8)'; x.lineWidth = 1.4;
+      x.fillRect(cx2 - 5, cy2 - 4, 10, 8); x.strokeRect(cx2 - 5, cy2 - 4, 10, 8);
+      const [lx, ly] = W2M(oi.landing.x, oi.landing.z);
+      x.fillStyle = 'rgba(99, 229, 234, .85)'; x.beginPath(); x.arc(lx, ly, 3.2, 0, Math.PI * 2); x.fill();
+      x.font = '700 13px "Bahnschrift","DejaVu Sans",sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(168, 215, 225, .78)';
+      x.fillText(oi.en, cx2, cy2 - oi.rz * MAP_SCALE * 0.95 - 8);
+      x.font = '700 12px "Bahnschrift","DejaVu Sans",sans-serif'; x.fillStyle = 'rgba(240, 190, 90, .82)';
+      x.fillText(oi.name, cx2, cy2 - oi.rz * MAP_SCALE * 0.95 + 8);
+      x.restore();
+      // a few tree dots on the green dome
+      for (let k = 0; k < 22; k++) {
+        const a = k * 2.399 + oi.seed, rr = 0.18 + ((k * 37) % 100) / 100 * 0.56;
+        const wx2 = oi.x + Math.cos(a) * oi.rx * rr, wz2 = oi.z + Math.sin(a) * oi.rz * rr; const [tx, ty] = W2M(wx2, wz2);
+        x.fillStyle = 'rgba(46, 96, 62, .75)'; x.beginPath(); x.arc(tx, ty, 1.6, 0, Math.PI * 2); x.fill();
+      }
+    }
+    // sector compass rose & chunk grid orientation marks
+    x.save(); x.font = '700 11px "DejaVu Sans Mono",monospace'; x.fillStyle = 'rgba(120, 175, 188, .45)'; x.textAlign = 'center';
+    for (let k = 0; k < 8; k++) { const a = k * 45; x.fillText('SECTOR ' + String.fromCharCode(65 + (k % 4)) + (1 + Math.floor(k / 4)), 120 + k * 176, 26); }
+    x.restore();
     // large painted sector labels
-    x.font = '700 15px "Bahnschrift","Arial Narrow","DejaVu Sans",sans-serif'; x.fillStyle = 'rgba(150, 195, 205, .12)'; x.textAlign = 'left';
+    x.font = '700 22px "Bahnschrift","Arial Narrow","DejaVu Sans",sans-serif'; x.fillStyle = 'rgba(150, 195, 205, .13)'; x.textAlign = 'left';
     { const [lx, ly] = W2M(-45, -29); x.fillText('WEST WAREHOUSE', lx, ly); }
     { const [lx, ly] = W2M(-22, -4); x.fillText('CENTRAL YARD', lx, ly); }
     { const [lx, ly] = W2M(10, -20); x.fillText('CONTAINER STACK', lx, ly); }
@@ -107,7 +143,7 @@
     { const [lx, ly] = W2M(82, 58); x.fillStyle = 'rgba(120, 190, 210, .15)'; x.fillText('OUTER ROADSTEAD', lx, ly); }
     { const [lx, ly] = W2M(99, 20); x.fillStyle = 'rgba(240, 173, 47, .15)'; x.fillText('LIGHTHOUSE', lx, ly); }
     { const [lx, ly] = W2M(103, 63); x.fillStyle = 'rgba(140, 215, 150, .18)'; x.fillText('JUNGLE ISLAND', lx, ly); }
-    { const [lx, ly] = W2M(109.2, 61.2); x.fillStyle = 'rgba(240, 173, 47, .22)'; x.font = '700 11px "Bahnschrift","DejaVu Sans",sans-serif'; x.fillText('OUTPOST', lx, ly); }
+    { const [lx, ly] = W2M(109.2, 61.2); x.fillStyle = 'rgba(240, 173, 47, .22)'; x.font = '700 16px "Bahnschrift","DejaVu Sans",sans-serif'; x.fillText('OUTPOST', lx, ly); }
     { const [lx, ly] = W2M(119.5, 96.2); x.fillStyle = 'rgba(141, 223, 154, .24)'; x.fillText('LZ', lx, ly); }
     { const [lx, ly] = W2M(132.6, 72.2); x.fillStyle = 'rgba(99, 229, 234, .24)'; x.fillText('PAD 04', lx, ly); }
     // rects: sort by height ascending
@@ -133,14 +169,14 @@
     for (const k of Object.keys(G.world.zones || {})) {
       const zn = G.world.zones[k]; const [mx, my] = W2M(zn.x, zn.z); const rr = zn.r * MAP_SCALE;
       x.save(); const zc = k === 'EX' ? '#62dde3' : k === 'LZ' ? '#8ddf9a' : k === 'PAD' ? '#63e5ea' : '#f0ad2f'; x.strokeStyle = zc; x.globalAlpha = .72; x.lineWidth = 2; x.setLineDash([6, 4]); x.beginPath(); x.arc(mx, my, rr, 0, Math.PI * 2); x.stroke();
-      x.setLineDash([]); x.globalAlpha = .9; x.fillStyle = zc; x.font = '700 13px "Bahnschrift","DejaVu Sans",sans-serif'; x.textAlign = 'center'; x.fillText(k === 'UPLINK' ? 'UPL' : k, mx, my - rr - 5);
+      x.setLineDash([]); x.globalAlpha = .9; x.fillStyle = zc; x.font = '700 13px "Bahnschrift","DejaVu Sans",sans-serif'; x.textAlign = 'center'; if (!zn.outer) x.fillText(k === 'UPLINK' ? 'UPL' : k, mx, my - rr - 5);
       x.restore();
     }
     // compass + scale
     x.save(); x.translate(40, 44); x.strokeStyle = 'rgba(180,215,222,.6)'; x.fillStyle = 'rgba(180,215,222,.8)'; x.lineWidth = 2;
     x.beginPath(); x.moveTo(0, 14); x.lineTo(0, -18); x.stroke(); x.beginPath(); x.moveTo(0, -22); x.lineTo(-6, -10); x.lineTo(6, -10); x.closePath(); x.fill();
     x.font = '700 13px "DejaVu Sans",sans-serif'; x.textAlign = 'center'; x.fillText('N', 0, -26); x.restore();
-    x.save(); x.fillStyle = 'rgba(170,200,208,.55)'; x.fillRect(24, MAP_H - 30, 150, 4); x.fillRect(24, MAP_H - 35, 2, 14); x.fillRect(174, MAP_H - 35, 2, 14); x.font = '10px "DejaVu Sans Mono",monospace'; x.fillText('30m', 86, MAP_H - 38); x.restore();
+    x.save(); x.fillStyle = 'rgba(170,200,208,.6)'; const sbw = 30 * MAP_SCALE; x.fillRect(24, MAP_H - 30, sbw, 4); x.fillRect(24, MAP_H - 36, 2, 16); x.fillRect(24 + sbw, MAP_H - 36, 2, 16); x.fillRect(24 + sbw / 2, MAP_H - 33, 2, 10); x.font = '13px "DejaVu Sans Mono",monospace'; x.fillText('30m', 24, MAP_H - 40); x.font = '12px "DejaVu Sans Mono",monospace'; x.fillStyle = 'rgba(160,200,208,.45)'; x.fillText('600 × 540 m OPEN THEATER · 5 OUTER ISLANDS · 96 m CHUNKS', 24 + sbw + 18, MAP_H - 24); x.restore();
     state.mapArt = c; return c;
   }
 
@@ -160,10 +196,15 @@
     const x = canvas.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, cw, ch);
     x.fillStyle = '#071013'; x.fillRect(0, 0, cw, ch);
-    let s, ox, oy;
-    if (mode === 'thumb') { s = Math.max(cw / MAP_W, ch / MAP_H) * 1.0; ox = (cw - MAP_W * s) / 2; oy = (ch - MAP_H * s) / 2 - 6; }
-    else { s = Math.min((cw - 16) / MAP_W, (ch - 16) / MAP_H); ox = (cw - MAP_W * s) / 2; oy = (ch - MAP_H * s) / 2; }
-    x.drawImage(art, ox, oy, MAP_W * s, MAP_H * s);
+    let s, ox, oy, asx = 0, asy = 0, asw = MAP_W, ash = MAP_H;
+    if (mode === 'thumb') {
+      // v0.17: thumbnails crop the harbor + jungle mission heart so markers stay legible on the larger theater art
+      const vx0 = -54, vz0 = -56, vx1 = 154, vz1 = 104;
+      asx = (vx0 - MAP_X0) * MAP_SCALE; asy = (vz0 - MAP_Z0) * MAP_SCALE; asw = (vx1 - vx0) * MAP_SCALE; ash = (vz1 - vz0) * MAP_SCALE;
+      s = Math.max(cw / asw, ch / ash); ox = (cw - asw * s) / 2; oy = (ch - ash * s) / 2 - 6;
+    } else { s = Math.min((cw - 16) / MAP_W, (ch - 16) / MAP_H); ox = (cw - MAP_W * s) / 2; oy = (ch - MAP_H * s) / 2; }
+    x.drawImage(art, asx, asy, asw, ash, ox, oy, asw * s, ash * s);
+    const M2C = (wx, wz) => { const [mx, my] = W2M(wx, wz); return [ox + (mx - asx) * s, oy + (my - asy) * s]; };
     const accent = m.id === 'silent' ? '#57dce2' : m.id === 'harbor' ? '#f0ad2f' : '#ff7a63';
     // dark vignette at edge
     if (mode === 'thumb') { const g = x.createLinearGradient(0, 0, cw, 0); g.addColorStop(0, 'rgba(4,9,11,.45)'); g.addColorStop(.55, 'rgba(4,9,11,0)'); g.addColorStop(1, 'rgba(4,9,11,.2)'); x.fillStyle = g; x.fillRect(0, 0, cw, ch); }
@@ -171,15 +212,15 @@
     const pts = missionStagePoints(m);
     if (pts.length > 1) {
       x.save(); x.strokeStyle = accent; x.globalAlpha = .8; x.lineWidth = mode === 'thumb' ? 2 : 2.4; x.setLineDash([7, 5]); x.lineJoin = 'round';
-      x.beginPath(); pts.forEach((p, i) => { const [mx, my] = W2M(p.x, p.z); const px = ox + mx * s, py = oy + my * s; if (i === 0) x.moveTo(px, py); else x.lineTo(px, py); }); x.stroke(); x.restore();
+      x.beginPath(); pts.forEach((p, i) => { const [px, py] = M2C(p.x, p.z); if (i === 0) x.moveTo(px, py); else x.lineTo(px, py); }); x.stroke(); x.restore();
     }
     pts.forEach((p, i) => {
-      const [mx, my] = W2M(p.x, p.z); const px = ox + mx * s, py = oy + my * s; const rr = mode === 'thumb' ? 5.5 : 9;
+      const [px, py] = M2C(p.x, p.z); const rr = mode === 'thumb' ? 5.5 : 9;
       x.save(); x.fillStyle = 'rgba(5,10,12,.86)'; x.strokeStyle = accent; x.lineWidth = 2; x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.fill(); x.stroke();
       x.fillStyle = accent; x.font = `700 ${mode === 'thumb' ? 8 : 10}px "DejaVu Sans Mono",monospace`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i + 1), px, py + .5); x.restore();
     });
     // insertion markers
-    m.insertions.forEach((ins, i) => { const [mx, my] = W2M(ins.x, ins.z); const px = ox + mx * s, py = oy + my * s; x.save(); x.fillStyle = '#eaf6f8'; x.beginPath(); x.moveTo(px, py - 5); x.lineTo(px + 5, py + 4); x.lineTo(px - 5, py + 4); x.closePath(); x.fill(); x.restore(); });
+    m.insertions.forEach((ins, i) => { const [px, py] = M2C(ins.x, ins.z); x.save(); x.fillStyle = '#eaf6f8'; x.beginPath(); x.moveTo(px, py - 5); x.lineTo(px + 5, py + 4); x.lineTo(px - 5, py + 4); x.closePath(); x.fill(); x.restore(); });
   }
 
   // ==========================================================================
@@ -688,7 +729,7 @@
       <div class="pc-bond"><b>默契搭档</b> ${esc(slotPersona.bondNote)}</div>
       <div class="pc-voice">“${esc(slotPersona.voice.ack[0])}”</div>
     </div>
-    <div class="mod-box" style="margin-top:7px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${slotNow.slot === 0 ? '队长模式 · 指挥链顶端' : '队员模式 · 接受 AI 队长指挥'}</b><span>${slotNow.slot === 0 ? 'X 下达 8 种指令、3 项指挥条令与 3 种协同战术；所有队员都有独特个性、语音与岗位专长。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度；每名队员都有独特个性与战斗语音。'}</span></div>`
+    <div class="mod-box" style="margin-top:7px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${slotNow.slot === 0 ? '队长模式 · 指挥链顶端' : '队员模式 · 接受 AI 队长指挥'}</b><span>${slotNow.slot === 0 ? 'X 下达 12 种全队指令 / 8 种班组指令、3 项条令、5 种作战计划与协同战术；所有队员都有独特个性、语音与岗位专长。' : '你在指挥链中段：接受 AI 队长实时下达的命令并执行，超时会降低服从度；每名队员都有独特个性与战斗语音。'}</span></div>`
       : `<div class="mod-box" style="margin-top:8px;border-left-color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}"><b style="color:${slotNow.slot === 0 ? 'var(--amber)' : 'var(--cyan)'}">${esc(slotNow.name)} · ${esc(slotNow.label)}</b><span>${esc(slotNow.desc)}<br>${esc(slotNow.passive)}</span></div>`;
     setHudVisible(false); hideOverlay();
     if (BP.Theater && BP.Theater.activateAmbient) { G.sceneKind = 'cinematic'; BP.Theater.activateAmbient(); } else showSceneFor('hub');
@@ -980,9 +1021,10 @@
     const D = BP.Director;
     const docBtns = (key) => (BP.DOCTRINE_DEFS && BP.DOCTRINE_DEFS[key] || []).map(o => `<button class="tac-doc-btn ${((G.squadDoctrine || {})[key] || '') === o.id ? 'active' : ''}" data-action="set-doctrine" data-key="${key}" data-val="${o.id}" title="${esc(o.desc)}">${esc(o.short || o.name)}</button>`).join('');
     if (G.playerIsLeader) {
-      const grid = COMMANDS.map(c => `<button class="tac-order-btn ${c.id === (G.command || 'advance') ? 'active' : ''}" data-action="tac-order" data-cmd="${c.id}"><kbd>${parseInt(c.key, 10) <= 6 ? c.key : '＋'}</kbd><b>${esc(c.name)}</b><span>${esc(c.desc.split('，')[0].slice(0, 12))}…</span></button>`).join('');
+      const cdsT = G.commandCd || {};
+      const grid = COMMANDS.map(c => { const cd = c.id === 'drone' ? ((BP.Director && BP.Director.droneStrikeCd) || 0) : (cdsT[c.id] || 0); const st = cd > 0.05 ? `冷却 ${Math.ceil(cd)}s` : `${c.cost || 1} CP · ${c.desc}`; return `<button class="tac-order-btn ${c.id === (G.command || 'advance') ? 'active' : ''}" data-action="tac-order" data-cmd="${c.id}"><kbd>${esc(c.key)}</kbd><b>${esc(c.name)}</b><span>${esc(st)}</span></button>`; }).join('');
       return `<div class="tac-order-grid">${grid}</div>
-        <div class="tac-order-note">当前全队命令：<b>${esc((COMMANDS.find(c => c.id === (G.command || 'advance')) || { name: G.command }).name)}</b> · 作战计划：<b style="color:var(--amber)">${esc(((BP.PLANS || []).find(x => x.id === (G.squadPlan || 'standard')) || { name: '常规部署' }).name)}</b> · 1–6 键直接下令；班组指令与更多计划按 X 打开指挥面板。</div>
+        <div class="tac-order-note">当前全队命令：<b>${esc((COMMANDS.find(c => c.id === (G.command || 'advance')) || { name: G.command }).name)}</b> · 作战计划：<b style="color:var(--amber)">${esc(((BP.PLANS || []).find(x => x.id === (G.squadPlan || 'standard')) || { name: '常规部署' }).name)}</b> · 战术台内 1–6 键快捷下令；12 项全队指令、8 种班组指令与更多计划按 X 打开指挥面板。</div>
         ${hqDirectiveSideHTML()}
         <div class="tac-doc-row" style="margin-top:5px"><label>计划</label>${(BP.PLANS || []).map(pl => `<button class="tac-doc-btn ${(G.squadPlan || 'standard') === pl.id ? 'active' : ''}" data-action="set-plan" data-plan="${pl.id}" title="${esc(pl.desc)}">${esc(pl.short || pl.name)}</button>`).join('')}</div>
         <div class="tac-doc-grid">
@@ -1028,7 +1070,7 @@
   function renderTacticalOverlay() {
     const m = G.missionDef; const p = G.player; const D = BP.Director;
     const html = `<div class="tac-shell v10">
-      <div class="tac-head"><div><div class="kicker cyan">联合作战指挥台 // JOINT FIRES &amp; TACTICAL COMMAND</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时战区态势</h2><p>点击地图设定联合火力打击点，选择卫星 / 炮兵营 / 歼-20 / 舰炮 / 制空清扫后执行；${G.playerIsLeader ? '右侧可下达 8 种指令、切换条令与协同战术' : '右侧实时显示 AI 队长下达给你的命令与当前条令'}。时间流速 0.15×，行动不会停止。</p></div>
+      <div class="tac-head"><div><div class="kicker cyan">联合作战指挥台 // JOINT FIRES &amp; TACTICAL COMMAND</div><h2>${esc(m ? m.name : 'PORT AZURE')} · 实时战区态势</h2><p>点击地图设定联合火力打击点，选择卫星 / 炮兵营 / 歼-20 / 舰炮 / 制空清扫后执行；${G.playerIsLeader ? '右侧可下达 12 种全队指令、8 种班组指令、切换条令与协同战术' : '右侧实时显示 AI 队长下达给你的命令与当前条令'}。时间流速 0.15×，行动不会停止。</p></div>
         <div class="tac-time">
           <div><small>OP TIME</small><div class="tt-big" id="tacTime">${fmtTime(G.runTime)}</div></div>
           <div><small>SQUAD CP</small><div class="tt-big cyan" id="tacCp">${p ? p.cp : 0}</div></div>
@@ -1095,6 +1137,15 @@
     x.drawImage(art, ox, oy, MAP_W * s, MAP_H * s);
     x.strokeStyle = 'rgba(150,200,210,.28)'; x.lineWidth = 1; x.strokeRect(ox + .5, oy + .5, MAP_W * s - 1, MAP_H * s - 1);
     const S = (wx, wz) => { const [mx, my] = W2M(wx, wz); return [ox + mx * s, oy + my * s]; };
+    // v0.17: loaded streaming chunks — shows the 96 m chunk grid actually resident in memory
+    if (G.world && G.world.chunks) {
+      const CS = G.world.chunkSize || 96;
+      for (const ch of G.world.chunks.values()) {
+        if (!ch.loaded) continue; const [c0x, c0y] = S(ch.cx * CS, ch.cz * CS), [c1x, c1y] = S((ch.cx + 1) * CS, (ch.cz + 1) * CS);
+        x.fillStyle = ch.outer ? 'rgba(99,229,234,.075)' : 'rgba(99,229,234,.035)'; x.fillRect(c0x, c0y, c1x - c0x, c1y - c0y);
+        x.strokeStyle = ch.outer ? 'rgba(99,229,234,.34)' : 'rgba(99,229,234,.12)'; x.lineWidth = 1; x.strokeRect(c0x + .5, c0y + .5, c1x - c0x - 1, c1y - c0y - 1);
+      }
+    }
     const p = G.player; if (!p) return;
     // subtle radar sweep
     const sweep = (G.time * .45) % (Math.PI * 2), sc = S(50, 12), R = Math.max(cw, ch) * .62;
@@ -1179,15 +1230,23 @@
   // COMMAND WHEEL
   // ==========================================================================
   const COMMANDS = [
-    { id: 'advance', key: '1', name: '推进', desc: '跟随你向当前目标推进，保持交火距离。', dx: 0, dy: -172 },
-    { id: 'hold', key: '2', name: '固守', desc: '留在当前位置，守住当前阵位与掩体。', dx: -232, dy: -108 },
-    { id: 'focus', key: '3', name: '集火', desc: '集中攻击你准星所指的目标并优先处理。', dx: 232, dy: -108 },
-    { id: 'suppress', key: '4', name: '压制', desc: '对目标区域持续盲射，降低敌方命中与士气。', dx: 232, dy: 108 },
-    { id: 'retreat', key: '5', name: '撤退', desc: '脱离接触，回到你身边重新整队。', dx: -232, dy: 108 },
-    { id: 'drone', key: '6', name: '无人机打击', desc: '无人机操控手向准星/前方目标发射 3 架巡飞弹（冷却 12 秒）。', dx: 0, dy: 172 },
-    { id: 'flank', key: '7', name: '包抄', desc: '各火力组左右拉开（A/C 左翼、B/D 右翼），绕向威胁侧翼并收拢夹击。', dx: -282, dy: 0 },
-    { id: 'recon', key: '8', name: '侦察', desc: '放出小队侦察机 8 秒，标记 36 米内敌情并散开队形。', dx: 282, dy: 0 }
+    { id: 'advance', key: '1', name: '推进', cost: 1, desc: '跟随你向当前目标推进，保持交火距离。', dx: 0, dy: -172 },
+    { id: 'hold', key: '2', name: '固守', cost: 1, desc: '留在当前位置，守住当前阵位与掩体。', dx: -232, dy: -108 },
+    { id: 'focus', key: '3', name: '集火', cost: 1, desc: '集中攻击你准星所指的目标并优先处理。', dx: 232, dy: -108 },
+    { id: 'suppress', key: '4', name: '压制', cost: 1, desc: '对目标区域持续盲射，降低敌方命中与士气。', dx: 232, dy: 108 },
+    { id: 'retreat', key: '5', name: '撤退', cost: 1, desc: '脱离接触，回到你身边重新整队。', dx: -232, dy: 108 },
+    { id: 'drone', key: '6', name: '无人机打击', cost: 1, desc: '无人机操控手向准星/前方目标发射 3 架巡飞弹（冷却 12 秒）。', dx: 0, dy: 172 },
+    { id: 'flank', key: '7', name: '包抄', cost: 1, desc: '各火力组左右拉开（A/C 左翼、B/D 右翼），绕向威胁侧翼并收拢夹击。', dx: -282, dy: 0 },
+    { id: 'recon', key: '8', name: '侦察', cost: 1, desc: '放出小队侦察机 8 秒，标记 36 米内敌情并散开队形。', dx: 282, dy: 0 },
+    { id: 'smoke', key: '9', name: '烟雾掩护', cost: 2, desc: '向队伍前方 17 米投掷 3 枚烟幕弹，形成 13 秒烟幕走廊。', dx: 0, dy: 0 },
+    { id: 'fortify', key: '0', name: '掘壕固守', cost: 1, desc: '全队固守：护甲 +20，12 秒内受到伤害 -25%。', dx: 0, dy: 0 },
+    { id: 'decap', key: '-', name: '斩首指令', cost: 2, desc: '锁定 85 米内最高价值目标，全队集火 9 秒且伤害 +25%。', dx: 0, dy: 0 },
+    { id: 'ambush', key: '=', name: '设伏待击', cost: 2, desc: '全队隐蔽停火 12 秒；敌军入 19 米圈即触发齐射，伤害 +50% 并压制敌军。', dx: 0, dy: 0 }
   ];
+  // v0.17: 12-slot radial ring (clockwise from top) — slim 142px cards fit 12 without overlap
+  { const RING = ['advance', 'smoke', 'focus', 'decap', 'recon', 'ambush', 'suppress', 'flank', 'drone', 'fortify', 'retreat', 'hold'];
+    COMMANDS.forEach(c => { const k = RING.indexOf(c.id); const a = (k < 0 ? 0 : k) * Math.PI / 6; c.dx = Math.round(288 * Math.sin(a)); c.dy = Math.round(-200 * Math.cos(a)); c.slim = true; }); }
+  const CMD_KEYMAP = { Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5', Digit6: '6', Digit7: '7', Digit8: '8', Digit9: '9', Digit0: '0', Minus: '-', Equal: '=' };
   function planControlsHTML() {
     const cur = G.squadPlan || 'standard';
     const cd = G.planCd || 0;
@@ -1207,7 +1266,7 @@
       const btns = defs.map(o => `<button class="doc-btn ${cur === o.id ? 'active' : ''}" data-action="team-order" data-team="${t}" data-cmd="${o.id}" title="${esc(o.desc)}">${esc(o.short)}</button>`).join('');
       rows.push(`<div class="doc-group"><label>${esc(names[t] || ('组' + t))} · ${aliveN}/${members.length} 人${lead ? ' · 组长 ' + esc(lead.callsign || lead.name) : ''} · 当前 <b style="color:${cur === 'advance' ? 'var(--muted)' : 'var(--amber)'}">${esc((defs.find(x => x.id === cur) || { name: cur }).name)}</b></label><div class="doc-row">${btns}</div></div>`);
     }
-    return `<div class="doc-groups">${rows.join('')}</div><div class="combo-note">按组下令 1 CP/次，优先于全队指令；选「推进」恢复跟随全队。C/D 组在 14/18 人编制登场。</div>`;
+    return `<div class="doc-groups">${rows.join('')}</div><div class="combo-note">8 种班组指令：推进 / 固守 / 包抄 / 压制 / 集火 / 撤退 / 收拢 / 前哨，1 CP/次，优先于全队指令；选「推进」恢复跟随全队。</div>`;
   }
   function doctrineControlsHTML() {
     const D = BP.ensureDoctrine ? BP.ensureDoctrine() : (G.squadDoctrine || {});
@@ -1264,16 +1323,21 @@
     const droneOp = G.allies.find(a => a.roleId === 'drone');
     const dcd = (BP.Director && BP.Director.droneStrikeCd) || 0;
     const droneNote = !droneOp ? '' : droneOp.downed ? ' [操控手倒地]' : dcd > 0.05 ? ` [冷却 ${Math.ceil(dcd)}s]` : ' [就绪]';
-    const cmdBtns = COMMANDS.map(c => `<button class="wheel-btn ${c.id === 'advance' ? 'primary' : ''}" style="--x:${c.dx}px;--y:${c.dy}px" data-action="command-issue" data-cmd="${c.id}"><b>${c.name}<em>CP 1</em></b><span>${c.desc}${c.id === 'drone' ? droneNote : ''}</span><kbd>${c.key}</kbd></button>`).join('');
+    const cdsNow = G.commandCd || {};
+    const cmdBtns = COMMANDS.map(c => {
+      const cdNow = c.id === 'drone' ? dcd : (cdsNow[c.id] || 0);
+      const extra = c.id === 'drone' ? droneNote : (cdNow > 0.05 ? ` [冷却 ${Math.ceil(cdNow)}s]` : '');
+      return `<button class="wheel-btn slim ${c.id === 'advance' ? 'primary' : ''}" style="--x:${c.dx}px;--y:${c.dy}px" data-action="command-issue" data-cmd="${c.id}"><b>${c.name}<em>CP ${c.cost || 1}</em></b><span>${c.desc}${extra}</span><kbd>${c.key}</kbd></button>`;
+    }).join('');
     const rosterHtml = G.allies.map(a => `<span class="role-chip ${a.downed ? 'down' : ''}">${esc(a.callsign || a.name)}<b>${esc(a.roleLabel || (a.opDef ? a.opDef.role : '步枪手'))}</b>${a.persona ? `<em style="font-style:normal;color:var(--amber2);margin-left:3px">${esc(a.persona.traitTag)}</em>` : ''}</span>`).join('');
     const supName = { drone: '侦察无人机', smoke: '战术烟雾', ammo: '弹药空投', turret: '哨戒机枪塔' };
     const supBtns = ['drone', 'smoke', 'ammo', 'turret'].map(k => `<button class="cmd-support-btn ${sup[k] > 0 ? '' : 'empty'}" data-action="support-use" data-kind="${k}" ${sup[k] > 0 ? '' : 'disabled'}><b>${supName[k]}</b><em>×${sup[k] || 0}</em></button>`).join('');
     const focus = BP.Director.focusTargetFromAim();
     const html = `<div class="cmd-shell">
-      <div class="cmd-head"><div class="kicker">连排指挥 // FIELD COMMAND 3.0</div><h2>下达战术指令 · 班组与作战计划</h2><p>8 种全队指令按数字键 <b>1–8</b> 或点击下达（1 CP/次）；右侧可切换 <b>作战计划</b>、按 <b>A/B/C/D 火力组</b> 单独下令、调整指挥条令、释放协同战术并查看 OVERSEER 指令与完整指挥链。</p></div>
+      <div class="cmd-head"><div class="kicker">连排指挥 // FIELD COMMAND 3.1</div><h2>下达战术指令 · 12 项全队战术与 8 种班组命令</h2><p><span>12 种全队指令按</span> <b>1–8 / 9 / 0 / - / =</b> <span>或点击下达（1–2 CP/次，新指令带独立冷却）</span><span>；右侧可切换</span> <b>作战计划</b><span>、调整条令、释放协同战术并查看 OVERSEER 指令与完整指挥链；还可按 A/B/C/D 火力组单独下令（含收拢 / 前哨）。</span></p></div>
       <div class="cmd-layout">
         <div class="wheel-wrap">
-          <div class="wheel-center"><span>SQUAD CP</span><b>${p ? p.cp : 0}<small> / ${p ? p.maxCp : 7}</small></b><em>8 项指令</em></div>
+          <div class="wheel-center"><span>SQUAD CP</span><b>${p ? p.cp : 0}<small> / ${p ? p.maxCp : 7}</small></b><em>12 项指令</em></div>
           ${cmdBtns}
         </div>
         <aside class="cmd-side">
@@ -1479,36 +1543,35 @@
     }
   }
   function drawMinimap() {
+    // v0.17: local-view tactical radar (2.35 px/m, ~94 m across) centered on the player.
+    // The 600×540 m world art is cropped via drawImage source-rect — cheap and crisp at any map size.
     const canvas = document.getElementById('minimap'); const p = G.player; if (!canvas || !p) return;
-    const S = 220; const x = canvas.getContext('2d'); x.clearRect(0, 0, S, S);
+    const S = 220, x = canvas.getContext('2d'); x.clearRect(0, 0, S, S);
     x.fillStyle = '#061115'; x.fillRect(0, 0, S, S);
-    const art = buildMapArt(); const s = Math.min((S - 14) / MAP_W, (S - 24) / MAP_H); const ox = (S - MAP_W * s) / 2, oy = (S - MAP_H * s) / 2 + 1;
-    // v6 perf: pre-render the static map background once at minimap resolution (avoids scaling a 1020x800 canvas every tick)
-    if (!state.miniBase || state.miniBaseFor !== art) {
-      const c = document.createElement('canvas'); c.width = S; c.height = S; const b = c.getContext('2d');
-      b.fillStyle = '#061115'; b.fillRect(0, 0, S, S);
-      b.save(); b.beginPath(); b.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); b.clip();
-      b.drawImage(art, ox, oy, MAP_W * s, MAP_H * s); b.restore();
-      state.miniBase = c; state.miniBaseFor = art;
-    }
+    const art = buildMapArt(); const ZOOM = (p.vehicleRef && p.vehicleRef.type === 'jet') ? 0.9 : (p.vehicleRef ? 1.3 : 2.35);
+    const halfM = (S / 2 - 2) / ZOOM;
+    const artSX = (p.pos.x - halfM - MAP_X0) * MAP_SCALE, artSY = (p.pos.z - halfM - MAP_Z0) * MAP_SCALE;
+    const srcPx = halfM * 2 * MAP_SCALE;
     x.save(); x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); x.clip();
-    x.drawImage(state.miniBase, 0, 0);
-    // subtle sweep — cheap wedge/line instead of per-frame conic gradient (major CPU saving on software canvas)
-    const sweep = (G.time * .55) % (Math.PI * 2); const swc = W2M(0, 0); const mx0 = ox + swc[0] * s, my0 = oy + swc[1] * s, R = S * .55;
-    x.beginPath(); x.moveTo(mx0, my0); x.arc(mx0, my0, R, sweep - 0.3, sweep); x.closePath(); x.fillStyle = 'rgba(86,220,226,.055)'; x.fill();
-    x.strokeStyle = 'rgba(86,220,226,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(mx0, my0); x.lineTo(mx0 + Math.cos(sweep) * R, my0 + Math.sin(sweep) * R); x.stroke();
-    const M = (wx, wz) => { const [mx, my] = W2M(wx, wz); return [ox + mx * s, oy + my * s]; };
-    // objective
+    x.drawImage(art, artSX, artSY, srcPx, srcPx, 0, 0, S, S);
+    // subtle sweep — cheap wedge/line instead of per-frame conic gradient
+    const sweep = (G.time * .55) % (Math.PI * 2), cx = S / 2, cy = S / 2, R = S * .52;
+    x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, sweep - 0.3, sweep); x.closePath(); x.fillStyle = 'rgba(86,220,226,.055)'; x.fill();
+    x.strokeStyle = 'rgba(86,220,226,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(sweep) * R, cy + Math.sin(sweep) * R); x.stroke();
+    const M = (wx, wz) => [cx + (wx - p.pos.x) * ZOOM, cy + (wz - p.pos.z) * ZOOM];
+    // objective (clamped to rim as a direction diamond when outside local view)
     if (G.objectivePos) {
-      const [tx, ty] = M(G.objectivePos.x, G.objectivePos.z); const pulse = 1 + Math.sin(G.time * 4.5) * .18;
+      let [tx, ty] = M(G.objectivePos.x, G.objectivePos.z); const dx = tx - cx, dy = ty - cy, dl = Math.hypot(dx, dy), rim = S / 2 - 13;
+      if (dl > rim) { tx = cx + dx / dl * rim; ty = cy + dy / dl * rim; }
+      const pulse = 1 + Math.sin(G.time * 4.5) * .18;
       x.save(); x.translate(tx, ty); x.strokeStyle = '#ffc24a'; x.lineWidth = 1.8; x.beginPath(); x.arc(0, 0, 7 * pulse, 0, Math.PI * 2); x.stroke();
       x.fillStyle = '#ffc24a'; x.beginPath(); x.moveTo(0, -4.5); x.lineTo(4.5, 0); x.lineTo(0, 4.5); x.lineTo(-4.5, 0); x.closePath(); x.fill(); x.restore();
     }
-    drawBaseMarks(x, M, 0.58);
-    drawWarfareMapMarks(x, M, 0.58);
+    drawBaseMarks(x, M, 0.92);
+    drawWarfareMapMarks(x, M, 0.92);
     // enemies
     for (const e of G.enemies) {
-      if (!enemyMiniVisible(e, p)) continue; const [ex, ey] = M(e.pos.x, e.pos.z); const r = e.isBoss ? 4.5 : e.isVehicle ? 5.4 : e.isUCAV ? 3.6 : e.isKamikaze ? 2.3 : e.elite ? 3.6 : 2.7;
+      if (!enemyMiniVisible(e, p)) continue; const [ex, ey] = M(e.pos.x, e.pos.z); const r = e.isBoss ? 5 : e.isVehicle ? 5.8 : e.isUCAV ? 4 : e.isKamikaze ? 2.6 : e.elite ? 4 : 3;
       if (e.isVehicle) { x.fillStyle = '#ff9a3c'; x.fillRect(ex - r, ey - r, r * 2, r * 2); x.strokeStyle = 'rgba(255,190,90,.85)'; x.lineWidth = 1.2; x.strokeRect(ex - r - 3, ey - r - 3, r * 2 + 6, r * 2 + 6); }
       else if (e.isHeli || e.isJet) { x.fillStyle = '#ff8a4a'; x.beginPath(); x.moveTo(ex, ey - r - 0.6); x.lineTo(ex + r + 0.8, ey + r); x.lineTo(ex - r - 0.8, ey + r); x.closePath(); x.fill(); }
       else if (e.isBoat) { x.fillStyle = '#ff9a52'; x.beginPath(); x.moveTo(ex - r - 1.4, ey); x.lineTo(ex + r + 1.4, ey); x.lineTo(ex + r * 0.5, ey + r + 0.6); x.lineTo(ex - r * 0.5, ey + r + 0.6); x.closePath(); x.fill(); }
@@ -1517,25 +1580,34 @@
       if (e.isBoss) { x.strokeStyle = 'rgba(185,164,255,.7)'; x.lineWidth = 1.2; x.beginPath(); x.arc(ex, ey, r + 4, 0, Math.PI * 2); x.stroke(); }
     }
     // allies
-    for (const a of G.allies) { if (!a.alive) continue; const [ax, ay] = M(a.pos.x, a.pos.z); x.fillStyle = a.downed ? '#ff8a7a' : '#56dce2'; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineWidth = 1; x.beginPath(); x.arc(ax, ay, 3.2, 0, Math.PI * 2); x.fill(); x.stroke(); }
-    // friendly vehicles (tank / heli / boat) markers
+    for (const a of G.allies) { if (!a.alive) continue; const [ax, ay] = M(a.pos.x, a.pos.z); x.fillStyle = a.downed ? '#ff8a7a' : '#56dce2'; x.strokeStyle = 'rgba(0,0,0,.75)'; x.lineWidth = 1; x.beginPath(); x.arc(ax, ay, 3.4, 0, Math.PI * 2); x.fill(); x.stroke(); }
+    // friendly vehicles (tank / heli / boat / jet) markers
     for (const v of (G.vehicles || [])) {
       if (!v.alive) continue; const [vx, vy] = M(v.pos.x, v.pos.z);
       x.save(); x.strokeStyle = '#7de8ff'; x.fillStyle = 'rgba(125,232,255,.28)'; x.lineWidth = 1.4;
-      if (v.type === 'heli') { x.beginPath(); x.moveTo(vx, vy - 4.4); x.lineTo(vx + 4.4, vy); x.lineTo(vx, vy + 4.4); x.lineTo(vx - 4.4, vy); x.closePath(); x.fill(); x.stroke(); }
+      if (v.type === 'heli' || v.type === 'jet') { x.beginPath(); x.moveTo(vx, vy - 4.8); x.lineTo(vx + 4.8, vy); x.lineTo(vx, vy + 4.8); x.lineTo(vx - 4.8, vy); x.closePath(); x.fill(); x.stroke(); }
       else if (v.type === 'boat') { x.beginPath(); x.moveTo(vx - 4.6, vy); x.lineTo(vx + 4.6, vy); x.lineTo(vx + 2, vy + 3.6); x.lineTo(vx - 2, vy + 3.6); x.closePath(); x.fill(); x.stroke(); }
       else { x.fillRect(vx - 3.6, vy - 3.6, 7.2, 7.2); x.strokeRect(vx - 3.6, vy - 3.6, 7.2, 7.2); }
       x.restore();
     }
-    // player arrow + view cone
-    const [px, py] = M(p.pos.x, p.pos.z);
-    x.save(); x.translate(px, py); x.rotate(-p.yaw);
-    const cg = x.createRadialGradient(0, 0, 2, 0, 0, 34); cg.addColorStop(0, 'rgba(240,173,47,.35)'); cg.addColorStop(1, 'rgba(240,173,47,0)');
-    x.fillStyle = cg; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 34, -Math.PI / 2 - .55, -Math.PI / 2 + .55); x.closePath(); x.fill();
-    x.fillStyle = '#ffc24a'; x.strokeStyle = '#0a1012'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, -6); x.lineTo(4.2, 5); x.lineTo(0, 2.5); x.lineTo(-4.2, 5); x.closePath(); x.fill(); x.stroke(); x.restore();
+    // outer island discovery pips (visible locally)
+    for (const oi of (BP.OUTER_ISLANDS || [])) {
+      const [ix, iy] = M(oi.x, oi.z); if (Math.hypot(ix - cx, iy - cy) > S / 2 - 12) continue;
+      const known = G.world && G.world.discovered && G.world.discovered[oi.id];
+      x.save(); x.strokeStyle = known ? '#8ddf9a' : 'rgba(240,173,47,.65)'; x.fillStyle = known ? 'rgba(141,223,154,.22)' : 'rgba(240,173,47,.12)';
+      x.lineWidth = 1.4; x.beginPath(); x.arc(ix, iy, 8, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.fillStyle = known ? '#8ddf9a' : '#f0ad2f'; x.font = '700 9px "DejaVu Sans Mono",monospace'; x.textAlign = 'center'; x.fillText(oi.zone, ix, iy + 3); x.restore();
+    }
+    // player arrow + view cone (always centered in local-view radar)
+    x.save(); x.translate(cx, cy); x.rotate(-p.yaw);
+    const cg = x.createRadialGradient(0, 0, 2, 0, 0, 40); cg.addColorStop(0, 'rgba(240,173,47,.35)'); cg.addColorStop(1, 'rgba(240,173,47,0)');
+    x.fillStyle = cg; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 40, -Math.PI / 2 - .55, -Math.PI / 2 + .55); x.closePath(); x.fill();
+    x.fillStyle = '#ffc24a'; x.strokeStyle = '#0a1012'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, -6.6); x.lineTo(4.6, 5.4); x.lineTo(0, 2.7); x.lineTo(-4.6, 5.4); x.closePath(); x.fill(); x.stroke(); x.restore();
     x.restore();
-    // ring border
+    // ring border + local scale ticks
     x.strokeStyle = 'rgba(150,192,202,.25)'; x.lineWidth = 1; x.beginPath(); x.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = 'rgba(180,215,222,.55)'; x.font = '700 9px "DejaVu Sans Mono",monospace'; x.textAlign = 'left';
+    const barM = 20, barPx = barM * ZOOM; x.fillRect(14, S - 40, barPx, 2.5); x.fillRect(14, S - 43, 1.5, 8); x.fillRect(14 + barPx, S - 43, 1.5, 8); x.fillText(barM + 'm', 14 + barPx + 5, S - 36);
   }
 
   function updateHUD(dt) {
@@ -1639,7 +1711,7 @@
       if (G.playerIsLeader) {
         setText('soKicker', '指挥链 // SQUAD COMMANDER');
         setText('soTitle', `你是指挥官${spDef ? ' · ' + spDef.name : ''}`);
-        setText('soDetail', '按 X 下达 8 种指令、3 项条令与协同战术 · Z「稳住射击」');
+        setText('soDetail', '按 X 下达 12 种全队指令 / 8 种班组指令、5 种计划与 3 项条令 · Z「稳住射击」');
         const t = el('soTimer'); if (t) t.textContent = '';
         setBar('soBar', 100); setText('soMeta', `队员 ${G.allies.length} 人听令 · 服从度 ${G.compliance != null ? G.compliance : 100} · 按 X 指挥`);
       } else {
@@ -1659,10 +1731,17 @@
       }
     }
     const cmdHintEl = el('hudCmdHint');
-    if (cmdHintEl) { const want = G.playerIsLeader ? '<kbd>X</kbd> 指挥轮' : '<kbd>X</kbd> 受令面板'; if (state.cmdHint !== want) { state.cmdHint = want; cmdHintEl.innerHTML = want; } }
+    if (cmdHintEl) {
+      let want = G.playerIsLeader ? '<kbd>X</kbd> 指挥轮 · 12 指令' : '<kbd>X</kbd> 受令面板';
+      if (G.fortifyT > 0) want += ` · <b style="color:var(--cyan)">掘壕 ${Math.ceil(G.fortifyT)}s</b>`;
+      if (G.decapT > 0 && G.decapTarget) want += ` · <b style="color:var(--amber)">斩首 ${Math.ceil(G.decapT)}s</b>`;
+      if (G.ambush && G.ambush.armed) want += G.ambush.triggered ? ' · <b style="color:#ffb05a">伏击交火</b>' : ` · <b style="color:var(--amber)">设伏 ${Math.ceil(G.ambush.t)}s</b>`;
+      if (state.cmdHint !== want) { state.cmdHint = want; cmdHintEl.innerHTML = want; }
+    }
     if (!state.hudTelT || G.time >= state.hudTelT) {
       state.hudTelT = G.time + 0.9;
       if (BP.Theater) { const th = BP.Theater.metrics(); setText('hsAir', '空优 ' + th.air + '%'); setText('hsSea', '制海 ' + th.sea + '%'); setText('hsLand', '陆控 ' + th.land + '%'); }
+      if (BP.WorldChunks) { const cs = BP.WorldChunks.stats(); setText('hsChunks', `区块 ${cs.loaded}/${cs.total}`); }
       setText('hudCicText', (BP.Theater ? BP.Theater.currentFeed(1) : '联合战区链路已建立') + (BP.Battlefield && BP.Battlefield.hudLine ? ' · ' + BP.Battlefield.hudLine() : ''));
       const hd = el('hqDirective'), hdD = G.hqDirective;
       if (hd) {
@@ -1872,12 +1951,15 @@
     state.overlay.addEventListener('change', e => { if (e.target.matches('[data-setting]')) onSettingInput(e.target); });
     // Prevent right-click context menu anywhere in game overlays
     window.addEventListener('contextmenu', e => e.preventDefault());
-    // command wheel hotkeys 1-8 (tactical keeps 1-6 for orders, 7-0 reserved for joint fires)
+    // command wheel hotkeys: 1-8, 9, 0, -, = (tactical keeps 1-6 for orders, 7-0 for joint fires)
     window.addEventListener('keydown', e => {
-      if (G.mode === 'command' && /^Digit[1-8]$/.test(e.code)) { e.preventDefault(); const idx = parseInt(e.code.slice(-1), 10) - 1; if (COMMANDS[idx]) issueCommandFromWheel(COMMANDS[idx].id); }
+      if (G.mode === 'command' && CMD_KEYMAP[e.code]) {
+        e.preventDefault(); const key = CMD_KEYMAP[e.code]; const c = COMMANDS.find(x => x.key === key);
+        if (c) issueCommandFromWheel(c.id);
+      }
       if (G.mode === 'tactical' && /^Digit[0-9]$/.test(e.code)) {
         e.preventDefault(); const n = e.code.slice(-1);
-        if (n >= '1' && n <= '6') { if (G.playerIsLeader) { const c = COMMANDS[parseInt(n, 10) - 1]; if (c && BP.Director.issueCommand(c.id)) { refreshTacticalDOM(); drawTactical(); } } }
+        if (n >= '1' && n <= '6') { if (G.playerIsLeader) { const c = COMMANDS.find(x => x.key === n); if (c && BP.Director.issueCommand(c.id)) { refreshTacticalDOM(); drawTactical(); } } }
         else { const kind = n === '7' ? 'sat' : n === '8' ? 'arty' : n === '9' ? 'air' : 'naval'; tryTacFire(kind); }
       }
       if (G.mode === 'tactical' && e.code === 'KeyQ') { e.preventDefault(); tryTacFire('airclear'); }

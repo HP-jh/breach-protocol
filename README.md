@@ -1,9 +1,10 @@
-# BREACH PROTOCOL / 破阵协议 — v0.16.1
+# BREACH PROTOCOL / 破阵协议 — v0.17.0
 
-单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。** **v0.16.0「可扩充编制与连排指挥」：小队编制 10 / 14 / 18 人（A/B/C/D 四个火力组）、班组独立指令、5 种作战计划、5 种协同战术、完整指挥链与扩编指挥点。**
+单文件 Three.js 联合战斗模拟 & 战术指挥游戏 —— 在 **一个离线 HTML** 里完成战区指挥、联合作战火力呼叫、10 人特种小队指挥、海陆空载具作战、空战、雨林渗透与开放战区争夺。无需安装、无需服务器，双击 `BREACH_PROTOCOL.html` 即可在 Chrome 中运行。**v0.14.0 起支持中 / 英 / 法 / 德 / 日五语实时切换（默认跟随浏览器语言，左下角 `中文 | EN | FR | DE | 日本語` 一键切换，或 URL 加 `?lang=ja`）。** **v0.15.0「写实战场大改」：动态战场扇区 + AI 装甲/直升机/快艇出击、写实三代坦克与歼-20 建模、双主武器 + 便携防空导弹 + 水下步枪、士兵游泳/潜泳/氧气、860×860m 空域与更多海域岛礁。** **v0.16.0「可扩充编制与连排指挥」：小队编制 10 / 14 / 18 人（A/B/C/D 四个火力组）、班组独立指令、5 种作战计划、5 种协同战术、完整指挥链与扩编指挥点。** **v0.17.0「开放战区流式加载与指挥 3.1」：战区扩至 600 × 540 m（5 座可登陆外岛：北望岛 / 东门礁 / 风暴礁 / 南沙洲 / 西礁岛），96 m 区块按需流式构建与卸载；全队指令扩充到 12 条（新增烟雾掩护 / 掘壕固守 / 斩首指令 / 设伏待击），班组指令扩充到 8 种（新增收拢 / 前哨侦察）。**
 
-> 当前版本：**v0.16.1 Tab 联合作战指挥台新增「制空清扫 / AIR SWEEP」（五语：中 / 英 / 法 / 德 / 日）**（单文件 2,906,279 bytes，sha256 `97f424a180098742dc7873c46935e1ae877e4fc7686ab7f6ffe585f8cdb305b5`，内置 Three.js r158，零外网依赖）。
-> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 8 种指令、3 项指挥条令与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,410 条）。v0.16.0 新增：**小队编制 10 标准特种小队 / 14 加强分队 / 18 战斗群（A/B/C/D 四个火力组，增援槽位 10–17：C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手）；可按班组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退（1 CP/次）；5 种作战计划（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首）；新增协同战术「蜂群突击」（5 架巡飞弹）与「火线后送」（召回倒地队友）；扩编指挥点上限 14 人 +1、18 人 +2；动态 A/B/C/D 指挥链、班组指令 HUD 状态与战术地图 18 人名册**。
+> 当前版本：**v0.17.0 开放战区流式加载（Chunk Streaming）+ 指挥系统 3.1**（单文件 2,998,736 bytes，sha256 `dfdb111956b4e4b92328166a230f4111bc6e6421e2ca734327de4a224f3d178a`，17 个模块，内置 Three.js r158，五语词典各 2,510 条，零外网依赖）。
+> **v0.17.0 新增：世界 600 × 540 m、5 座可登陆外岛（北望岛 / 东门礁 / 风暴礁 / 南沙洲 / 西礁岛，首次登岛 +1 CP 并载入外岛区块）、96 m 区块懒构建/按距离流式加载与 GPU 释放、HUD 区块计数、全屏战术地图与局部缩放小地图；全队指令 8 → 12 条（烟雾掩护 / 掘壕固守 / 斩首指令 / 设伏待击，带独立冷却与 HUD 状态），班组指令 6 → 8 种（收拢 / 前哨侦察）；修复东岸前哨沙袋顶板 NaN 几何体告警。**
+> 每名队员都有独立等级（S/A/B/C）与五栏人物档案（性格底色 / 出身 / 执行风格 / 压力反应 / 成长弧线）；队长拥有 12 种全队指令、8 种班组指令、5 种作战计划、3 项指挥条令、5 种协同战术与 OVERSEER 实时 FRAGO；三档难度、卧倒伤情、临场决策；五语界面（各 2,510 条）。
 
 ![v0.11 主菜单：AEGIS-7 联合作战指挥中心](screenshots/v11_01_menu_command_center.png)
 
@@ -18,7 +19,7 @@
 - click the `中文 | EN | FR | DE | 日本語` chip in the bottom-left corner, or
 - append `?lang=zh|en|fr|de|ja` to the URL.
 
-The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,410 dictionary entries — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
+The first launch follows your browser language (`navigator.languages`), falls back to Chinese, and remembers your choice in `localStorage` (`bp.lang`). All 2,510 dictionary entries — menu, settings, deployment, HUD, command wheel, field-decision cards, radio chatter and end-of-mission reports — are translated for en / fr / de / ja.
 
 ![v0.14 French main menu](screenshots/v14_fr_01_menu.png)
 ![v0.14 German field decision card](screenshots/v14_de_04_decision.png)
@@ -42,13 +43,13 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 | `F` (hold) | Hack terminals, defuse IEDs, open supply crates, grab intel, board or leave a vehicle |
 | `C` / `B` | Crouch (hold) / prone ↔ stand |
 | `H` | Field stim (also stops bleeding) |
-| `X` | Captain: field command 3.0 (squad orders · fireteam orders · operation plans · doctrine · combos) · Squad member: orders panel |
+| `X` | Captain: Field Command 3.1 (12 squad orders · 8 fireteam orders · 5 operation plans · doctrine · combos) · Squad member: orders panel |
 | `Tab` | Joint-ops console (click the map to call satellite, 155 mm battery, J-20 strike, AEGIS-7 naval gunfire, or press `Q` for Air Sweep) |
-| `1`–`8` (command wheel) | Advance / hold / focus fire / suppress / retreat / drone strike / flank / recon |
+| `1`–`8` `9` `0` `-` `=` (command wheel) | 12 squad orders: Advance / Hold / Focus / Suppress / Retreat / Drone strike / Flank / Recon / Smoke Screen / Dig In / Decapitation Order / Ambush |
 | `7` `8` `9` (in battle) | Field decision card options (11–15 s countdown) |
 | `Esc` | Pause |
 
-**What's in the box (v0.12 – v0.16)**
+**What's in the box (v0.12 – v0.17)**
 
 - **Five-language UI (v0.14)** — Chinese, English, French, German and Japanese, switchable live; fully offline, no machine translation at runtime.
 - **Three difficulty tiers** — Recruit (default, slower enemy reaction, extra armour and a stim, tactical hints), Veteran, Hardcore.
@@ -58,6 +59,8 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - **v0.15 realistic battlefield** — persistent capture sectors; enemy armoured columns, attack helicopters and assault boats launch from their real bases; a friendly AI APC crew patrols the port; reworked realistic tank and J-20 / stealth-jet models; small arms ricochet off aircraft while tanks never shoot at the sky; QW-2 MANPADS and QBS-06 underwater rifle; triple weapon slots; soldiers swim, dive and manage oxygen; a wider 860×860 m airspace with offshore platforms and outer islands.
 - **v0.16 scalable squad & company-level command** — switch squad size in deployment between 10 (A/B fireteams), 14 (A/B/C, +1 CP cap) and 18 (A/B/C/D battlegroup, +2 CP cap); every fireteam can receive its own order (advance / hold / flank / suppress / focus / retreat) for 1 CP; five operation plans (Standard, Lightning Assault, Converging Attack, Elastic Defense, Infiltrate & Decapitate); two new combos (Swarm Strike with 5 loitering munitions, Frontline Medevac); dynamic chain-of-command panel; 18-man roster on the tactical map; reserve slots 10–17 with their own callsigns, roles and team leaders.
 
+- **v0.17 streamed open theater & Field Command 3.1** — the theater grows to **600 × 540 m** with **5 landable outer islands** (Northwatch, Eastgate Reef, Tempest Reef, South Sandbar, West Reef); the world is split into **96 m chunks** built lazily around the player (17×17 vertex-coloured terrain patches, instanced trees/rocks, landmark props) and GPU resources are disposed when chunks unload; first landing on each island awards +1 CP and syncs its terrain chunk; the HUD shows live `Chunks loaded/total`, the tactical map plots every island and loaded sector, and the minimap is a zoomed local view. **Field Command 3.1** adds 4 squad orders — Smoke Screen (3 grenades, 13 s corridor, 2 CP), Dig In (+20 armour, −25% damage for 12 s, 1 CP), Decapitation Order (auto-locks the highest-value target within 85 m, +25% damage for 9 s, 2 CP) and Ambush (hold fire 12 s, 19 m trigger ring, opening volley +50%, 2 CP), all with independent cooldowns, HUD timers and four-language voices — plus 2 new fireteam orders: Regroup and Vanguard Recon (marks enemies within 20 m).
+
 **Notes**
 
 - Desktop keyboard + mouse only (Chrome / Edge / Firefox). No touch support.
@@ -65,6 +68,33 @@ The first launch follows your browser language (`navigator.languages`), falls ba
 - Weapon, vehicle and joint-fire numbers are game design, not a military simulation.
 
 The Chinese sections below describe every system in detail (field decisions, injury, difficulty tiers, living squad, command chain 2.0, joint-ops console, project structure, version history).
+
+---
+
+## v0.17.0 新增：开放战区流式加载（Chunk Streaming）与指挥系统 3.1
+
+> 单文件 `BREACH_PROTOCOL.html`（2,998,736 bytes，sha256 `dfdb111956b4e4b92328166a230f4111bc6e6421e2ca734327de4a224f3d178a`，17 个模块，五语词典各 2,510 条）。
+
+1. **战区扩大到 600 × 540 m** — 世界边界 `[-240, 360] × [-240, 300]`，主港区外新增 **5 座可登陆外岛**：北望岛 NORTHWATCH（228,128）、东门礁 EASTGATE（302,18）、风暴礁 TEMPEST（112,232）、南沙洲 SOUTH SANDBAR（-146,-150）、西礁岛 WEST REEF（-152,162）。每座岛由解析地形生成（沙滩 / 湿沙 / 草地 / 碎石 / 水下五层顶点色），带滩头登陆点、前哨掩体、木箱、瞭望塔、天线杆、信标与补给点；外海巡航航线与远景岛链／钻井平台同步外移，场景雾与天空球体扩展到 920 远裁 / 1500 天空。
+2. **96 m 分块流式加载，避免大地图吃光内存** — 世界按 96 m 区块切分（共 19 个区块：5 个主港基础区块 + 14 个外岛区块）。基础区静态网格按材质 + 区块合批（约 2,500 个源网格合并到 89 个批次，减少约 2,400 次 draw call）；外岛区块在玩家靠近 150 m 时才懒构建（`buildOuterChunk`：17×17 顶点地形 patch + 确定性 InstancedMesh 树木/岩石 + 里程碑建筑），离开 208 m 卸载并从场景移除、释放地形几何与实例缓冲；每 0.3 s 最多构建 2 个外岛区块，避免卡顿。
+3. **登岛发现与 HUD / 地图反馈** — 首次登上每座外岛：发现记录 +1、**指挥点 +1**、Toast 提示「已抵达「北望岛」· 外岛区块已载入（1 / 5）· 指挥点 +1」、指挥中心无线电同步信标、小队频道记录；HUD 顶部 C2 态势条新增「区块 loaded/total」实时计数；Tab 战术地图重绘为 1488×1344 全战区图（5 座外岛轮廓/等高环/前哨标记/航线/已加载区块叠加框），任务缩略图自动裁切核心区保持清晰；右上小地图重写为玩家居中局部缩放视图（步行 2.35×，载具 1.3×，歼-20 0.9×），目标出界时贴边指示。
+4. **指挥系统 3.1：全队指令 8 → 12 条** — X 指挥轮盘改为 12 格环形布局（无重叠，142px 紧凑卡片），新增：
+   - **烟雾掩护**（`9`，2 CP，18 s CD）：队伍前方 17 m 投 3 枚烟幕弹，形成 13 秒烟幕走廊。
+   - **掘壕固守**（`0`，1 CP，24 s CD）：全队转固守，护甲 +20，12 秒内受伤 −25%。
+   - **斩首指令**（`-`，2 CP，22 s CD）：自动评分锁定 85 m 内最高价值目标（头目/指挥官/重武器/精英/载具），全队集火 9 秒且伤害 +25%。
+   - **设伏待击**（`=`，2 CP，26 s CD）：全队隐蔽停火 12 秒，敌军进入 19 m 触发伏击——首轮齐射伤害 +50%、周围 16 m 敌人被压制，HUD 显示「设伏 Xs / 伏击交火」。
+   新指令均有独立冷却显示、CP 扣除校验、队长权限校验、职位角色语音（爆破手/重武器手/精确射手/队长）与小队频道播报；`G.commandCd` 在任务开始时清空。
+5. **班组指令 6 → 8 种** — A/B/C/D 火力组新增「收拢」（脱离接敌向队长 6 m 内环形警戒）与「前哨侦察」（前出 8–14 m 搜索并标记 20 m 内敌情），与战术台 12 指令卡片、HUD 提示、X 轮盘侧栏、键位提示同步。
+6. **修复与国际化** — 修复东岸前哨两条沙袋顶板缺少尺寸导致的 `NaN` BoxGeometry 告警（自动试玩 4 条 THREE 几何体警告 → 0）；en / fr / de / ja 词典各补齐 100 条 v0.17 新词条（2,410 → 2,510），修复以数字/Latin 开头长句不被片段匹配器命中的问题，英/法/德界面扫描残留中文为 0。
+7. **QA 与回归** — `qa/v17_qa.py` 云端无头 Chromium 综合验证 **20/20 通过**：新指令行为（烟幕 3 枚/扣 2 CP/18 s 冷却、掘壕护甲 +20 且 20 点伤害实扣 7.5、斩首锁定头目 9 s、设伏潜伏 9 人→13 m 触发 4.8 s 窗口且 9 人获得首轮增伤、班组收拢/前哨切换）、轮盘 12 按钮零重叠且全部在 1366×820 视口内、战术台 12 指令与大图 998×647、5 座外岛全部可登陆（onLand=true / 水面=false / 分块 built≥1）、首次发现 5/5 且 CP +5、回港后外岛区块卸载至 built=0、`__BP.errors=[]`。OP-04 自动试玩回归：**评级 S / 390 分 / 47.9 秒（模拟）/ 8 个目标 / 0 报错**，结算解锁 `tempest`。
+
+**v0.17.0 截图（云端无头 Chromium 实拍，1366×820）**
+
+![v0.17 中文 X 指挥轮盘：12 项全队指令与 8 种班组指令](screenshots/v17_zh_command_wheel.png)
+![v0.17 中文 Tab 战术台：600×540 m 全战区、5 座外岛与分块叠加](screenshots/v17_zh_tactical_harbor.png)
+![v0.17 北望岛外岛实景：局部缩放小地图、区块计数 8/19 与信标无线电](screenshots/v17_zh_outer_island.png)
+![v0.17 英文 X 指挥轮盘：12 squad tactics / 8 fireteam orders 全英文](screenshots/v17_en_command_wheel.png)
+![v0.17 英文 Tab 战术台：Open Theater 大地图与全英文 12 指令](screenshots/v17_en_tactical_map.png)
 
 ---
 
@@ -368,7 +398,7 @@ src/js/02_weapons.js     11 类主武器/QBZ-191/QBU-10/后坐力/配件
 src/js/03_level.js       港区 + 东栈桥 + 不规则雨林岛 + 基地静态接入
 src/js/04_fx.js          粒子/爆炸/烟雾/闪光
 src/js/05_player.js      玩家控制/射击/交互/队长 CP 被动/卧倒/伤情与僵直
-src/js/06_ai.js          敌人/队友/蜂群/8 指令/条令/协同战术/FRAGO/Director
+src/js/06_ai.js          敌人/队友/蜂群/12 指令/8 班组指令/设伏状态机/条令/协同/FRAGO/Director
 src/js/07_strategy.js    任务链/战役导演/难度阶梯/自动路线/剧情/结算/开放战区
 src/js/08_ui.js          HUD/指挥中心/双联地图/指挥轮盘 2.0/受令面板
 src/js/09_main.js        主循环/画质/存档/QA 接口/launchPatrol
@@ -381,15 +411,15 @@ src/js/15_decisions.js   v0.12 临场决策系统（威信/服从度/复仇率/�
 src/js/16_battlefield.js v0.15 动态战场扇区 / 基地出击（巡逻·装甲纵队·武直·快艇）/ 友军 AI 装甲车组
 src/styles.css / src/body.html / src/index.template.html
 src/i18n/runtime.js      v0.14 运行时 i18n 2.0（五语 / hook / observer / chip / 方向与 lang 同步）
-src/i18n/en.json         v0.16.1 英文词典（2,410 条）
-src/i18n/fr.json         v0.16.1 法文词典（2,410 条）
-src/i18n/de.json         v0.16.1 德文词典（2,410 条）
-src/i18n/ja.json         v0.16.1 日文词典（2,410 条）
+src/i18n/en.json         v0.17.0 英文词典（2,510 条）
+src/i18n/fr.json         v0.17.0 法文词典（2,510 条）
+src/i18n/de.json         v0.17.0 德文词典（2,510 条）
+src/i18n/ja.json         v0.17.0 日文词典（2,510 条）
 vendor/three.min.js      内置 Three.js r158
 tools/build.mjs          构建脚本（node tools/build.mjs → BREACH_PROTOCOL.html，17 个模块 + i18n 注入）
 docs/                    战术调研文档
-qa/                      QA 报告、自动化检查脚本与结果（v161_qa.py、v161_result.txt、autoplay_v161.py、autoplay_v161_tidal.log、v16_qa.py、v16_result.txt、autoplay_human.py、human_op0*_result.json）
-screenshots/             README 与发布截图（v16_* 编制与指挥、v15_* 写实战场、v14_* 五语界面、v12_* 决策与伤情）
+qa/                      QA 报告、自动化检查脚本与结果（v17_qa.py、v17_qa_result.json、v17_cmd_probe.py、v17_i18n_probe.py、v17_shots.py、v161_qa.py、autoplay_v161.py、autoplay_v161_tidal_v17.log 等）
+screenshots/             README 与发布截图（v17_* 流式地图/指挥 3.1、v16_* 编制与指挥、v15_* 写实战场、v14_* 五语界面、v12_* 决策与伤情）
 ```
 
 重新构建：
@@ -400,7 +430,9 @@ node tools/build.mjs
 
 ## 版本历史
 
-- **v0.16.0**（当前）：可扩充编制与连排指挥 —— 小队编制 10 / 14 / 18 人循环切换，新增 8 个增援槽位（C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手），任意槽位均可由玩家扮演；18 人模式下非队长槽位由 AI 总指挥（槽位 0）接管指挥；扩编指挥点上限 14 人 +1、18 人 +2；新增**班组独立指令**（A/B/C/D 组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退，1 CP/次，战斗中按班组分配 bound / overwatch / flank 角色，优先于全队命令）、**5 种作战计划**（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首，切换 1 CP、18 秒冷却，与条令和班组指令叠加）、新增协同战术**蜂群突击**（5 架巡飞弹，2 CP）与**火线后送**（召回倒地队友 65% 生命，3 CP），OVERSEER 新增「班组协同」指令；指挥面板新增作战计划与班组指挥栏，战术地图与指挥链按 2/3/4 班组动态显示，HUD 支持 17 名队友列表滚动；四语词典各追加 26 条 v0.16 术语（2,356 → 2,382）。云端 QA 通过，`errors == []`。
+- **v0.17.0**（当前）：开放战区流式加载与指挥系统 3.1 —— 世界 600×540 m、5 座可登陆外岛、96 m 区块懒构建/卸载与 GPU 释放、登岛发现 +1 CP、HUD 区块计数、全战区战术地图与局部缩放小地图；全队指令 8→12（烟雾掩护 / 掘壕固守 / 斩首指令 / 设伏待击），班组指令 6→8（收拢 / 前哨侦察）；修复东岸前哨沙袋 NaN 几何体；五语词典各 2,510 条，英/法/德残留中文 0；QA 20/20 通过，OP-04 自动试玩 S / 390 / 47.9 s / 0 报错。
+- **v0.16.1**：Tab 联合作战指挥台新增「制空清扫 / AIR SWEEP」（Q，3 CP，固定 3 秒后清扫一次空域全部敌空中目标），五语词条 2,410 条；OP-04 自动试玩 S / 461 / 44.4 s。
+- **v0.16.0**：可扩充编制与连排指挥 —— 小队编制 10 / 14 / 18 人循环切换，新增 8 个增援槽位（C/D 组长、重武器手、卫生员、无人机手、反装甲手、爆破手、步枪手），任意槽位均可由玩家扮演；18 人模式下非队长槽位由 AI 总指挥（槽位 0）接管指挥；扩编指挥点上限 14 人 +1、18 人 +2；新增**班组独立指令**（A/B/C/D 组分别下达推进 / 固守 / 包抄 / 压制 / 集火 / 撤退，1 CP/次，战斗中按班组分配 bound / overwatch / flank 角色，优先于全队命令）、**5 种作战计划**（常规部署 / 闪电突击 / 分进合击 / 弹性防御 / 渗透斩首，切换 1 CP、18 秒冷却，与条令和班组指令叠加）、新增协同战术**蜂群突击**（5 架巡飞弹，2 CP）与**火线后送**（召回倒地队友 65% 生命，3 CP），OVERSEER 新增「班组协同」指令；指挥面板新增作战计划与班组指挥栏，战术地图与指挥链按 2/3/4 班组动态显示，HUD 支持 17 名队友列表滚动；四语词典各追加 26 条 v0.16 术语（2,356 → 2,382）。云端 QA 通过，`errors == []`。
 - **v0.14.0**：五语国际化 —— 运行时 i18n 2.0 扩展至中 / 英 / 法 / 德 / 日，`fr/de/ja` 三本词典各 2,332 条人工翻译；左下角 `中文 | EN | FR | DE | 日本語` chip、`?lang=` 参数与浏览器语言自动匹配；`<html lang>` 同步、`tr()` 幂等、`tidy()` 数字连字符规整；云端 QA 五语菜单 / 设置 / HUD / 决策卡 / 指挥轮盘零残留中文（日文汉字误报除外）、零报错。
 - **v0.13.0**：中英双语实时切换 —— 运行时 i18n 层 + 2,332 条中英词典，左下角 `中文 | EN` chip 与 `?lang=en|zh` 参数，默认中文；主菜单 / 联合作战中心 / 设置页 / 部署页 / 局内 HUD 全英文零残留，`zh` 无回归；README 补英文概览与操作表。
 - **v0.12.0**：三档难度（新兵默认 / 老兵 / 硬核，含敌方反应延迟与散布缩放）、卧倒动作与起身空间检查、玩家伤情四级（轻伤/重伤/濒危 + 流血 + 0.18–0.75s 僵直）、队友 wounded/immobile 分级与拖拽、临场决策系统（重伤员处置 / 敌军投降 / 火力覆盖 / 队员抗命 / 自救抉择，含威信-服从度-复仇率与结算统计）；新增 `15_decisions.js`（共 16 个模块）；自动试玩升级为人类水平（0.25s 反应、100° 视野、转向限速、点射、会读决策卡）。
@@ -420,3 +452,4 @@ node tools/build.mjs
 - 联合火力打击点会同时伤害范围内敌军并造成屏幕震动，不结算玩家友伤；敌方电子干扰仅限制卫星、歼-20 与小队侦察链路，炮兵与舰炮保持可用。
 - **v0.15.0**：写实战场大改 —— 人物分级与五栏档案、双主武器三槽位、QW-2 / QBS-06、游泳潜泳氧气、动态扇区与基地真实出击、友军 APC 车组、写实坦克与歼-20/隐身机建模、防空跳弹与坦克对地规则、860×860m 空域与外海岛礁平台；新增 `16_battlefield.js`（17 模块），四语词典各 2,356 条。
 - **v0.16.0**：可扩充编制与连排指挥 —— 18 人战斗群最多 17 名 AI 队友，低端核显上比 10 人编制更吃 CPU；若帧率下降可在部署页切回 10/14 人。班组指令、作战计划与协同战术的数值为游戏化设计。
+- **v0.17.0**：600×540 m 世界采用 96 m 区块流式加载，外岛区块仅在靠近 150 m 内构建、离开 208 m 卸载并释放；14 个外岛区块同时激活时的内存/帧率仍取决于核显性能，HUD 顶部可查看当前已加载区块数。新指令（斩首评分、设伏触发半径、烟幕时长等）与区块尺寸为游戏化设计。

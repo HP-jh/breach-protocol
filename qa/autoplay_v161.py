@@ -231,7 +231,7 @@ BOT_JS = r'''
       }
       if (st.type === 'reach' && st.requireFoot) {
         const tx = st.point[0], tz = st.point[1]; const d = Math.hypot(tx - v.pos.x, tz - v.pos.z);
-        if (d > 2.6) {
+        if (d > 2.6 && !(d < 6.5 && v.pos.y <= 5.2)) {
           const wantYaw = Math.atan2(-(tx - v.pos.x), -(tz - v.pos.z));
           turnTo(wantYaw, 0, dt, 1.0);
           const wantAlt = d > 9 ? 15 : 7;

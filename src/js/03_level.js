@@ -21,7 +21,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.autoClear = true;
     G.renderer = renderer;
-    const camera = new THREE.PerspectiveCamera(88, window.innerWidth / window.innerHeight, 0.06, 420);
+    const camera = new THREE.PerspectiveCamera(88, window.innerWidth / window.innerHeight, 0.07, 920);
     camera.rotation.order = 'YXZ';
     G.camera = camera;
     window.addEventListener('resize', onResize);
@@ -233,6 +233,101 @@
     }
     return best;
   }
+  // ==========================================================================
+  // v0.17: EXPANDED OPEN THEATER (600 × 540 m) + 5 landable outer islands.
+  // The base harbor / jungle island remain the mission heart; outer islands are
+  // streamed in as lazy chunks with analytic terrain + procedural props.
+  // ==========================================================================
+  const WORLD_BOUNDS = { minX: -240, maxX: 360, minZ: -240, maxZ: 300 };
+  const CHUNK_SIZE = 96;
+  const OUTER_ISLANDS = [
+    { id: 'northwatch', name: '北望岛', en: 'NORTHWATCH', zone: 'NW', x: 228, z: 128, rx: 44, rz: 32, h: 6.4, flatH: 3.4, seed: 1.3 },
+    { id: 'eastgate', name: '东门礁', en: 'EASTGATE', zone: 'EG', x: 302, z: 18, rx: 30, rz: 22, h: 4.6, flatH: 2.4, seed: 2.4 },
+    { id: 'tempest', name: '风暴礁', en: 'TEMPEST', zone: 'TC', x: 112, z: 232, rx: 40, rz: 28, h: 5.8, flatH: 3.0, seed: 3.7 },
+    { id: 'southsand', name: '南沙洲', en: 'SOUTH SANDBAR', zone: 'SS', x: -146, z: -150, rx: 36, rz: 26, h: 4.8, flatH: 2.5, seed: 4.2 },
+    { id: 'westreef', name: '西礁岛', en: 'WEST REEF', zone: 'WR', x: -152, z: 162, rx: 44, rz: 32, h: 6.0, flatH: 3.2, seed: 5.5 }
+  ];
+  function outerMul(a, oi) {
+    return 1 + 0.070 * Math.sin(a * 3 + oi.seed) + 0.040 * Math.sin(a * 5 + oi.seed * 2.1)
+      + 0.025 * Math.cos(a * 7 - oi.seed) + 0.014 * Math.sin(a * 11 + oi.seed * 3.1);
+  }
+  for (const oi of OUTER_ISLANDS) {
+    const len = Math.hypot(oi.x, oi.z) || 1;
+    const lx = oi.x - (oi.x / len) * oi.rx * 0.78, lz = oi.z - (oi.z / len) * oi.rz * 0.78;
+    oi.landing = { x: lx, z: lz };
+    oi.flats = [
+      { x: oi.x, z: oi.z, r: 15.5, h: oi.flatH },
+      { x: lx, z: lz, r: 10.0, h: 0.62 }
+    ];
+    oi.shapePts = [];
+    for (let i = 0; i < 52; i++) {
+      const a = (i / 52) * Math.PI * 2, m = outerMul(a, oi);
+      oi.shapePts.push({ x: oi.x + Math.cos(a) * oi.rx * m, z: oi.z + Math.sin(a) * oi.rz * m });
+    }
+    oi.landmarks = [];
+  }
+  function outerRaw(x, z, oi) {
+    const dx = (x - oi.x) / oi.rx, dz = (z - oi.z) / oi.rz;
+    if (Math.abs(dx) > 1.25 || Math.abs(dz) > 1.25) return -1.2;
+    const r = Math.hypot(dx, dz); if (r > 1.25) return -1.2;
+    const a = Math.atan2(dz, dx); const rN = r / (0.985 * outerMul(a, oi));
+    if (rN >= 1) return -1.2;
+    let h = oi.h * Math.pow(1 - rN, 1.35);
+    h += (Math.sin(x * 0.47 + oi.seed) * 0.16 + Math.cos(z * 0.39 - oi.seed * 1.7) * 0.14
+      + Math.sin((x + z) * 0.23 + oi.seed) * 0.10) * clamp(rN * 4, 0, 1);
+    h = Math.max(0.02, h);
+    for (let i = 0; i < oi.flats.length; i++) {
+      const f = oi.flats[i], t = clamp((f.r + 1.8 - Math.hypot(x - f.x, z - f.z)) / 3.4, 0, 1);
+      if (t > 0) h = h * (1 - t) + f.h * t;
+    }
+    h *= clamp((0.995 - rN) / 0.09, 0, 1);
+    return Math.max(0, h);
+  }
+  function outerIslandAt(x, z) {
+    for (let i = 0; i < OUTER_ISLANDS.length; i++) {
+      const oi = OUTER_ISLANDS[i];
+      const dx = (x - oi.x) / oi.rx, dz = (z - oi.z) / oi.rz;
+      if (Math.abs(dx) > 1.22 || Math.abs(dz) > 1.22) continue;
+      const r = Math.hypot(dx, dz); if (r > 1.22) continue;
+      const a = Math.atan2(dz, dx);
+      if (r <= 0.985 * outerMul(a, oi)) return oi;
+    }
+    return null;
+  }
+  function outerGroundH(x, z) {
+    for (let i = 0; i < OUTER_ISLANDS.length; i++) {
+      const h = outerRaw(x, z, OUTER_ISLANDS[i]);
+      if (h > 0) return h;
+    }
+    return 0;
+  }
+  function terrainHeightAt(x, z) {
+    let h = 0;
+    if (x > 93 && x < 152 && z > 51 && z < 101) h = islandGroundH(x, z);
+    const oh = outerGroundH(x, z);
+    if (oh > h) h = oh;
+    return h;
+  }
+  // Keep AI formation / flank waypoints on whatever land mass the commander stands on.
+  function clampLand(x, z, refX, refZ) {
+    const oi = outerIslandAt(refX, refZ);
+    if (oi) {
+      const cx = oi.x, cz = oi.z, rx = oi.rx * 0.82, rz = oi.rz * 0.82;
+      let ux = (x - cx) / rx, uz = (z - cz) / rz; const l = Math.hypot(ux, uz);
+      if (l > 0.96) { ux *= 0.96 / l; uz *= 0.96 / l; }
+      return { x: cx + ux * rx, z: cz + uz * rz };
+    }
+    const jdx = (refX - ISLAND.x) / ISLAND.rx, jdz = (refZ - ISLAND.z) / ISLAND.rz;
+    if (refX > 64 && Math.hypot(jdx, jdz) < 1.08) {
+      return { x: clamp(x, ISLAND.x - 25, ISLAND.x + 25), z: clamp(z, ISLAND.z - 20, ISLAND.z + 20) };
+    }
+    if (refX >= -47.4 && refX <= 49.0 && refZ >= -40.2 && refZ <= 40.2) {
+      return { x: clamp(x, -45.5, 45.5), z: clamp(z, -39.5, 39.5) };
+    }
+    const B = G.world ? G.world.bounds : WORLD_BOUNDS;
+    return { x: clamp(x, B.minX + 3, B.maxX - 3), z: clamp(z, B.minZ + 3, B.maxZ - 3) };
+  }
+
   function onLandXZ(x, z) {
     // harbor apron (ground slab reaches x=49.0) + east pier deck + irregular jungle island coast
     if (x >= -47.4 && x <= 49.0 && z >= -40.2 && z <= 40.2) {
@@ -241,9 +336,9 @@
     }
     if (x >= 48.5 && x <= 62.5 && z >= 13.9 && z <= 20.1) return true;
     const dx = (x - ISLAND.x) / ISLAND.rx, dz = (z - ISLAND.z) / ISLAND.rz;
-    const r = Math.hypot(dx, dz); if (r > 1.28) return false;
-    const a = Math.atan2(dz, dx);
-    return r <= 0.985 * islandMul(a);
+    const r = Math.hypot(dx, dz);
+    if (r <= 1.28) { const a = Math.atan2(dz, dx); if (r <= 0.985 * islandMul(a)) return true; }
+    return !!outerIslandAt(x, z);
   }
   function rawIslandHeight(x, z) {
     if (!onLandXZ(x, z) || x < 62) return 0;
@@ -426,7 +521,7 @@
     addSign(scene, 'OUTPOST KESTREL', '东岸前哨 · 指挥终端', '#f0ad2f', '#0b1215', ox - 0.2, 3.2, oz - 2.2, 3.8, 0.95, 0);
     // sandbag ring + crates + ammo boxes
     [[111.2, 66.1, 2.4, 0.2], [116.4, 66.6, 2.6, -0.35], [117.5, 64.0, 1.8, 1.15], [115.8, 67.5, 2.0, 0.5]].forEach(([x, z, w, ry]) => world.addBox({ x, z, w, d: 0.55, h: 0.92, mat: M.wood, cover: true, kind: 'lowcover', rotY: ry, name: 'sandbags' }));
-    for (const [x, z, w, ry] of [[111.2, 66.5], [116.4, 67.0]]) { const top = decor(w * 0.9, 0.16, 0.6, x, 0.98, z, woodMat); top.rotation.y = ry; }
+    for (const [x, z, w, ry] of [[111.2, 66.5, 2.4, 0.2], [116.4, 67.0, 2.6, -0.35]]) { const top = decor(w * 0.9, 0.16, 0.6, x, 0.98, z, woodMat); top.rotation.y = ry; }
     world.addBox({ x: 112.0, z: 64.4, w: 1.15, d: 1.1, h: 1.05, mat: woodMat, cover: true, kind: 'lowcover', name: 'crate' });
     decor(0.9, 0.18, 0.42, 112.0, 1.15, 64.4, M.rust);
     world.addBox({ x: 110.6, z: 65.2, w: 0.95, d: 0.7, h: 0.55, mat: M.darkMetal, cover: false, kind: 'lowcover', name: 'ammo' });
@@ -675,39 +770,41 @@
     buildTextures();
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050b0e);
-    scene.fog = new THREE.FogExp2(0x081317, 0.0062);
+    scene.fog = new THREE.FogExp2(0x081317, 0.0042);
 
     // ---- Sky, moon, stars, water ------------------------------------------
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(760, 24, 16), new THREE.ShaderMaterial({
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 24, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: { top: { value: new THREE.Color(0x030911) }, mid: { value: new THREE.Color(0x0b1f2b) }, horizon: { value: new THREE.Color(0x3a3a35) }, glow: { value: new THREE.Color(0xd2853f) } },
       vertexShader: 'varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
       fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 glow; varying vec3 vP; void main(){ vec3 d=normalize(vP); float h=clamp(d.y*1.15+0.06,0.0,1.0); vec3 c=mix(horizon,mid,smoothstep(0.0,0.22,h)); c=mix(c,top,smoothstep(0.16,0.72,h)); float g=pow(max(0.0,dot(normalize(vec3(d.x,0.0,d.z)),normalize(vec3(0.85,0.0,-0.4)))),5.0)*(1.0-h); c+=glow*g*0.32; gl_FragColor=vec4(c,1.0); }'
     }));
     scene.add(sky);
-    const moon = new THREE.Mesh(new THREE.SphereGeometry(8, 20, 14), new THREE.MeshBasicMaterial({ color: 0xc8dce8, fog: false }));
-    moon.position.set(-100, 108, -180); scene.add(moon);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(11, 20, 14), new THREE.MeshBasicMaterial({ color: 0xc8dce8, fog: false }));
+    moon.position.set(-190, 205, -330); scene.add(moon);
     const starGeo = new THREE.BufferGeometry(); const sp = [];
-    for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 640; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
+    for (let i = 0; i < 420; i++) { const a = rand(Math.PI * 2), y = rand(.12, .95), r = 1280; sp.push(Math.cos(a) * Math.sqrt(1 - y * y) * r, y * r, Math.sin(a) * Math.sqrt(1 - y * y) * r); }
     starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
     const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8d2e0, size: 1.1, sizeAttenuation: true, transparent: true, opacity: 0.72, fog: false })); scene.add(stars);
     // v6 perf: Phong instead of PBR Standard on the full-screen ocean (cheaper on integrated GPUs)
     const seaMat = new THREE.MeshPhongMaterial({ map: TEX.water, color: 0x8ab1bd, specular: 0x3a626e, shininess: 46 });
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
-    // v0.15 大地图：外海战区（860×860m 空战/海战空间）的远景岛屿、海上钻井平台与航道浮标，提供尺度与地标
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(1900, 1900), seaMat); sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.58, 0); scene.add(sea);
+    // v0.17: far-horizon theater silhouettes live in an always-on group (never merged / never chunked).
+    // The five old decorative islets are now real, landable, chunk-streamed outer islands.
     (function outerTheater() {
+      const tg = new THREE.Group(); tg.name = 'outerHorizon'; scene.add(tg);
       const rockMat = new THREE.MeshPhongMaterial({ color: 0x2a3830, shininess: 6 });
       const rockDark = new THREE.MeshPhongMaterial({ color: 0x1b2621, shininess: 4 });
       const steelMat = new THREE.MeshPhongMaterial({ color: 0x3d4a4d, shininess: 30 });
       const lampMat = new THREE.MeshBasicMaterial({ color: 0xffb45a, toneMapped: false });
-      const islands = [[230, 120, 46, 13], [300, -60, 38, 10], [-210, 160, 52, 15], [-250, -110, 36, 9], [120, 310, 44, 12], [-110, -280, 40, 11], [360, 230, 28, 7], [-330, 40, 30, 8]];
+      const islands = [[470, 330, 74, 19], [520, -230, 66, 17], [-410, 310, 70, 18], [-440, -270, 62, 16], [30, 470, 56, 15], [-140, -430, 54, 14], [630, 40, 46, 12], [-580, 30, 46, 12]];
       for (const [ix, iz, ir, ih] of islands) {
-        const base = new THREE.Mesh(new THREE.ConeGeometry(ir, ih, 9, 2), rockMat); base.position.set(ix, ih * 0.5 - 0.6, iz); base.rotation.y = ix * 0.13; scene.add(base);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(ir * 0.46, ih * 0.55, 7, 1), rockDark); cap.position.set(ix + ir * 0.1, ih * 0.98, iz - ir * 0.08); scene.add(cap);
+        const base = new THREE.Mesh(new THREE.ConeGeometry(ir, ih, 9, 2), rockMat); base.position.set(ix, ih * 0.5 - 0.6, iz); base.rotation.y = ix * 0.13; tg.add(base);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(ir * 0.46, ih * 0.55, 7, 1), rockDark); cap.position.set(ix + ir * 0.1, ih * 0.98, iz - ir * 0.08); tg.add(cap);
       }
-      // 两座海上平台：带直升机甲板与塔架，作为空海战地标
-      for (const [px, pz, rot] of [[170, -150, 0.4], [-160, 240, -0.7]]) {
-        const g = new THREE.Group(); g.position.set(px, -0.2, pz); g.rotation.y = rot; scene.add(g);
+      // 两座外海钻井平台（超出可玩边界，作为天际线地标）
+      for (const [px, pz, rot] of [[470, -200, 0.4], [-400, 340, -0.7]]) {
+        const g = new THREE.Group(); g.position.set(px, -0.2, pz); g.rotation.y = rot; tg.add(g);
         for (const [lx, lz] of [[-12, -9], [12, -9], [-12, 9], [12, 9]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 24, 8), steelMat); leg.position.set(lx, 10, lz); g.add(leg); }
         const deck = new THREE.Mesh(new THREE.BoxGeometry(34, 2.2, 26), steelMat); deck.position.set(0, 23, 0); g.add(deck);
         const pad = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 0.5, 24), new THREE.MeshPhongMaterial({ color: 0x263235 })); pad.position.set(2, 24.3, 0); g.add(pad);
@@ -717,8 +814,8 @@
       // 航道浮标链（从港口向东外海延伸）
       for (let i = 0; i < 16; i++) {
         const bx = 78 + i * 16, bz = 22 + Math.sin(i * 0.5) * 9 + i * 1.6;
-        const buoy = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.8, 8), i % 3 === 0 ? rockDark : steelMat); buoy.position.set(bx, -0.1, bz); scene.add(buoy);
-        if (i % 3 === 0) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.35, 6, 5), lampMat); bl.position.set(bx, 1.0, bz); scene.add(bl); }
+        const buoy = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.8, 8), i % 3 === 0 ? rockDark : steelMat); buoy.position.set(bx, -0.1, bz); tg.add(buoy);
+        if (i % 3 === 0) { const bl = new THREE.Mesh(new THREE.SphereGeometry(0.35, 6, 5), lampMat); bl.position.set(bx, 1.0, bz); tg.add(bl); }
       }
     })();
 
@@ -735,7 +832,8 @@
 
     const world = {
       scene, colliders: [], covers: [], coverPoints: [], destructibles: [], zoneDecals: [], nav: null,
-      bounds: { minX: -48, maxX: 152, minZ: -41, maxZ: 102 }, seaTex: TEX.water, mapRects: [],
+      bounds: { ...WORLD_BOUNDS }, seaTex: TEX.water, mapRects: [],
+      chunks: new Map(), chunkSize: CHUNK_SIZE, chunkStats: null, outerIslands: OUTER_ISLANDS, discovered: {},
       // v5: open-water obstacles shared by player boat / enemy boats (lighthouse islet + anchored freighter)
       seaObstacles: [{ x: 108, z: 44, r: 8 }, { x: 96, z: -24, r: 16.5 }],
       vehicles: [],
@@ -760,9 +858,9 @@
     world.extraLights = [lampC, lampD];
     // v8: mission visual themes (night / storm / dusk) + lightning flashes (cheap CPU, zero extra lights)
     const THEMES = {
-      night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0062, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
-      storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0115, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
-      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0058, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
+      night: { bg: 0x050b0e, fog: 0x081317, fogD: 0.0042, top: 0x030911, mid: 0x0b1f2b, horizon: 0x3a3a35, glow: 0xd2853f, hemiSky: 0x93bdd4, hemiGround: 0x2a3338, hemiI: 2.2, sunC: 0xb6d2e8, sunI: 2.8, rimC: 0xffa54a, rimI: 0.9, sea: 0x8ab1bd, lampI: 1.0, moonC: 0xc8dce8, starOp: 0.72, lightning: false },
+      storm: { bg: 0x04070b, fog: 0x0a1118, fogD: 0.0078, top: 0x02050a, mid: 0x0a1722, horizon: 0x18242c, glow: 0x7d98a8, hemiSky: 0x7696aa, hemiGround: 0x1c252b, hemiI: 1.65, sunC: 0x9eb7c8, sunI: 1.8, rimC: 0x8fb7c8, rimI: 0.55, sea: 0x6f96a4, lampI: 1.35, moonC: 0xaabfce, starOp: 0.06, lightning: true },
+      dusk: { bg: 0x110b09, fog: 0x2a1712, fogD: 0.0040, top: 0x190d1f, mid: 0x4a2229, horizon: 0xc9633f, glow: 0xff9a4d, hemiSky: 0xc89378, hemiGround: 0x2b2022, hemiI: 2.0, sunC: 0xffad6e, sunI: 2.9, rimC: 0xff7c3e, rimI: 1.4, sea: 0xa1857a, lampI: 1.0, moonC: 0xffd6ad, starOp: 0.22, lightning: false }
     };
     world.env = { skyMat: sky.material, hemi, sun, rim, moon, stars, seaMat, lampA, lampB, baseLampA: 95, baseLampB: 105 };
     world.theme = 'night'; world._flashT = 0; world._nextFlash = 6;
@@ -1448,12 +1546,15 @@
       addSign(scene, 'VILLAGE', '村落 · 检查站', '#f0ad2f', '#0b1215', 122.6, 2.4, 85.6, 2.8, 0.8, -0.4);
     })();
 
+    initOuterIslandData(world);
     if (BP.buildBasesStatic) BP.buildBasesStatic(world);
     buildJungleIsland(world);
     buildColliderIndex(world);
     mergeStaticWorld(world);
+    registerOuterChunks(world);
     buildNav(world);
     buildCoverPoints(world);
+    world.buildOuterChunk = (ch) => buildOuterChunk(world, ch);
     return world;
 
     // Local helpers needing closure state
@@ -1493,6 +1594,19 @@
   }
 
   // --------------------------------------------------------------------------
+  // v0.17: CHUNK STREAMING — static meshes are merged per material *per 96m chunk*.
+  // Only chunks near the player are attached to the scene; outer-island terrain
+  // and props are generated lazily on first load and disposed on unload so the
+  // 600×540m theater keeps the memory/GPU footprint of a small harbor level.
+  // --------------------------------------------------------------------------
+  function ensureChunk(world, cx, cz) {
+    const key = cx + ',' + cz; let ch = world.chunks.get(key);
+    if (!ch) {
+      ch = { key, cx, cz, outer: null, group: null, built: false, loaded: false, base: false, terrainGeo: null, disposables: [] };
+      world.chunks.set(key, ch);
+    }
+    return ch;
+  }
   function mergeStaticWorld(world) {
     const scene = world.scene;
     const excluded = new Set();
@@ -1500,7 +1614,8 @@
     for (const c of world.destructibles) addTree(c.mesh);
     for (const d of world.zoneDecals) excluded.add(d);
     scene.updateMatrixWorld(true);
-    const buckets = new Map();
+    const buckets = new Map(); // material -> Map(chunkKey -> {cx,cz,list})
+    const box = new THREE.Box3();
     for (const o of scene.children.slice()) {
       if (!o.isMesh || o.isInstancedMesh || excluded.has(o)) continue;
       if (o.children && o.children.length) continue;
@@ -1508,65 +1623,333 @@
       if (!g || !g.isBufferGeometry || !m || Array.isArray(m)) continue;
       if (m.isShaderMaterial || m.transparent || m.depthWrite === false) continue;
       if (m.isMeshBasicMaterial && m.map) continue;           // signs / decals: unique canvases
-      if (o.userData.holo || o.userData.noMerge) continue;
+      if (o.userData.holo || o.userData.noMerge || o.userData.noChunk) continue;
       if (!g.attributes.position || !g.attributes.normal) continue;
       if (g.morphAttributes && Object.keys(g.morphAttributes).length) continue;
-      let b = buckets.get(m); if (!b) buckets.set(m, b = []);
-      b.push(o);
+      box.setFromObject(o);
+      if (!isFinite(box.min.x + box.max.x + box.min.z + box.max.z)) continue;
+      const ccx = Math.floor(((box.min.x + box.max.x) * 0.5) / CHUNK_SIZE);
+      const ccz = Math.floor(((box.min.z + box.max.z) * 0.5) / CHUNK_SIZE);
+      let b = buckets.get(m); if (!b) buckets.set(m, b = new Map());
+      const key = ccx + ',' + ccz; let bk = b.get(key);
+      if (!bk) b.set(key, bk = { cx: ccx, cz: ccz, list: [] });
+      bk.list.push(o);
     }
     let mergedDraws = 0, sourceMeshes = 0;
-    for (const [mat, list] of buckets) {
-      if (list.length < 2) continue;
-      let total = 0;
-      for (const o of list) { const g = o.geometry; total += g.index ? g.index.count : g.attributes.position.count; }
-      const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
-      let vOff = 0; const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), nm = new THREE.Matrix3();
-      for (const o of list) {
-        const g = o.geometry; const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, idx = g.index;
-        o.updateMatrix(); nm.getNormalMatrix(o.matrix);
-        const count = idx ? idx.count : p.count;
-        for (let i = 0; i < count; i++) {
-          const vi = idx ? idx.getX(i) : i; const k = vOff + i;
-          v3.fromBufferAttribute(p, vi).applyMatrix4(o.matrix);
-          if (!Number.isFinite(v3.x + v3.y + v3.z)) v3.set(0, 0, 0);
-          pos[k * 3] = v3.x; pos[k * 3 + 1] = v3.y; pos[k * 3 + 2] = v3.z;
-          n3.fromBufferAttribute(n, vi).applyMatrix3(nm).normalize();
-          nor[k * 3] = n3.x; nor[k * 3 + 1] = n3.y; nor[k * 3 + 2] = n3.z;
-          if (u) { uv[k * 2] = u.getX(vi); uv[k * 2 + 1] = u.getY(vi); }
+    for (const [mat, b] of buckets) {
+      for (const bk of b.values()) {
+        const list = bk.list;
+        if (list.length < 2) continue;
+        let total = 0;
+        for (const o of list) { const g = o.geometry; total += g.index ? g.index.count : g.attributes.position.count; }
+        const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+        let vOff = 0; const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), nm = new THREE.Matrix3();
+        for (const o of list) {
+          const g = o.geometry; const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, idx = g.index;
+          o.updateMatrix(); nm.getNormalMatrix(o.matrix);
+          const count = idx ? idx.count : p.count;
+          for (let i = 0; i < count; i++) {
+            const vi = idx ? idx.getX(i) : i; const k = vOff + i;
+            v3.fromBufferAttribute(p, vi).applyMatrix4(o.matrix);
+            if (!Number.isFinite(v3.x + v3.y + v3.z)) v3.set(0, 0, 0);
+            pos[k * 3] = v3.x; pos[k * 3 + 1] = v3.y; pos[k * 3 + 2] = v3.z;
+            n3.fromBufferAttribute(n, vi).applyMatrix3(nm).normalize();
+            nor[k * 3] = n3.x; nor[k * 3 + 1] = n3.y; nor[k * 3 + 2] = n3.z;
+            if (u) { uv[k * 2] = u.getX(vi); uv[k * 2 + 1] = u.getY(vi); }
+          }
+          vOff += count; sourceMeshes++;
         }
-        vOff += count; sourceMeshes++;
+        const mg = new THREE.BufferGeometry();
+        mg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+        mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        mg.computeBoundingSphere(); mg.computeBoundingBox();
+        const merged = new THREE.Mesh(mg, mat);
+        merged.matrixAutoUpdate = false; merged.frustumCulled = true; merged.userData.merged = true;
+        merged.castShadow = false; merged.receiveShadow = false;
+        const ch = ensureChunk(world, bk.cx, bk.cz);
+        if (!ch.group) { ch.group = new THREE.Group(); ch.group.name = 'chunk_' + ch.key; }
+        ch.group.add(merged);
+        if (!ch.loaded) { scene.add(ch.group); ch.loaded = true; ch.built = true; ch.base = true; }
+        mergedDraws++;
+        for (const o of list) scene.remove(o);
       }
-      const mg = new THREE.BufferGeometry();
-      mg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      mg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-      mg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-      mg.computeBoundingSphere(); mg.computeBoundingBox();
-      const merged = new THREE.Mesh(mg, mat);
-      merged.matrixAutoUpdate = false; merged.frustumCulled = true; merged.userData.merged = true;
-      merged.castShadow = false; merged.receiveShadow = false;
-      scene.add(merged); mergedDraws++;
-      for (const o of list) scene.remove(o);
     }
-    world.mergeStats = { mergedDraws, sourceMeshes, savedCalls: sourceMeshes - mergedDraws };
+    world.mergeStats = { mergedDraws, sourceMeshes, savedCalls: sourceMeshes - mergedDraws, chunks: world.chunks.size };
   }
+
+  // Register outer island chunk descriptors (bounds of every island, expanded a little for wobble).
+  function registerOuterChunks(world) {
+    for (const oi of OUTER_ISLANDS) {
+      const rx = oi.rx * 1.16, rz = oi.rz * 1.16;
+      const c0 = Math.floor((oi.x - rx) / CHUNK_SIZE), c1 = Math.floor((oi.x + rx) / CHUNK_SIZE);
+      const r0 = Math.floor((oi.z - rz) / CHUNK_SIZE), r1 = Math.floor((oi.z + rz) / CHUNK_SIZE);
+      for (let cx = c0; cx <= c1; cx++) for (let cz = r0; cz <= r1; cz++) {
+        const ch = ensureChunk(world, cx, cz);
+        if (!ch.outer) { ch.outer = oi.id; ch.built = false; }
+      }
+    }
+  }
+
+  // Static collision footprints + zones + shipping lane for the outer islands.
+  // Visual meshes are NOT built here — they are attached lazily by buildOuterChunk.
+  function initOuterIslandData(world) {
+    for (const oi of OUTER_ISLANDS) {
+      world.zones[oi.zone] = { id: oi.zone, name: oi.name, x: oi.x, z: oi.z, r: 14.5, outer: true };
+      const baseY = oi.flatH;
+      const defs = [
+        { type: 'bunker', dx: 3.2, dz: 1.4, w: 4.4, d: 3.2, h: 2.7, kind: 'wall', cover: true },
+        { type: 'sand', dx: -4.8, dz: -4.2, w: 3.8, d: 0.65, h: 0.95, kind: 'lowcover', cover: true },
+        { type: 'sand', dx: 4.8, dz: -4.3, w: 3.4, d: 0.65, h: 0.95, kind: 'lowcover', cover: true },
+        { type: 'sand', dx: -1.2, dz: 5.2, w: 3.6, d: 0.65, h: 0.95, kind: 'lowcover', cover: true },
+        { type: 'sand', dx: 2.4, dz: 5.4, w: 2.8, d: 0.65, h: 0.95, kind: 'lowcover', cover: true },
+        { type: 'crate', dx: -6.0, dz: 0.6, w: 1.2, d: 1.2, h: 1.1, kind: 'lowcover', cover: true },
+        { type: 'crate', dx: 5.8, dz: 3.4, w: 1.2, d: 1.1, h: 1.05, kind: 'lowcover', cover: true },
+        { type: 'tower', dx: -5.6, dz: 4.4, w: 2.3, d: 2.3, h: 6.2, kind: 'solid', cover: false },
+        { type: 'mast', dx: 7.0, dz: 5.4, w: 0.6, d: 0.6, h: 7.0, kind: 'solid', cover: false },
+        { type: 'beacon', dx: -1.4, dz: -7.6, w: 0.35, d: 0.35, h: 2.6, kind: 'solid', cover: false }
+      ];
+      for (const d of defs) {
+        const lm = { type: d.type, x: oi.x + d.dx, z: oi.z + d.dz, baseY, w: d.w, d: d.d, h: d.h, cover: d.cover, kind: d.kind, name: oi.id + ' ' + d.type };
+        oi.landmarks.push(lm);
+        const c = world.regCollider(null, lm.x, lm.z, lm.w, lm.d, baseY, lm.h, { cover: lm.cover, kind: lm.kind, name: lm.name, navBlock: true });
+        c.terrainCollider = true; c.navBlock = lm.kind !== 'roof';
+        if (lm.cover || lm.kind === 'wall' || lm.kind === 'lowcover') world.mapRects.push({ x: lm.x, z: lm.z, w: lm.w, d: lm.d, baseY, h: lm.h, kind: lm.cover ? 'cover' : 'wall' });
+      }
+    }
+    world.routes.push({
+      name: '外岛巡航线', color: '#4c9bb0',
+      pts: [[52, 17], [112, 232], [228, 128], [302, 18], [120, -64], [-146, -150], [-152, 162], [52, 17]]
+    });
+  }
+
+  function ensureOuterRes(world) {
+    if (world._outerRes) return world._outerRes;
+    const M = world.M || {};
+    const L = (c) => new THREE.MeshLambertMaterial({ color: c });
+    const r = {
+      terrainMat: new THREE.MeshLambertMaterial({ vertexColors: true }),
+      canopyMat: L(0x2c6640), canopyMat2: L(0x3f7a4a), trunkMat: L(0x4b3b2b), rockMat: L(0x5e6a62),
+      concrete: M.concreteDark || L(0x4c5a60), steel: M.steel || L(0x83959c), wood: M.wood || L(0xb99c78),
+      hazard: M.hazard || L(0xd08d3a), glow: M.glowAmber || new THREE.MeshBasicMaterial({ color: 0xffbd54, toneMapped: false }),
+      glass: M.glassCyan || new THREE.MeshLambertMaterial({ color: 0x1cb6be })
+    };
+    r.canopyGeo = new THREE.ConeGeometry(1.25, 3.4, 6); r.canopyGeo.translate(0, 1.7, 0);
+    r.trunkGeo = new THREE.CylinderGeometry(0.14, 0.2, 1.5, 5); r.trunkGeo.translate(0, 0.75, 0);
+    r.rockGeo = new THREE.DodecahedronGeometry(1, 0);
+    r.boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    r.cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+    world._outerRes = r; return r;
+  }
+
+  function buildOuterChunk(world, chunk) {
+    if (chunk.loaded && chunk.group) return chunk.group;
+    const oi = OUTER_ISLANDS.find(x => x.id === chunk.outer); if (!oi) return null;
+    const R = ensureOuterRes(world); const group = new THREE.Group(); group.name = 'outer_' + oi.id + '_' + chunk.key;
+    const x0 = chunk.cx * CHUNK_SIZE, z0 = chunk.cz * CHUNK_SIZE, x1 = x0 + CHUNK_SIZE, z1 = z0 + CHUNK_SIZE;
+    // --- terrain patch (17×17 vertices, vertex-coloured, one draw call) ---
+    const N = 16, V = N + 1; const pos = new Float32Array(V * V * 3), col = new Float32Array(V * V * 3), idx = [];
+    const cSand = [0.38, 0.34, 0.26], cWet = [0.25, 0.24, 0.19], cGrass = [0.12, 0.24, 0.16], cGrass2 = [0.18, 0.31, 0.19], cGravel = [0.22, 0.21, 0.18], cUnder = [0.05, 0.12, 0.14];
+    let anyLand = false;
+    for (let r = 0; r < V; r++) for (let c = 0; c < V; c++) {
+      const x = x0 + c * CHUNK_SIZE / N, z = z0 + r * CHUNK_SIZE / N; const raw = outerRaw(x, z, oi);
+      const y = raw > 0 ? raw : -1.5; if (raw > 0.02) anyLand = true;
+      const k = (r * V + c) * 3; pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
+      let rgb;
+      if (raw <= 0.02) rgb = cUnder;
+      else {
+        const dc = Math.hypot(x - oi.x, z - oi.z), dl = Math.hypot(x - oi.landing.x, z - oi.landing.z);
+        if (dc < 14.5) rgb = cGravel;
+        else if (dl < 10.5 || raw < 0.65) rgb = cWet;
+        else if (raw < 1.35) rgb = cSand;
+        else { const n = 0.5 + 0.5 * Math.sin(x * 0.71 + oi.seed) * Math.cos(z * 0.63 - oi.seed); rgb = [cGrass[0] + (cGrass2[0] - cGrass[0]) * n, cGrass[1] + (cGrass2[1] - cGrass[1]) * n, cGrass[2] + (cGrass2[2] - cGrass[2]) * n]; }
+        const shade = 0.86 + 0.14 * Math.min(1, raw / 3.2) + 0.05 * Math.sin(x * 1.7 + z * 1.3);
+        rgb = [rgb[0] * shade, rgb[1] * shade, rgb[2] * shade];
+      }
+      col[k] = rgb[0]; col[k + 1] = rgb[1]; col[k + 2] = rgb[2];
+    }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const a = r * V + c, b = a + 1, d = a + V, e = d + 1; idx.push(a, d, b, b, d, e);
+    }
+    if (anyLand) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setIndex(idx); geo.computeVertexNormals(); geo.computeBoundingSphere();
+      const terrain = new THREE.Mesh(geo, R.terrainMat); terrain.matrixAutoUpdate = false; terrain.frustumCulled = true;
+      group.add(terrain); chunk.terrainGeo = geo;
+    }
+    // --- deterministic scattered trees / rocks (instanced: 3 extra draw calls max) ---
+    let seed = (chunk.cx * 374761393 + chunk.cz * 668265263 + (oi.seed * 10000 | 0)) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const trees = [], rocks = [];
+    for (let i = 0; i < 64; i++) {
+      const x = x0 + rnd() * CHUNK_SIZE, z = z0 + rnd() * CHUNK_SIZE;
+      const raw = outerRaw(x, z, oi); if (raw < 1.05) continue;
+      const rN = Math.hypot((x - oi.x) / oi.rx, (z - oi.z) / oi.rz); if (rN > 0.88) continue;
+      if (Math.hypot(x - oi.x, z - oi.z) < 18.5 || Math.hypot(x - oi.landing.x, z - oi.landing.z) < 13.5) continue;
+      if (rnd() < 0.74) trees.push({ x, y: raw, z, s: 0.8 + rnd() * 0.75, wide: rnd(), rot: rnd() * 6.28 });
+      else rocks.push({ x, y: raw, z, s: 0.45 + rnd() * 1.05, rot: rnd() * 6.28 });
+    }
+    chunk.disposables = [];
+    if (trees.length) {
+      const canopies = new THREE.InstancedMesh(R.canopyGeo, R.canopyMat, trees.length);
+      const trunks = new THREE.InstancedMesh(R.trunkGeo, R.trunkMat, trees.length);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < trees.length; i++) {
+        const t = trees[i];
+        dummy.position.set(t.x, t.y, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(t.s, t.s, t.s); dummy.updateMatrix(); trunks.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(t.x, t.y + 1.15 * t.s, t.z); dummy.scale.set(t.s * (0.85 + t.wide * 0.4), t.s * (0.95 + t.wide * 0.9), t.s * (0.85 + t.wide * 0.4)); dummy.updateMatrix(); canopies.setMatrixAt(i, dummy.matrix);
+      }
+      canopies.instanceMatrix.needsUpdate = true; trunks.instanceMatrix.needsUpdate = true; canopies.frustumCulled = false; trunks.frustumCulled = false;
+      group.add(canopies, trunks); chunk.disposables.push(canopies, trunks);
+    }
+    if (rocks.length) {
+      const rm = new THREE.InstancedMesh(R.rockGeo, R.rockMat, rocks.length); const dummy = new THREE.Object3D();
+      for (let i = 0; i < rocks.length; i++) {
+        const t = rocks[i]; dummy.position.set(t.x, t.y + 0.18 * t.s, t.z); dummy.rotation.set(0, t.rot, 0); dummy.scale.set(t.s, t.s * 0.62, t.s * 0.85); dummy.updateMatrix(); rm.setMatrixAt(i, dummy.matrix);
+      }
+      rm.instanceMatrix.needsUpdate = true; rm.frustumCulled = false; group.add(rm); chunk.disposables.push(rm);
+    }
+    // --- landmark visuals (only those falling into this chunk; colliders were registered once) ---
+    const bx0 = x0 - 2, bx1 = x1 + 2, bz0 = z0 - 2, bz1 = z1 + 2;
+    const boxViz = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(R.boxGeo, mat); m.scale.set(w, h, d); m.position.set(x, y, z); group.add(m); return m; };
+    const cylViz = (rr, h, mat, x, y, z) => { const m = new THREE.Mesh(R.cylGeo, mat); m.scale.set(rr, h, rr); m.position.set(x, y, z); group.add(m); return m; };
+    for (const lm of oi.landmarks) {
+      if (lm.x < bx0 || lm.x > bx1 || lm.z < bz0 || lm.z > bz1) continue;
+      const by = lm.baseY;
+      if (lm.type === 'bunker') {
+        boxViz(lm.w, lm.h, lm.d, R.concrete, lm.x, by + lm.h / 2, lm.z);
+        boxViz(lm.w + 0.5, 0.22, lm.d + 0.5, R.steel, lm.x, by + lm.h + 0.11, lm.z);
+        boxViz(0.9, 1.85, 0.12, R.glass, lm.x, by + 0.95, lm.z - lm.d / 2 - 0.06);
+      } else if (lm.type === 'sand') {
+        boxViz(lm.w, lm.h, lm.d, R.wood, lm.x, by + lm.h / 2, lm.z);
+        boxViz(lm.w * 0.92, 0.15, lm.d + 0.16, R.concrete, lm.x, by + lm.h + 0.07, lm.z);
+      } else if (lm.type === 'crate') {
+        boxViz(lm.w, lm.h, lm.d, R.wood, lm.x, by + lm.h / 2, lm.z);
+        boxViz(lm.w + 0.08, 0.12, lm.d + 0.08, R.hazard, lm.x, by + lm.h - 0.16, lm.z);
+      } else if (lm.type === 'tower') {
+        for (const sx of [-0.85, 0.85]) for (const sz of [-0.85, 0.85]) boxViz(0.22, lm.h, 0.22, R.steel, lm.x + sx, by + lm.h / 2, lm.z + sz);
+        boxViz(2.6, 0.22, 2.6, R.wood, lm.x, by + lm.h - 0.55, lm.z);
+        boxViz(3.0, 0.2, 3.0, R.steel, lm.x, by + lm.h + 1.25, lm.z);
+        boxViz(0.36, 0.36, 0.36, R.glow, lm.x + 1.1, by + lm.h + 0.05, lm.z - 1.1);
+      } else if (lm.type === 'mast') {
+        cylViz(0.16, lm.h, R.steel, lm.x, by + lm.h / 2, lm.z);
+        boxViz(1.5, 0.8, 0.24, R.steel, lm.x, by + lm.h - 0.7, lm.z);
+        boxViz(0.34, 0.34, 0.34, R.glow, lm.x, by + lm.h + 0.2, lm.z);
+      } else if (lm.type === 'beacon') {
+        cylViz(0.11, lm.h, R.steel, lm.x, by + lm.h / 2, lm.z);
+        boxViz(0.4, 0.4, 0.4, R.glow, lm.x, by + lm.h + 0.1, lm.z);
+      }
+    }
+    world.scene.add(group); chunk.group = group; chunk.loaded = true; chunk.built = true;
+    return group;
+  }
+
+  // Runtime chunk streamer: called once per frame with player position.
+  const WorldChunks = {
+    radius: 150, unloadRadius: 208, t: 0, lastPos: null, _first: true, lastBuildMs: 0,
+    init() { this.t = 0; this.lastPos = null; this._first = true; this.lastBuildMs = 0; },
+    _load(w, ch) {
+      if (ch.loaded) return;
+      if (ch.outer) { w.buildOuterChunk(ch); if (!ch.group) { ch.loaded = false; return; } }
+      else if (ch.group) { w.scene.add(ch.group); ch.loaded = true; }
+    },
+    _unload(w, ch) {
+      if (!ch.loaded) return;
+      if (ch.group) w.scene.remove(ch.group);
+      ch.loaded = false;
+      if (ch.outer) {
+        if (ch.terrainGeo) { ch.terrainGeo.dispose(); ch.terrainGeo = null; }
+        if (ch.disposables && ch.disposables.length) { for (const d of ch.disposables) { if (d && d.dispose) d.dispose(); } ch.disposables.length = 0; }
+        ch.group = null; ch.built = false;
+      }
+    },
+    _discover(w, oi) {
+      if (!w.discovered) w.discovered = {};
+      if (w.discovered[oi.id]) return; w.discovered[oi.id] = true;
+      const p = G.player; if (p && p.cp < p.maxCp) p.cp++;
+      if (G.stats) G.stats.outerIslands = (G.stats.outerIslands || 0) + 1;
+      const n = Object.keys(w.discovered).length;
+      if (BP.toast) BP.toast(`已抵达「${oi.name}」 · 外岛区块已载入（${n} / ${OUTER_ISLANDS.length}）· 指挥点 +1`, 'good', 3200);
+      if (BP.radio) BP.radio('指挥中心', `${oi.name}信标已接入战区链路，区块地形数据同步完成。`, 2800);
+      if (BP.SquadVoice) BP.SquadVoice.feed('OVERSEER · 上级指挥', `小队已登上${oi.name}，外岛区块载入完成（${n}/${OUTER_ISLANDS.length}）。`);
+      try { if (window.AudioSys && AudioSys.objective) AudioSys.objective(); } catch (e) { /* optional */ }
+    },
+    update(pos, dt, force) {
+      const w = G.world; if (!w || !w.chunks || !pos) return;
+      if (!isFinite(pos.x + pos.z)) return;
+      if (this._first) { force = true; this._first = false; }
+      const moved = !this.lastPos || Math.hypot(pos.x - this.lastPos.x, pos.z - this.lastPos.z);
+      this.t -= (dt || 0);
+      if (!force && moved < 26 && this.t > 0) return;
+      this.t = 0.22; this.lastPos = { x: pos.x, z: pos.z };
+      const R = this.radius, RU = this.unloadRadius, CS = w.chunkSize || CHUNK_SIZE;
+      const toLoad = [];
+      for (const ch of w.chunks.values()) {
+        const cxw = (ch.cx + 0.5) * CS, czw = (ch.cz + 0.5) * CS;
+        const d = Math.hypot(cxw - pos.x, czw - pos.z);
+        if (!ch.loaded && d < R + 16) toLoad.push({ ch, d });
+      }
+      toLoad.sort((a, b) => a.d - b.d);
+      let outerBudget = force ? 99 : 2, built = 0, tBuild = 0;
+      for (const it of toLoad) {
+        if (it.ch.outer) { if (outerBudget <= 0) continue; outerBudget--; const t0 = performance.now(); this._load(w, it.ch); const ms = performance.now() - t0; tBuild += ms; this.lastBuildMs = +ms.toFixed(2); if (it.ch.loaded) built++; }
+        else this._load(w, it.ch);
+      }
+      for (const ch of w.chunks.values()) {
+        if (!ch.loaded) continue;
+        const cxw = (ch.cx + 0.5) * CS, czw = (ch.cz + 0.5) * CS;
+        if (Math.hypot(cxw - pos.x, czw - pos.z) > RU) this._unload(w, ch);
+      }
+      if (BP.outerIslandAt) { const oi = BP.outerIslandAt(pos.x, pos.z); if (oi && !(w.discovered && w.discovered[oi.id])) this._discover(w, oi); }
+      let loaded = 0, outerLoaded = 0, outerTotal = 0;
+      for (const ch of w.chunks.values()) { if (ch.loaded) { loaded++; if (ch.outer) outerLoaded++; } if (ch.outer) outerTotal++; }
+      w.chunkStats = { loaded, total: w.chunks.size, outerLoaded, outerTotal, built, lastBuildMs: this.lastBuildMs };
+    },
+    stats() {
+      const w = G.world; if (!w) return { loaded: 0, total: 0, outerLoaded: 0, outerTotal: 0, built: 0, lastBuildMs: 0 };
+      if (w.chunkStats) return w.chunkStats;
+      let loaded = 0, outerLoaded = 0, outerTotal = 0;
+      if (w.chunks) for (const ch of w.chunks.values()) { if (ch.loaded) { loaded++; if (ch.outer) outerLoaded++; } if (ch.outer) outerTotal++; }
+      return { loaded, total: w.chunks ? w.chunks.size : 0, outerLoaded, outerTotal, built: 0, lastBuildMs: 0 };
+    }
+  };
 
   // --------------------------------------------------------------------------
   // Navigation grid + A* pathfinding
   // --------------------------------------------------------------------------
   function buildNav(world) {
-    // v6: nav grid spans the harbor, east pier and jungle island; water cells are blocked.
-    const cell = 1.5, minX = -47.25, maxX = 150.75, minZ = -40.5, maxZ = 99.0;
+    // v0.17: nav grid spans the full 600×540 m theater (includes all outer islands).
+    // Collider lookups use the 8m X-slice index so 144k cell tests stay fast.
+    const cell = 1.5, minX = WORLD_BOUNDS.minX + 0.75, maxX = WORLD_BOUNDS.maxX - 0.75;
+    const minZ = WORLD_BOUNDS.minZ + 0.75, maxZ = WORLD_BOUNDS.maxZ - 0.75;
     const cols = Math.round((maxX - minX) / cell) + 1, rows = Math.round((maxZ - minZ) / cell) + 1;
     const blocked = new Uint8Array(cols * rows);
-    const navCols = world.colliders.filter(co => co.solid && co.navBlock !== false && co.kind !== 'step' && co.kind !== 'roof' && co.kind !== 'elevated' && co.top > 0.55 && co.bottom < 1.6);
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = minX + c * cell, z = minZ + r * cell;
-      let b = onLandXZ(x, z) ? 0 : 1;
-      if (!b) for (let k = 0; k < navCols.length; k++) {
-        const co = navCols[k];
-        if (x > co.minX - .42 && x < co.maxX + .42 && z > co.minZ - .42 && z < co.maxZ + .42) { b = 1; break; }
+    const navCols = world.colliders.filter(co => co.solid && co.navBlock !== false && co.kind !== 'step' && co.kind !== 'roof' && co.kind !== 'elevated' && co.top > 0.55 && (co.bottom < 1.6 || co.terrainCollider));
+    const navSet = new Set(navCols); const grid = world.colGrid;
+    for (let r = 0; r < rows; r++) {
+      const z = minZ + r * cell;
+      for (let c = 0; c < cols; c++) {
+        const x = minX + c * cell;
+        let b = onLandXZ(x, z) ? 0 : 1;
+        if (!b && grid) {
+          const ci = Math.floor((x - grid.x0) * grid.inv);
+          const bucket = grid.buckets[ci] || null;
+          if (bucket) {
+            for (let k = 0; k < bucket.length; k++) {
+              const co = bucket[k]; if (!navSet.has(co)) continue;
+              if (x > co.minX - .42 && x < co.maxX + .42 && z > co.minZ - .42 && z < co.maxZ + .42) { b = 1; break; }
+            }
+          }
+        } else if (!b) {
+          for (let k = 0; k < navCols.length; k++) {
+            const co = navCols[k];
+            if (x > co.minX - .42 && x < co.maxX + .42 && z > co.minZ - .42 && z < co.maxZ + .42) { b = 1; break; }
+          }
+        }
+        blocked[r * cols + c] = b;
       }
-      blocked[r * cols + c] = b;
     }
     world.nav = { cell, minX, minZ, maxX, maxZ, cols, rows, blocked };
   }
@@ -1664,8 +2047,9 @@
           const x = cx + s.ox + s.px * s.len * f * 0.75, z = cz + s.oz + s.pz * s.len * f * 0.75;
           if (x < B.minX + 1.5 || x > B.maxX - 1.5 || z < B.minZ + 1.5 || z > B.maxZ - 1.5) continue;
           if (navBlockedAt(x, z)) continue;
-          // avoid points on top of elevated colliders
-          const fl = BP.floorAt ? BP.floorAt(x, z, 0.1) : 0; if (fl > 0.45) continue;
+          // avoid points on top of elevated colliders, but allow hills on the jungle / outer islands
+          const th = terrainHeightAt(x, z);
+          const fl = BP.floorAt ? BP.floorAt(x, z, th + 0.2, 0.5) : th; if (fl > th + 0.55) continue;
           pts.push({ x, z, y: fl, cx, cz, nx: s.nx, nz: s.nz, cover: c, owner: null, id: pts.length });
         }
       }
@@ -1723,13 +2107,15 @@
     } else { const cols = G.world.colliders; for (let i = 0; i < cols.length; i++) cb(cols[i]); }
     const gh = islandGroundH(x, z);
     if (gh > f && gh <= currentY + stepUp + 0.030) f = gh;
+    const oh = outerGroundH(x, z);
+    if (oh > f && oh <= currentY + stepUp + 0.030) f = oh;
     return f;
   }
   // v8: spawn floor — island terrain is a height grid (not collider), so read its true height directly.
   // Avoids placing new island insertions / enemies below hills when the step-up limit cannot reach terrain.
   function spawnFloorAt(x, z) {
     let f = floorAt(x, z, 0.3, 0.42);
-    if (x > 63 && ISLAND.hgrid) { const gh = islandGroundH(x, z); if (gh > f) f = gh; }
+    const gh = terrainHeightAt(x, z); if (gh > f) f = gh;
     return f;
   }
   let _ptStamp = 0;
@@ -1860,4 +2246,5 @@
   BP.setShowLayout = setShowLayout; BP.updateShowcase = updateShowcase; BP.setShowWeapon = setShowWeapon;
   BP.navCell = navCell; BP.navBlockedAt = navBlockedAt; BP.navNearestFree = navNearestFree; BP.navLineClear = navLineClear; BP.navFindPath = navFindPath;
   BP.findCoverPoint = findCoverPoint; BP.floorAt = floorAt; BP.spawnFloorAt = spawnFloorAt; BP.collidesAt = collidesAt; BP.onLand = onLandXZ; BP.ISLAND = ISLAND; BP.islandGroundH = islandGroundH; BP.islandMul = islandMul; BP.signTexture = signTexture; BP.containerMat = containerMat; BP.TEX = TEX;
+  BP.OUTER_ISLANDS = OUTER_ISLANDS; BP.WORLD_BOUNDS = WORLD_BOUNDS; BP.WorldChunks = WorldChunks; BP.outerIslandAt = outerIslandAt; BP.outerGroundH = outerGroundH; BP.terrainHeightAt = terrainHeightAt; BP.clampLand = clampLand; BP.outerRaw = outerRaw; BP.CHUNK_SIZE = CHUNK_SIZE;
 })();

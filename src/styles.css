@@ -543,6 +543,12 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 .wheel-btn span { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
 .wheel-btn kbd { position: absolute; right: 8px; bottom: 6px; opacity: .6; }
 .wheel-btn.primary { border-color: rgba(240,173,47,.55); }
+/* v0.17: 12-slot slim radial cards */
+.wheel-btn.slim { width: 142px; min-height: 57px; padding: 6px 8px; }
+.wheel-btn.slim b { font-size: 14.5px; letter-spacing: .02em; }
+.wheel-btn.slim b em { font-size: 8px; }
+.wheel-btn.slim span { font-size: 8.3px; line-height: 1.28; margin-top: 2px; max-height: 21px; overflow: hidden; }
+.wheel-btn.slim kbd { right: 5px; bottom: 4px; font-size: 8px; }
 .cmd-roster { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; max-width: 760px; margin-top: 4px; }
 .cmd-roster > span { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; color: var(--dim); margin-right: 4px; }
 .role-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border: 1px solid rgba(120,160,170,.28); background: rgba(10,18,21,.8); font-size: 10px; color: #cfe0e3; }
@@ -1127,7 +1133,7 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 .tac-order-btn { display: grid; grid-template-columns: 20px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 5px; align-items: center; text-align: left; padding: 5px 6px; border: 1px solid var(--line); background: rgba(6,13,16,.74); }
 .tac-order-btn:hover { border-color: var(--amber); background: rgba(36,30,14,.8); }
 .tac-order-btn kbd { grid-row: 1 / 3; align-self: center; text-align: center; padding: 2px 0; font-size: 8.5px; }
-.tac-order-btn b { font: 700 11px/1.2 var(--body); color: #e7f0f2; }
+.tac-order-btn b { font: 700 10.5px/1.2 var(--body); color: #e7f0f2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tac-order-btn span { font-size: 8.5px; line-height: 1.2; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tac-order-btn.active { border-color: rgba(240,173,47,.55); background: rgba(240,173,47,.12); }
 .tac-order-btn.active b { color: #ffe3ad; }
@@ -1153,7 +1159,8 @@ kbd { font-family: var(--mono); font-size: 10px; font-weight: 700; background: r
 .tac-shell.v10 .tac-legend { gap: 12px; font-size: 10px; }
 
 /* ---------- HUD: joint theater strip + CIC feed ---------- */
-.hud-c2 { margin-top: 6px; display: flex; align-items: center; gap: 11px; padding: 4px 10px; background: rgba(4,10,13,.72); border: 1px solid rgba(150,182,192,.18); font: 600 9px/1 var(--mono); letter-spacing: .05em; color: #a9bdc3; white-space: nowrap; pointer-events: none; backdrop-filter: blur(4px); }
+.hud-c2 { margin-top: 6px; display: flex; align-items: center; gap: 7px; padding: 3px 8px; background: rgba(4,10,13,.72); border: 1px solid rgba(150,182,192,.18); font: 600 8.5px/1 var(--mono); letter-spacing: .03em; color: #a9bdc3; white-space: nowrap; pointer-events: none; backdrop-filter: blur(4px); max-width: 760px; }
+#hsChunks { color: var(--cyan); }
 .hud-c2 .c2-tag { display: inline-flex; align-items: center; gap: 5px; color: var(--cyan); font-weight: 800; letter-spacing: .08em; }
 .hud-c2 .c2-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); animation: jtPulse 1.8s infinite; }
 .hud-c2 span:last-child { color: var(--dim); padding-left: 9px; border-left: 1px solid rgba(150,182,192,.16); }

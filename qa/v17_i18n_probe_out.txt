@@ -1,0 +1,27 @@
+en menu 0
+en settings 0
+en deploy 0
+en hud 0
+en command 0
+en tactical 0
+en outer 0
+en toasts 0
+en TOTAL UNIQUE 0
+fr menu 0
+fr settings 0
+fr deploy 0
+fr hud 0
+fr command 0
+fr tactical 0
+fr outer 0
+fr toasts 0
+fr TOTAL UNIQUE 0
+de menu 0
+de settings 0
+de deploy 0
+de hud 0
+de command 0
+de tactical 0
+de outer 0
+de toasts 0
+de TOTAL UNIQUE 0

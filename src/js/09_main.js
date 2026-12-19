@@ -322,6 +322,7 @@
       if (!Input.locked && !G.qaBypassLock) { BP.updateHUD(dtReal); renderWorld(); return; } // locked pointer is mandatory for combat
       applyLook();
       G.runTime += dtReal;
+      if (BP.WorldChunks && G.player) BP.WorldChunks.update(G.player.pos, dtReal, false);
       if (G.player) G.player.update(dtReal);
       BP.Director.update(dtReal);
       if (BP.JointOps && BP.JointOps.update) BP.JointOps.update(dtReal);
@@ -337,6 +338,7 @@
     }
     if (G.mode === 'tactical' || G.mode === 'command') {
       const dt = dtReal * 0.15; G.runTime += dt;
+      if (BP.WorldChunks && G.player) BP.WorldChunks.update(G.player.pos, dtReal, false);
       if (G.player) G.player.update(dt);
       BP.Director.update(dt);
       if (BP.JointOps && BP.JointOps.update) BP.JointOps.update(dt);
@@ -461,16 +463,17 @@
     qaBypass(v) { G.qaBypassLock = v !== false; return G.qaBypassLock; },
     qaTeleport(x, z, y) {
       const p = G.player; if (!p) return null;
-      if (x > 46.5 && z > 12.5 && z < 21.5) {
+      if (x > 46.5 && x < 63 && z > 12.5 && z < 21.5) {
         // v5: allow QA teleport onto the east pier deck (outside the nav grid)
         const px = clamp(x, 48.8, 61.1), pz = clamp(z, 14.1, 19.9); const fy = y != null ? y : BP.floorAt(px, pz, 0.3, 1.2);
         p.pos.set(px, fy + 0.03, pz); p.vel.set(0, 0, 0); p.updateCamera(0.016, true);
         return { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2) };
       }
       let nf;
-      if (x > 62.5) nf = BP.navNearestFree(clamp(x, 64, 149), clamp(z, 47, 100), 10);
-      else nf = BP.navNearestFree(clamp(x, -46, 46), clamp(z, -39.5, 39.5), 4);
-      const fy = y != null ? y : BP.floorAt(nf.x, nf.z, 0.3, 1.2); p.pos.set(nf.x, fy + 0.03, nf.z); p.vel.set(0, 0, 0); p.updateCamera(0.016, true);
+      const WB = BP.WORLD_BOUNDS || { minX: -240, maxX: 360, minZ: -240, maxZ: 300 };
+      nf = BP.navNearestFree(clamp(x, WB.minX + 2, WB.maxX - 2), clamp(z, WB.minZ + 2, WB.maxZ - 2), 12);
+      const fy = y != null ? y : Math.max(BP.floorAt(nf.x, nf.z, 0.3, 1.2), BP.spawnFloorAt(nf.x, nf.z)); p.pos.set(nf.x, fy + 0.03, nf.z); p.vel.set(0, 0, 0); p.updateCamera(0.016, true);
+      if (BP.WorldChunks) BP.WorldChunks.update(p.pos, 0.016, true);
       return { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2) };
     },
     qaLook(yaw, pitch) { const p = G.player; if (!p) return; p.yaw = yaw; p.pitch = pitch || 0; p.updateCamera(0.016, true); return { yaw: p.yaw, pitch: p.pitch }; },
