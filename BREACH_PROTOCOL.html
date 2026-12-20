@@ -2086,7 +2086,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const SAVE_KEY = 'breach_protocol_save_v1';
   const SAVE_BACKUP_KEY = 'breach_protocol_save_v1_backup';
   const SAVE_FORMAT = 'breach-protocol-save';
-  const VERSION = '0.25.0';
+  const VERSION = '0.25.1';
 
   // High-level app state. Scene objects are attached after construction.
   const G = {
@@ -14665,7 +14665,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (thr > 0) v.speedCur = Math.min(target, sp + A.accel * (boost && sp > 12 ? 4.0 : 3.15) * dt);
       else if (thr < 0) v.speedCur = Math.max(0, sp - 15.5 * dt);
       else v.speedCur = Math.max(0, sp - 2.4 * dt);
-      if (v.speedCur < 0.05) v.speedCur = 0;
+      // v0.25.1: frame-rate independent. The old absolute `speedCur < 0.05 => 0` clamp swallowed the whole
+      // per-frame acceleration increment at 60Hz (j20 0.95 accel: 0.0499) and at 120/144Hz for every jet,
+      // leaving the throttled aircraft stuck at 0 m/s on the runway. Only clamp floating-point negatives here.
+      if (!(v.speedCur > 0)) v.speedCur = 0;
       const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
       const ox = v.pos.x, oz = v.pos.z;
       let nx = ox + fx * v.speedCur * dt, nz = oz + fz * v.speedCur * dt;
